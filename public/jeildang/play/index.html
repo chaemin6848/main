@@ -36,19 +36,14 @@ if(!ok)location.replace('/jeildang/')})();
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&family=Noto+Sans+JP:wght@400;700&family=DM+Mono:wght@400;500&display=swap">
 <style>
-/* 레이아웃과 색은 일유알리미와 같다: 머리말 + 패널 묶음, 게임 화면만 세 단으로 넓힌다. */
+/* 게임 앱 화면: 늘 어두운 남색 판(앱 아이콘·시작 화면과 같은 #121a33) 위에 금색 강조. 머리말 + 패널 묶음, 게임 화면만 세 단으로 넓힌다. */
 :root{
-  --ink:#1c211d; --muted:#6c736b; --paper:#f8f7f2; --card:#ffffff; --line:#dcdcd3; --mine:#f1ecff;
-  --accent:#cdb9ff; --accent-ink:#6a4fc0; --on-accent:#1c211d; --stamp:#b42318; --warn:#9a5b00; --shade:rgba(20,24,20,.45);
-  --bg:var(--paper); --ink2:var(--muted);
+  --ink:#eef1ff; --muted:#9ba6cc; --paper:#0e1530; --card:#18224a; --line:#2c3a6e; --mine:#243266;
+  --accent:#f5c451; --accent-ink:#ffd772; --on-accent:#1d1600; --stamp:#ff7a6b; --warn:#f3b552; --shade:rgba(3,6,18,.72);
+  --bg:var(--paper); --ink2:var(--muted); --raise:0 4px 0 rgba(0,0,0,.35); --glow:0 0 0 1px rgba(245,196,81,.25),0 10px 30px rgba(0,0,0,.35);
   --sans:"Noto Sans KR",system-ui,-apple-system,sans-serif; --jp:"Noto Sans JP","Noto Sans KR",sans-serif; --mono:"DM Mono","Noto Sans KR",ui-monospace,monospace;
+  color-scheme:dark;
 }
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
-  --ink:#ecefe7; --muted:#9aa197; --paper:#151814; --card:#1d211c; --line:#343a32; --mine:#26222f;
-  --accent:#7a62b8; --accent-ink:#c3b0ff; --on-accent:#f4f6ee; --stamp:#ff8a7e; --warn:#f0b85a; --shade:rgba(0,0,0,.6); color-scheme:dark}}
-:root[data-theme="dark"]{
-  --ink:#ecefe7; --muted:#9aa197; --paper:#151814; --card:#1d211c; --line:#343a32; --mine:#26222f;
-  --accent:#7a62b8; --accent-ink:#c3b0ff; --on-accent:#f4f6ee; --stamp:#ff8a7e; --warn:#f0b85a; --shade:rgba(0,0,0,.6); color-scheme:dark}
 *{box-sizing:border-box}
 [hidden]{display:none!important}
 :root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
@@ -302,6 +297,66 @@ html.trial [data-a=country]:not([data-v=""])::after,html.trial [data-a=scenario]
 .game-grid>[data-col].slide-l{animation:slide-l .18s ease-out}
 .game-grid>[data-col].slide-r{animation:slide-r .18s ease-out}
 @media (prefers-reduced-motion:reduce){.big-stamp{animation:none}.game-grid>[data-col].slide-l,.game-grid>[data-col].slide-r{animation:none}}
+
+/* ---------- 게임 앱 느낌: 두툼한 버튼, 둥근 카드, 고정 탭 바·자원 표시줄·제출 버튼 ---------- */
+body{background:radial-gradient(120% 60% at 50% 0%,#1b2856 0%,var(--paper) 60%) fixed,var(--paper)}
+.panel{background:linear-gradient(180deg,color-mix(in srgb,var(--card) 100%,#fff 3%),var(--card));border:1px solid var(--line);border-radius:16px;box-shadow:var(--raise)}
+.panel h2{display:flex;align-items:center;gap:8px}
+.panel h2::before{content:"";width:4px;height:1em;border-radius:2px;background:var(--accent);flex:none}
+.btn{background:linear-gradient(180deg,#ffd772,var(--accent));color:var(--on-accent);border:0;border-radius:12px;padding:10px 18px;font-weight:900;letter-spacing:-.01em;
+  box-shadow:0 4px 0 #b8871d,0 6px 14px rgba(0,0,0,.3);transition:transform .08s ease,box-shadow .08s ease,filter .15s}
+.btn:hover:not(:disabled){background:linear-gradient(180deg,#ffe08f,#ffcd5c);color:var(--on-accent);filter:brightness(1.03)}
+.btn:active:not(:disabled){transform:translateY(3px);box-shadow:0 1px 0 #b8871d,0 2px 6px rgba(0,0,0,.3)}
+.btn.ghost{background:var(--mine);color:var(--ink);border:1px solid var(--line);box-shadow:0 3px 0 rgba(0,0,0,.35)}
+.btn.ghost:hover:not(:disabled){background:color-mix(in srgb,var(--mine) 80%,#fff 8%);color:var(--ink)}
+.btn.ghost:active:not(:disabled){box-shadow:0 1px 0 rgba(0,0,0,.35)}
+.btn[aria-pressed="true"],.btn.ghost[aria-pressed="true"]{background:linear-gradient(180deg,#ffd772,var(--accent));color:var(--on-accent);border-color:transparent}
+.btn:disabled{opacity:.4;box-shadow:none}
+.pill{background:rgba(255,255,255,.06);border-color:var(--line);color:var(--ink);backdrop-filter:blur(4px)}
+.ideo,.act,.vote,.slot,.scen,.room,.map-info,.ach li{border-radius:12px}
+.ideo,.act{background:var(--mine);border-color:var(--line)}
+.ideo:hover:not(:disabled),.act:hover:not(:disabled){border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
+.ideo[aria-pressed="true"],.vote[aria-pressed="true"],.bill-opt[aria-pressed="true"],.react-opt[aria-pressed="true"]{background:linear-gradient(180deg,#ffd772,var(--accent));border-color:var(--accent);color:var(--on-accent);box-shadow:0 0 18px rgba(245,196,81,.35)}
+.vote{background:var(--mine);border:1px solid var(--line);min-height:50px;font-size:1.02rem}
+.mybar{border:1px solid var(--line);border-radius:16px;box-shadow:var(--raise);background:var(--line)}
+.mybar>div{background:var(--card)}
+.mybar .v{font-weight:700;color:var(--accent-ink)}
+.mark{background:linear-gradient(180deg,#fff 20%,#ffd772 100%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 3px 0 rgba(0,0,0,.45))}
+.has-backdrop .hero .mark{text-shadow:none}
+.topbar .logo{color:var(--accent-ink)}
+.modal{border:1px solid var(--accent);border-radius:18px;box-shadow:var(--glow)}
+.toast{background:var(--accent);color:var(--on-accent);font-weight:700;border-radius:12px;box-shadow:0 4px 0 #b8871d}
+#tut{border:1px solid var(--accent);border-radius:16px;box-shadow:var(--glow)}
+.tabs button i{font-style:normal;display:block;font-size:20px;line-height:1.1}
+.snd .btn,.snd .btn[aria-pressed]{background:var(--mine);color:var(--ink);border:1px solid var(--line);box-shadow:0 3px 0 rgba(0,0,0,.35);padding:6px 12px;font-size:13px;font-weight:700}
+.snd .btn[aria-pressed="false"]{opacity:.6}
+
+/* 휴대폰·태블릿(탭으로 보는 화면): 아래 고정 탭 바, 위 고정 자원 표시줄, 떠 있는 제출 버튼 */
+@media (max-width:1100px){
+  .wrap.wide{padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))}
+  .wrap.wide .tabs{position:fixed;left:0;right:0;bottom:0;z-index:18;margin:0;border:0;border-top:1px solid var(--line);border-radius:18px 18px 0 0;
+    padding:6px max(10px,env(safe-area-inset-left,0px)) calc(6px + env(safe-area-inset-bottom,0px));gap:6px;background:color-mix(in srgb,var(--card) 92%,#000);box-shadow:0 -8px 24px rgba(0,0,0,.35)}
+  .wrap.wide .tabs button{display:grid;justify-items:center;gap:1px;padding:6px 4px;font-size:13px;border:0;border-radius:12px}
+  .wrap.wide .tabs button[aria-selected="true"]{background:linear-gradient(180deg,#ffd772,var(--accent));color:var(--on-accent)}
+  #mybar{position:sticky;top:0;z-index:12;margin:0 -4px 12px;padding-top:env(safe-area-inset-top,0px)}
+  #mybar .mybar{margin:0;box-shadow:0 8px 20px rgba(0,0,0,.35)}
+  .mybar,.mybar.goal{grid-template-columns:repeat(6,minmax(0,1fr))}
+  .mybar:not(.goal){grid-template-columns:repeat(5,minmax(0,1fr))}
+  .mybar .who{grid-column:1/-1;padding:5px 8px!important}
+  .mybar .who .badge{--s:26px!important;width:26px;height:26px}
+  .mybar .who .small{display:none!important}
+  .mybar>div{padding:4px 6px}
+  .mybar .k{font-size:10px;letter-spacing:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .mybar .v{font-size:.98rem}
+  .mybar .small.muted{font-size:10px}
+  .mybar .v{white-space:nowrap}
+  .mybar .small.muted[style*="block"]{display:none!important}
+  #waiting{padding:10px 14px;gap:6px}
+  #waiting{position:sticky;bottom:calc(74px + env(safe-area-inset-bottom,0px));z-index:11;border-color:var(--accent);box-shadow:0 -6px 24px rgba(0,0,0,.45),0 0 0 1px rgba(245,196,81,.3)}
+  #waiting .row.small{display:none}
+  body:has(.wrap.wide) .toast{bottom:calc(84px + env(safe-area-inset-bottom,0px))}
+  body:has(.wrap.wide) #tut:not(.top){bottom:calc(84px + env(safe-area-inset-bottom,0px))}
+}
 </style>
 </head>
 <body>
@@ -949,9 +1004,9 @@ function mountGame(){
   <div class="topbar" id="topbar"></div>
   <div id="mybar"></div>
   <div class="tabs" role="tablist">
-    <button role="tab" data-a="tab" data-v="decide">결재</button>
-    <button role="tab" data-a="tab" data-v="house">국회</button>
-    <button role="tab" data-a="tab" data-v="talk">${solo?'규칙':'협상'}</button>
+    <button role="tab" data-a="tab" data-v="decide"><i aria-hidden="true">🗳️</i>결재</button>
+    <button role="tab" data-a="tab" data-v="house"><i aria-hidden="true">🏛️</i>국회</button>
+    <button role="tab" data-a="tab" data-v="talk"><i aria-hidden="true">${solo?'📖':'💬'}</i>${solo?'규칙':'협상'}</button>
   </div>
   <div class="game-grid">
     <div class="stack" data-col="house" id="col-house"></div>

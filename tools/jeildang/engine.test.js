@@ -444,3 +444,32 @@ test('독재 모드: 정권을 쥔 당이 비상 체제로 시작하고 선거�
     assert.ok(seats0, String(country));
   }
 });
+
+// 연맹·선거 협력(후보 양보)이 큰 당 의석을 작은 상대에게 과도하게 넘기지 않는다.
+// 예전: 큰 당이 지역 하나를 양보하면 그 지역 의석이 통째로 넘어갔다(해람 큰 당 189→140, 작은 당 53→100). 연맹만 맺어도 작은 당이 두 배가 됐다.
+test('연맹·후보 양보가 의석을 과도하게 옮기지 않는다', () => {
+  for (const country of [null, 'kr', 'jp', 'uk', 'fr']) {
+    const g = E.newGame({ players: [{ ownerId: 't', name: '', leader: '', slogan: '', ideology: country ? 'pick:' : 'center', colorIdx: 0 }], size: 5, seed: 3, rounds: 12, timer: 0, now: 1.7e12, country });
+    for (const p of g.parties) { p.fed = null; p.allies = []; p.yields = {}; p.allyLead = null; }
+    g.feds = [];
+    const seats = () => { const r = E.electionSeats(g); return id => r.district[id] + r.pr[id]; };
+    const live = g.parties.filter(p => !p.fixed).sort((a, b) => b.seats - a.seats);
+    const big = live[0], small = live[live.length - 1];
+    const s0 = seats();
+    g.feds = [{ id: 'f', name: 't', head: big.id, lead: big.id, members: [big.id, small.id], rules: {} }];
+    big.fed = small.fed = 'f'; big.allies = [small.id]; small.allies = [big.id];
+    const s1 = seats();
+    const tag = String(country);
+    // 연맹만으로 작은 당이 크게 불지 않는다 (지역구 수 기준 10% 이내)
+    assert.ok(s1(small.id) - s0(small.id) <= Math.max(3, E.DISTRICT * .03), tag + ' 연맹 효과 ' + s0(small.id) + '→' + s1(small.id));
+    for (const reg of E.REGIONS) {
+      big.yields = { [reg.id]: small.id };
+      const s2 = seats();
+      const gain = s2(small.id) - s1(small.id), loss = s1(big.id) - s2(big.id);
+      // 작은 당이 얻는 의석은 그 지역 의석 중 두 당 합의 공정한 몫을 넘지 않고, 큰 당은 작은 당이 얻는 것보다 훨씬 많이 잃지 않는다
+      assert.ok(gain <= Math.ceil(reg.seats * .5), `${tag} ${reg.id} 작은 당 +${gain}`);
+      assert.ok(loss <= gain + Math.max(4, reg.seats * .15), `${tag} ${reg.id} 큰 당 -${loss} / 작은 당 +${gain}`);
+      big.yields = {};
+    }
+  }
+});

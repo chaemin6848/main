@@ -5200,6 +5200,22 @@ ND.add({
 "Google Playで近日公開",
 "Coming soon to Google Play"
 ],
+"⚡ 바로 시작": [
+"⚡ すぐに始める",
+"⚡ Quick start"
+],
+"더 많은 결정": [
+"その他の決定",
+"More decisions"
+],
+"협상 · 당 정보 · 계파": [
+"交渉・党情報・派閥",
+"Deals · party info · factions"
+],
+"속보": [
+"速報",
+"Breaking"
+],
 "단독 내각": [
 "単独内閣",
 "Single-party cabinet"
@@ -5489,6 +5505,7 @@ ND.pat([
 [/^(.*?)분기\ 총선까지$/,"第$1四半期の総選挙まで","by the Q$1 general election"],
 [/^예상\ 찬성\ (.*?)%$/,"賛成見込み $1%","Projected yes $1%"],
 [/^찬성\ 권역\ (.*?)\/(.*?)$/,"賛成の圏域 $1/$2","Yes regions $1/$2"],
+[/^법안\ (.*?)건\ 가결$/,"法案$1件可決","$1 bill(s) passed"],
 [/^그대로\ \((.*?)\)$/,"そのまま（$1）","Keep ($1)"],
 [/^(.*?)\ 정부\ 형태$/,"$1の政府形態","$1's system of government"],
 [/^(.*?)\ 모드\ 시작$/,"$1モードで開始","Start $1 mode"],

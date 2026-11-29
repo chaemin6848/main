@@ -65,4 +65,5 @@ apksigner sign --ks jeildang-upload.keystore --ks-key-alias upload --out jeildan
 - 1.1.4(versionCode 16): 게임 앱 화면(남색·금색, 아래 탭 바, 위 자원 표시줄, 떠 있는 제출 버튼), 연맹·후보 양보 의석 이동 수정과 나라별 목표 재조정
 - 1.1.5(versionCode 17): 사전 출시 보고서 기기 16대가 시작 직후 MainActivity.onCreate NullPointerException 으로 꺼진 문제 대응. onCreate 를 나눠 감싸고(광고·동의 실패해도 게임은 뜸, WebView 실패 시 안내 화면), 꺼질 때 오류를 files/crash.txt 에 남겨 다음 실행 때 보여 준다(CrashLog, App)
 - 1.1.6(versionCode 18): '제1당' 로고를 그라데이션·그림자 없는 흰색으로
+- 1.1.7(versionCode 19): 만든 배경음악, '바로 시작', 분기 속보 띠, 결재 화면 '더 많은 결정' 접기, 휴대폰 제출 칸 한 줄·국회 표 4열
 - 웹(`/jeildang/`)은 체험판, 1.0.x(TWA)용 앱 화면 `/jeildang/play/`는 업데이트하지 않은 테스터를 위해 당분간 둔다

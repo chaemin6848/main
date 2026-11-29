@@ -134,6 +134,9 @@ public class MainActivity extends Activity {
         s.setMediaPlaybackRequiresUserGesture(true);
         s.setTextZoom(100);
         web.setBackgroundColor(Color.parseColor("#121A33"));
+        // 옆으로 밀림·튕김 없이 (게임 화면은 세로로만 스크롤)
+        web.setOverScrollMode(View.OVER_SCROLL_NEVER);
+        web.setHorizontalScrollBarEnabled(false);
         web.setWebChromeClient(new WebChromeClient());
         web.setWebViewClient(new WebViewClient() {
             @Override

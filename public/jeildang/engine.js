@@ -1,8 +1,8 @@
 // 제1당 게임 엔진 — 규칙·선거·AI·승점. 브라우저와 Node(시뮬레이터·테스트)에서 함께 쓴다. DOM에 의존하지 않는다.
 const E=(function(){
-  const AP=3, NCOLORS=8, PR_THRESHOLD=.03, MEMBER_BILLS=2, GOV_FATIGUE=2.5, BAL={check:1,checkMax:8,revert:.08,welfare:3,reshuffle:1,sat:18,talentKeep:.88,talentMax:14,fatigueMax:7,fatigueMaxReal:10,leapTrust:8,leapUnity:15,govFatigue:2.5,fatigueStep:1.5,majorUnity:2,relCamp:.7,resist:5,crush:20};
+  const AP=3, NCOLORS=8, PR_THRESHOLD=.03, MEMBER_BILLS=2, GOV_FATIGUE=2.5, BAL={check:1,checkMax:8,revert:.08,welfare:3,reshuffle:1,sat:18,talentKeep:.88,talentMax:14,fatigueMax:7,fatigueMaxReal:10,leapTrust:8,leapUnity:15,govFatigue:2.5,fatigueStep:1.5,majorUnity:2,relCamp:.7,resist:5,crush:20,yieldReach:1,yieldKeep:.85,allyMinor:.04,allyMajor:.01};
   // 승점 배점. 400석 기준이며 의석 관련 점수는 의회 크기로 나눠 맞춘다.
-  const PTS={seat:200,share:120,growth:200,growthMax:.15,minor:300,ownLaw:3,ownFail:-1,ideoMid:1,govLaw:1,govFail:-2,partnerLaw:1,pactLaw:5,ideoHit:2,ideoStrong:1,ideoMiss:-2,ideoStand:1.5,oppRound:2,block:2,noconf:8,pmRound:1.5,partnerRound:1,presRound:1,solo:20,coalition:15,minority:8,president:8,semiPres:10,trust:.25,unity:.2,goalHit:10,regime:12,pledgeKept:3,pledgeBroken:-3,amendLaw:1};
+  const PTS={seat:200,share:120,growth:200,growthMax:.15,minor:450,ownLaw:3,ownFail:-1,ideoMid:1,govLaw:1,govFail:-2,partnerLaw:1,pactLaw:5,ideoHit:2,ideoStrong:1,ideoMiss:-2,ideoStand:1.5,oppRound:2,block:2,noconf:8,pmRound:1.5,partnerRound:1,presRound:1,solo:20,coalition:15,minority:8,president:8,semiPres:10,trust:.25,unity:.2,goalHit:10,regime:12,pledgeKept:3,pledgeBroken:-3,amendLaw:1};
 
   // 국가 모드 정당별 목표. 정당마다 시작 처지가 달라 승점 절대값으로 겨루면 여당이 거의 늘 이긴다.
   // 그래서 정당마다 [시작 의석, 그다음 GOAL_ROUNDS 분기 수마다 (목표 의석, 기준 승점)]을 두고,
@@ -11,11 +11,11 @@ const E=(function(){
   // 사이 분기 수는 직선으로 잇고, 마지막보다 길면(한 임기 더 하기를 여러 번) 마지막 구간을 늘려 쓴다.
   const GOAL_ROUNDS=[6,12,18,24];
   const GOALS=/*GOALS-START*/{
-    kr:{dem:[161,153,127,151,165,150,202,151,240],ppp:[109,110,88,108,113,107,135,106,156],rebuild:[12,14,57,15,95,16,126,16,162],jinbo:[4,7,39,8,69,9,95,9,120],reform:[3,8,26,8,40,9,55,9,66]},
-    jp:{ldp:[315,270,129,253,159,247,193,245,224],sansei:[15,41,66,48,108,51,144,53,175],ishin:[36,51,66,53,105,52,133,51,162],dpp:[28,24,24,21,33,21,44,20,51],cdp:[20,23,27,24,37,25,45,26,52],komeito:[27,36,40,44,71,46,98,47,126],mirai:[11,8,10,4,10,6,9,8,10]},
+    kr:{dem:[161,156,130,155,171,155,206,155,243],ppp:[109,114,95,113,118,112,142,112,162],rebuild:[12,14,59,16,95,16,128,17,163],jinbo:[4,3,36,3,59,4,79,4,97],reform:[3,2,23,3,30,3,41,3,50]},
+    jp:{ldp:[315,294,146,281,178,275,207,272,238],sansei:[15,26,52,30,87,33,118,34,144],ishin:[36,50,67,52,103,51,131,50,159],komeito:[27,34,36,43,72,46,96,47,128],dpp:[28,21,22,18,33,18,45,18,54],cdp:[20,21,27,22,36,23,47,24,56],mirai:[11,7,10,2,9,3,6,3,6]},
     us:{dem:[214,226,116,237,152,245,193,244,222],gop:[218,208,83,197,93,189,96,190,114]},
-    uk:{lab:[404,319,131,299,158,291,192,284,220],ld:[71,53,69,58,108,58,143,56,173],con:[118,161,92,155,112,146,126,142,145],reform:[8,30,32,37,44,41,55,44,68],snp:[8,18,39,18,69,18,93,18,118],green:[5,15,48,38,100,40,143,52,189],plaid:[4,10,31,9,50,9,65,8,84]},
-    fr:{rn:[118,117,65,99,72,90,78,89,91],ps:[67,87,75,76,108,75,143,76,181],dr:[47,67,54,71,75,72,91,70,103],lfi:[70,82,71,91,122,94,163,96,205],eco:[38,56,55,70,104,77,145,82,187],dem:[71,46,29,36,31,30,37,26,43],epr:[90,56,37,62,52,64,66,60,74]}}/*GOALS-END*/;
+    uk:{lab:[404,356,148,339,180,335,219,332,252],con:[118,165,99,172,126,166,143,164,160],ld:[71,52,58,50,88,50,120,48,147],green:[5,13,36,20,68,26,101,29,138],snp:[8,12,38,13,63,14,85,13,108],reform:[8,13,26,15,34,19,42,22,49],plaid:[4,6,30,6,47,6,60,6,75]},
+    fr:{ps:[67,89,76,77,109,74,140,75,176],rn:[118,130,76,109,78,103,89,98,100],lfi:[70,85,70,95,126,101,166,105,206],dr:[47,59,49,67,74,65,88,66,102],eco:[38,39,43,50,82,58,122,64,164],epr:[90,59,40,68,58,72,73,67,79],dem:[71,45,29,34,30,26,35,22,39]}}/*GOALS-END*/;
   let TOTAL=400,DISTRICT=280,PR=120,U=1,UNIT='억',MEMBER_NAME='당원';
   const HAERAM=[
     {id:'hanbyeol',name:'한별 수도권',seats:90,eco:.1,soc:.35,tag:'청년·사무직'},
@@ -730,14 +730,38 @@ const E=(function(){
   function campAvg(g,reg){const live=g.parties.filter(p=>!p.fixed);const n=Math.max(1,live.length),k=BAL.relCamp;
     return{reg:k*live.reduce((a,p)=>a+(p.reg[reg.id]||0),0)/n,talent:k*live.reduce((a,p)=>a+(p.talent||0),0)/n}}
   function raw(p,reg,avg){if(shut(p,reg))return 1;return Math.max(1,6+p.base-(p.fatigue||0)+(p.m0?clamp(15*Math.log(p.members/p.m0),-4,8):0)+(p.home&&p.home[reg.id]||0)+(p.cal&&p.cal[reg.id]||0)+fit(p,reg)*24+(p.reg[reg.id]||0)-(avg?avg.reg:0)+(p.trust-50)*.2+(p.unity-50)*.06+(p.talent-(avg?avg.talent:0))*.7+(p.check||0))}
+  // 선거 협력(후보 양보) 쌍 [양보하는 당, 받는 당]
+  function yieldPairs(g,regId){const out=[];for(const p of g.parties){const to=(p.yields||{})[regId];if(to&&to!==p.id&&party(g,to))out.push([p.id,to])}return out}
+  // 선거구 지도가 있는 지역의 후보 단일화: 양보하는 당은 받는 당이 상대적으로 가장 강한 선거구에서만 후보를 내지 않는다.
+  // 그런 선거구 수(의석 비중)는 그 지역에서 두 당 득표 합 중 받는 당 몫만큼. 그곳에선 양보한 당 표의 BAL.yieldKeep 이 받는 당으로 간다.
+  // 예전에는 지역 전체에서 물러나 큰 당이 작은 당에 양보하면 그 지역 의석이 통째로 넘어갔다.
+  // 돌려주는 값: Map(선거구 id → [[양보하는 당, 받는 당], …])
+  function yieldPlan(g,reg,s){
+    const pairs=yieldPairs(g,reg.id),us=UNITS_BY&&UNITS_BY[reg.id];if(!pairs.length||!us||!us.length)return null;
+    s=s||regionShares(g,reg);const plan=new Map(),one=UNIT_ONE&&TARGETS[CUR];
+    for(const[a,b]of pairs){
+      if(s[a]==null||s[b]==null)continue;
+      const pa=party(g,a),pb=party(g,b),rows=[];let A=0,B=0,W=0;
+      for(const u of us){const fa=s[a]*unitF(pa,u),fb=s[b]*unitF(pb,u),w=one?1:u.sw;rows.push([u.id,fb/Math.max(fa,1e-9),w]);A+=fa*w;B+=fb*w;W+=w}
+      let want=W*B/Math.max(A+B,1e-9);rows.sort((x,y)=>y[1]-x[1]);
+      for(const[id,,w]of rows){if(want<w/2)break;want-=w;(plan.get(id)||plan.set(id,[]).get(id)).push([a,b])}
+    }
+    return plan;
+  }
+  // 선거구 하나에서 당의 몫 배수 (실제 득표 비율 또는 성향 기울기 × 집중 유세)
+  function unitF(p,u){return(u.f&&u.f[p.pick]!=null?u.f[p.pick]:Math.exp(UNIT_B*u.d*lean(p)))*(p.ub&&p.ub[u.id]?Math.exp(p.ub[u.id]/UB_SCALE):1)}
+  function yieldUnit(o,pairs){if(pairs)for(const[a,b]of pairs){if(o[a]==null||o[b]==null)continue;o[b]+=o[a]*BAL.yieldKeep;o[a]=0}}
   function regionShares(g,reg){
     const avg=campAvg(g,reg),base=Object.fromEntries(g.parties.map(p=>[p.id,raw(p,reg,avg)]));
-    // 선거 협력: 후보를 양보한 지역에서는 그 당 표의 상당수가 연대 상대에게 간다.
-    for(const p of g.parties){const to=(p.yields||{})[reg.id];if(to&&base[to]!=null){base[to]+=base[p.id]*.6;base[p.id]*=.25}}
+    // 선거 협력: 후보를 양보한 쪽은 받는 쪽이 실제로 뛸 수 있는 만큼(받는 쪽 세력 크기까지)만 물러나고, 그 표의 대부분(BAL.yieldKeep)이 넘어간다.
+    // 예전에는 지역 전체에서 물러나 큰 당이 작은 당에 양보하면 그 지역 의석이 통째로 넘어갔다(큰 당 의석이 과도하게 작은 당으로).
+    // 시군구·선거구 지도가 있는 지역은 선거구마다 따로 계산한다(yieldUnit). 받는 당이 거의 출마하지 않은 곳에서 표가 사라지지 않게
+    if(!(UNITS_BY&&UNITS_BY[reg.id]&&UNITS_BY[reg.id].length))for(const[a,b]of yieldPairs(g,reg.id)){const m=Math.min(base[a],base[b])*BAL.yieldReach;base[b]+=m*BAL.yieldKeep;base[a]-=m}
     const w={};let sum=0;
     for(const p of g.parties){
       let v=base[p.id];
-      const al=allies(p).map(id=>base[id]||0);if(al.length)v+=Math.max(...al)*(p.kind==='minor'?.25:.18);
+      // 연맹 효과: 자기 표의 몇 %만 (상대 크기에서 표를 만들어 내지 않는다. 예전에는 큰 상대 세력의 25%를 그대로 더해 작은 당이 두 배가 되기도 했다)
+      if(allies(p).length)v*=1+(p.kind==='minor'?BAL.allyMinor:BAL.allyMajor);
       w[p.id]=Math.pow(v,g.distExp||2);sum+=w[p.id];
     }
     for(const k in w)w[k]/=sum;
@@ -748,7 +772,11 @@ const E=(function(){
   const UNIT_B=1.8,lean=p=>p.eco*.74+p.soc*.67;
   // 선거구 집중 유세(p.ub)는 그 선거구 득표에 exp(값/UB_SCALE) 배. 보통 규모 한 번이면 약 1.5배
   const UB_SCALE=25;
-  function tilt(g,s,u){const o={};let t=0;for(const k in s){const p=party(g,k),pk=p.pick;o[k]=s[k]*(u.f&&u.f[pk]!=null?u.f[pk]:Math.exp(UNIT_B*u.d*lean(p)))*(p.ub&&p.ub[u.id]?Math.exp(p.ub[u.id]/UB_SCALE):1);t+=o[k]}for(const k in o)o[k]/=t;return o}
+  function tilt(g,s,u){const o={};let t=0;for(const k in s){const p=party(g,k),pk=p.pick;o[k]=s[k]*(u.f&&u.f[pk]!=null?u.f[pk]:Math.exp(UNIT_B*u.d*lean(p)))*(p.ub&&p.ub[u.id]?Math.exp(p.ub[u.id]/UB_SCALE):1)}
+    const plan=planFor(g,u.region,s);if(plan)yieldUnit(o,plan.get(u.id));for(const k in o)t+=o[k];for(const k in o)o[k]/=t;return o}
+  // 화면(선거구 판세)용 단일화 계획: 같은 판 상태·같은 지역 판세면 다시 계산하지 않는다
+  const planCache=new WeakMap();
+  function planFor(g,regId,s){if(!yieldPairs(g,regId).length)return null;let c=planCache.get(s);if(!c){c={};planCache.set(s,c)}if(!(regId in c))c[regId]=yieldPlan(g,REG[regId],s);return c[regId]}
   function unitShares(g,u,regShares){return tilt(g,regShares||regionShares(g,REG[u.region]),u)}
   function nationalShares(g,list){
     // 정당 투표: 지역구보다 표가 고르게 갈리고 군소정당에 소신 투표가 몰린다.
@@ -780,10 +808,13 @@ const E=(function(){
         // 시군구가 수천 곳이라(미국 카운티 3,100곳) 배열로 계산한다
         const ids=Object.keys(s),n=ids.length,sv=ids.map(k=>s[k]),L=ids.map(k=>UNIT_B*lean(party(g,k))),held=ids.map(k=>!!party(g,k).hold),pk=ids.map(k=>party(g,k).pick),ub=ids.map(k=>party(g,k).ub||null);
         const acc=new Array(n).fill(0),o=new Array(n),x=new Array(n);
+        const plan=yieldPlan(g,reg,s),ix=Object.fromEntries(ids.map((k,i)=>[k,i]));
         const tilt=UNIT_ONE?[]:null;
         for(const u of us){
           let t=0,tt=0,bi=-1;
-          for(let i=0;i<n;i++){o[i]=sv[i]*(u.f&&u.f[pk[i]]!=null?u.f[pk[i]]:Math.exp(u.d*L[i]))*(ub[i]&&ub[i][u.id]?Math.exp(ub[i][u.id]/UB_SCALE):1);t+=o[i];if(!held[i]&&(bi<0||o[i]>o[bi]))bi=i}
+          for(let i=0;i<n;i++)o[i]=sv[i]*(u.f&&u.f[pk[i]]!=null?u.f[pk[i]]:Math.exp(u.d*L[i]))*(ub[i]&&ub[i][u.id]?Math.exp(ub[i][u.id]/UB_SCALE):1);
+          if(plan&&plan.has(u.id))yieldUnit(o,plan.get(u.id).map(([a,b])=>[ix[a],ix[b]]));
+          for(let i=0;i<n;i++){t+=o[i];if(!held[i]&&(bi<0||o[i]>o[bi]))bi=i}
           for(let i=0;i<n;i++){x[i]=held[i]?0:Math.pow(o[i]/t,1.8);tt+=x[i]}
           if(UNIT_ONE&&TARGETS[CUR]){if(bi>=0)acc[bi]+=1}   // 실제 득표율에 맞춘 나라(한국·영국): 지역구마다 1위가 1석
           else if(tt>0)for(let i=0;i<n;i++)acc[i]+=u.sw*x[i]/tt;

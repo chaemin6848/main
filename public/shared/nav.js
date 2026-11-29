@@ -402,7 +402,8 @@
     "}" +
     "@media print{nav{display:none}}" +
     // 앱: 메뉴 줄 없이 오른쪽 위에 버튼만 (페이지 위에 겹쳐 띄운다)
-    ":host(.app){position:absolute;top:0;right:0;padding-top:env(safe-area-inset-top,0px)}" +
+    ":host(.app){position:absolute;top:0;right:0;padding-top:env(safe-area-inset-top,0px);--paper:#18224a;--ink:#eef1ff;--muted:#9ba6cc;--line:#2c3a6e}" +   // 제1당 앱: 게임 화면과 같은 남색
+
     ":host(.app) nav{background:none;border:0;padding-top:8px;align-items:flex-start}" +
     ":host(.app) .lang,:host(.app) .acct>button.in{background:var(--paper);box-shadow:0 1px 4px rgba(0,0,0,.18)}" +
     ":host(.app) .acct-pop .coffee-pop{display:none!important}" +

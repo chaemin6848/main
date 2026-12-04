@@ -241,6 +241,8 @@ html.trial [data-a=country]:not([data-v=""])::after,html.trial [data-a=scenario]
 .ach{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:6px}
 .ach li{display:grid;gap:2px;padding:6px 10px;border:1px solid var(--line);border-radius:8px;opacity:.6}
 .ach li.got{opacity:1;border-color:var(--ink);background:var(--mine)}
+.summary-line{margin:0;padding:8px 10px;border:1px solid var(--line);border-radius:6px;font-size:14px}.summary-line b{margin-right:6px}
+.pill.preview{margin-left:4px;font-size:12px}
 .meter{height:8px;background:var(--line);border-radius:4px;overflow:hidden;margin:4px 0 2px}.meter i{display:block;height:100%;background:var(--accent-ink);border-radius:4px}.meter.low i{background:var(--warn)}
 .nat-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px 14px}
 .wing-row{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;border-top:1px solid var(--line);padding-top:8px}
@@ -738,6 +740,9 @@ function rulesHtml(){return`
     <li><b>당 정보</b>: 결재 탭의 '당 정보 바꾸기'에서 당 이름·대표 이름·구호·색을 바로 바꿉니다. 노선을 통째로 바꾸는 급선회는 4분기에 한 번, 신뢰 −${E.BAL.leapTrust}·결속 −${E.BAL.leapUnity}.</li>
     <li><b>계엄령</b>: 행정부 수반 당은 한 판에 한 번 계엄을 선포할 수 있습니다(모든 모드). 다음 분기 본회의에 계엄 해제 요구안이 오르고 의석 과반이 찬성하면 풀립니다. 해제되면 선포한 당 신뢰 −15이고 의원내각제는 내각이 물러나며(영국은 조기 총선), 대통령제·이원집정부제는 탄핵소추안이 올라 재적 3분의 2가 찬성하면 대통령이 파면됩니다. 해제 요구를 막아 내면 3분의 2가 없어도 비상 체제(독재)를 선포할 수 있습니다.</li>
     <li><b>독재 모드</b>: 대기실 설정에서 '독재 체제로 시작'을 고르면 정권을 쥔 당(국가 모드는 지금 정부, 가상 공화국은 의석 1당)이 비상 체제로 시작합니다. 선거가 미뤄지고, 나머지 당은 저항을 키워 시민 혁명으로 민주화를 이끌거나 정권과 손잡습니다.</li>
+    <li><b>이번 판 목표</b>(가상 공화국): 정당마다 목표 두 개(우리 법안 3건 통과, 공약 2개 지키기, 끝날 때 정부에 들기, 지역 지지율 1위, 의석 늘리기 가운데)가 주어지고, 판이 끝날 때 이룬 목표마다 승점 +${E.PTS.aim}.</li>
+    <li><b>연속 입법</b>: 최근 4분기 안에 우리 의원 법안이 통과된 만큼 다음 가결의 승점·신뢰·지역 기반 보상이 줄어듭니다(1건이면 3분의 2, 2건이면 절반).</li>
+    <li><b>예상 의석</b>: 이번 분기 행동 칸마다, 다른 당이 가만히 있을 때 지금 선거를 치르면 우리 의석이 얼마나 바뀌는지 보여 줍니다.</li>
     <li><b>국가 상태</b>: 국방·경제·민생·사회 통합 네 지표(0~100)가 있습니다. 가결된 법의 노선, 정부 행정, 사건이 움직이고, 손대지 않으면 조금씩 닳습니다. 정부 수반 당은 평균에 따라 신뢰가 오르내리고, 35 미만 위기마다 신뢰가 깎입니다. 경제 위기는 모든 당 수입을 줄이고, 국방·민생 위기는 안보·분배 정당에 표를 몰아 주며, 통합 위기는 모든 당 결속을 흔듭니다.</li>
     <li><b>선거 공약</b>: 행동으로 분야와 지역을 골라 겁니다(한꺼번에 2개). 그 지역 기반이 바로 오르고, 다음 총선까지 그 분야 법이 우리 찬성으로 통과되면 신뢰 +4·승점 +${E.PTS.pledgeKept}, 못 지키면 신뢰 −6·승점 ${E.PTS.pledgeBroken}.</li>
     <li><b>노선 이동</b>: 행동으로 노선을 한 걸음(분배·시장·개방·전통 쪽, 또는 중도 쪽) 옮깁니다. 결속 −8(대형 −10), 신뢰 −2, 멀어지는 지역 기반 −2. 2분기에 한 번.</li>
@@ -1063,7 +1068,7 @@ function renderRematch(){
 function renderTop(){
   const g=S.game,me=myParty();const left=E.nextGeneral(g)-g.round;
   const pm=E.pmOf(g);
-  const label=g.status==='over'?'총선 종료':E.isGeneralRound(g)?(g.round===g.maxRounds?'이번 분기 말 마지막 총선':'이번 분기 말 총선'):E.isMidRound(g)?(g.system==='presidential'||g.system==='semi'?'이번 분기 말 대통령 선거·재보궐':'이번 분기 말 재보궐·지방선거'):`총선까지 ${left}분기`;
+  const label=g.status==='over'?'총선 종료':g.regime?'선거 무기한 연기':E.isGeneralRound(g)?(g.round===g.maxRounds?'이번 분기 말 마지막 총선':'이번 분기 말 총선'):E.isMidRound(g)?(g.system==='presidential'||g.system==='semi'?'이번 분기 말 대통령 선거·재보궐':'이번 분기 말 재보궐·지방선거'):`총선까지 ${left}분기`;
   $('#topbar').innerHTML=`<div class="row"><div class="logo">제1당</div>${TRIAL?'<span class="pill">체험판</span>':''}${g.status==='over'?'':`<span class="pill">${g.round} / ${g.maxRounds}분기</span>`}${g.country?`<span class="pill">${esc(E.COUNTRIES[g.country].name)} 모드</span><span class="pill real-pill" title="${esc(E.COUNTRIES[g.country].asOf)} 기준 실제 의석에서 시작합니다. 이후 전개는 모두 게임 속 가상입니다.">출발 의석만 실제 기준</span>`:''}${scenarioPill(g,me)}${g.regime?`<span class="pill hot" title="저항이 100%가 되면 시민 혁명이 일어납니다.">비상 체제 · ${esc(E.party(g,g.regime.p).name)} · 저항 ${Math.min(100,g.regime.resist)}%</span>`:pm&&E.superBloc(g,pm)?`<span class="pill" title="재적 3분의 2(${E.superLine()}석). 헌법 개정안을 낼 수 있습니다.">개헌선 확보: ${esc(pm.name)}</span>`:''}<span class="pill">${label}</span>${g.status==='playing'?`<span class="pill">${g.system==='presidential'&&pm?esc(pm.name)+' 정부':g.system==='semi'&&g.presParty?`대통령 ${esc(E.party(g,g.presParty).name)} · ${pm?'총리 '+esc(pm.name):'총리 공석'}`:pm?esc(pm.name)+' 내각':'총리 공석'}</span>`:''}<span class="pill hot" id="timer" hidden></span></div>
     <div class="row">${S.mode==='solo'?'':`<span class="pill">방 ${esc(S.code)}</span>`}${me?'':'<span class="pill">관전 중</span>'}${soundCtl()}<button class="btn ghost" data-a="exit">나가기</button></div>`;
   const stat=(k,v,d)=>`<div><span class="k">${k}</span><span class="v">${v}</span>${d!=null&&d!==0?` <span class="small muted">${fmtD(d)}</span>`:''}</div>`;
@@ -1185,7 +1190,7 @@ function renderHouse(){
   fitMap();
 }
 // 지난 분기 승점 변화: 우리 당은 항목별로, 다른 당은 합계만.
-const SCORE_PARTS={elec:'선거',law:'입법',ideo:'이념',gov:'집권',end:'정부',rep:'신뢰·결속',goal:'목표 의석'};
+const SCORE_PARTS={elec:'선거',law:'입법',ideo:'이념',gov:'집권',end:'정부',rep:'신뢰·결속',goal:'목표'};
 function scoreDeltaHtml(g,me){
   const S0=g.report&&g.report.score;if(!S0)return'';
   const sign=n=>n>0?'+'+n:String(n);
@@ -1193,6 +1198,16 @@ function scoreDeltaHtml(g,me){
   const parts=mine?Object.entries(mine.parts).filter(([,v])=>v).map(([k,v])=>`${SCORE_PARTS[k]} ${sign(v)}`).join(' · '):'';
   const others=g.parties.filter(p=>!p.fixed&&(!me||p.id!==me.id)&&S0[p.id]).sort((a,b)=>S0[b.id].d-S0[a.id].d).map(p=>`${esc(p.name)} ${sign(S0[p.id].d)}`).join(' · ');
   return`<div>${mine?`<b>${mine.vs!=null?`우리 당 승점 ${mine.total}점 (${sign(mine.d)}) · 목표 대비 ${sign(mine.vs)} · ${mine.rank}위`:`우리 당 승점 ${mine.total}점 (${sign(mine.d)}) · ${mine.rank}위`}</b><p class="small muted">${parts||'이번 분기에는 변동이 없었습니다.'}</p>`:''}<p class="small muted">다른 당 변동: ${others}</p></div>`;
+}
+// 결과 보고 한 줄 요약: 의석·순위·신뢰·결속
+function summaryLine(g,me){
+  const R=g.report;if(!me||!R||!R.score||!R.score[me.id]||!me.delta)return'';
+  const sc=R.score[me.id],prev=g.history.length>=2?g.history[g.history.length-2].score:null;
+  let prevRank=null;if(prev&&prev[me.id]!=null)prevRank=1+Object.entries(prev).filter(([id,v])=>id!==me.id&&!E.party(g,id).fixed&&v>prev[me.id]).length;
+  const bits=[`<span>${me.delta.seats?`의석 ${fmtD(me.delta.seats)}`:'의석 그대로'}</span>`,
+    `<span>${prevRank&&prevRank!==sc.rank?`승점 ${prevRank}위 → ${sc.rank}위`:`승점 ${sc.rank}위`}</span>`,
+    `<span>신뢰 ${fmtD(me.delta.trust)}</span>`,`<span>결속 ${fmtD(me.delta.unity)}</span>`];
+  return`<p class="summary-line"><b>한눈에</b> ${bits.join(' · ')}</p>`;
 }
 function reportHtml(g){
   const R=g.report;if(!R)return'';
@@ -1210,6 +1225,7 @@ function reportHtml(g){
     return`<div><b>대통령 선거: ${esc(w.name)} 당선</b> <span class="small muted">${esc(R.pres.method)}</span><p class="small muted">${R.pres.runoff?'1차 ':''}${line(R.pres.tally)}${R.pres.runoff?`<br>결선 ${line(R.pres.runoff)}`:''}</p></div>`;
   })():'';
   return`<section class="panel" id="report-panel"><details ${g.status==='over'?'':'open'}><summary>${R.round}분기 결과 보고</summary><div class="stack" style="margin-top:10px">
+    ${summaryLine(g,me)}
     ${scoreDeltaHtml(g,me)}${presHtml}${pmHtml}
     ${me&&(R.trades||[]).some(t=>t.from===me.id||t.to===me.id)?`<div><b>지난 분기 거래</b><ul class="small" style="margin:6px 0 0;padding-left:18px">${R.trades.filter(t=>t.from===me.id||t.to===me.id).map(t=>{const o=E.party(g,t.from===me.id?t.to:t.from);
       return`<li>${esc(o.name)}: ${!t.broke.length?'서로 약속을 지켰습니다. 관계 +6':t.broke.includes(me.id)&&t.broke.length===2?'둘 다 약속을 어겼습니다.':t.broke.includes(me.id)?'우리가 약속을 어겼습니다. 신뢰 −4':`${esc(o.name)}이 약속을 어겼습니다.`}</li>`}).join('')}</ul></div>`:''}
@@ -1574,7 +1590,7 @@ function billPickHtml(g,me){
     const b=E.BILLS[i];const a=E.billAlign(b,me);
     const lean=E.REGIONS.reduce((s,x)=>s+E.billAlign(b,x)*x.seats,0)/seats;
     const passTxt=Object.entries(b.pass).map(([k,v])=>`${E.REG[k].name} ${fmtD(v)}`).join(', ');
-    return`<button class="act bill-opt" data-a="bill" data-v="${i}" aria-pressed="${i===pick}"><b>${esc(b.title)}<em>${a>.2?'우리 노선':a<-.2?'노선과 반대':'중립'}</em></b><span>${esc(b.desc)}</span><span class="small muted">여론 ${lean>.1?'호의적':lean<-.1?'비판적':'엇갈림'} · 가결 시 ${esc(passTxt)}</span></button>`;
+    return`<button class="act bill-opt" data-a="bill" data-v="${i}" aria-pressed="${i===pick}"><b>${esc(b.title)}<em>${a>.2?'우리 노선':a<-.2?'노선과 반대':'중립'}</em></b><span>${esc(b.desc)}</span><span class="small muted">여론 ${lean>.1?'호의적':lean<-.1?'비판적':'엇갈림'}${passTxt?` · 가결 시 ${esc(passTxt)}`:''}</span></button>`;
   }).join('');
   return`<section class="panel"><h2>다음 분기 ${name}</h2>
     <p class="small muted">${g.round+1}분기 본회의에 올릴 ${name}을 고릅니다. 고르지 않으면 우리 노선에 가장 맞는 안이 올라갑니다. 분기 말에 정부가 바뀌면 새 정부가 다시 고릅니다.</p>
@@ -1610,7 +1626,7 @@ function renderDecide(){
   ${me&&g.pmParty===me.id&&(g.billOptions||[]).length&&g.round<g.maxRounds?billPickHtml(g,me):''}
   ${me&&E.govSlots(g,me)?govActionsHtml(g,me):''}
   ${me?'<section class="panel" id="trades"></section><section class="panel" id="deals"></section><section class="panel" id="partyedit"></section>':''}
-  ${me?insideHtml(g,me)+nominateHtml(g,me)+actionsHtml(g,me):''}
+  ${me?aimsHtml(g,me)+insideHtml(g,me)+nominateHtml(g,me)+actionsHtml(g,me):''}
   <section class="panel" id="waiting"></section>`;
   renderTrades();renderDeals();renderPartyEdit();renderWaiting();
 }
@@ -1653,6 +1669,14 @@ function nationHtml(g,me){
     <details><summary class="small">어떻게 움직이나요?</summary><ul class="small muted" style="padding-left:18px">${E.NKEYS.map(k=>`<li><b>${E.NATION[k].label}</b>: ${esc(E.NATION[k].desc)}</li>`).join('')}
       <li>가결된 법은 노선대로 움직입니다(분배→민생, 시장→경제, 안보·전통→국방, 개방→통합). 손대지 않으면 조금씩 닳습니다.</li>
       <li>정부 수반 당은 분기마다 네 지표 평균에 따라 신뢰가 오르내리고, 35 미만인 지표마다 신뢰 −1.5. 연립 상대는 그 절반입니다.</li></ul></details></section>`;
+}
+// 이번 판 목표(가상 공화국): 정당마다 두 개, 이루면 승점 +PTS.aim
+function aimsHtml(g,me){
+  if(!me||!me.aims||!me.aims.length)return'';
+  const done=new Set(E.aimDone(g,me).map(a=>a.key));
+  return`<section class="panel"><div class="row between"><h2>이번 판 목표</h2><span class="pill">이루면 하나에 승점 +${E.PTS.aim}</span></div>
+    <ul class="small" style="padding-left:18px;margin:4px 0">${me.aims.map(a=>`<li><span>${esc(E.aimText(a))}</span> · <b>${done.has(a.key)?'지금 이룸':'아직'}</b></li>`).join('')}</ul>
+    <p class="small muted">판이 끝날 때 이룬 상태여야 합니다. 승점 현황에는 지금 끝난다고 보고 미리 셉니다.</p></section>`;
 }
 // 당내 사정: 계파와 요구, 걸어 둔 공약, 노선 이동·경선 가능 시점
 function insideHtml(g,me){
@@ -1716,6 +1740,14 @@ function govActionsHtml(g,me){
     <p class="small muted">일반 행동과 별도로 ${slots}건 집행합니다. 비용은 국고에서 나갑니다.</p>
     <div class="stack" style="gap:6px">${rows.join('')}</div><div class="acts">${pal}</div></section>`;
 }
+// 행동 하나가 지금 선거를 치를 때 우리 의석을 얼마나 바꾸는지(다른 당의 이번 분기 움직임은 빼고 계산)
+const PREVIEW=new Set(['rally','talent','policy','pledge','shift','unify','fundraise','attack']);
+function previewTag(g,me,a){
+  if(!PREVIEW.has(a.type))return'';
+  let v;try{v=E.previewSeats(g,me.id,a)}catch(e){return''}
+  const d=v.after-v.base;
+  return`<span class="pill preview" title="다른 당이 이번 분기에 아무것도 안 한다고 보고, 지금 선거를 치를 때의 차이입니다.">${d>0?`예상 의석 +${d}`:d<0?`예상 의석 −${-d}`:'예상 의석 변화 없음'}</span>`;
+}
 function actionsHtml(g,me){
   const d=S.draft;const left=remainingFunds(me);
   const slots=[];
@@ -1726,7 +1758,7 @@ function actionsHtml(g,me){
     const lv=a.level==null?2:a.level;
     const others=d.actions.reduce((sum,x,j)=>j===i?sum:sum-E.actionCost(x)+(x.type==='fundraise'?E.fundGain(me):0),me.funds);
     const lvSel=def.spend?`<select data-param="level" data-i="${i}" aria-label="지출 규모">${E.LEVELS.map((l,n)=>{const c=E.actionCost({type:a.type,level:n});return`<option value="${n}" ${n===lv?'selected':''} ${c>others?'disabled':''}>${l.name} ${money(c)} (효과 ×${l.effect})</option>`}).join('')}</select>`:'';
-    const params=lvSel+def.need.map(sel).join('')+(a.type==='rally'&&E.UNITS?sel('unit'):'');
+    const params=lvSel+def.need.map(sel).join('')+(a.type==='rally'&&E.UNITS?sel('unit'):'')+previewTag(g,me,a);
     slots.push(`<div class="slot"><b>${i+1}</b><div style="min-width:0"><b>${def.label}</b> <span class="small muted">${a.type==='fundraise'?'+'+money(E.fundGain(me)):def.cost?money(E.actionCost(a)):'무료'}</span>${params?`<div class="params">${params}</div>`:''}</div><button class="x" data-a="rm" data-v="${i}" aria-label="${def.label} 빼기">×</button></div>`);
   }
   const full=d.actions.length>=E.AP;

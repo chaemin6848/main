@@ -5200,6 +5200,74 @@ ND.add({
 "Google Playで近日公開",
 "Coming soon to Google Play"
 ],
+"한눈에": [
+"ひと目で",
+"At a glance"
+],
+"의석 그대로": [
+"議席変わらず",
+"Seats unchanged"
+],
+"이번 판 목표": [
+"今回の目標",
+"Goals this game"
+],
+"우리 의원 법안 3건 통과": [
+"私たちの議員立法を3件可決",
+"Pass 3 of our own bills"
+],
+"선거 공약 2개 지키기": [
+"選挙公約を2つ守る",
+"Keep 2 campaign pledges"
+],
+"끝날 때 정부에 들어 있기": [
+"終了時に政府に入っている",
+"Be in government at the end"
+],
+"의석을 처음보다 늘리기": [
+"議席を最初より増やす",
+"End with more seats than you started"
+],
+"지금 이룸": [
+"現時点で達成",
+"Achieved for now"
+],
+"판이 끝날 때 이룬 상태여야 합니다. 승점 현황에는 지금 끝난다고 보고 미리 셉니다.": [
+"ゲーム終了時に達成している必要があります。勝ち点の現況では、今終わったとみなして先に数えます。",
+"They must be met when the game ends. The live score counts them as if it ended now."
+],
+"(가상 공화국): 정당마다 목표 두 개(우리 법안 3건 통과, 공약 2개 지키기, 끝날 때 정부에 들기, 지역 지지율 1위, 의석 늘리기 가운데)가 주어지고, 판이 끝날 때 이룬 목표마다 승점 +6.": [
+"(架空の共和国): 各政党に目標が2つ(議員立法3件可決、公約2つ達成、終了時に政府入り、地域の支持率1位、議席を増やす、のうち)与えられ、終了時に達成した目標ごとに勝ち点 +6。",
+" (fictional republic): every party gets two goals (pass 3 of its own bills, keep 2 pledges, be in government at the end, top support in a region, or grow its seats) and earns +6 score for each one met when the game ends."
+],
+"연속 입법": [
+"連続立法",
+"Repeated legislation"
+],
+": 최근 4분기 안에 우리 의원 법안이 통과된 만큼 다음 가결의 승점·신뢰·지역 기반 보상이 줄어듭니다(1건이면 3분의 2, 2건이면 절반).": [
+"：直近4四半期に私たちの議員立法が可決された数だけ、次の可決の勝ち点・信頼・地域基盤の報酬が減ります(1件なら3分の2、2件なら半分)。",
+": The more of your own bills passed in the last 4 quarters, the smaller the score, trust and regional rewards for the next one (two-thirds after one, half after two)."
+],
+"예상 의석": [
+"予想議席",
+"Projected seats"
+],
+": 이번 분기 행동 칸마다, 다른 당이 가만히 있을 때 지금 선거를 치르면 우리 의석이 얼마나 바뀌는지 보여 줍니다.": [
+"：今四半期の行動枠ごとに、他党が何もしないとして今選挙をしたら私たちの議席がどれだけ変わるかを示します。",
+": Each action slot shows how our seats would change if an election were held now and the other parties did nothing."
+],
+"예상 의석 변화 없음": [
+"予想議席の変化なし",
+"No change in projected seats"
+],
+"선거 무기한 연기": [
+"選挙は無期限延期",
+"Elections postponed indefinitely"
+],
+"목표": [
+"目標",
+"Goals"
+],
 "단독 내각": [
 "単独内閣",
 "Single-party cabinet"
@@ -5416,6 +5484,7 @@ ND.pat([
 [/^세력\ (.*?)%\ ·\ 불만\ (.*?)\/3$/,"勢力 $1% · 不満 $2/3","Strength $1% · grievances $2/3"],
 [/^(.*?)\ 내각이\ 총사퇴합니다\.$/,"$1内閣が総辞職します。","The $1 cabinet resigns en masse."],
 [/^(.*?)\ ·\ 지역구\ 약\ (.*?)석\ 몫$/,"$1 · 選挙区 約$2議席分","$1 · about $2 district seats"],
+[/^이루면\ 하나에\ 승점\ \+(.*?)$/,"ひとつ達成ごとに勝ち点 +$1","+$1 score for each"],
 [/^수반\ 후보는\ (.*?)입니다\.$/,"首班候補は$1です。","The head-of-government candidate is $1."],
 [/^(.*?),\ 내각\ 개편\ 단행\.$/,"$1、内閣改造を断行。","$1 reshuffles the cabinet."],
 [/^\(지역구\ (.*?),\ 비례\ (.*?)\)$/,"（選挙区$1、比例$2）","(district $1, PR $2)"],
@@ -5474,6 +5543,7 @@ ND.pat([
 [/^도전과제\ (.*?)\ \/\ (.*?)$/,"実績 $1 / $2","Achievements $1 / $2"],
 [/^헌법\ 개정안:\ (.*?)$/,"憲法改正案: $1","Constitutional amendment: $1"],
 [/^개헌선\ 확보:\ (.*?)$/,"改憲ライン確保: $1","Two-thirds majority: $1"],
+[/^승점\ (.*?)위\ →\ (.*?)위$/,"勝ち点 $1位 → $2位","Score rank $1 → $2"],
 [/^의석\ 배치:\ (.*?)$/,"議席配置：$1","Seat map: $1"],
 [/^AI\ 정당\ (.*?)곳$/,"AI政党 $1党","$1 AI parties"],
 [/^총선까지\ (.*?)분기$/,"総選挙まで$1四半期","$1 quarters to the election"],
@@ -5489,6 +5559,9 @@ ND.pat([
 [/^(.*?)분기\ 총선까지$/,"第$1四半期の総選挙まで","by the Q$1 general election"],
 [/^예상\ 찬성\ (.*?)%$/,"賛成見込み $1%","Projected yes $1%"],
 [/^찬성\ 권역\ (.*?)\/(.*?)$/,"賛成の圏域 $1/$2","Yes regions $1/$2"],
+[/^(.*?)\ 지지율\ 1위$/,"$1で支持率1位","Top support in $1"],
+[/^예상\ 의석\ \+(.*?)$/,"予想議席 +$1","Projected seats +$1"],
+[/^예상\ 의석\ −(.*?)$/,"予想議席 −$1","Projected seats −$1"],
 [/^그대로\ \((.*?)\)$/,"そのまま（$1）","Keep ($1)"],
 [/^(.*?)\ 정부\ 형태$/,"$1の政府形態","$1's system of government"],
 [/^(.*?)\ 모드\ 시작$/,"$1モードで開始","Start $1 mode"],
@@ -5556,6 +5629,7 @@ ND.pat([
 [/^책임:\ (.*?)$/,"責任: $1","Accountable: $1"],
 [/^(.*?)\ 수정안$/,"$1の修正案","$1 amendment"],
 [/^찬성\ (.*?)%$/,"賛成 $1%","$1% yes"],
+[/^승점\ (.*?)위$/,"勝ち点 $1位","Score rank $1"],
 [/^연맹:\ (.*?)(.*?)$/,"連盟：$1$2","Federation: $1$2"],
 [/^(.*?)만\ 명$/,"$1万人",null],
 [/^(.*?)\ 모드$/,"$1モード","$1 mode"],

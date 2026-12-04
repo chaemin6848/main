@@ -2,7 +2,7 @@
 const E=(function(){
   const AP=3, NCOLORS=8, PR_THRESHOLD=.03, MEMBER_BILLS=2, GOV_FATIGUE=2.5, BAL={check:1,checkMax:8,revert:.08,welfare:3,reshuffle:1,sat:18,talentKeep:.88,talentMax:14,fatigueMax:7,fatigueMaxReal:10,leapTrust:8,leapUnity:15,govFatigue:2.5,fatigueStep:1.5,majorUnity:2,relCamp:.7,resist:5,crush:20,yieldReach:1,yieldKeep:.85,allyMinor:.04,allyMajor:.01};
   // 승점 배점. 400석 기준이며 의석 관련 점수는 의회 크기로 나눠 맞춘다.
-  const PTS={seat:200,share:120,growth:200,growthMax:.15,minor:450,ownLaw:3,ownFail:-1,ideoMid:1,govLaw:1,govFail:-2,partnerLaw:1,pactLaw:5,ideoHit:2,ideoStrong:1,ideoMiss:-2,ideoStand:1.5,oppRound:2,block:2,noconf:8,pmRound:1.5,partnerRound:1,presRound:1,solo:20,coalition:15,minority:8,president:8,semiPres:10,trust:.25,unity:.2,goalHit:10,regime:12,pledgeKept:3,pledgeBroken:-3,amendLaw:1};
+  const PTS={seat:200,share:120,growth:200,growthMax:.15,minor:420,ownLaw:3,ownFail:-1,aim:6,ideoMid:2,govLaw:1,govFail:-2,partnerLaw:1,pactLaw:5,ideoHit:2,ideoStrong:1,ideoMiss:-2,ideoStand:1.5,oppRound:2,block:2,noconf:8,pmRound:1.5,partnerRound:1,presRound:1,solo:20,coalition:15,minority:8,president:8,semiPres:10,trust:.25,unity:.2,goalHit:10,regime:12,pledgeKept:3,pledgeBroken:-3,amendLaw:1};
 
   // 국가 모드 정당별 목표. 정당마다 시작 처지가 달라 승점 절대값으로 겨루면 여당이 거의 늘 이긴다.
   // 그래서 정당마다 [시작 의석, 그다음 GOAL_ROUNDS 분기 수마다 (목표 의석, 기준 승점)]을 두고,
@@ -19,7 +19,7 @@ const E=(function(){
   let TOTAL=400,DISTRICT=280,PR=120,U=1,UNIT='억',MEMBER_NAME='당원';
   const HAERAM=[
     {id:'hanbyeol',name:'한별 수도권',seats:90,eco:.1,soc:.35,tag:'청년·사무직'},
-    {id:'neoreun',name:'너른 신도시권',seats:60,eco:-.45,soc:-.05,tag:'중산층·주택 소유자'},
+    {id:'neoreun',name:'너른 신도시권',seats:60,eco:-.45,soc:.2,tag:'중산층·주택 소유자'},
     {id:'donghae',name:'동해 공단',seats:37,eco:.5,soc:.1,tag:'노동자'},
     {id:'namnyeok',name:'남녘 항만',seats:34,eco:-.4,soc:.45,tag:'무역·물류'},
     {id:'seodeul',name:'서들 농촌',seats:26,eco:.3,soc:-.6,tag:'농민·고령층'},
@@ -567,6 +567,31 @@ const E=(function(){
   const reach=p=>clamp(Math.sqrt(Math.max(p.seats,1)/(TOTAL*.15)),.5,1.15);
   const fit=(p,reg)=>clamp(1-Math.hypot(p.eco-reg.eco,p.soc-reg.soc)/2.2,0,1);
   const party=(g,id)=>g.parties.find(p=>p.id===id);
+  // 우리 법안이 최근 4분기 안에 여러 번 통과됐으면 보상이 줄어든다(같은 수만 되풀이하면 덜 남는다)
+  const lawFade=(g,p)=>{const n=(p.lawLog||[]).filter(x=>x>g.round-4).length;return 1/(1+.5*n)};
+  // 이번 판 목표(가상 공화국): 정당마다 두 개. 이루면 승점 +aim
+  const AIMS={
+    laws:{label:'우리 의원 법안 3건 통과',test:(g,p)=>(p.ownPassed||0)>=3},
+    pledges:{label:'선거 공약 2개 지키기',test:(g,p)=>(p.pledges||[]).filter(x=>x.done&&x.kept).length>=2},
+    gov:{label:'끝날 때 정부에 들어 있기',test:(g,p)=>inGov(g,p)},
+    region:{label:'{0} 지지율 1위',region:true,test:(g,p,a)=>{const reg=REG[a.region];if(!reg)return false;const s=regionShares(g,reg);return Object.keys(s).sort((x,y)=>s[y]-s[x])[0]===p.id}},
+    grow:{label:'의석을 처음보다 늘리기',test:(g,p)=>p.seats>(p.seats0||0)},
+  };
+  const aimText=a=>AIMS[a.key]?AIMS[a.key].label.replace('{0}',a.region&&REG[a.region]?REG[a.region].name:''):'';
+  function assignAims(g,r){
+    for(const p of g.parties){
+      if(p.fixed)continue;p.seats0=p.seats;
+      const keys=shuffle(Object.keys(AIMS),r).slice(0,2);
+      p.aims=keys.map(k=>{const a={key:k};if(AIMS[k].region){const best=REGIONS.slice().sort((x,y)=>y.seats*fit(p,y)-x.seats*fit(p,x));a.region=best[Math.floor(r()*Math.min(3,best.length))].id}return a});
+    }
+  }
+  const aimDone=(g,p)=>(p.aims||[]).filter(a=>AIMS[a.key]&&AIMS[a.key].test(g,p,a));
+  // 의원 법안이 통과될 가능성: 그 분야 법안에 찬성할 만한 의석(우리·연맹 포함)
+  function passShare(g,p,tp){
+    const T=TOPICS[tp];let yes=0;
+    for(const q of g.parties){if(q.id===p.id||isAlly(q,p.id)||billAlign(T,q)>.05)yes+=q.seats}
+    return yes/TOTAL;
+  }
   // ---- 헌법 개정 확정
   function applyClause(g,clause){
     (g.consts=g.consts||[]).push(clause);
@@ -985,6 +1010,7 @@ const E=(function(){
     g.agenda=[nextGovBill(g)];
     drawEvent(g,r);
     g.nation=newNation(r);
+    if(!C)assignAims(g,r);
     // 독재 모드: 정권을 쥔 당(국가 모드는 지금 정부, 가상 공화국은 의석 1당)이 비상 체제로 시작한다
     if(dict){
       const D=pmOf(g)||g.parties.filter(p=>!p.fixed).sort((a,b)=>b.seats-a.seats||a.no-b.no)[0];
@@ -1154,6 +1180,27 @@ const E=(function(){
     if(k==='dealer'&&it.kind==='gov'&&gov)return'yes';
     return v;
   }
+  function previewSeats(g,pid,a){
+    const tot=(gg,id)=>{const res=electionSeats(gg);return res.district[id]+(PR?res.pr[id]:0)};
+    const base=tot(g,pid);
+    const h=clone(g),p=party(h,pid);if(!p||!a||!own(ACTIONS,a.type))return{base,after:base};
+    const k=LEVELS[a.level]?LEVELS[a.level].effect:1;
+    const curbedP=!!h.martial&&p.id!==h.martial.p&&!isAlly(p,h.martial.p);
+    switch(a.type){
+      case'rally':if(!own(REG,a.region))break;
+        if(a.unit){p.reg[a.region]+=2*k*satur(p,a.region)*reach(p)*(curbedP?.5:1);p.ub=p.ub||{};const cur=p.ub[a.unit]||0;p.ub[a.unit]=cur+8*k*(BAL.sat/(BAL.sat+Math.max(0,cur)))*reach(p)*(curbedP?.5:1)}
+        else p.reg[a.region]+=6*k*satur(p,a.region)*reach(p)*(curbedP?.5:1);break;
+      case'talent':p.talent=Math.min(BAL.talentMax,(p.talent||0)+2.5*k);p.trust+=1;break;
+      case'policy':p.trust+=4*k;REGIONS.slice().sort((x,y)=>fit(p,y)-fit(p,x)).slice(0,2).forEach(x=>p.reg[x.id]+=1*reach(p));break;
+      case'pledge':if(own(REG,a.region))p.reg[a.region]+=4*satur(p,a.region)*reach(p);break;
+      case'shift':if(own(DIRS,a.dir)){const b=Object.fromEntries(REGIONS.map(u=>[u.id,fit(p,u)]));const t=shiftTo(p,a.dir);p.eco=t.eco;p.soc=t.soc;p.unity-=p.kind==='major'?10:8;p.trust-=2;for(const u of REGIONS)if(fit(p,u)<b[u.id]-.01)p.reg[u.id]-=2}break;
+      case'unify':p.unity+=12*k;break;
+      case'fundraise':p.trust-=2;break;
+      case'attack':{const t=party(h,a.target);if(t&&own(REG,a.region)){t.reg[a.region]-=5*k;t.trust-=3*k;p.trust-=3}break}
+      default:return{base,after:base};
+    }
+    return{base,after:tot(h,pid)};
+  }
   function botMove(g,p,r){
     const votes={};for(const it of g.agenda)votes[it.id]=botVote(g,p,it);
     if(p.fixed)return{votes,pm:defaultPm(g,p),actions:[],gov:[],bill:null}; // 무소속 묶음은 정당처럼 움직이지 않는다.
@@ -1172,9 +1219,17 @@ const E=(function(){
     let leader=(g.country?rivals[Math.floor(r()*rivals.length)]:rivals[0])||others[0];
     // 강경파는 정부 수반 당을 먼저 노린다(같은 연맹이 아니면).
     if(P&&p.persona==='hawk'){const t=pmOf(g);if(t&&t.id!==p.id&&!isAlly(p,t.id))leader=t}
-    const bestReg=()=>REGIONS.map(u=>[u,u.seats*(fit(p,u)+.2)*(.6+r())]).sort((u,v)=>v[1]-u[1])[0][0];
+    // 접전 지역을 노린다: 우리 지지율이 15~50%인 곳은 조금만 더 하면 의석이 바뀐다. 목표 지역은 더 노린다.
+    const shareNow=Object.fromEntries(REGIONS.map(u=>[u.id,regionShares(g,u)[p.id]||0]));
+    const aimReg=(p.aims||[]).find(a=>a.region)?.region;
+    const bestReg=()=>REGIONS.map(u=>{const s=shareNow[u.id];const close=s>=.15&&s<=.55?1.25:s<.08?.6:1;return[u,u.seats*(fit(p,u)+.2)*close*(u.id===aimReg?1.4:1)*(.75+r()*.5)]}).sort((u,v)=>v[1]-u[1])[0][0];
+    // 과반에 가까운 당이 생기면 함께 견제한다
+    const giant=others.filter(o=>!o.fixed&&!isAlly(p,o.id)&&o.seats>TOTAL*.45).sort((a,b)=>b.seats-a.seats)[0];
+    if(giant)leader=giant;
+    // 선거가 이번 분기나 다음 분기면 유세·인재에 힘을 싣는다
+    const soon=isGeneralRound(g)||isMidRound(g)||nextGeneral(g)-g.round<=1;
     if(p.unity<40)add('unify');
-    if(p.trust<38)add('policy');
+    if(p.trust<38||(soon&&p.trust<45))add('policy');
     if(f<6)add('fundraise');
     if((g.round<=2&&r()<.5)||(P&&p.persona==='steady'&&r()<.3))add('recruit');
     const pm=pmOf(g);
@@ -1201,16 +1256,22 @@ const E=(function(){
       // 대표 경선: 결속이 무너질 때 세력이 큰 계파를 민다
       if(canRace(g,p)&&p.unity<35&&r()<.4){const w=p.wings.slice().sort((a,b)=>b.power-a.power)[0];add('leaderRace',{wing:w.id})}
     }
-    if(r()<(P?P.propose:.25)+(myPl.length?.25:0)){
-      const tp=myPl.length?myPl[0].topic:Object.keys(TOPICS).map(k=>[k,billAlign(TOPICS[k],p)+r()*.3]).sort((a,b)=>b[1]-a[1])[0][0];
-      add('propose',{topic:tp,title:TOPICS[tp].title,region:bestReg().id});
+    {
+      // 우리 노선에 맞고(0.25 넘게) 통과될 만한(찬성 예상 55% 넘게) 분야를 찾는다. 공약 분야는 더 쳐준다.
+      const cand=Object.keys(TOPICS).map(k=>{const a=billAlign(TOPICS[k],p),ps=passShare(g,p,k);return[k,a,ps,(a>.25&&ps>.55?a+(myPl.some(x=>x.topic===k)?.5:0):-1)+r()*.15]}).sort((x,y)=>y[3]-x[3]);
+      const good=cand[0][1]>.25&&cand[0][2]>.55;
+      const want=good?Math.max(P?P.propose:.25,.55)+(myPl.length?.2:0):(P?P.propose:.25)*.5;
+      if(r()<want){const tp=good?cand[0][0]:(myPl.length?myPl[0].topic:cand.sort((x,y)=>y[1]-x[1])[0][0]);add('propose',{topic:tp,title:TOPICS[tp].title,region:bestReg().id})}
     }
     let guard=0;
     // 성격이 있으면 성격의 비율대로 고른다. 공격은 3분기부터(강경파는 2분기부터), 같은 연맹은 노리지 않는다.
     const hostile=!isAlly(p,leader.id)&&g.round>(P&&p.persona==='hawk'?1:2);
+    // 성격 비율에 상황을 곱한다: 선거 직전엔 유세·인재, 거대 정당이 있으면 공세를 늘린다
+    const act=Object.fromEntries(Object.entries(P?P.act:{}).map(([k,w])=>[k,w*(soon&&(k==='rally'||k==='talent')?1.5:soon&&(k==='attack'||k==='expose')?.6:1)*(giant&&(k==='attack'||k==='expose')?1.6:1)]));
+    const actSum=Object.values(act).reduce((a,b)=>a+b,0)||1,actScale=Math.max(1,actSum);
     while(P&&acts.length<AP&&guard++<12){
-      let x=r(),pick='fundraise';
-      for(const[k,w]of Object.entries(P.act)){if(x<w){pick=k;break}x-=w}
+      let x=r()*actScale,pick='fundraise';
+      for(const[k,w]of Object.entries(act)){if(x<w){pick=k;break}x-=w}
       if(pick==='rally'&&add('rally',{region:bestReg().id}))continue;
       if((pick==='talent'||pick==='policy')&&add(pick))continue;
       if(pick==='attack'&&hostile){
@@ -1821,7 +1882,7 @@ const E=(function(){
       {const pm=pmOf(g),s=x=>x&&!x.fixed?pts(x):null;
         if(it.kind==='gov'&&pm){if(passed){s(pm).law+=PTS.govLaw;s(pm).nLaw++;for(const id of allies(pm)){const al=party(g,id);if(s(al))s(al).law+=PTS.partnerLaw*sway(al)}}
           else{s(pm).law+=PTS.govFail;for(const q of g.parties)if(s(q)&&!inGov(g,q)&&votes[q.id]==='no')s(q).law+=PTS.block}}
-        if(it.kind==='member'&&author){if(passed){s(author).law+=PTS.ownLaw;s(author).nLaw++}else s(author).law+=PTS.ownFail}
+        if(it.kind==='member'&&author){if(passed){s(author).law+=PTS.ownLaw*lawFade(g,author);s(author).nLaw++}else s(author).law+=PTS.ownFail}
         if(it.kind==='pact'&&passed)for(const id of[it.by,it.by2]){const q=party(g,id),x=s(q);if(x){x.law+=PTS.pactLaw*sway(q);x.nLaw++}}
       }
       if(passed){
@@ -1841,7 +1902,7 @@ const E=(function(){
       const pm=pmOf(g);
       if(it.kind==='gov'&&pm){pm.trust+=passed?2:-3;if(!passed)say(`정부 법안 「${it.title}」 부결. ${pm.name} 내각에 타격입니다.`,pm.id)}
       if(it.kind==='member'&&author){
-        if(passed){author.trust+=2;for(const k in it.pass)author.reg[k]+=3*reach(author);say(`${author.name} 발의 「${it.title}」 가결.`,author.id)}
+        if(passed){const fd=lawFade(g,author);author.trust+=2*fd;for(const k in it.pass)author.reg[k]+=3*reach(author)*fd;(author.lawLog=author.lawLog||[]).push(g.round);author.lawLog=author.lawLog.slice(-6);author.ownPassed=(author.ownPassed||0)+1;say(`${author.name} 발의 「${it.title}」 가결.`,author.id)}
         else say(`${author.name} 발의 「${it.title}」 부결.`,author.id);
       }
     }
@@ -2274,6 +2335,7 @@ const E=(function(){
     for(const x of rows){
       const G=goalOf(g,party(g,x.id));x.goal=0;
       if(G){x.goalSeats=G.seats;x.par=G.par;x.hit=x.seats>=G.seats;x.goal=x.hit?PTS.goalHit:0}
+      else if(!g.country){const p=party(g,x.id);x.aims=aimDone(g,p).length;x.goal=x.aims*PTS.aim}
     }
     rows.forEach(x=>{x.score=x.elec+x.minor+x.law+x.ideo+x.gov+x.end+x.rep+x.goal;if(x.par!=null)x.vs=x.score-x.par});
     const out=id=>party(g,id).fixed?1:0;
@@ -2322,6 +2384,6 @@ const E=(function(){
     g.deadline=g.timer?now+g.timer*1000:0;
     return g;
   }
-  return{unitShares,get UNITS(){return UNITS},get UNIT_ONE(){return UNIT_ONE},EMBLEMS,EMB_DEF,embOf,headOf,canMartial,ratifyKind,refPoll,statePoll,CLAUSE_MOOD,canLeap,LEAP_GAP,NATION,NKEYS,DIRS,NOMINATE,openPledges,pledgeDue,shiftTo,canRace,wingPos,wingOf,RACE_GAP,AP,NCOLORS,get TOTAL(){return TOTAL},get DISTRICT(){return DISTRICT},get PR(){return PR},get REGIONS(){return REGIONS},get REG(){return REG},COUNTRIES,useMap,PR_THRESHOLD,KINDS,IDEOLOGIES,ACTIONS,GOV,TOPICS,BILLS,defaultBill,dealView,applyDeals,pactLead,hasPres,rulesOf,fedCap,LEAVE_OPTS,cleanAmend,amendText,amendView,amendTally,AMEND_FIELDS,scoreRows,continueGame,PTS,BAL,CLAUSES,superLine,superBloc,govAvail,regimeOf,cleanTrade,tradeView,relOf,SCENARIOS,scenarioState,GOALS,GOAL_ROUNDS,goalOf,PERSONAS,personaOf,EVENTS2,RESP,reactOpts,eventTop,sway,MAX_ALLIES,MAX_FED,allies,isAlly,fedOf,fedById,fedSeats,dealKind,normAllies,isGeneralRound,isMidRound,nextGeneral,nextMid,fit,regionShares,nationalShares,electionSeats,fundGain,newGame,resolveRound,billAlign,party,pmOf,govSlots,inGov,canDissolve,LEVELS,actionCost,govCost,get U(){return U},get UNIT(){return UNIT},get MEMBER_NAME(){return MEMBER_NAME},botMove,sanitize,rng};
+  return{previewSeats,AIMS,aimText,aimDone,lawFade,passShare,unitShares,get UNITS(){return UNITS},get UNIT_ONE(){return UNIT_ONE},EMBLEMS,EMB_DEF,embOf,headOf,canMartial,ratifyKind,refPoll,statePoll,CLAUSE_MOOD,canLeap,LEAP_GAP,NATION,NKEYS,DIRS,NOMINATE,openPledges,pledgeDue,shiftTo,canRace,wingPos,wingOf,RACE_GAP,AP,NCOLORS,get TOTAL(){return TOTAL},get DISTRICT(){return DISTRICT},get PR(){return PR},get REGIONS(){return REGIONS},get REG(){return REG},COUNTRIES,useMap,PR_THRESHOLD,KINDS,IDEOLOGIES,ACTIONS,GOV,TOPICS,BILLS,defaultBill,dealView,applyDeals,pactLead,hasPres,rulesOf,fedCap,LEAVE_OPTS,cleanAmend,amendText,amendView,amendTally,AMEND_FIELDS,scoreRows,continueGame,PTS,BAL,CLAUSES,superLine,superBloc,govAvail,regimeOf,cleanTrade,tradeView,relOf,SCENARIOS,scenarioState,GOALS,GOAL_ROUNDS,goalOf,PERSONAS,personaOf,EVENTS2,RESP,reactOpts,eventTop,sway,MAX_ALLIES,MAX_FED,allies,isAlly,fedOf,fedById,fedSeats,dealKind,normAllies,isGeneralRound,isMidRound,nextGeneral,nextMid,fit,regionShares,nationalShares,electionSeats,fundGain,newGame,resolveRound,billAlign,party,pmOf,govSlots,inGov,canDissolve,LEVELS,actionCost,govCost,get U(){return U},get UNIT(){return UNIT},get MEMBER_NAME(){return MEMBER_NAME},botMove,sanitize,rng};
 })();
 if(typeof module!=='undefined'&&module.exports)module.exports=E;

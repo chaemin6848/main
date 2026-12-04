@@ -63,9 +63,9 @@ test('국가 모드 정당은 모두 목표가 있고, 순위는 목표 대비�
   }
 });
 
-test('가상 공화국은 목표 없이 승점 순서 그대로', () => {
+test('가상 공화국은 기준 승점 없이 승점 순서 그대로, 목표 점수는 이룬 판별 목표만큼', () => {
   const { rows } = playOne({ seed: 11, rounds: 12, size: 5, country: null });
-  assert.ok(rows.every(r => r.par == null && r.goal === 0));
+  assert.ok(rows.every(r => r.par == null && r.goal === (r.aims || 0) * E.PTS.aim));
   for (let i = 1; i < rows.length; i++) assert.ok(rows[i - 1].score >= rows[i].score);
 });
 
@@ -472,4 +472,25 @@ test('연맹·후보 양보가 의석을 과도하게 옮기지 않는다', () =
       big.yields = {};
     }
   }
+});
+
+test('판별 목표: 가상 공화국 정당은 목표 두 개를 받고, 연속 입법은 보상이 줄어든다', () => {
+  const g = E.newGame({ players: [], size: 5, seed: 3, rounds: 12, timer: 0, now: 0, country: null });
+  for (const p of g.parties.filter(p => !p.fixed)) { assert.strictEqual(p.aims.length, 2); for (const a of p.aims) assert.ok(E.aimText(a).length > 0); }
+  const k = E.newGame({ players: [], size: 5, seed: 3, rounds: 12, timer: 0, now: 0, country: 'kr' });
+  assert.ok(k.parties.every(p => !p.aims), '국가 모드는 판별 목표 없음');
+  const p = g.parties[0];
+  assert.strictEqual(E.lawFade(g, p), 1);
+  p.lawLog = [g.round - 1, g.round - 2];
+  assert.ok(E.lawFade(g, p) < 0.6, '최근 두 번 통과했으면 보상이 절반 아래');
+});
+
+test('예상 의석 미리 보기: 유세는 의석을 줄이지 않고, 알 수 없는 행동은 그대로', () => {
+  const g = E.newGame({ players: [{ ownerId: 'u', name: 'P', ideology: 'reform:major' }], size: 5, seed: 4, rounds: 12, timer: 0, now: 0, country: null });
+  const me = g.parties.find(p => p.ownerId === 'u');
+  const reg = E.REGIONS.slice().sort((a, b) => b.seats - a.seats)[0].id;
+  const v = E.previewSeats(g, me.id, { type: 'rally', region: reg, level: 4 });
+  assert.ok(v.after >= v.base, JSON.stringify(v));
+  const n = E.previewSeats(g, me.id, { type: 'noConfidence' });
+  assert.strictEqual(n.after, n.base);
 });

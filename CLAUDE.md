@@ -19,7 +19,7 @@ Cloudflare Workers(정적 자산)로 배포되는 사이트. `main`에 올라가
 - `firestore.rules`: Firestore 보안 규칙. 저장소에서 고친 뒤 Firebase 콘솔에 붙여 넣어 게시해야 적용된다
 - `desktop/`: 제1당 스팀용 데스크톱판(Electron)
 - `android/`: 제1당 Play 스토어용 안드로이드 앱(게임 파일을 앱 안에 넣은 WebView 앱 + AdMob). 빌드·등록 방법은 `android/README.md`. **사이트 배포로는 앱이 안 바뀐다**: 제1당을 고치면 앱도 다시 빌드한다
-- `public/judge/`, `public/yukyung/`: 개인용 페이지(검색 제외). 메뉴·사이트맵에 넣지 않는다
+- `public/judge/`: 개인용 페이지(검색 제외). 메뉴·사이트맵에 넣지 않는다
 
 ## 공통 파일은 여러 작업이 함께 고친다
 `nav.js`, `i18n-home.js`, `index.html`, `_headers`, `_redirects`, `sitemap.xml`은 동시에 여러 작업이 고치다가

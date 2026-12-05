@@ -1,0 +1,31 @@
+# 제1당 안드로이드 앱 빌드(서명 전). 결과물은 Actions 실행의 artifacts 에서 받는다.
+# 서명은 업로드 키로 따로 한다(android/README.md). 키는 저장소에 넣지 않는다.
+name: android-build
+on:
+  workflow_dispatch:
+  push:
+    branches-ignore: [main]
+    paths: ['android/**', 'public/jeildang/**', 'public/shared/**', '.github/workflows/android-build.yml']
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '17' }
+      # 러너에 Android SDK 가 이미 있다($ANDROID_HOME)
+      - run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-36" "build-tools;35.0.0" > /dev/null
+      - name: 빌드
+        working-directory: android
+        run: |
+          echo "sdk.dir=$ANDROID_HOME" > local.properties
+          chmod +x gradlew
+          ./gradlew --no-daemon bundleRelease assembleRelease
+      - name: 이름 붙이기
+        run: |
+          V=$(grep -oP "versionName '\K[^']+" android/app/build.gradle)
+          mkdir out
+          cp android/app/build/outputs/bundle/release/app-release.aab out/jeildang-$V-unsigned.aab
+          cp android/app/build/outputs/apk/release/app-release-unsigned.apk out/jeildang-$V-unsigned.apk
+      - uses: actions/upload-artifact@v4
+        with: { name: jeildang-android, path: out/ }

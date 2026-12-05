@@ -5268,6 +5268,30 @@ ND.add({
 "目標",
 "Goals"
 ],
+"⚡ 바로 시작": [
+"⚡ すぐに始める",
+"⚡ Quick start"
+],
+"더 많은 결정": [
+"その他の決定",
+"More decisions"
+],
+"협상 · 당 정보 · 계파": [
+"交渉・党情報・派閥",
+"Deals · party info · factions"
+],
+"속보": [
+"速報",
+"Breaking"
+],
+"인터넷 연결이 끊겼습니다. 다시 연결되면 판이 이어집니다.": [
+"インターネット接続が切れました。再接続するとゲームが続きます。",
+"Internet connection lost. The game will continue once you reconnect."
+],
+"인터넷에 다시 연결되었습니다.": [
+"インターネットに再接続しました。",
+"Back online."
+],
 "단독 내각": [
 "単独内閣",
 "Single-party cabinet"
@@ -5562,6 +5586,7 @@ ND.pat([
 [/^(.*?)\ 지지율\ 1위$/,"$1で支持率1位","Top support in $1"],
 [/^예상\ 의석\ \+(.*?)$/,"予想議席 +$1","Projected seats +$1"],
 [/^예상\ 의석\ −(.*?)$/,"予想議席 −$1","Projected seats −$1"],
+[/^법안\ (.*?)건\ 가결$/,"法案$1件可決","$1 bill(s) passed"],
 [/^그대로\ \((.*?)\)$/,"そのまま（$1）","Keep ($1)"],
 [/^(.*?)\ 정부\ 형태$/,"$1の政府形態","$1's system of government"],
 [/^(.*?)\ 모드\ 시작$/,"$1モードで開始","Start $1 mode"],

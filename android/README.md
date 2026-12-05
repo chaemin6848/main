@@ -63,5 +63,9 @@ apksigner sign --ks jeildang-upload.keystore --ks-key-alias upload --out jeildan
 - 1.1.2(versionCode 14): 계정 상자에 '계정 삭제'(Play 계정 삭제 정책). 웹 안내 주소 https://nihongodic.com/account/delete/
 - 1.1.3(versionCode 15): 태블릿 등 넓은 화면에서 오른쪽 위 언어·로그인 버튼이 게임 '나가기' 버튼을 가리던 문제
 - 1.1.4(versionCode 16): 게임 앱 화면(남색·금색, 아래 탭 바, 위 자원 표시줄, 떠 있는 제출 버튼), 연맹·후보 양보 의석 이동 수정과 나라별 목표 재조정
-- 1.1.5(versionCode 17): AI 판세 읽기(통과될 법안·접전 지역·선거 직전 집중·거대 정당 견제), 연속 입법 체감, 가상 공화국 판별 목표, 행동별 예상 의석, 분기 한 줄 요약, 노선 균형과 나라별 목표 재조정
+- 1.1.5(versionCode 17): 사전 출시 보고서 기기 16대가 시작 직후 MainActivity.onCreate NullPointerException 으로 꺼진 문제 대응. onCreate 를 나눠 감싸고(광고·동의 실패해도 게임은 뜸, WebView 실패 시 안내 화면), 꺼질 때 오류를 files/crash.txt 에 남겨 다음 실행 때 보여 준다(CrashLog, App)
+- 1.1.6(versionCode 18): '제1당' 로고를 그라데이션·그림자 없는 흰색으로
+- 1.1.7(versionCode 19): 만든 배경음악, '바로 시작', 분기 속보 띠, 결재 화면 '더 많은 결정' 접기, 휴대폰 제출 칸 한 줄·국회 표 4열
+- 1.1.8(versionCode 20): 게임 화면이 좌우로 흔들리던 문제(흐린 배경 사진이 2% 커서 양옆 4px 넘침). 페이지 가로 넘침 막기, WebView 가로 튕김 끔
+- 1.1.9(versionCode 21): 1.1.5~1.1.8 과 따로 갈라져 있던 main 의 게임 개선을 합침. AI 판세 읽기(통과될 법안·접전 지역·선거 직전 집중·거대 정당 견제), 연속 입법 체감, 가상 공화국 판별 목표, 행동별 예상 의석, 분기 한 줄 요약, 노선 균형과 나라별 목표 재조정. 뒤로 가기(안드로이드 16 대응: 게임 안 화면 뒤로, 첫 화면에서는 종료 확인), 멀티플레이 인터넷 끊김 안내
 - 웹(`/jeildang/`)은 체험판, 1.0.x(TWA)용 앱 화면 `/jeildang/play/`는 업데이트하지 않은 테스터를 위해 당분간 둔다

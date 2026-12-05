@@ -71,7 +71,21 @@ public class MainActivity extends Activity {
     @Override
     protected void onCreate(Bundle saved) {
         super.onCreate(saved);
+        // 어느 한 부분이 기기에서 실패해도 앱이 바로 꺼지지 않게 나눠서 감싼다 (1.1.5)
+        try {
+            build(saved);
+        } catch (Throwable e) {
+            CrashLog.save(this, "onCreate", e);
+            showError(e);
+            return;
+        }
+        try { registerBack(); } catch (Throwable e) { CrashLog.save(this, "back", e); }
+        // 광고·동의 창은 실패해도 게임은 그대로 쓴다
+        try { startAds(); } catch (Throwable e) { CrashLog.save(this, "ads", e); }
+        CrashLog.showIfAny(this);
+    }
 
+    private void build(Bundle saved) {
         LinearLayout root = new LinearLayout(this);
         root.setOrientation(LinearLayout.VERTICAL);
         root.setBackgroundColor(Color.parseColor("#121A33"));
@@ -83,9 +97,11 @@ public class MainActivity extends Activity {
         root.addView(adBox, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
         // 안드로이드 15부터 화면이 상태바 밑까지 그려지므로 그만큼 띄운다
         root.setOnApplyWindowInsetsListener((v, insets) -> {
+            if (insets == null) return null;
             int t, b, l, r;
             if (android.os.Build.VERSION.SDK_INT >= 30) {
                 android.graphics.Insets i = insets.getInsets(WindowInsets.Type.systemBars() | WindowInsets.Type.ime());
+                if (i == null) return insets;
                 t = i.top; b = i.bottom; l = i.left; r = i.right;
             } else {
                 t = insets.getSystemWindowInsetTop(); b = insets.getSystemWindowInsetBottom();
@@ -119,6 +135,9 @@ public class MainActivity extends Activity {
         s.setMediaPlaybackRequiresUserGesture(true);
         s.setTextZoom(100);
         web.setBackgroundColor(Color.parseColor("#121A33"));
+        // 옆으로 밀림·튕김 없이 (게임 화면은 세로로만 스크롤)
+        web.setOverScrollMode(View.OVER_SCROLL_NEVER);
+        web.setHorizontalScrollBarEnabled(false);
         web.setWebChromeClient(new WebChromeClient());
         web.setWebViewClient(new WebViewClient() {
             @Override
@@ -137,10 +156,20 @@ public class MainActivity extends Activity {
             }
         });
         web.addJavascriptInterface(new Bridge(), "JDAndroid");
-        if (saved != null) web.restoreState(saved);
-        else web.loadUrl(HOME);
+        if (saved == null || web.restoreState(saved) == null) web.loadUrl(HOME);
+    }
 
-        startAds();
+    /** WebView 를 만들지 못한 기기: 꺼지지 않고 안내만 보인다 */
+    private void showError(Throwable e) {
+        android.widget.TextView t = new android.widget.TextView(this);
+        t.setTextColor(Color.WHITE);
+        t.setBackgroundColor(Color.parseColor("#121A33"));
+        int pad = (int) (24 * getResources().getDisplayMetrics().density);
+        t.setPadding(pad, pad * 2, pad, pad);
+        t.setTextSize(15);
+        t.setText("제1당을 여는 중 문제가 생겼습니다.\n\n'Android System WebView'와 Chrome을 Play 스토어에서 업데이트한 뒤 다시 열어 주세요.\n\n" + e);
+        t.setTextIsSelectable(true);
+        setContentView(t);
     }
 
     /** 경로("jeildang/", "privacy") → assets/site 안 파일 이름. 없으면 null */
@@ -181,14 +210,21 @@ public class MainActivity extends Activity {
     }
 
     private void initAds() {
-        if (!consent.canRequestAds() || adsReady.getAndSet(true)) return;
-        Executors.newSingleThreadExecutor().execute(() -> {
-            MobileAds.initialize(this, st -> {});
-            runOnUiThread(this::paintBanner);
-        });
+        try {
+            if (consent == null || !consent.canRequestAds() || adsReady.getAndSet(true)) return;
+            Executors.newSingleThreadExecutor().execute(() -> {
+                try { MobileAds.initialize(this, st -> {}); } catch (Throwable e) { CrashLog.save(this, "ads-init", e); return; }
+                runOnUiThread(this::paintBanner);
+            });
+        } catch (Throwable e) { CrashLog.save(this, "ads", e); }
     }
 
     private void paintBanner() {
+        try { paintBannerUnsafe(); } catch (Throwable e) { CrashLog.save(this, "banner", e); }
+    }
+
+    private void paintBannerUnsafe() {
+        if (adBox == null) return;
         boolean show = wantBanner && adsReady.get();
         if (show && adView == null) {
             adView = new AdView(this);
@@ -228,6 +264,7 @@ public class MainActivity extends Activity {
     }
 
     private void answerGoogle(String token, String err) {
+        if (web == null) return;
         String js = "window.__jdGoogle&&window.__jdGoogle(" + JSONObject.quote(token == null ? "" : token) + "," + JSONObject.quote(err == null ? "" : err) + ")";
         runOnUiThread(() -> web.evaluateJavascript(js, null));
     }
@@ -240,14 +277,45 @@ public class MainActivity extends Activity {
         @JavascriptInterface public String version() { return BuildConfig.VERSION_NAME; }
     }
 
-    @Override
-    public void onBackPressed() {
-        if (web.canGoBack()) web.goBack();
-        else super.onBackPressed();
+    // ── 뒤로 가기 ─────────────────────────────────────────
+    // 안드로이드 13+ 는 OnBackInvokedCallback, 그 아래는 onBackPressed. targetSdk 36(안드로이드 16)부터는 onBackPressed 가 불리지 않는다.
+    // 게임(window.__jdBack)이 창 닫기·탭·첫 화면으로 처리하고, 첫 화면이면 종료를 묻는다.
+    private android.window.OnBackInvokedCallback backCb;
+    private boolean askingExit = false;
+
+    private void registerBack() {
+        if (android.os.Build.VERSION.SDK_INT >= 33) {
+            backCb = this::handleBack;
+            getOnBackInvokedDispatcher().registerOnBackInvokedCallback(android.window.OnBackInvokedDispatcher.PRIORITY_DEFAULT, backCb);
+        }
     }
 
-    @Override protected void onSaveInstanceState(Bundle out) { super.onSaveInstanceState(out); web.saveState(out); }
-    @Override protected void onPause() { if (adView != null) adView.pause(); web.onPause(); super.onPause(); }
-    @Override protected void onResume() { super.onResume(); web.onResume(); if (adView != null && adBox.getVisibility() == View.VISIBLE) adView.resume(); }
-    @Override protected void onDestroy() { if (adView != null) adView.destroy(); web.destroy(); super.onDestroy(); }
+    private void handleBack() {
+        if (web == null) { finish(); return; }
+        try {
+            web.evaluateJavascript("(function(){try{return !!(window.__jdBack&&window.__jdBack())}catch(e){return false}})()", r -> {
+                if (!"true".equals(r)) askExit();
+            });
+        } catch (Throwable e) { askExit(); }
+    }
+
+    private void askExit() {
+        if (askingExit || isFinishing()) return;
+        askingExit = true;
+        new android.app.AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert)
+                .setMessage("제1당을 종료할까요?")
+                .setPositiveButton("종료", (d, w) -> finish())
+                .setNegativeButton("취소", null)
+                .setOnDismissListener(d -> askingExit = false)
+                .show();
+    }
+
+    @SuppressWarnings("deprecation")
+    @Override
+    public void onBackPressed() { handleBack(); }
+
+    @Override protected void onSaveInstanceState(Bundle out) { super.onSaveInstanceState(out); if (web != null) web.saveState(out); }
+    @Override protected void onPause() { if (adView != null) adView.pause(); if (web != null) web.onPause(); super.onPause(); }
+    @Override protected void onResume() { super.onResume(); if (web != null) web.onResume(); if (adView != null && adBox != null && adBox.getVisibility() == View.VISIBLE) adView.resume(); }
+    @Override protected void onDestroy() { if (backCb != null && android.os.Build.VERSION.SDK_INT >= 33) getOnBackInvokedDispatcher().unregisterOnBackInvokedCallback(backCb); if (adView != null) adView.destroy(); if (web != null) web.destroy(); super.onDestroy(); }
 }

@@ -206,95 +206,28 @@
 
   /* ====================== 단어 사전 ====================== */
   function list() {
-    const state = { level: "all", query: "", lesson: 0, savedLevel: "" };
-    const pageSize = 20;
-    const checked = readSet(KEYS.checked), saved = readSet(KEYS.saved);
-    const listEl = $("vocabulary-list"), count = $("list-count"), search = $("search"), buttons = document.querySelectorAll(".level-btn");
-    function matches(w) {
-      const q = state.query.trim().toLocaleLowerCase();
-      const lv = state.level === "all" || (state.level === "saved" ? saved.has(wordKey(w)) : w.level === state.level);
-      const fields = JA ? [w.word, w.reading, w.english, toRomaji(w.reading || "")] : [w.korean, w.english];
-      return lv && (!q || fields.some((v) => (v || "").toLocaleLowerCase().includes(q)));
-    }
-    function row(w) {
-      const li = el("li"), key = wordKey(w);
-      const head = JA ? w.word : koFirst(w.korean);
-      const box = el("input", { type: "checkbox", className: "word-check", checked: checked.has(key) });
-      box.setAttribute("aria-label", `Mark ${head} as learned`);
-      box.addEventListener("change", () => { if (box.checked) checked.add(key); else checked.delete(key); saveSet(KEYS.checked, checked); li.classList.toggle("is-checked", box.checked); });
-      const block = el("div", { className: "list-word-block" }), text = el("div");
-      text.append(el("strong", { className: "list-word", lang: CFG.target }, head));
-      if (JA) text.append(el("span", { className: "list-reading", lang: "ja" }, [w.reading && w.reading !== w.word ? w.reading : "", toRomaji(w.reading || w.word)].filter(Boolean).join(" · ")));
-      else { const others = koMeanings(w.korean).slice(1); text.append(el("span", { className: "list-reading", lang: "ko" }, others.length ? others.join(", ") : "—")); }
-      block.append(text, el("span", { className: "list-level" }, shortLevel(w.level)));
-      li.append(box, block, el("span", { className: "list-meaning", lang: "en" }, w.english));
-      if (JA && w.example) { const ex = el("div", { className: "list-example" }); ex.append(el("p", { lang: "ja" }, w.example)); li.append(ex); }
-      li.classList.toggle("is-checked", box.checked);
-      return li;
-    }
-    function render() {
-      const filtered = words.filter(matches);
-      if (state.level === "saved") { renderSaved(filtered); return; }
-      $("saved-level-list")?.remove();
-      listEl.hidden = false;
-      const lessons = Math.ceil(filtered.length / pageSize);
-      if (state.lesson > lessons) state.lesson = lessons;
-      const start = state.lesson > 0 ? (state.lesson - 1) * pageSize : 0;
-      count.textContent = filtered.length ? (state.lesson > 0 ? `${filtered.length.toLocaleString("en")} words · Lesson ${state.lesson} (${start + 1}–${Math.min(start + pageSize, filtered.length)})` : `${filtered.length.toLocaleString("en")} words · pick a lesson`) : "0 words";
-      renderLessons(filtered);
-      listEl.replaceChildren();
-      if (!filtered.length) { listEl.append(el("li", { className: "empty-list" }, "No matches.")); count.after(listEl); return; }
-      (state.lesson > 0 ? filtered.slice(start, start + pageSize) : []).forEach((w) => listEl.append(row(w)));
-    }
-    function renderSaved(filtered) {
-      $("lesson-list")?.remove();
-      listEl.hidden = true;
-      let groups = $("saved-level-list");
-      if (!groups) { groups = el("div", { id: "saved-level-list", className: "saved-level-list" }); count.after(groups); }
-      groups.replaceChildren();
-      LEVELS.forEach((level) => {
-        const lw = filtered.filter((w) => w.level === level);
-        if (!lw.length) return;
-        const section = el("section", { className: "saved-level-group" });
-        const head = el("button", { type: "button", className: "lesson-button saved-level-button" });
-        head.classList.toggle("active", state.savedLevel === level);
-        head.append(el("strong", {}, shortLevel(level)), el("small", {}, `${lw.length} words`));
-        head.setAttribute("aria-expanded", state.savedLevel === level ? "true" : "false");
-        head.addEventListener("click", () => { state.savedLevel = state.savedLevel === level ? "" : level; render(); });
-        section.append(head);
-        if (state.savedLevel === level) { const ul = el("ul", { className: "vocabulary-list" }); lw.forEach((w) => ul.append(row(w))); section.append(ul); }
-        groups.append(section);
-      });
-      if (!filtered.length) groups.append(el("p", { className: "empty-list" }, "No saved words yet. Save words you miss in the quiz."));
-      count.textContent = `${filtered.length.toLocaleString("en")} words`;
-    }
-    function renderLessons(filtered) {
-      let lessons = $("lesson-list");
-      if (!lessons) { lessons = el("div", { id: "lesson-list", className: "lesson-list" }); lessons.setAttribute("aria-label", "Lessons"); count.after(lessons); }
-      lessons.replaceChildren();
-      const n = Math.ceil(filtered.length / pageSize);
-      for (let i = 0; i < n; i++) {
-        const group = el("section", { className: "lesson-group" });
-        group.classList.toggle("is-active", state.lesson === i + 1);
-        const b = el("button", { type: "button", className: "lesson-button" });
-        b.classList.toggle("active", state.lesson === i + 1);
-        b.append(el("strong", {}, `Lesson ${i + 1}`), el("small", {}, `${i * pageSize + 1}–${Math.min((i + 1) * pageSize, filtered.length)}`));
-        b.setAttribute("aria-expanded", state.lesson === i + 1 ? "true" : "false");
-        b.addEventListener("click", () => { state.lesson = state.lesson === i + 1 ? 0 : i + 1; render(); });
-        group.append(b);
-        if (state.lesson === i + 1) group.append(listEl);
-        lessons.append(group);
-      }
-    }
-    buttons.forEach((b) => b.addEventListener("click", () => { state.level = b.dataset.level; state.lesson = 0; state.savedLevel = ""; buttons.forEach((x) => x.classList.toggle("active", x === b)); render(); }));
-    search.addEventListener("input", () => { state.query = search.value; state.lesson = 0; state.savedLevel = ""; render(); });
-    $("score").textContent = readScore();
-    // 로그인한 계정에서 더 새 기록을 받으면(/shared/sync.js) 체크와 My words를 다시 읽어 그린다
-    window.addEventListener("nd:synced", () => {
-      for (const [s, k] of [[checked, KEYS.checked], [saved, KEYS.saved]]) { const next = readSet(k); s.clear(); next.forEach((v) => s.add(v)); }
-      $("score").textContent = readScore(); render();
+    // 목록 그리기·검색·★ My words는 /shared/wordlist.js 가 맡는다. 여기서는 무엇을 보여 주고 무엇으로 찾을지만 정한다
+    const enParts = (w) => split((w.english || "").toLowerCase().replace(/\([^)]*\)/g, "")).map((m) => m.replace(/^(to|a|an|the)\s+/, ""));
+    NDWordList.mount({
+      lang: "en",
+      words,
+      levels: LEVELS,
+      levelLabel: shortLevel,
+      keys: { saved: KEYS.saved, checked: KEYS.checked },
+      store: { read: readSet, save: saveSet },
+      search: JA
+        ? (w) => { const romaji = toRomaji(w.reading || w.word); return { exact: [w.word, w.reading, romaji, ...enParts(w)], contains: [w.word, w.reading, romaji, w.english], extra: [w.example] }; }
+        : (w) => ({ exact: [...koMeanings(w.korean), ...enParts(w)], contains: [w.korean, w.english] }),
+      row: JA
+        ? (w) => ({
+          head: w.word, headLang: "ja",
+          sub: [w.reading && w.reading !== w.word ? w.reading : "", toRomaji(w.reading || w.word)].filter(Boolean).join(" · "), subLang: "ja",
+          meaning: w.english, meaningLang: "en",
+          examples: w.example ? [{ text: w.example, lang: "ja" }] : []
+        })
+        : (w) => ({ head: koFirst(w.korean), headLang: "ko", sub: koMeanings(w.korean).slice(1).join(", "), subLang: "ko", meaning: w.english, meaningLang: "en" }),
+      score: readScore
     });
-    render();
   }
 
   window.Wordcard = { toRomaji, romajiKey, jaExact, koExact, englishMatches };

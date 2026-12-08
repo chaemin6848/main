@@ -1,4 +1,4 @@
-/* 単語一枚 단어 사전 — 한국어 표제어 + 일본어 뜻 (/japanese/vocabulary-list.js를 뒤집은 것) */
+/* 韓国語単語帳(/tangocho) — 한국어 표제어 + 일본어 뜻 (/wordbook/app.js를 뒤집은 것). 単語一枚 퀴즈와 같은 저장 키를 쓴다 */
 const words = (window.JLPT_VOCABULARY || []).filter(KO.hasKorean);
 const state = { level: "all", query: "", lesson: 0, savedLevel: "" };
 const pageSize = 20;

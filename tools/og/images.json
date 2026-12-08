@@ -31,8 +31,15 @@
   "glyph": "あ",
   "accent": "#dfff70",
   "title": "단어 한 장",
-  "sub": "JLPT N5–N1 일본어 단어 퀴즈와 단어 사전",
+  "sub": "JLPT N5–N1 일본어 단어 퀴즈",
   "url": "nihongodic.com/japanese"
+ },
+ "wordbook": {
+  "glyph": "帳",
+  "accent": "#dfff70",
+  "title": "단어장",
+  "sub": "JLPT N5–N1 일본어 단어 사전과 내 단어장",
+  "url": "nihongodic.com/wordbook"
  },
  "jlpt": {
   "glyph": "あ",
@@ -48,6 +55,13 @@
   "sub": "日本語話者のための韓国語単語クイズと単語辞書",
   "url": "nihongodic.com/korean"
  },
+ "tangocho": {
+  "glyph": "帳",
+  "accent": "#dfff70",
+  "title": "韓国語単語帳",
+  "sub": "日本語話者のための韓国語単語辞書とマイ単語帳",
+  "url": "nihongodic.com/tangocho"
+ },
  "en-japanese": {
   "glyph": "あ",
   "accent": "#dfff70",
@@ -61,6 +75,20 @@
   "title": "Wordcard Korean",
   "sub": "Korean vocabulary quiz & dictionary for English speakers",
   "url": "nihongodic.com/en/korean"
+ },
+ "en-wordbook-japanese": {
+  "glyph": "帳",
+  "accent": "#dfff70",
+  "title": "Japanese Word List",
+  "sub": "JLPT N5–N1 Japanese dictionary & my words",
+  "url": "nihongodic.com/en/wordbook/japanese"
+ },
+ "en-wordbook-korean": {
+  "glyph": "帳",
+  "accent": "#ffe77b",
+  "title": "Korean Word List",
+  "sub": "Korean dictionary & my words for English speakers",
+  "url": "nihongodic.com/en/wordbook/korean"
  },
  "japanworld": {
   "glyph": "総",
@@ -100,8 +128,8 @@
  "tutoring": {
   "glyph": "教",
   "accent": "#ffb3c6",
-  "title": "EJU · 일본 유학\n과외 신청",
-  "sub": "EJU 일본어 · 종합과목 · JLPT · 출원 서류와 면접",
+  "title": "일본어 · 일본 유학\n과외 신청",
+  "sub": "EJU · JLPT · 출원 서류와 면접 · 취미 회화",
   "url": "nihongodic.com/tutoring"
  }
 }

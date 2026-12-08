@@ -94,7 +94,7 @@ def main():
     by = {lv: sorted([w for w in words if w.get('level') == lv], key=kana_key) for lv in LEVELS}
     if os.path.isdir(OUT): shutil.rmtree(OUT)
     urls = ['/japanese/jlpt/']
-    cta = '<div class="cta"><a class="main" href="/japanese/">퀴즈로 외우기 →</a><a href="/japanese/vocabulary-list">단어 사전에서 검색</a></div>'
+    cta = '<div class="cta"><a class="main" href="/japanese/">퀴즈로 외우기 →</a><a href="/wordbook/">단어장에서 검색</a></div>'
     # 레벨 목록
     items = ''.join(f'<li><a href="{level_path(lv)}"><b>JLPT {lv} 단어 {len(by[lv]):,}개</b><span>{esc(LEVEL_NOTE[lv])}</span></a></li>' for lv in LEVELS)
     total = sum(len(v) for v in by.values())

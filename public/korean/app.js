@@ -48,9 +48,10 @@ function displayAnswer() {
   els.reveal.append(answer);
   els.reveal.hidden = false;
 }
+// 単語帳(/tangocho)の★と同じ: 押すたびに追加・削除し、状態は★/☆と aria-pressed だけで伝える
 function updateSaveButton() {
   const saved = KO.readSet(KO.SAVED_KEY).has(KO.wordKey(state.current));
-  els.save.hidden = false; els.save.disabled = saved; els.save.textContent = saved ? "マイ単語帳に追加済み" : "マイ単語帳に追加";
+  els.save.hidden = false; els.save.setAttribute("aria-pressed", String(saved)); els.save.firstElementChild.textContent = saved ? "★" : "☆";
 }
 function feedback(text, kind = "") { els.feedback.textContent = text; els.feedback.className = `feedback ${kind}`.trim(); }
 function pickWord() {
@@ -93,10 +94,10 @@ els.form.addEventListener("submit", async (event) => {
   state.revealed = true; displayAnswer();
   if (correct) {
     state.score += 1; els.score.textContent = state.score; KO.set(KO.SCORE_KEY, String(state.score));
-    feedback("正解です！ よくできました。", "correct"); els.save.hidden = true;
+    feedback("正解です！ よくできました。", "correct"); updateSaveButton();
   } else { feedback("正解を確認してみましょう。", "incorrect"); updateSaveButton(); }
 });
-els.save.addEventListener("click", () => { if (!state.current) return; const saved = KO.readSet(KO.SAVED_KEY); saved.add(KO.wordKey(state.current)); KO.saveSet(KO.SAVED_KEY, saved); updateSaveButton(); });
+els.save.addEventListener("click", () => { if (!state.current) return; const saved = KO.readSet(KO.SAVED_KEY), key = KO.wordKey(state.current); if (saved.has(key)) saved.delete(key); else saved.add(key); KO.saveSet(KO.SAVED_KEY, saved); updateSaveButton(); });
 els.hint.addEventListener("click", () => {
   if (!state.current) return;
   const chars = [...KO.firstMeaning(state.current.korean).replace(/[~～]/g, "")];

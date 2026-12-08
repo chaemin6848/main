@@ -102,3 +102,11 @@ h2 { margin:0; font-size:clamp(26px, 5vw, 38px); line-height:1.25; letter-spacin
 .save-toggle:hover, .learned-toggle:hover { background:var(--cream); }
 .save-toggle:focus-visible, .learned-toggle:focus-within { outline:2px solid var(--ink); outline-offset:2px; }
 .search-more { display:block; width:100%; margin:12px 0 0; text-align:center; align-items:center; }
+
+/* 퀴즈 저장 버튼: 단어장 ★(.save-toggle)과 같은 ★/☆ 토글 */
+.save-word-button { display:inline-flex; align-items:center; gap:6px; min-height:36px; cursor:pointer; }
+.save-word-button[hidden] { display:none; }
+.save-word-button .save-star { color:var(--muted); font-size:18px; line-height:1; }
+.save-word-button[aria-pressed="true"] { border-color:var(--ink); }
+.save-word-button[aria-pressed="true"] .save-star { color:var(--ink); }
+.save-word-button:focus-visible { outline:2px solid var(--ink); outline-offset:2px; }

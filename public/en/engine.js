@@ -143,7 +143,8 @@
       }
       els.reveal.hidden = false;
     }
-    function updateSave() { const saved = readSet(KEYS.saved).has(wordKey(state.current)); els.save.hidden = false; els.save.disabled = saved; els.save.textContent = saved ? "Saved to My words" : "Save to My words"; }
+    // 단어 사전의 ★과 같은 모양·동작: 누를 때마다 넣고 빼며, 상태는 ★/☆와 aria-pressed로만 알린다
+    function updateSave() { const saved = readSet(KEYS.saved).has(wordKey(state.current)); els.save.hidden = false; els.save.setAttribute("aria-pressed", String(saved)); els.save.firstElementChild.textContent = saved ? "★" : "☆"; }
     function pick() {
       const choices = pool();
       els.badge.textContent = levelName(state.level);
@@ -176,10 +177,10 @@
         finally { els.check.disabled = false; }
       }
       state.revealed = true; displayAnswer();
-      if (correct) { state.score += 1; els.score.textContent = state.score; set(KEYS.score, String(state.score)); feedback("Correct! Nice work.", "correct"); els.save.hidden = true; }
+      if (correct) { state.score += 1; els.score.textContent = state.score; set(KEYS.score, String(state.score)); feedback("Correct! Nice work.", "correct"); updateSave(); }
       else { feedback("Here's the answer — give it another look.", "incorrect"); updateSave(); }
     });
-    els.save.addEventListener("click", () => { if (!state.current) return; const s = readSet(KEYS.saved); s.add(wordKey(state.current)); saveSet(KEYS.saved, s); updateSave(); });
+    els.save.addEventListener("click", () => { if (!state.current) return; const s = readSet(KEYS.saved), key = wordKey(state.current); if (s.has(key)) s.delete(key); else s.add(key); saveSet(KEYS.saved, s); updateSave(); });
     els.hint.addEventListener("click", () => {
       const w = state.current; if (!w) return;
       if (JA) {

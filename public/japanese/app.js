@@ -122,9 +122,10 @@ function displayAnswer() {
   }
   els.reveal.hidden = false;
 }
+// 단어장(/wordbook)의 ★과 같은 모양·동작: 누를 때마다 넣고 빼며, 상태는 ★/☆와 aria-pressed로만 알린다
 function updateSaveButton() {
   const saved = savedWords().has(wordKey(state.current));
-  els.save.hidden = false; els.save.disabled = saved; els.save.textContent = saved ? "내 단어장에 추가됨" : "내 단어장에 추가";
+  els.save.hidden = false; els.save.setAttribute("aria-pressed", String(saved)); els.save.firstElementChild.textContent = saved ? "★" : "☆";
 }
 function pickWord() {
   const choices = pool(); els.count.textContent = choices.length ? `${choices.length.toLocaleString()}개 중 랜덤` : "단어 데이터 미등록";
@@ -138,8 +139,8 @@ function pickWord() {
 }
 function selectLevel(level) { state.level = level; state.seen.clear(); els.buttons.forEach((button) => button.classList.toggle("active", button.dataset.level === level)); pickWord(); }
 els.buttons.forEach((button) => button.addEventListener("click", () => selectLevel(button.dataset.level)));
-els.form.addEventListener("submit", async (event) => { event.preventDefault(); if (!state.current || state.revealed) return; const answer = normalise(els.answer.value); const exact = answerCandidates(state.current.word).includes(answer) || answerCandidates(state.current.reading).includes(answer); let correct = exact; if (!correct && answer) { els.feedback.textContent = "번역 서비스로 확인 중이에요..."; els.feedback.className = "feedback"; els.check.disabled = true; try { const analysis = await analyseMeaning(answer, state.current.korean); correct = analysis.correct; if (!analysis.exists) { els.feedback.textContent = "번역 서비스에서 확인되지 않는 표현이에요. 표기를 다시 확인해 주세요."; els.feedback.className = "feedback incorrect"; return; } } catch (error) { els.feedback.textContent = "번역 서비스 확인에 실패했어요. 잠시 후 다시 시도해 주세요."; els.feedback.className = "feedback incorrect"; return; } finally { els.check.disabled = false; } } state.revealed = true; displayAnswer(); if (correct) { state.score += 1; els.score.textContent = state.score; saveScoreCookie(); els.feedback.textContent = "정답이에요! 잘했어요."; els.feedback.className = "feedback correct"; els.save.hidden = true; } else { els.feedback.textContent = "정답을 확인해 보세요."; els.feedback.className = "feedback incorrect"; updateSaveButton(); } });
-els.save.addEventListener("click", () => { if (!state.current) return; const saved = savedWords(); saved.add(wordKey(state.current)); saveSavedWords(saved); updateSaveButton(); });
+els.form.addEventListener("submit", async (event) => { event.preventDefault(); if (!state.current || state.revealed) return; const answer = normalise(els.answer.value); const exact = answerCandidates(state.current.word).includes(answer) || answerCandidates(state.current.reading).includes(answer); let correct = exact; if (!correct && answer) { els.feedback.textContent = "번역 서비스로 확인 중이에요..."; els.feedback.className = "feedback"; els.check.disabled = true; try { const analysis = await analyseMeaning(answer, state.current.korean); correct = analysis.correct; if (!analysis.exists) { els.feedback.textContent = "번역 서비스에서 확인되지 않는 표현이에요. 표기를 다시 확인해 주세요."; els.feedback.className = "feedback incorrect"; return; } } catch (error) { els.feedback.textContent = "번역 서비스 확인에 실패했어요. 잠시 후 다시 시도해 주세요."; els.feedback.className = "feedback incorrect"; return; } finally { els.check.disabled = false; } } state.revealed = true; displayAnswer(); if (correct) { state.score += 1; els.score.textContent = state.score; saveScoreCookie(); els.feedback.textContent = "정답이에요! 잘했어요."; els.feedback.className = "feedback correct"; updateSaveButton(); } else { els.feedback.textContent = "정답을 확인해 보세요."; els.feedback.className = "feedback incorrect"; updateSaveButton(); } });
+els.save.addEventListener("click", () => { if (!state.current) return; const saved = savedWords(), key = wordKey(state.current); if (saved.has(key)) saved.delete(key); else saved.add(key); saveSavedWords(saved); updateSaveButton(); });
 els.hint.addEventListener("click", () => { if (!state.current) return; const chars = [...state.current.word]; els.answer.placeholder = `힌트: ${chars[0]}${"○".repeat(Math.max(0, chars.length - 1))}`; });
 els.next.addEventListener("click", pickWord);
 state.score = readScoreCookie();

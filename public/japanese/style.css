@@ -92,3 +92,13 @@ h2 { margin:0; font-size:clamp(26px, 5vw, 38px); line-height:1.25; letter-spacin
 
 .ndc-home{display:inline-flex;align-items:center;gap:6px;align-self:flex-start;width:max-content;text-decoration:none;font-size:12px;letter-spacing:.06em;padding:4px 0;margin:0 0 14px;font-family:"DM Mono",monospace;color:var(--muted)}.ndc-home:hover{color:var(--ink)}.ndc-home:focus-visible{outline:2px solid currentColor;outline-offset:2px;border-radius:4px}
 .list-hero p a { color:var(--ink); font-weight:700; }
+
+/* 단어장 행 위쪽: 외웠어요 체크 + ★ 내 단어장 (/shared/wordlist.js) */
+.list-actions { display:flex; align-items:center; justify-content:space-between; gap:8px; margin:-6px -6px 8px; }
+.learned-toggle { display:inline-flex; align-items:center; gap:6px; min-height:32px; padding:0 6px; border-radius:6px; color:var(--muted); font-size:12px; cursor:pointer; }
+.learned-toggle .word-check { margin:0; }
+.save-toggle { flex:none; min-width:36px; min-height:36px; padding:0; border:1px solid transparent; border-radius:8px; background:transparent; color:var(--muted); font-size:20px; line-height:1; cursor:pointer; }
+.save-toggle[aria-pressed="true"] { color:var(--ink); }
+.save-toggle:hover, .learned-toggle:hover { background:var(--cream); }
+.save-toggle:focus-visible, .learned-toggle:focus-within { outline:2px solid var(--ink); outline-offset:2px; }
+.search-more { display:block; width:100%; margin:12px 0 0; text-align:center; align-items:center; }

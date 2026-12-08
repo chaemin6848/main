@@ -44,6 +44,18 @@ zipalign -f -p 4 app/build/outputs/apk/release/app-release-unsigned.apk aligned.
 apksigner sign --ks jeildang-upload.keystore --ks-key-alias upload --out jeildang-test.apk aligned.apk
 ```
 
+## 업로드 키 재설정 (2026-12-08)
+
+1.0.x 때 만든 원래 업로드 키(SHA-1 `04:07:8B:BC:37:7D:D0:FD:3B:E6:47:5C:AB:B1:9C:94:38:81:55:A3`,
+SHA-256 `E6:6B:E8:B3:C5:62:0D:DE:27:DE:EF:73:89:FE:6B:90:40:92:9B:FE:52:18:BC:B2:05:D2:61:D2:C7:92:FE:5A`) 파일을 잃어버려
+Play 콘솔에서 업로드 키 재설정을 요청했다. 새 업로드 키(`jeildang-upload.keystore`, 별칭 `upload`)는 운영자가 보관한다.
+
+- 새 업로드 키 SHA-1 `AD:B5:6C:C7:EE:D0:99:9A:1D:F3:B8:02:73:52:57:DC:B4:A1:3D:0F`
+- 새 업로드 키 SHA-256 `66:14:3F:A5:EF:71:E9:6B:A3:C2:42:47:86:B0:97:34:2D:5F:E1:CF:8F:56:D5:29:C7:87:9F:5E:C3:38:98:07`
+- 승인 전에는 새 키로 서명한 번들이 '잘못된 키'로 거절된다. 승인 뒤 업로드 키 칸 지문이 위 값으로 바뀐다
+- 앱 서명 키(Google 보관)는 그대로다. 사용자 기기의 앱은 계속 업데이트를 받는다
+- Google 로그인을 켤 때 Firebase에 넣을 SHA-1은 앱 서명 키 값과 이 새 업로드 키 값이다
+
 ## Play Console
 
 1. 앱 콘텐츠 → **광고**: '광고 포함'

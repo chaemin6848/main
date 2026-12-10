@@ -6,7 +6,7 @@
   const CFG = window.WORDCARD || {};
   const JA = CFG.target === "ja";
   const PREFIX = JA ? "nihongodic_enja_" : "nihongodic_enko_";
-  const KEYS = { score: PREFIX + "correct_answers", saved: PREFIX + "my_words", checked: PREFIX + "checked_words", tutorial: PREFIX + "tutorial_hidden" };
+  const KEYS = { score: PREFIX + "correct_answers", saved: PREFIX + "my_words", checked: PREFIX + "checked_words", wrong: PREFIX + "wrong_words", tutorial: PREFIX + "tutorial_hidden" };
   const MAX_AGE = 60 * 60 * 24 * 365;
   const LEVELS = ["N5", "N4", "N3", "N2", "N1"];
   // 일본어는 영어권 학습자에게도 익숙한 JLPT 이름 그대로, 한국어는 JLPT가 한국어 난이도가 아니므로 Lv.1~5
@@ -110,6 +110,9 @@
   }
 
   const words = (window.JLPT_VOCABULARY || []).filter((w) => hasEnglish(w) && (JA || hasKorean(w)));
+  // 단원: 퀴즈와 단어 사전이 같은 정의(/japanese/lessons.js)·같은 단어 목록으로 만들어야 "Practice this lesson"이 같은 단어로 이어진다
+  const lessonsOf = (level) => NDLessons.build(level, words.filter((w) => w.level === level), { lang: "en", target: CFG.target });
+  const QUIZ_URL = JA ? "/en/japanese/" : "/en/korean/", LIST_URL = JA ? "/en/wordbook/japanese/" : "/en/wordbook/korean/";
   const $ = (id) => document.getElementById(id);
   function el(tag, props = {}, text = "") { const node = document.createElement(tag); Object.assign(node, props); if (text) node.textContent = text; return node; }
 
@@ -145,7 +148,24 @@
     }
     // 단어 사전의 ★과 같은 모양·동작: 누를 때마다 넣고 빼며, 상태는 ★/☆와 aria-pressed로만 알린다
     function updateSave() { const saved = readSet(KEYS.saved).has(wordKey(state.current)); els.save.hidden = false; els.save.setAttribute("aria-pressed", String(saved)); els.save.firstElementChild.textContent = saved ? "★" : "☆"; }
+    /* Practice sets (lesson · missed words · My words): /shared/quizsession.js */
+    const session = NDQuizSession.create({
+      lang: "en", words, levelName: shortLevel, lessons: lessonsOf, wordKey,
+      keys: { saved: KEYS.saved, wrong: KEYS.wrong }, store: { read: readSet, save: saveSet },
+      wordbook: LIST_URL,
+      missed: (w) => (JA
+        ? { head: w.word, headLang: "ja", sub: `${w.reading && w.reading !== w.word ? `${w.reading} · ` : ""}${w.english}` }
+        : { head: koFirst(w.korean), headLang: "ko", sub: w.english }),
+      onStart: (s) => { if (s.level) state.level = s.level; els.buttons.forEach((x) => x.classList.toggle("active", x.dataset.level === s.level)); },
+      show: (w) => { state.current = w; state.revealed = false; show(); },
+      random: (level) => selectLevel(level)
+    });
+    function selectLevel(level, keepUrl) {
+      if (session.active || (!keepUrl && location.search)) session.leave();
+      state.level = level; state.seen.clear(); els.buttons.forEach((x) => x.classList.toggle("active", x.dataset.level === level)); pick();
+    }
     function pick() {
+      if (session.active) { session.next(); return; }
       const choices = pool();
       els.badge.textContent = levelName(state.level);
       els.count.textContent = choices.length ? `Random from ${choices.length.toLocaleString("en")} words` : "No words";
@@ -154,14 +174,18 @@
       if (!candidates.length) { state.seen.clear(); candidates = choices; }
       const w = candidates[Math.floor(Math.random() * candidates.length)];
       state.current = w; state.seen.add(wordKey(w)); state.revealed = false;
-      els.prompt.textContent = w.english;
+      show();
+    }
+    function show() {
+      els.prompt.textContent = state.current.english;
       els.answer.value = ""; els.answer.placeholder = PLACEHOLDER;
       feedback(""); els.reveal.hidden = true; els.save.hidden = true; setEnabled(true); els.answer.focus();
     }
-    els.buttons.forEach((b) => b.addEventListener("click", () => { state.level = b.dataset.level; state.seen.clear(); els.buttons.forEach((x) => x.classList.toggle("active", x === b)); pick(); }));
+    els.buttons.forEach((b) => b.addEventListener("click", () => selectLevel(b.dataset.level)));
     els.form.addEventListener("submit", async (event) => {
       event.preventDefault();
       if (!state.current || state.revealed) return;
+      const word = state.current;
       const answer = els.answer.value.trim();
       if (!answer) { feedback(JA ? "Type your answer in Japanese or romaji." : "Type your answer in Hangul.", "incorrect"); return; }
       let correct = JA ? jaExact(answer, state.current) : koExact(answer, state.current);
@@ -176,9 +200,11 @@
         } catch (error) { feedback("Couldn't reach the translation service. Please try again in a moment.", "incorrect"); return; }
         finally { els.check.disabled = false; }
       }
+      if (state.current !== word || state.revealed) return;   // moved on while checking
       state.revealed = true; displayAnswer();
+      session.record(word, correct);
       if (correct) { state.score += 1; els.score.textContent = state.score; set(KEYS.score, String(state.score)); feedback("Correct! Nice work.", "correct"); updateSave(); }
-      else { feedback("Here's the answer — give it another look.", "incorrect"); updateSave(); }
+      else { feedback("Here's the answer — added to Missed words.", "incorrect"); updateSave(); }
     });
     els.save.addEventListener("click", () => { if (!state.current) return; const s = readSet(KEYS.saved), key = wordKey(state.current); if (s.has(key)) s.delete(key); else s.add(key); saveSet(KEYS.saved, s); updateSave(); });
     els.hint.addEventListener("click", () => {
@@ -192,7 +218,11 @@
         els.answer.placeholder = `Hint: ${chars[0]}${chars.slice(1).map((c) => (c === " " ? " " : "○")).join("")}`;
       }
     });
-    els.next.addEventListener("click", pick);
+    els.next.addEventListener("click", () => {
+      // skipping in a practice set puts the word on this round's review list
+      if (session.active && !state.revealed) session.skip(state.current);
+      pick();
+    });
     const dialog = $("tutorial-dialog");
     const close = () => { if ($("tutorial-dismiss").checked) set(KEYS.tutorial, "1"); dialog.close(); };
     $("tutorial-start").addEventListener("click", close);
@@ -200,8 +230,9 @@
     $("tutorial-dismiss").addEventListener("change", (e) => { if (e.target.checked) set(KEYS.tutorial, "1"); });
     els.score.textContent = state.score;
     // 로그인한 계정에서 더 새 기록을 받으면(/shared/sync.js) 맞힌 개수와 저장 버튼을 다시 그린다
-    window.addEventListener("nd:synced", () => { state.score = Math.max(state.score, readScore()); els.score.textContent = state.score; if (state.current) updateSave(); });
-    pick();
+    window.addEventListener("nd:synced", () => { state.score = Math.max(state.score, readScore()); els.score.textContent = state.score; if (state.current && state.revealed) updateSave(); session.updateLink(); });
+    session.updateLink();
+    if (!session.fromUrl()) { const level = session.urlLevel(); if (level) selectLevel(level, true); else pick(); }
     if (dialog && !get(KEYS.tutorial)) { dialog.showModal(); $("tutorial-start").focus(); }
   }
 
@@ -214,7 +245,14 @@
       words,
       levels: LEVELS,
       levelLabel: shortLevel,
-      keys: { saved: KEYS.saved, checked: KEYS.checked },
+      keys: { saved: KEYS.saved, checked: KEYS.checked, wrong: KEYS.wrong },
+      defaultLevel: "N5",
+      searchAllLevels: true,
+      lessons: (level) => (LEVELS.includes(level) ? lessonsOf(level) : null),
+      lessonLink: (level, i) => ({ href: `${QUIZ_URL}?level=${level}&lesson=${i}`, text: "Practice this lesson →" }),
+      collectionLink: (kind, list) => (kind === "wrong"
+        ? { href: `${QUIZ_URL}?mode=wrong`, text: `Practice ${list.length} missed ${list.length === 1 ? "word" : "words"} →` }
+        : { href: `${QUIZ_URL}?mode=saved`, text: `Practice ${list.length} saved ${list.length === 1 ? "word" : "words"} →` }),
       store: { read: readSet, save: saveSet },
       search: JA
         ? (w) => { const romaji = toRomaji(w.reading || w.word); return { exact: [w.word, w.reading, romaji, ...enParts(w)], contains: [w.word, w.reading, romaji, w.english], extra: [w.example] }; }

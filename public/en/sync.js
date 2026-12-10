@@ -5,6 +5,7 @@ const P = JA ? "nihongodic_enja_" : "nihongodic_enko_";
 syncTool(JA ? "wordcardEnJa" : "wordcardEnKo", [
   { name: "saved", type: "set", local: P + "my_words" },
   { name: "checked", type: "set", local: P + "checked_words" },
+  { name: "wrong", type: "set", local: P + "wrong_words" },
   { name: "score", type: "max", local: P + "correct_answers" },
   { name: "tutorial", type: "flag", local: P + "tutorial_hidden" },
 ]);

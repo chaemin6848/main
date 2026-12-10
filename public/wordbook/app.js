@@ -2,6 +2,7 @@
    목록 그리기·검색·★ 내 단어장은 /shared/wordlist.js 가 맡는다 */
 const CHECKED_WORDS_KEY = "nihongodic_checked_words";
 const SAVED_WORDS_KEY = "nihongodic_my_words";
+const WRONG_WORDS_KEY = "nihongodic_wrong_words";   // 퀴즈에서 틀린 단어 (/japanese/app.js가 쌓고, 맞히면 뺀다)
 const STORAGE_MAX_AGE = 60 * 60 * 24 * 365;
 function readCookie(name) { return document.cookie.split("; ").find((item) => item.startsWith(`${name}=`))?.slice(name.length + 1) || ""; }
 function parseStoredList(value) {
@@ -41,7 +42,15 @@ NDWordList.mount({
   words: window.JLPT_VOCABULARY || [],
   levels: ["N5", "N4", "N3", "N2", "N1"],
   levelLabel: (level) => level,
-  keys: { saved: SAVED_WORDS_KEY, checked: CHECKED_WORDS_KEY },
+  keys: { saved: SAVED_WORDS_KEY, checked: CHECKED_WORDS_KEY, wrong: WRONG_WORDS_KEY },
+  defaultLevel: "N5",
+  searchAllLevels: true,
+  // 단원은 퀴즈와 같은 정의(/japanese/lessons.js)를 써야 "이 단원 문제 풀기"가 같은 단어로 이어진다
+  lessons: (level, list) => (/^N[1-5]$/.test(level) ? NDLessons.build(level, list) : null),
+  lessonLink: (level, i) => ({ href: `/japanese/?level=${level}&lesson=${i}`, text: "이 단원 문제 풀기 →" }),
+  collectionLink: (kind, list) => (kind === "wrong"
+    ? { href: "/japanese/?mode=wrong", text: `모르는 단어 ${list.length}개 모아서 풀기 →` }
+    : { href: "/japanese/?mode=saved", text: `내 단어장 ${list.length}개 모아서 풀기 →` }),
   store: { read: readStoredSet, save: saveStoredSet },
   search: (w) => ({ exact: [w.word, w.reading, ...meaningParts(w.korean)], contains: [w.word, w.reading, w.korean], extra: [w.english, w.example, w.exampleKorean] }),
   row: (w) => ({

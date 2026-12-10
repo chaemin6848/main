@@ -127,3 +127,31 @@ h2 { margin:0; font-size:clamp(26px, 5vw, 38px); line-height:1.25; letter-spacin
 .missed-list span { color:var(--muted); font-size:13px; }
 .result-actions { display:flex; flex-wrap:wrap; gap:8px; margin-top:20px; align-items:center; }
 .result-button { padding:11px 15px; border:1px solid var(--line); border-radius:8px; background:var(--card); color:var(--ink); font-size:14px; font-weight:700; text-decoration:none; cursor:pointer; }
+
+/* 단원 카드와 단원 창 (/shared/wordlist.js): 목록에서는 카드, 하나를 열면 그 단원만 보이는 창 */
+.lesson-cards { display:grid; grid-template-columns:repeat(auto-fill,minmax(150px,1fr)); gap:10px; margin:0 0 18px; }
+.lesson-card { display:flex; flex-direction:column; align-items:flex-start; gap:4px; min-height:112px; padding:13px 13px 12px; border:1px solid var(--line); border-radius:12px; background:var(--card); color:var(--ink); text-align:left; cursor:pointer; box-shadow:3px 4px 0 var(--cream); transition:transform .15s ease, box-shadow .15s ease; }
+.lesson-card:hover { transform:translate(-1px,-2px); box-shadow:5px 6px 0 var(--lime); }
+.lesson-card:focus-visible, .lesson-back:focus-visible, .lesson-step:focus-visible { outline:2px solid var(--ink); outline-offset:2px; }
+.lesson-no { margin:0; color:var(--muted); font-family:"DM Mono",monospace; font-size:11px; }
+.lesson-title { font-size:16px; line-height:1.3; font-weight:800; word-break:keep-all; }
+.lesson-meta { margin-top:auto; color:var(--muted); font-size:12px; }
+.lesson-bar { display:block; width:100%; height:5px; border-radius:3px; background:var(--cream); overflow:hidden; }
+.lesson-bar i { display:block; height:100%; background:var(--ink); border-radius:3px; transition:width .2s ease; }
+.lesson-card.is-done { border-color:var(--ink); }
+.lesson-card.is-done .lesson-no { color:var(--ink); font-weight:700; }
+.lesson-view { margin:0 0 18px; }
+.lesson-topbar { display:flex; justify-content:space-between; align-items:center; gap:10px; margin:0 0 12px; }
+.lesson-back { min-height:40px; padding:0 14px; border:1px solid var(--line); border-radius:8px; background:var(--card); color:var(--ink); font-size:14px; font-weight:700; cursor:pointer; }
+.lesson-pos { color:var(--muted); font-family:"DM Mono",monospace; font-size:12px; }
+.lesson-head { display:flex; flex-direction:column; gap:6px; margin:0 0 14px; padding:18px; border:1px solid var(--line); border-radius:14px; background:var(--card); }
+.lesson-head h2 { margin:0; font-size:24px; line-height:1.25; word-break:keep-all; }
+.lesson-head h2:focus { outline:none; }
+.lesson-head .lesson-meta { margin:6px 0 0; }
+.lesson-head .lesson-quiz { margin-top:10px; }
+.lesson-pager { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:14px; }
+.lesson-step { display:flex; flex-direction:column; gap:3px; min-height:58px; padding:10px 12px; border:1px solid var(--line); border-radius:10px; background:var(--card); color:var(--ink); cursor:pointer; text-align:left; }
+.lesson-step.next { text-align:right; align-items:flex-end; }
+.lesson-step small { color:var(--muted); font-size:11px; }
+.lesson-step strong { font-size:14px; word-break:keep-all; }
+@media (prefers-reduced-motion: reduce) { .lesson-card, .lesson-bar i { transition:none; } }

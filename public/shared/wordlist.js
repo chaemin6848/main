@@ -24,16 +24,19 @@
       emptySaved: "내 단어장에 저장된 단어가 없어요. 단어 옆 ☆ 버튼이나 퀴즈의 저장 버튼으로 추가할 수 있어요.",
       results: (n) => `검색 결과 ${n}개`, more: (n) => `더 보기 (+${n})`, save: (w) => `${w} 내 단어장에 저장`,
       emptyWrong: "모르는 단어가 없어요. 퀴즈에서 틀린 단어가 여기에 자동으로 모여요.",
+      back: "단원 목록", prev: "이전 단원", next: "다음 단원", learnedOf: (a, b) => `외운 단어 ${a} / ${b}`, done: "다 외웠어요", cardMeta: (n, a) => `${n}단어${a ? ` · ${a}개 외움` : ""}`,
       learned: "외웠어요", lessons: "단어 단원", range: (a, b) => ` (${a}-${b})`, dash: "-" },
     ja: { words: (n) => `${n}語`, lesson: (i) => `第${i}課`, pick: "課を選んでください", none: "検索結果がありません。",
       emptySaved: "マイ単語帳に保存された単語はありません。単語の横の☆ボタンか、クイズの保存ボタンで追加できます。",
       results: (n) => `検索結果 ${n}件`, more: (n) => `もっと見る（+${n}）`, save: (w) => `${w}をマイ単語帳に保存`,
       emptyWrong: "わからない単語はありません。クイズで間違えた単語がここに自動で集まります。",
+      back: "課の一覧", prev: "前の課", next: "次の課", learnedOf: (a, b) => `覚えた単語 ${a} / ${b}`, done: "全部覚えた", cardMeta: (n, a) => `${n}語${a ? ` · ${a}語覚えた` : ""}`,
       learned: "覚えた", lessons: "単語の課", range: (a, b) => `（${a}-${b}）`, dash: "-" },
     en: { words: (n) => `${n} ${n === "1" ? "word" : "words"}`, lesson: (i) => `Lesson ${i}`, pick: "pick a lesson", none: "No matches.",
       emptySaved: "No saved words yet. Tap ☆ next to a word, or save words you miss in the quiz.",
       results: (n) => `${n} ${n === "1" ? "result" : "results"}`, more: (n) => `Show more (+${n})`, save: (w) => `Save ${w} to My words`,
       emptyWrong: "No missed words. Words you get wrong in the quiz are collected here.",
+      back: "All lessons", prev: "Previous", next: "Next", learnedOf: (a, b) => `Learned ${a} / ${b}`, done: "All learned", cardMeta: (n, a) => `${n} words${a ? ` · ${a} learned` : ""}`,
       learned: "Learned", lessons: "Lessons", range: (a, b) => ` (${a}–${b})`, dash: "–" }
   };
   const PAGE = 20, MORE = 50;
@@ -103,7 +106,7 @@
       const actions = el("div", { className: "list-actions" });
       const learned = el("label", { className: "learned-toggle" });
       const box = el("input", { type: "checkbox", className: "word-check", checked: sets.checked.has(key) });
-      box.addEventListener("change", () => { toggle("checked", key, box.checked); li.classList.toggle("is-checked", box.checked); });
+      box.addEventListener("change", () => { toggle("checked", key, box.checked); li.classList.toggle("is-checked", box.checked); paintProgress(); });
       box.setAttribute("aria-label", `${p.head} ${T.learned}`);
       box.dataset.key = key;
       learned.append(box, el("span", null, T.learned));
@@ -133,7 +136,8 @@
     }
 
     /* ---------- 그리기 ---------- */
-    function clearViews() { $("lesson-list")?.remove(); $("saved-level-list")?.remove(); $("search-more")?.remove(); }
+    let paintProgress = () => {};   // 열린 단원 창의 "외운 단어" 막대를 다시 그린다 (renderLessons가 정한다)
+    function clearViews() { paintProgress = () => {}; $("lesson-list")?.remove(); $("lesson-view")?.remove(); $("saved-level-list")?.remove(); $("search-more")?.remove(); }
     function render() {
       // 행 안의 체크·★에 포커스가 있었다면(동기화로 다시 그릴 때 등) 같은 단어의 같은 버튼으로 돌려준다
       const a = document.activeElement;
@@ -146,6 +150,7 @@
       else if (isCollection(state.level)) renderCollection(state.level, list);
       else renderLessons(list);
       writeHash();
+      lastAddress = `${state.level}|${state.lesson}|${state.query.trim()}|${state.savedLevel}`;
       restoreFocus();
     }
     function renderSearch(list) {
@@ -172,37 +177,87 @@
       for (let i = 0; i < list.length; i += PAGE) out.push({ title: "", words: list.slice(i, i + PAGE) });
       return out;
     }
+    /* 단원: 목록에서는 카드(주제·단어 수·외운 만큼 막대), 하나를 누르면 그 단원만 보이는 창으로 바뀐다.
+       창 위: ← 단원 목록 · n / 전체 · 제목 · 외운 단어 막대 · 문제 풀기 / 창 아래: 이전·다음 단원.
+       단원을 열 때는 주소 기록을 하나 쌓아서(pushState) 휴대폰 뒤로 가기로 목록에 돌아오게 한다 */
     function renderLessons(list) {
       listEl.hidden = false;
       const lessons = splitLessons(list), n = lessons.length;
       if (state.lesson > n) state.lesson = 0;
       const range = (i) => { const start = lessons.slice(0, i - 1).reduce((sum, x) => sum + x.words.length, 0); return [start + 1, start + lessons[i - 1].words.length]; };
-      const lessonLabel = (i) => lessons[i - 1].title || range(i).join(T.dash);
+      const learnedIn = (L) => L.words.filter((w) => sets.checked.has(wordKey(w))).length;
       const cur = state.lesson > 0 ? lessons[state.lesson - 1] : null;
       const curText = !cur ? T.pick : cur.title ? `${T.lesson(state.lesson)} · ${cur.title} (${fmt(cur.words.length)})` : `${T.lesson(state.lesson)}${T.range(...range(state.lesson))}`;
       count.textContent = list.length ? `${T.words(fmt(list.length))} · ${curText}` : T.words(0);
       if (!list.length) { listEl.append(el("li", { className: "empty-list" }, T.none)); count.after(listEl); return; }
-      const box = el("div", { id: "lesson-list", className: "lesson-list" });
-      box.setAttribute("aria-label", T.lessons);
-      for (let i = 1; i <= n; i++) {
-        const open = state.lesson === i;
-        const group = el("section", { className: "lesson-group" + (open ? " is-active" : "") });
-        const b = el("button", { type: "button", className: "lesson-button" + (open ? " active" : "") });
-        b.dataset.lesson = String(i);
-        b.append(el("strong", null, T.lesson(i)), el("small", null, lessonLabel(i)));
-        b.setAttribute("aria-expanded", String(open));
-        if (open) b.setAttribute("aria-controls", listEl.id);
-        b.addEventListener("click", () => { state.lesson = open ? 0 : i; focusAfter = `.lesson-button[data-lesson="${i}"]`; render(); if (!open) scrollToOpen(); });
-        group.append(b);
-        if (open) {
-          const link = cfg.lessonLink && cfg.lessonLink(state.level, i, lessons[i - 1]);
-          if (link) group.append(el("a", { className: "lesson-quiz", href: link.href }, link.text));
-          lessons[i - 1].words.forEach((w) => listEl.append(row(w)));
-          group.append(listEl);
-        }
-        box.append(group);
+      const bar = (a, b) => { const track = el("span", { className: "lesson-bar" }); const fill = el("i"); fill.style.width = `${b ? Math.round((a / b) * 100) : 0}%`; track.append(fill); return track; };
+      if (!cur) {
+        const box = el("div", { id: "lesson-list", className: "lesson-cards" });
+        box.setAttribute("role", "list");
+        box.setAttribute("aria-label", T.lessons);
+        lessons.forEach((L, idx) => {
+          const i = idx + 1, a = learnedIn(L), done = a === L.words.length;
+          const card = el("button", { type: "button", className: "lesson-card" + (done ? " is-done" : "") });
+          card.dataset.lesson = String(i);
+          card.setAttribute("role", "listitem");
+          card.append(el("span", { className: "lesson-no" }, T.lesson(i) + (done ? " ✓" : "")), el("strong", { className: "lesson-title" }, L.title || range(i).join(T.dash)),
+            el("span", { className: "lesson-meta" }, done ? `${T.cardMeta(fmt(L.words.length), 0)} · ${T.done}` : T.cardMeta(fmt(L.words.length), a)), bar(a, L.words.length));
+          card.addEventListener("click", () => openLesson(i, true));
+          box.append(card);
+        });
+        count.after(box);
+        return;
       }
-      count.after(box);
+      const i = state.lesson;
+      const view = el("section", { id: "lesson-view", className: "lesson-view" });
+      const top = el("div", { className: "lesson-topbar" });
+      const back = el("button", { type: "button", className: "lesson-back" }, `← ${T.back}`);
+      back.addEventListener("click", closeLesson);
+      top.append(back, el("span", { className: "lesson-pos" }, `${i} / ${n}`));
+      const head = el("div", { className: "lesson-head" });
+      const h = el("h2", { id: "lesson-heading", tabIndex: -1 }, cur.title || T.lesson(i));
+      head.append(el("p", { className: "lesson-no" }, `${cfg.levelLabel(state.level)} · ${cur.title ? T.lesson(i) : range(i).join(T.dash)}`), h);
+      const progress = el("p", { className: "lesson-meta" }), track = bar(0, 1);
+      paintProgress = () => {
+        const a = learnedIn(cur), b = cur.words.length;
+        progress.textContent = a === b ? `${T.learnedOf(fmt(a), fmt(b))} · ${T.done}` : T.learnedOf(fmt(a), fmt(b));
+        track.firstChild.style.width = `${Math.round((a / b) * 100)}%`;
+      };
+      paintProgress();
+      head.append(progress, track);
+      const link = cfg.lessonLink && cfg.lessonLink(state.level, i, cur);
+      if (link) head.append(el("a", { className: "lesson-quiz", href: link.href }, link.text));
+      cur.words.forEach((w) => listEl.append(row(w)));
+      listEl.setAttribute("aria-labelledby", "lesson-heading");
+      const pager = el("div", { className: "lesson-pager" });
+      const step = (to, label, cls) => {
+        if (to < 1 || to > n) { pager.append(el("span")); return; }
+        const L = lessons[to - 1], b = el("button", { type: "button", className: "lesson-step " + cls });
+        b.append(el("small", null, label), el("strong", null, L.title || `${T.lesson(to)}`));
+        b.addEventListener("click", () => openLesson(to, false));
+        pager.append(b);
+      };
+      step(i - 1, `← ${T.prev}`, "prev");
+      step(i + 1, `${T.next} →`, "next");
+      view.append(top, head, listEl, pager);
+      count.after(view);
+    }
+    function openLesson(i, push) {
+      state.lesson = i;
+      pushNext = push;
+      focusAfter = "#lesson-heading";
+      render();
+      scrollToOpen();
+    }
+    function closeLesson() {
+      const was = state.lesson;
+      // 이 페이지에서 쌓은 기록이면 뒤로 가기와 똑같이 (기록이 남지 않게), 아니면 바로 목록으로
+      if (history.state && history.state.ndLesson) { history.back(); return; }
+      state.lesson = 0; focusAfter = `.lesson-card[data-lesson="${was}"]`; render(); scrollToCard(was);
+    }
+    function scrollToCard(i) {
+      const card = document.querySelector(`.lesson-card[data-lesson="${i}"]`);
+      if (card) card.scrollIntoView({ block: "center" });
     }
     function renderCollection(kind, list) {
       listEl.hidden = true;
@@ -235,7 +290,7 @@
       if (target) target.focus({ preventScroll: true });
     }
     function scrollToOpen() {
-      const b = document.querySelector(".lesson-button.active");
+      const b = document.getElementById("lesson-view") || document.querySelector(".lesson-button.active");
       if (!b) return;
       const still = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
       b.scrollIntoView({ block: "start", behavior: still ? "auto" : "smooth" });
@@ -251,6 +306,11 @@
       const s = h.toString();
       if (!s && location.hash && !ownHash()) return;   // 다른 용도의 # (본문 바로가기 등)는 지우지 않는다
       clearTimeout(hashTimer);
+      if (pushNext) {
+        pushNext = false;
+        try { history.pushState({ ndLesson: true }, "", location.pathname + location.search + "#" + s); } catch (e) {}
+        return;
+      }
       // 검색창에 칠 때마다 쓰면 Safari의 replaceState 횟수 제한(30초 100회)에 걸리므로 잠깐 모았다가 쓴다
       hashTimer = setTimeout(() => {
         const url = location.pathname + location.search + (s ? "#" + s : "");
@@ -258,7 +318,7 @@
         try { history.replaceState(history.state, "", url); } catch (e) { /* 제한에 걸려도 목록은 그대로 동작 */ }
       }, 300);
     }
-    let hashTimer = 0;
+    let hashTimer = 0, pushNext = false;
     const HASH_KEYS = ["level", "q", "lesson", "open"];
     function ownHash() { try { const h = new URLSearchParams(location.hash.slice(1)); return HASH_KEYS.some((k) => h.has(k)); } catch (e) { return false; } }
     function readHash() {
@@ -287,12 +347,22 @@
     window.addEventListener("nd:synced", () => { reload(); showScore(); render(); });
 
     // 주소의 # 부분만 바뀌면(직접 고치거나 링크로 이동) 새로 불러오지 않으므로 여기서 다시 읽는다. replaceState는 이 이벤트를 내지 않는다
-    window.addEventListener("hashchange", () => {
+    function fromAddress() {
       if (location.hash && !ownHash()) return;
+      const was = state.lesson, level = state.level;
       Object.assign(state, { level: DEFAULT, query: "", lesson: 0, savedLevel: "", shown: MORE });
-      readHash(); render();
+      readHash();
+      const key = `${state.level}|${state.lesson}|${state.query}|${state.savedLevel}`;
+      if (key === lastAddress) return;   // 뒤로 가기는 popstate와 hashchange를 함께 낼 수 있다: 한 번만 그린다
+      if (state.lesson > 0) focusAfter = "#lesson-heading";
+      else if (was > 0 && state.level === level) focusAfter = `.lesson-card[data-lesson="${was}"]`;
+      render();
       if (state.lesson > 0 || state.savedLevel) scrollToOpen();
-    });
+      else if (was > 0 && state.level === level) scrollToCard(was);
+    }
+    let lastAddress = "";
+    window.addEventListener("hashchange", fromAddress);
+    window.addEventListener("popstate", fromAddress);
 
     readHash();
     showScore();

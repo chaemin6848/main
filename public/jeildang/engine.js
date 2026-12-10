@@ -1,8 +1,8 @@
 // 제1당 게임 엔진 — 규칙·선거·AI·승점. 브라우저와 Node(시뮬레이터·테스트)에서 함께 쓴다. DOM에 의존하지 않는다.
 const E=(function(){
-  const AP=3, NCOLORS=8, PR_THRESHOLD=.03, MEMBER_BILLS=2, GOV_FATIGUE=2.5, BAL={check:1,checkMax:8,revert:.08,welfare:3,reshuffle:1,sat:18,talentKeep:.88,talentMax:14,fatigueMax:7,fatigueMaxReal:10,leapTrust:8,leapUnity:15,govFatigue:2.5,fatigueStep:1.5,majorUnity:2,relCamp:.7,resist:5,crush:20,yieldReach:1,yieldKeep:.85,allyMinor:.04,allyMajor:.01};
+  const AP=3, NCOLORS=8, PR_THRESHOLD=.03, MEMBER_BILLS=2, GOV_FATIGUE=2.5, BAL={voteReg:.3,regKeep:.9,check:1,checkMax:8,revert:.08,welfare:3,reshuffle:1,sat:18,talentKeep:.88,talentMax:14,fatigueMax:7,fatigueMaxReal:10,leapTrust:8,leapUnity:15,govFatigue:2.5,fatigueStep:1.5,majorUnity:2,relCamp:.7,resist:5,crush:20,yieldReach:1,yieldKeep:.85,allyMinor:.04,allyMajor:.01};
   // 승점 배점. 400석 기준이며 의석 관련 점수는 의회 크기로 나눠 맞춘다.
-  const PTS={seat:200,share:120,growth:200,growthMax:.15,minor:420,ownLaw:3,ownFail:-1,aim:6,ideoMid:2,govLaw:1,govFail:-2,partnerLaw:1,pactLaw:5,ideoHit:2,ideoStrong:1,ideoMiss:-2,ideoStand:1.5,oppRound:2,block:2,noconf:8,pmRound:1.5,partnerRound:1,presRound:1,solo:20,coalition:15,minority:8,president:8,semiPres:10,trust:.25,unity:.2,goalHit:10,regime:12,pledgeKept:3,pledgeBroken:-3,amendLaw:1};
+  const PTS={seat:200,share:120,growth:200,growthMax:.15,minor:520,ownLaw:3,ownFail:-1,aim:6,ideoMid:2.5,govLaw:1,govFail:-2,partnerLaw:1,pactLaw:5,ideoHit:2,ideoStrong:1,ideoMiss:-2,ideoStand:1.5,oppRound:2,block:2,noconf:8,pmRound:1.5,partnerRound:1,presRound:1,solo:20,coalition:15,minority:8,president:8,semiPres:10,trust:.25,unity:.2,goalHit:10,regime:12,pledgeKept:3,pledgeBroken:-3,amendLaw:1};
 
   // 국가 모드 정당별 목표. 정당마다 시작 처지가 달라 승점 절대값으로 겨루면 여당이 거의 늘 이긴다.
   // 그래서 정당마다 [시작 의석, 그다음 GOAL_ROUNDS 분기 수마다 (목표 의석, 기준 승점)]을 두고,
@@ -1895,7 +1895,7 @@ const E=(function(){
       for(const p of g.parties){
         const v=votes[p.id]==='yes'?1:-1;const a=billAlign(it,p);
         if(Math.abs(a)>.2)p.unity+=a*v>0?4:follow.has(p.id)?-2:-6;
-        for(const reg of REGIONS)p.reg[reg.id]+=billAlign(it,reg)*w*v;
+        for(const reg of REGIONS)p.reg[reg.id]+=billAlign(it,reg)*w*v*BAL.voteReg; // 표결의 지역 효과(크면 진보·보수 권역이 한쪽으로 계속 쏠린다)
         if((passed&&v>0)||(!passed&&v<0))p.trust+=1;
         if(passed&&v>0)for(const k in it.pass)p.reg[k]+=it.pass[k];
       }
@@ -1953,9 +1953,9 @@ const E=(function(){
           const t=a.target?party(g,a.target):null;
           switch(a.type){
             case'budget':{nbump(g,'welfare',1);nbump(g,'cohesion',1);p.reg[a.region]+=4*satur(p,a.region)*reach(p);for(const id of allies(p))party(g,id).reg[a.region]+=2;say(`정부, ${REG[a.region].name}에 예산 배정.`,p.id);break}
-            case'welfare':nbump(g,'welfare',5);nbump(g,'economy',-1);p.trust+=BAL.welfare;REGIONS.filter(x=>x.eco>0).forEach(x=>p.reg[x.id]+=2);say('정부, 민생 지원금 지급.',p.id);break;
-            case'taxcut':nbump(g,'economy',5);nbump(g,'welfare',-1.5);p.funds+=5*U;REGIONS.filter(x=>x.eco<0).forEach(x=>p.reg[x.id]+=2);say('정부, 세금 감면 시행.',p.id);break;
-            case'security':nbump(g,'defense',6);REGIONS.filter(x=>x.soc<0).forEach(x=>p.reg[x.id]+=3);say('정부, 안보 태세 강화.',p.id);break;
+            case'welfare':nbump(g,'welfare',5);nbump(g,'economy',-1);p.trust+=BAL.welfare;REGIONS.filter(x=>x.eco>0).forEach(x=>p.reg[x.id]+=2*satur(p,x.id));say('정부, 민생 지원금 지급.',p.id);break;
+            case'taxcut':nbump(g,'economy',5);nbump(g,'welfare',-1.5);p.funds+=5*U;REGIONS.filter(x=>x.eco<0).forEach(x=>p.reg[x.id]+=2*satur(p,x.id));say('정부, 세금 감면 시행.',p.id);break;
+            case'security':nbump(g,'defense',6);REGIONS.filter(x=>x.soc<0).forEach(x=>p.reg[x.id]+=3*satur(p,x.id));say('정부, 안보 태세 강화.',p.id);break;
             case'reshuffle':nbump(g,'cohesion',2);p.unity+=10;p.trust+=BAL.reshuffle;say(`${p.name}, 내각 개편 단행.`,p.id);break;
             case'probe':nbump(g,'cohesion',-3);betray(p,t);t.trust-=7;if(r()<.4){p.trust-=8;say(`${t.name} 수사 지시가 권력 남용 논란으로 번졌습니다.`,p.id,t.id)}else say(`검찰, ${t.name} 관련 수사 착수.`,p.id,t.id);break;
             case'amend':g.pendingConst={clause:a.clause,by:p.id};say(`정부, 헌법 개정안 「${CLAUSES[a.clause].label}」 발의. 다음 분기 본회의에서 재적 3분의 2 찬성이 필요합니다.`,p.id);break;
@@ -2089,7 +2089,7 @@ const E=(function(){
       if(!p.fixed){if(g.pmParty===p.id)pts(p).gov+=PTS.pmRound;else if(inGov(g,p))pts(p).gov+=g.system==='semi'&&g.presParty===p.id&&!isAlly(p,g.pmParty)?PTS.presRound:PTS.partnerRound}
       if(g.pmParty===p.id){p.trust-=BAL.govFatigue;p.pmRounds=(p.pmRounds||0)+1;p.fatigue=Math.min(g.country?BAL.fatigueMaxReal:BAL.fatigueMax,(p.fatigue||0)+BAL.fatigueStep)}
       else if(p.fatigue)p.fatigue=Math.max(0,p.fatigue-.75);
-      for(const k in p.reg)p.reg[k]*=.95;
+      for(const k in p.reg)p.reg[k]*=BAL.regKeep;
       if(p.ub)for(const k in p.ub){p.ub[k]*=.85;if(p.ub[k]<.3)delete p.ub[k]}
       p.talent=(p.talent||0)*BAL.talentKeep;
       p.trust=clamp(p.trust,0,100);p.unity=clamp(p.unity,0,100);

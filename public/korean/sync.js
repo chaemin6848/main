@@ -3,6 +3,7 @@ import { syncTool } from "/shared/sync.js";
 syncTool("wordcardKo", [
   { name: "saved", type: "set", local: "nihongodic_ko_my_words" },
   { name: "checked", type: "set", local: "nihongodic_ko_checked_words" },
+  { name: "wrong", type: "set", local: "nihongodic_ko_wrong_words" },
   { name: "score", type: "max", local: "nihongodic_ko_correct_answers" },
   { name: "tutorial", type: "flag", local: "nihongodic_ko_tutorial_hidden" },
 ]);

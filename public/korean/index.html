@@ -43,14 +43,14 @@
           <button class="level-btn" data-level="N4">Lv.2</button>
           <button class="level-btn" data-level="N3">Lv.3</button>
           <button class="level-btn" data-level="N2">Lv.4</button>
-          <button class="level-btn" data-level="N1">Lv.5</button></div></div>
+          <button class="level-btn" data-level="N1">Lv.5</button></div></div><p class="session-links"><a href="/tangocho/">課を選んで解く →</a><a id="wrong-link" href="?mode=wrong" hidden>わからない単語 <b id="wrong-count">0</b>語を解く →</a></p>
         </section>
-    <section class="quiz-card" aria-live="polite">
+    <section class="quiz-card" id="quiz-card" aria-live="polite">
       <div class="card-topline"><span id="level-badge">Lv.1</span>
         <span id="word-count">単語データなし</span></div>
         <div class="prompt-area"><p class="prompt-label">この言葉を韓国語で言うと？</p>
           <h2 id="meaning" lang="ja">読み込み中…</h2><p class="ja-reading" id="reading" lang="ja"></p><p class="english-gloss" id="english-gloss"></p>
-          </div><form id="answer-form" autocomplete="off"><label class="sr-only" for="answer">韓国語の答え</label><input id="answer" type="text" placeholder="ハングルで入力してください" lang="ko" autocapitalize="off" spellcheck="false" disabled /><button type="submit" id="check-button" disabled>答え合わせ</button></form><p class="feedback" id="feedback" role="status"></p><div class="answer-reveal" id="answer-reveal" hidden></div><button class="save-word-button" id="save-word-button" type="button" aria-pressed="false" hidden><span class="save-star" aria-hidden="true">☆</span> マイ単語帳に保存</button><div class="card-actions"><button class="text-button" id="hint-button" type="button" disabled>ヒント</button><button class="next-button" id="next-button" type="button" disabled>次の単語 <span>→</span></button></div></section>
+          </div><form id="answer-form" autocomplete="off"><label class="sr-only" for="answer">韓国語の答え</label><input id="answer" type="text" placeholder="ハングルで入力してください" lang="ko" autocapitalize="off" spellcheck="false" disabled /><button type="submit" id="check-button" disabled>答え合わせ</button></form><p class="feedback" id="feedback" role="status"></p><div class="answer-reveal" id="answer-reveal" hidden></div><button class="save-word-button" id="save-word-button" type="button" aria-pressed="false" hidden><span class="save-star" aria-hidden="true">☆</span> マイ単語帳に保存</button><div class="card-actions"><button class="text-button" id="hint-button" type="button" disabled>ヒント</button><button class="next-button" id="next-button" type="button" disabled>次の単語 <span>→</span></button></div><div class="session-result" id="session-result" hidden></div></section>
     <nav class="site-links" aria-label="サイト案内"><a href="/privacy?lang=ja">プライバシーポリシー</a> · <a href="/privacy?lang=ja#sources">データ出典</a> · <a href="/japanese/" lang="ko">한국어 화자용 일본어 퀴즈</a></nav>
   </main>
   <dialog class="tutorial-dialog" id="tutorial-dialog" aria-labelledby="tutorial-title" data-no-i18n>
@@ -60,10 +60,10 @@
     <ol class="tutorial-steps">
       <li><strong>レベルを選ぶ</strong><span>レベル1（入門）からレベル5（上級）まで選べます。</span></li>
       <li><strong>日本語を見てハングルで答える</strong><span>端末に韓国語キーボードを追加すると入力できます。語尾が「-다」「-요」でも正解として扱います。</span></li>
-      <li><strong>間違えた単語をくり返す</strong><span>間違えた単語はマイ単語帳に追加して、あとで復習できます。</span></li>
+      <li><strong>間違えた単語をくり返す</strong><span>間違えた単語は「わからない単語」に自動で集まります。単語帳から課ごとに解いたり、わからない単語だけまとめて解いたりできます。</span></li>
       <li><strong>単語辞書も使う</strong><span>右上の単語辞書で、単語の検索やレベル別の一覧ができます。</span></li>
     </ol>
     <label class="tutorial-dismiss"><input id="tutorial-dismiss" type="checkbox" /> 次回から表示しない</label>
     <button class="tutorial-start" id="tutorial-start" type="button">はじめる <span aria-hidden="true">→</span></button>
   </dialog>
-  <script src="/japanese/vocabulary.js"></script><script src="common.js"></script><script src="app.js"></script><script type="module" src="sync.js"></script></body></html>
+  <script src="/japanese/vocabulary.js"></script><script src="common.js"></script><script src="/japanese/lessons.js"></script><script src="/shared/quizsession.js"></script><script src="app.js"></script><script type="module" src="sync.js"></script></body></html>

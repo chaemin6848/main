@@ -5,6 +5,7 @@ const KO = {
   SCORE_KEY: "nihongodic_ko_correct_answers",
   SAVED_KEY: "nihongodic_ko_my_words",
   CHECKED_KEY: "nihongodic_ko_checked_words",
+  WRONG_KEY: "nihongodic_ko_wrong_words",   // わからない単語: クイズで間違えると入り、正解すると外れる (/shared/quizsession.js)
   TUTORIAL_KEY: "nihongodic_ko_tutorial_hidden",
   MAX_AGE: 60 * 60 * 24 * 365,
   LEVELS: ["N5", "N4", "N3", "N2", "N1"],

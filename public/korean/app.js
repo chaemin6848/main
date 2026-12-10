@@ -54,7 +54,24 @@ function updateSaveButton() {
   els.save.hidden = false; els.save.setAttribute("aria-pressed", String(saved)); els.save.firstElementChild.textContent = saved ? "★" : "☆";
 }
 function feedback(text, kind = "") { els.feedback.textContent = text; els.feedback.className = `feedback ${kind}`.trim(); }
+/* ---------- まとめて解く (課・わからない単語・マイ単語帳): /shared/quizsession.js ---------- */
+const session = NDQuizSession.create({
+  lang: "ja",
+  words: state.words,
+  levelName: KO.levelName,
+  // 課は単語帳(/tangocho)と同じ定義・同じ単語リストで作る
+  lessons: (level) => NDLessons.build(level, state.words.filter((word) => word.level === level), { lang: "ja", target: "ko" }),
+  wordKey: KO.wordKey,
+  keys: { saved: KO.SAVED_KEY, wrong: KO.WRONG_KEY },
+  store: { read: KO.readSet, save: KO.saveSet },
+  wordbook: "/tangocho/",
+  missed: (word) => ({ head: KO.firstMeaning(word.korean), headLang: "ko", sub: word.reading && word.reading !== word.word ? `${word.word}（${word.reading}）` : word.word }),
+  onStart: (s) => { if (s.level) state.level = s.level; els.buttons.forEach((button) => button.classList.toggle("active", button.dataset.level === s.level)); },
+  show: (word) => { state.current = word; state.revealed = false; showQuestion(); },
+  random: (level) => selectLevel(level)
+});
 function pickWord() {
+  if (session.active) { session.next(); return; }
   const choices = pool();
   els.badge.textContent = KO.levelName(state.level);
   els.count.textContent = choices.length ? `${choices.length.toLocaleString()}語からランダム` : "単語データなし";
@@ -66,18 +83,25 @@ function pickWord() {
   if (!candidates.length) { state.seen.clear(); candidates = choices; }
   const word = candidates[Math.floor(Math.random() * candidates.length)];
   state.current = word; state.seen.add(KO.wordKey(word)); state.revealed = false;
+  showQuestion();
+}
+function showQuestion() {
+  const word = state.current;
   els.word.textContent = word.word;
   els.reading.textContent = word.reading && word.reading !== word.word ? word.reading : "";
   els.gloss.textContent = word.english ? `EN · ${word.english}` : "";
   els.answer.value = ""; els.answer.placeholder = "ハングルで入力してください";
   feedback(""); els.reveal.hidden = true; els.save.hidden = true; setEnabled(true); els.answer.focus();
 }
-function selectLevel(level) { state.level = level; state.seen.clear(); els.buttons.forEach((button) => button.classList.toggle("active", button.dataset.level === level)); pickWord(); }
+function selectLevel(level, keepUrl) {
+  if (session.active || (!keepUrl && location.search)) session.leave();
+  state.level = level; state.seen.clear(); els.buttons.forEach((button) => button.classList.toggle("active", button.dataset.level === level)); pickWord(); }
 
 els.buttons.forEach((button) => button.addEventListener("click", () => selectLevel(button.dataset.level)));
 els.form.addEventListener("submit", async (event) => {
   event.preventDefault();
   if (!state.current || state.revealed) return;
+  const word = state.current;
   const answer = els.answer.value.trim();
   if (!answer) { feedback("ハングルで答えを入力してください。", "incorrect"); return; }
   let correct = exactMatch(answer, state.current);
@@ -91,11 +115,13 @@ els.form.addEventListener("submit", async (event) => {
     } catch (error) { feedback("翻訳サービスに接続できませんでした。しばらくしてからもう一度お試しください。", "incorrect"); return; }
     finally { els.check.disabled = false; }
   }
+  if (state.current !== word || state.revealed) return;   // 確認中に次の単語へ進んだら無視
   state.revealed = true; displayAnswer();
+  session.record(word, correct);
   if (correct) {
     state.score += 1; els.score.textContent = state.score; KO.set(KO.SCORE_KEY, String(state.score));
     feedback("正解です！ よくできました。", "correct"); updateSaveButton();
-  } else { feedback("正解を確認してみましょう。", "incorrect"); updateSaveButton(); }
+  } else { feedback("正解を確認してみましょう。わからない単語に入れておきます。", "incorrect"); updateSaveButton(); }
 });
 els.save.addEventListener("click", () => { if (!state.current) return; const saved = KO.readSet(KO.SAVED_KEY), key = KO.wordKey(state.current); if (saved.has(key)) saved.delete(key); else saved.add(key); KO.saveSet(KO.SAVED_KEY, saved); updateSaveButton(); });
 els.hint.addEventListener("click", () => {
@@ -103,7 +129,11 @@ els.hint.addEventListener("click", () => {
   const chars = [...KO.firstMeaning(state.current.korean).replace(/[~～]/g, "")];
   els.answer.placeholder = `ヒント：${chars[0]}${chars.slice(1).map((c) => (c === " " ? " " : "○")).join("")}`;
 });
-els.next.addEventListener("click", pickWord);
+els.next.addEventListener("click", () => {
+  // まとめて解く途中で答えずに進んだら、今回の結果の「見直す単語」に入れる
+  if (session.active && !state.revealed) session.skip(state.current);
+  pickWord();
+});
 
 /* ---------- 튜토리얼 ---------- */
 const dialog = $("tutorial-dialog");
@@ -114,8 +144,9 @@ $("tutorial-dismiss").addEventListener("change", (event) => { if (event.target.c
 
 state.score = KO.readScore();
 els.score.textContent = state.score;
-pickWord();
+session.updateLink();
+if (!session.fromUrl()) { const level = session.urlLevel(); if (level) selectLevel(level, true); else pickWord(); }
 if (dialog && !KO.get(KO.TUTORIAL_KEY)) { dialog.showModal(); $("tutorial-start").focus(); }
 
 // ログインしたアカウントから新しい記録を受け取ったら(/shared/sync.js) 正解数と保存ボタンを描き直す
-window.addEventListener("nd:synced", () => { state.score = Math.max(state.score, KO.readScore()); els.score.textContent = state.score; if (state.current) updateSaveButton(); });
+window.addEventListener("nd:synced", () => { state.score = Math.max(state.score, KO.readScore()); els.score.textContent = state.score; if (state.current && state.revealed) updateSaveButton(); session.updateLink(); });

@@ -110,3 +110,20 @@ h2 { margin:0; font-size:clamp(26px, 5vw, 38px); line-height:1.25; letter-spacin
 .save-word-button[aria-pressed="true"] { border-color:var(--ink); }
 .save-word-button[aria-pressed="true"] .save-star { color:var(--ink); }
 .save-word-button:focus-visible { outline:2px solid var(--ink); outline-offset:2px; }
+
+/* 모아서 풀기 (단원·모르는 단어·내 단어장): 단어장 단원 링크, 퀴즈 결과 화면 */
+.lesson-quiz { display:block; margin:10px 0 0; padding:11px 14px; border-radius:8px; background:var(--ink); color:var(--on-ink); font-size:14px; font-weight:700; text-align:center; text-decoration:none; }
+.lesson-quiz:hover { opacity:.88; }
+.collection-quiz { margin:0 0 10px; }
+.session-links { display:flex; flex-wrap:wrap; gap:6px 16px; margin:12px 0 0; font-size:13px; font-weight:700; }
+.session-links a { color:var(--ink); }
+.session-links a[hidden] { display:none; }
+.quiz-card.is-done > :not(.session-result) { display:none !important; }   /* #answer-form 같은 id 규칙보다 우선 */
+.session-result h2 { margin:6px 0 14px; font-size:24px; line-height:1.3; }
+.missed-title { margin:16px 0 8px; color:var(--muted); font-size:13px; font-weight:700; }
+.missed-list { list-style:none; margin:0; padding:0; display:grid; gap:6px; }
+.missed-list li { display:flex; align-items:baseline; gap:10px; padding:9px 12px; border:1px solid var(--line); border-radius:8px; }
+.missed-list strong { font-family:"Noto Sans JP"; font-size:18px; }
+.missed-list span { color:var(--muted); font-size:13px; }
+.result-actions { display:flex; flex-wrap:wrap; gap:8px; margin-top:20px; align-items:center; }
+.result-button { padding:11px 15px; border:1px solid var(--line); border-radius:8px; background:var(--card); color:var(--ink); font-size:14px; font-weight:700; text-decoration:none; cursor:pointer; }

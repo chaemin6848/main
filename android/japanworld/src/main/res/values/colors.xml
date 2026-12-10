@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- 종합과목 페이지의 바탕(paper) 색. 다크 모드 값은 values-night -->
+    <color name="bg">#F8F7F2</color>
+    <color name="iconBg">#FFB3C6</color>
+</resources>

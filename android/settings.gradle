@@ -1,1 +1,2 @@
-include ':app'
+include ':app'          // 제1당 (com.nihongodic.jeildang)
+include ':japanworld'   // EJU 종합과목 (com.nihongodic.japanworld)

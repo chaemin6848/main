@@ -1,4 +1,4 @@
-// 제1당 안드로이드 앱 (게임 파일을 앱 안에 넣고 WebView로 띄운다). 설명은 README.md
+// nihongodic 안드로이드 앱들: app/ = 제1당, japanworld/ = EJU 종합과목. 둘 다 사이트 파일을 앱 안에 넣고 WebView로 띄운다. 설명은 README.md
 buildscript {
     repositories {
         google()

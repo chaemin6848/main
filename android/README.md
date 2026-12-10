@@ -1,4 +1,8 @@
-# 제1당 안드로이드 앱 (Play 스토어)
+# nihongodic 안드로이드 앱 (Play 스토어)
+
+이 Gradle 프로젝트에는 앱이 둘 있다: `app/` = 제1당, `japanworld/` = EJU 종합과목(아래쪽).
+
+## 제1당 (`app/` 모듈)
 
 게임 파일을 **앱 안에 넣고** WebView로 띄우는 앱이다(1.1.0부터. 1.0.x는 사이트를 크롬으로 띄우는 TWA였다).
 
@@ -78,3 +82,44 @@ Play 콘솔에서 업로드 키 재설정을 요청했다. 새 업로드 키(`je
 - 1.1.5(versionCode 17): AI 판세 읽기(통과될 법안·접전 지역·선거 직전 집중·거대 정당 견제), 연속 입법 체감, 가상 공화국 판별 목표, 행동별 예상 의석, 분기 한 줄 요약, 노선 균형과 나라별 목표 재조정
 - 1.1.9(versionCode 21): 게임 내용은 1.1.5와 같다. 버전 번호만 1.1.9로 올렸다(운영자 요청)
 - 웹(`/jeildang/`)은 체험판, 1.0.x(TWA)용 앱 화면 `/jeildang/play/`는 업데이트하지 않은 테스터를 위해 당분간 둔다
+
+---
+
+# EJU 종합과목 안드로이드 앱 (`japanworld/` 모듈)
+
+같은 Gradle 프로젝트의 두 번째 앱이다. 종합과목 페이지(`public/japanworld/`)를 앱 안에 넣고 WebView로 띄운다. 구조는 제1당 앱과 같다.
+
+- 패키지 이름: `com.nihongodic.japanworld` (새 앱. Play Console에서 앱을 새로 만든다)
+- 앱 안에 들어가는 것: `public/japanworld/`, `public/shared/`(`og/` 제외), `public/privacy.html`. **사이트에 배포해도 앱은 바뀌지 않는다.** 페이지를 고쳤으면 `japanworld/build.gradle`의 `versionCode`를 올려 다시 빌드·업로드한다.
+- 화면 주소는 `https://appassets.androidplatform.net/japanworld/`. 앱 안에 없는 주소(과외 신청 등)는 휴대폰 브라우저로 연다.
+- 페이지에 제1당 앱과 같은 `window.JDAndroid`가 열린다. `nav.js`가 이걸 보고 사이트 메뉴 없이 언어·로그인 버튼만 띄운다.
+- 풀이 기록은 사이트와 같이 이 기기(localStorage)에만 저장된다. 인터넷 없이 된다(글꼴만 기본 글꼴로 바뀐다).
+- 휴대폰 밝은/다크 모드를 따른다(`values`·`values-night`).
+- 광고: AdMob 하단 배너가 처음부터 보인다. **지금은 Google 시험용 ID다.** AdMob에서 앱을 새로 추가하고 배너 단위를 만든 뒤 `japanworld/build.gradle` 위쪽 `ADMOB_APP_ID`·`ADMOB_BANNER_ID`를 바꾼다(`app-ads.txt`는 같은 게시자라 그대로).
+- Google 로그인은 제1당과 같이 `GOOGLE_WEB_CLIENT_ID`가 비어 있으면 꺼진다. 켤 때는 Firebase에 Android 앱(`com.nihongodic.japanworld`)과 SHA-1을 추가한다.
+
+## 빌드
+
+```bash
+cd android
+./gradlew :japanworld:bundleRelease :japanworld:assembleRelease
+```
+
+결과물(서명 전): `japanworld/build/outputs/bundle/release/japanworld-release.aab`, `japanworld/build/outputs/apk/release/japanworld-release-unsigned.apk`.
+서명은 위 제1당과 같은 방법. 새 앱이므로 업로드 키는 새로 만들어도 되고 제1당 키를 써도 된다(`keytool -genkeypair -v -keystore japanworld-upload.keystore -alias upload -keyalg RSA -keysize 2048 -validity 10000`). 키 파일은 저장소에 넣지 않는다.
+
+`./gradlew bundleRelease`처럼 모듈 없이 부르면 두 앱을 모두 빌드한다. 제1당만 빌드할 때는 `:app:bundleRelease`.
+
+## 아이콘·스토어 이미지
+
+`node tools/japanworld/app/icons.js` → 앱 아이콘(`japanworld/src/main/res/mipmap-*`), 스토어용(`japanworld/store/play-icon-512.png`, `feature-1024x500.png`).
+
+## Play Console (새 앱)
+
+1. 앱 만들기: 이름 'EJU 종합과목', 무료, 앱. 카테고리 '교육'
+2. 앱 콘텐츠: 광고 '광고 포함', 데이터 보안은 제1당과 같이(광고 ID·대략적 위치를 AdMob과 공유. 로그인하면 이메일·이름). 개인정보처리방침 https://nihongodic.com/privacy.html
+3. 새 개인 계정이면 테스터 12명 이상 14일 비공개 테스트 후 프로덕션 신청
+
+## 지금 상태 (2026-12-10)
+
+- 1.0.0(versionCode 1): 첫 버전. AdMob 시험용 ID, Google 로그인 꺼짐(이메일만)

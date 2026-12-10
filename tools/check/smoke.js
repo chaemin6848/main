@@ -23,7 +23,7 @@ const server = http.createServer((req, res) => {
   const base = "http://127.0.0.1:" + server.address().port;
   const sm = fs.readFileSync(path.join(ROOT, "sitemap.xml"), "utf8");
   const pages = [...sm.matchAll(/<loc>https:\/\/nihongodic\.com([^<]*)<\/loc>/g)].map(m => m[1])
-    .concat(["/mypage/", "/politics/login", "/japanese/jlpt/n3/5/"]);
+    .concat(["/mypage/", "/politics/login"]);
   const b = await chromium.launch();
   const ctx = await b.newContext({ viewport: { width: 360, height: 780 }, locale: "ko-KR" });
   await ctx.route(/^https?:\/\/(?!127\.0\.0\.1)/, r => r.abort());

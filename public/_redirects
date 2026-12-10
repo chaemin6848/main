@@ -59,3 +59,6 @@
 /en/korean/vocabulary-list.html    /en/wordbook/korean/  301
 /en/wordbook/japanese  /en/wordbook/japanese/  301
 /en/wordbook/korean    /en/wordbook/korean/  301
+# JLPT 단어 목록(정적 페이지)은 단어장과 역할이 겹쳐 지웠다 → 단어장으로
+/japanese/jlpt     /wordbook/  301
+/japanese/jlpt/*   /wordbook/  301

@@ -41,13 +41,6 @@
   "sub": "JLPT N5–N1 일본어 단어 사전과 내 단어장",
   "url": "nihongodic.com/wordbook"
  },
- "jlpt": {
-  "glyph": "あ",
-  "accent": "#dfff70",
-  "title": "JLPT 단어 목록",
-  "sub": "N5부터 N1까지 일본어 단어 · 읽기 · 한국어 뜻 · 예문",
-  "url": "nihongodic.com/japanese/jlpt"
- },
  "korean": {
   "glyph": "가",
   "accent": "#dfff70",

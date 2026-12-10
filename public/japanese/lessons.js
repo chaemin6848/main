@@ -3,6 +3,8 @@
    - N5: 주제별 단원. 아래 목록의 "표기:읽기"로 단어를 찾는다. 25개가 넘는 주제는 20개 안팎으로 나눈다(동사 1, 동사 2…).
          목록에 없는 새 단어가 데이터에 생기면 맨 끝 "기타" 단원에 들어간다.
    - N4~N1: 데이터 순서대로 20개씩.
+   build(level, words, { lang, target }): lang = 화면 언어(ko·ja·en) → 단원 제목 언어,
+   target = 배우는 언어(ja·ko). 한국어를 배우는 쪽(単語一枚·Wordcard Korean)에는 い형용사 같은 일본어 문법 이름 대신 알맞은 이름을 쓴다.
    단어를 다른 주제로 옮기려면 그 "표기:읽기"를 다른 줄로 옮기면 된다. */
 (function () {
   const SIZE = 20, SINGLE_MAX = 25;
@@ -27,6 +29,34 @@
     ["な형용사", ["嫌:いや", "色々:いろいろ", "同じ:おなじ", "嫌い:きらい", "綺麗:きれい", "結構:けっこう", "元気:げんき", "静か:しずか", "上手:じょうず", "丈夫:じょうぶ", "好き:すき", "大丈夫:だいじょうぶ", "大好き:だいすき", "大切:たいせつ", "大変:たいへん", "にぎやか:にぎやか", "暇:ひま", "下手:へた", "便利:べんり", "有名:ゆうめい", "りっぱ:りっぱ"]],
     ["부사·접속사", ["余り:あまり", "一番:いちばん", "一緒:いっしょ", "いつも:いつも", "お～:お～", "～がる:～がる", "～くらい; ぐらい:～くらい; ぐらい", "しかし:しかし", "じゃ; じゃあ:じゃ; じゃあ", "～すぎ:～すぎ", "すぐに:すぐに", "少し:すこし", "～ずつ:～ずつ", "全部:ぜんぶ", "そうして; そして:そうして; そして", "それから:それから", "それでは:それでは", "～だけ:～だけ", "沢山:たくさん", "多分:たぶん", "段々:だんだん", "丁度:ちょうど", "ちょっと:ちょっと", "では:では", "でも:でも", "時々:ときどき", "とても:とても", "～など:～など", "初めて:はじめて", "外:ほか", "本当:ほんとう", "また:また", "まだ:まだ", "まっすぐ:まっすぐ", "もう:もう", "もっと:もっと", "ゆっくりと:ゆっくりと", "よく:よく"]]
   ];
+  // 단원 제목 번역 (키는 위 목록의 한국어 이름). koTarget: 한국어를 배우는 페이지에서 쓸 이름
+  const TITLES = {
+    "인사·대답": { ja: "あいさつ・返事", en: "Greetings & replies" },
+    "지시어·의문사": { ja: "こそあど・疑問詞", en: "This, that & question words" },
+    "숫자·세는 말": { ja: "数・助数詞", en: "Numbers & counters" },
+    "때·날짜": { ja: "時・日付", en: "Time & dates" },
+    "사람·가족": { ja: "人・家族", en: "People & family" },
+    "몸·건강": { ja: "体・健康", en: "Body & health" },
+    "음식·음료": { ja: "食べ物・飲み物", en: "Food & drink" },
+    "집·생활용품": { ja: "家・生活用品", en: "Home & everyday things" },
+    "옷·소지품": { ja: "服・持ち物", en: "Clothes & belongings" },
+    "학교·공부": { ja: "学校・勉強", en: "School & study" },
+    "장소·교통": { ja: "場所・交通", en: "Places & transport" },
+    "자연·날씨·동물": { ja: "自然・天気・動物", en: "Nature, weather & animals" },
+    "색·모양": { ja: "色・形", en: "Colors & shapes" },
+    "위치·방향": { ja: "位置・方向", en: "Position & direction" },
+    "취미·생활": { ja: "趣味・生活", en: "Hobbies & daily life" },
+    "동사": { ja: "動詞", en: "Verbs" },
+    "い형용사": { ja: "い形容詞", en: "i-adjectives", koTarget: { ja: "形容詞", en: "Adjectives" } },
+    "な형용사": { ja: "な形容詞", en: "na-adjectives", koTarget: { ja: "様子を表す言葉", en: "Describing words" } },
+    "부사·접속사": { ja: "副詞・接続詞", en: "Adverbs & conjunctions" },
+    "기타": { ja: "その他", en: "Other" },
+  };
+  function titleOf(name, lang, target) {
+    const t = TITLES[name] || {};
+    if (lang === "ko" || !lang) return name;
+    return (target === "ko" && t.koTarget && t.koTarget[lang]) || t[lang] || name;
+  }
   const key = (w) => `${w.word}:${w.reading || ""}`;
   const chunk = (list, parts) => {
     const out = [], per = Math.ceil(list.length / parts);
@@ -34,14 +64,15 @@
     return out;
   };
   // words: 그 급수의 단어 (JLPT_VOCABULARY를 급수로 거른 순서 그대로). 돌려주는 값: [{ title, words }]
-  function build(level, words) {
+  function build(level, words, opts = {}) {
     if (level !== "N5") {
       const out = [];
       for (let i = 0; i < words.length; i += SIZE) out.push({ title: "", words: words.slice(i, i + SIZE) });
       return out;
     }
     const byKey = new Map(words.map((w) => [key(w), w])), used = new Set(), out = [];
-    const add = (title, list) => {
+    const add = (name, list) => {
+      const title = titleOf(name, opts.lang, opts.target);
       if (!list.length) return;
       const parts = list.length <= SINGLE_MAX ? 1 : Math.ceil(list.length / SIZE);
       chunk(list, parts).forEach((part, i) => out.push({ title: parts > 1 ? `${title} ${i + 1}` : title, words: part }));

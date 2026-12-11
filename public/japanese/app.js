@@ -186,7 +186,7 @@ els.form.addEventListener("submit", async (event) => {
   if (state.current !== word || state.revealed) return;   // 확인하는 사이 다음 단어로 넘어갔으면 무시
   state.revealed = true; displayAnswer();
   session.record(word, correct);
-  if (correct) { state.score += 1; els.score.textContent = state.score; saveScoreCookie(); els.feedback.textContent = "정답이에요! 잘했어요."; els.feedback.className = "feedback correct"; }
+  if (correct) { state.score += 1; if (els.score) els.score.textContent = state.score; saveScoreCookie(); els.feedback.textContent = "정답이에요! 잘했어요."; els.feedback.className = "feedback correct"; }
   else { els.feedback.textContent = "정답을 확인해 보세요. 모르는 단어에 모아 둘게요."; els.feedback.className = "feedback incorrect"; }
   updateSaveButton();
 });
@@ -198,7 +198,7 @@ els.next.addEventListener("click", () => {
   pickWord();
 });
 state.score = readScoreCookie();
-els.score.textContent = state.score;
+if (els.score) els.score.textContent = state.score;
 session.updateLink();
 if (!session.fromUrl()) { const level = session.urlLevel(); if (level) selectLevel(level, true); else pickWord(); }
 $("tutorial-start")?.addEventListener("click", closeTutorial);
@@ -206,4 +206,4 @@ $("tutorial-close")?.addEventListener("click", closeTutorial);
 $("tutorial-dismiss")?.addEventListener("change", (event) => { if (event.target.checked) saveTutorialPreference(); });
 openTutorial();
 // 로그인한 계정에서 더 새 기록을 받으면(/shared/sync.js) 맞힌 개수·저장 버튼·모르는 단어 수를 다시 그린다
-window.addEventListener("nd:synced", () => { state.score = Math.max(state.score, readScoreCookie()); els.score.textContent = state.score; if (state.current && state.revealed) updateSaveButton(); session.updateLink(); });
+window.addEventListener("nd:synced", () => { state.score = Math.max(state.score, readScoreCookie()); if (els.score) els.score.textContent = state.score; if (state.current && state.revealed) updateSaveButton(); session.updateLink(); });

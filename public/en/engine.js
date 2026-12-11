@@ -203,7 +203,7 @@
       if (state.current !== word || state.revealed) return;   // moved on while checking
       state.revealed = true; displayAnswer();
       session.record(word, correct);
-      if (correct) { state.score += 1; els.score.textContent = state.score; set(KEYS.score, String(state.score)); feedback("Correct! Nice work.", "correct"); updateSave(); }
+      if (correct) { state.score += 1; if (els.score) els.score.textContent = state.score; set(KEYS.score, String(state.score)); feedback("Correct! Nice work.", "correct"); updateSave(); }
       else { feedback("Here's the answer — added to Missed words.", "incorrect"); updateSave(); }
     });
     els.save.addEventListener("click", () => { if (!state.current) return; const s = readSet(KEYS.saved), key = wordKey(state.current); if (s.has(key)) s.delete(key); else s.add(key); saveSet(KEYS.saved, s); updateSave(); });
@@ -228,9 +228,9 @@
     $("tutorial-start").addEventListener("click", close);
     $("tutorial-close").addEventListener("click", close);
     $("tutorial-dismiss").addEventListener("change", (e) => { if (e.target.checked) set(KEYS.tutorial, "1"); });
-    els.score.textContent = state.score;
+    if (els.score) els.score.textContent = state.score;
     // 로그인한 계정에서 더 새 기록을 받으면(/shared/sync.js) 맞힌 개수와 저장 버튼을 다시 그린다
-    window.addEventListener("nd:synced", () => { state.score = Math.max(state.score, readScore()); els.score.textContent = state.score; if (state.current && state.revealed) updateSave(); session.updateLink(); });
+    window.addEventListener("nd:synced", () => { state.score = Math.max(state.score, readScore()); if (els.score) els.score.textContent = state.score; if (state.current && state.revealed) updateSave(); session.updateLink(); });
     session.updateLink();
     if (!session.fromUrl()) { const level = session.urlLevel(); if (level) selectLevel(level, true); else pick(); }
     if (dialog && !get(KEYS.tutorial)) { dialog.showModal(); $("tutorial-start").focus(); }

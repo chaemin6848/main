@@ -119,7 +119,7 @@ els.form.addEventListener("submit", async (event) => {
   state.revealed = true; displayAnswer();
   session.record(word, correct);
   if (correct) {
-    state.score += 1; els.score.textContent = state.score; KO.set(KO.SCORE_KEY, String(state.score));
+    state.score += 1; if (els.score) els.score.textContent = state.score; KO.set(KO.SCORE_KEY, String(state.score));
     feedback("正解です！ よくできました。", "correct"); updateSaveButton();
   } else { feedback("正解を確認してみましょう。わからない単語に入れておきます。", "incorrect"); updateSaveButton(); }
 });
@@ -143,10 +143,10 @@ $("tutorial-close").addEventListener("click", closeTutorial);
 $("tutorial-dismiss").addEventListener("change", (event) => { if (event.target.checked) KO.set(KO.TUTORIAL_KEY, "1"); });
 
 state.score = KO.readScore();
-els.score.textContent = state.score;
+if (els.score) els.score.textContent = state.score;
 session.updateLink();
 if (!session.fromUrl()) { const level = session.urlLevel(); if (level) selectLevel(level, true); else pickWord(); }
 if (dialog && !KO.get(KO.TUTORIAL_KEY)) { dialog.showModal(); $("tutorial-start").focus(); }
 
 // ログインしたアカウントから新しい記録を受け取ったら(/shared/sync.js) 正解数と保存ボタンを描き直す
-window.addEventListener("nd:synced", () => { state.score = Math.max(state.score, KO.readScore()); els.score.textContent = state.score; if (state.current && state.revealed) updateSaveButton(); session.updateLink(); });
+window.addEventListener("nd:synced", () => { state.score = Math.max(state.score, KO.readScore()); if (els.score) els.score.textContent = state.score; if (state.current && state.revealed) updateSaveButton(); session.updateLink(); });

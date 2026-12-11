@@ -30,7 +30,7 @@
    화면 (.app-shell 의 data-view). 위쪽 탭(#home-tabs)으로 앞의 넷을 오간다:
      home   학습 진도: 이어서 하기(#path-card) · 급수별 진도(#level-progress)        주소 없음
      quiz   따로 테스트: 급수·방식·문제 수와 시작 버튼(#test-controls)              ?tab=quiz
-     words  단어장: 급수·단원을 골라 단어만 훑어보기(#words-card)                  ?tab=words
+     words  단어장: 검색, 급수·단원을 골라 단어만 훑어보기(#words-card)            ?tab=words
      level  레벨 테스트: 안내 또는 지난 결과(#place-card)                          ?tab=level
      unit   단원 학습: 단계 줄(#unit-bar) + 퀴즈 카드                              ?level=&lesson=&quiz=
      test   따로 테스트·모아서 풀기·레벨 테스트 푸는 중: 테스트 줄(#test-bar) + 퀴즈 카드   ?level=N3, ?mode=wrong|saved
@@ -51,8 +51,10 @@
       testLead: "단원 진도와 상관없이 급수·방식·문제 수를 골라 바로 풀어요.", testStart: "테스트 시작 →", home: "← 따로 테스트",
       testName: "따로 테스트", savedLink: (n) => `내 단어장 ${n}개 풀기 →`,
       tabsLabel: "학습 화면", tabHome: "학습 진도", tabTest: "따로 테스트", tabLevel: "레벨 테스트", tabWords: "단어장",
-      wordsLead: "외우기·테스트 없이 급수와 단원별로 단어만 쭉 훑어봐요.", wordsLevel: "급수", wordsUnit: "단원", wordsAll: (n) => `전체 (${n}개)`,
+      wordsLead: "단어를 찾거나, 급수와 단원별로 단어만 쭉 훑어봐요. 외우기·테스트는 없어요.", wordsLevel: "급수", wordsUnit: "단원", wordsAll: (n) => `전체 (${n}개)`,
       wordsUnitName: (i, t, n) => `${i}단원${t ? ` ${t}` : ""} (${n}개)`, wordsStudy: "이 단원 외우기 →",
+      wordsFind: "단어·읽기·뜻으로 찾기", wordsHits: (n) => `모든 급수에서 ${n}개 찾았어요`, wordsNone: (q) => `‘${q}’에 맞는 단어가 없어요`,
+      wordsMore: (n) => `앞의 ${n}개만 보여요. 더 길게 써 보세요.`, wordsWhere: (lv, i) => `${lv} · ${i}단원`, wordsPrev: "이전 단원", wordsNext: "다음 단원",
       placeTitle: "레벨 테스트", placeLead: (a, b) => `${a}부터 ${b}까지 급수마다 단어 5개씩 뜻을 골라요. 지금 내 단어 수준과 어느 단원부터 시작하면 좋을지 알려줘요.`,
       placeNote: "최대 25문제 · 모르는 단어는 '모르겠어요'를 고르세요", placeStart: "레벨 테스트 시작 →", placeSkip: (a) => `건너뛰고 ${a}부터 시작`,
       placeLast: (d) => `지난 결과 · ${d}`, placeLevel: (lv) => `내 단어 수준: ${lv}`, placeNone: (lv) => `${lv} 단어부터 차근차근 익혀요`,
@@ -74,8 +76,10 @@
       testLead: "課の進み具合とは別に、レベル・方式・問題数を選んですぐ解けます。", testStart: "テストを始める →", home: "← 戻る",
       testName: "テストだけ解く", savedLink: (n) => `マイ単語帳 ${n}語を解く →`,
       tabsLabel: "学習の画面", tabHome: "進み具合", tabTest: "テスト", tabLevel: "レベルテスト", tabWords: "単語帳",
-      wordsLead: "覚える・テストなしで、レベルと課ごとに単語をざっと見られます。", wordsLevel: "レベル", wordsUnit: "課", wordsAll: (n) => `すべて（${n}語）`,
+      wordsLead: "単語を探したり、レベルと課ごとにざっと見たりできます。覚える・テストはありません。", wordsLevel: "レベル", wordsUnit: "課", wordsAll: (n) => `すべて（${n}語）`,
       wordsUnitName: (i, t, n) => `第${i}課${t ? ` ${t}` : ""}（${n}語）`, wordsStudy: "この課を覚える →",
+      wordsFind: "単語・読み・意味で探す", wordsHits: (n) => `全レベルで${n}語見つかりました`, wordsNone: (q) => `「${q}」に合う単語がありません`,
+      wordsMore: (n) => `最初の${n}語だけ表示しています。もう少し詳しく入力してください。`, wordsWhere: (lv, i) => `${lv}・第${i}課`, wordsPrev: "前の課", wordsNext: "次の課",
       placeTitle: "レベルテスト", placeLead: (a, b) => `${a}から${b}まで、レベルごとに5語ずつ意味を選びます。今の単語レベルと、どの課から始めればよいかがわかります。`,
       placeNote: "最大25問 · わからない単語は「わからない」を選んでください", placeStart: "レベルテストを始める →", placeSkip: (a) => `スキップして${a}から始める`,
       placeLast: (d) => `前回の結果 · ${d}`, placeLevel: (lv) => `今の単語レベル：${lv}`, placeNone: (lv) => `${lv}の単語から少しずつ覚えましょう`,
@@ -97,8 +101,10 @@
       testLead: "Pick a level, a mode and how many questions. Tests don't change your lesson progress.", testStart: "Start the test →", home: "← Test settings",
       testName: "Test", savedLink: (n) => `Practice ${n} saved words →`,
       tabsLabel: "Screens", tabHome: "Progress", tabTest: "Test", tabLevel: "Level test", tabWords: "Word list",
-      wordsLead: "Just browse the words by level and lesson, with no studying or tests.", wordsLevel: "Level", wordsUnit: "Lesson", wordsAll: (n) => `All (${n} words)`,
+      wordsLead: "Search for a word, or browse by level and lesson. No studying or tests here.", wordsLevel: "Level", wordsUnit: "Lesson", wordsAll: (n) => `All (${n} words)`,
       wordsUnitName: (i, t, n) => `Lesson ${i}${t ? `: ${t}` : ""} (${n})`, wordsStudy: "Study this lesson →",
+      wordsFind: "Search by word, reading or meaning", wordsHits: (n) => `${n} found across all levels`, wordsNone: (q) => `No words match “${q}”`,
+      wordsMore: (n) => `Showing the first ${n}. Try a longer search.`, wordsWhere: (lv, i) => `${lv} · Lesson ${i}`, wordsPrev: "Previous lesson", wordsNext: "Next lesson",
       placeTitle: "Level test", placeLead: (a, b) => `Pick the meaning of 5 words from each level, ${a} to ${b}. You'll see your vocabulary level and which lessons to start with.`,
       placeNote: "Up to 25 questions · Choose \"I don't know\" for words you don't know", placeStart: "Start the level test →", placeSkip: (a) => `Skip and start at ${a}`,
       placeLast: (d) => `Last result · ${d}`, placeLevel: (lv) => `Your vocabulary level: ${lv}`, placeNone: (lv) => `Start with ${lv} words`,
@@ -527,9 +533,14 @@
       list.append(...rows);
       box.replaceChildren(head, list);
     }
-    /* ---------- 단어장 탭: 급수·단원을 골라 단어만 훑어본다 (외우기 체크·테스트 없음, 진도에 넣지 않음) ---------- */
-    // 고른 급수·단원은 이 기기에만 기억 ({ level, lesson }, lesson 0 = 그 급수 전체). 처음엔 마지막으로 연 단원
+    /* ---------- 단어장 탭: 급수·단원을 골라 단어만 훑어본다 (외우기 체크·테스트 없음, 진도에 넣지 않음) ----------
+       위: 검색칸 (모든 급수에서 단어·읽기·뜻으로 찾는다). 검색어가 있으면 결과만, 없으면
+       급수 버튼 → 단원 줄(‹ 지금 단원 ›, 누르면 단원 목록이 펼쳐진다) → 그 단원 단어 목록.
+       고른 급수·단원은 이 기기에만 기억 ({ level, lesson }, lesson 0 = 그 급수 전체). 처음엔 마지막으로 연 단원.
+       단어 수·단원은 늘 cfg.lessons() 에서 읽는다 (단어 데이터가 바뀌어도 그대로 맞는다) */
     const wordsKey = `${cfg.keys.prefs}_words`;
+    const WORDS_MAX = 100;
+    const ws = { query: "", open: false, index: null };
     function wordsPlace() {
       let w = null;
       try { w = JSON.parse(localStorage.getItem(wordsKey) || "null"); } catch (e) {}
@@ -538,34 +549,128 @@
       if (!(w.lesson >= 0 && w.lesson <= ls.length)) w.lesson = ls.length ? 1 : 0;
       return w;
     }
+    const saveWords = (w) => { try { localStorage.setItem(wordsKey, JSON.stringify({ level: w.level, lesson: w.lesson })); } catch (e) {} };
+    // 검색용 글자 맞추기: 전각·반각, 대소문자, 가타카나 → 히라가나, 띄어쓰기·물결·점 무시
+    const fold = (t) => String(t || "").normalize("NFKC").toLowerCase().replace(/[ァ-ヶ]/g, (c) => String.fromCharCode(c.charCodeAt(0) - 0x60)).replace(/[\s~～・·.,、;；()（）\-]/g, "");
+    function wordIndex() {
+      if (ws.index) return ws.index;
+      const list = [];
+      LEVELS.forEach((level) => (cfg.lessons(level) || []).forEach((L, idx) => (L.all || L.words).forEach((w) => {
+        const mm = cfg.missed(w);
+        const keys = [w.word, w.reading, mm.head].map(fold).filter(Boolean);
+        const meaning = [w.korean, w.english, mm.sub].filter(Boolean).join("; ");
+        const means = meaning.split(/[,;、，/]/).map((t) => fold(t.replace(/^\s*(to|a|an|the)\s+/i, ""))).filter(Boolean);
+        const text = fold([w.word, w.reading, meaning, mm.head].join("|"));
+        list.push({ w, mm, level, lesson: idx + 1, keys, means, raw: meaning.toLowerCase(), text });
+      })));
+      return (ws.index = list);
+    }
+    function searchWords(q) {
+      const f = fold(q);
+      if (!f) return [];
+      // 0 단어·읽기 그대로 → 1 뜻 하나와 똑같음 → 2 단어·읽기로 시작 → 3 뜻 속 낱말로 시작 → 4 어딘가에 들어 있음
+      const raw = String(q).trim().toLowerCase();
+      const edge = /^[a-z]/.test(raw) ? new RegExp("(^|[^a-z])" + raw.replace(/[^a-z0-9 ]/g, "")) : null;
+      const rank = (x) => (x.keys.includes(f) ? 0 : x.means.includes(f) ? 1 : x.keys.some((k) => k.startsWith(f)) ? 2 : edge && edge.test(x.raw) ? 3 : 4);
+      return wordIndex().filter((x) => x.text.includes(f)).map((x) => [rank(x), x]).sort((a, b) => a[0] - b[0]).map((a) => a[1]);
+    }
+    const wordRow = (mm, tag) => {
+      const li = el("li");
+      li.append(el("strong", { lang: mm.headLang || "" }, mm.head), el("span", {}, mm.sub || ""));
+      if (tag) li.append(tag);
+      return li;
+    };
     function paintWords() {
-      const box = $("words-card"), w = wordsPlace();
-      const save = (next) => { try { localStorage.setItem(wordsKey, JSON.stringify(next)); } catch (e) {} paintWords(); };
-      const head = el("div", { className: "path-head" });
-      head.append(el("h2", {}, T.tabWords));
+      const box = $("words-card");
+      if (!box.dataset.ready) {
+        box.dataset.ready = "1";
+        const head = el("div", { className: "path-head" });
+        head.append(el("h2", {}, T.tabWords));
+        const form = el("form", { className: "words-search", role: "search" });
+        const input = el("input", { type: "search", id: "words-q", className: "words-q", placeholder: T.wordsFind, autocomplete: "off", enterKeyHint: "search" });
+        input.setAttribute("aria-label", T.wordsFind);
+        input.setAttribute("autocapitalize", "off"); input.setAttribute("spellcheck", "false");
+        let timer = 0;
+        input.addEventListener("input", () => { clearTimeout(timer); timer = setTimeout(() => { ws.query = input.value; paintWordsBody(); }, 120); });
+        form.addEventListener("submit", (e) => { e.preventDefault(); ws.query = input.value; paintWordsBody(); input.blur(); });
+        form.append(input);
+        box.replaceChildren(head, el("p", { className: "path-lead" }, T.wordsLead), form, el("div", { id: "words-body" }));
+      }
+      paintWordsBody();
+    }
+    function paintWordsBody() {
+      const body = $("words-body");
+      if (!body) return;
+      // 검색 결과
+      if (fold(ws.query)) {
+        const hits = searchWords(ws.query);
+        const parts = [el("p", { className: "words-count", role: "status" }, hits.length ? T.wordsHits(hits.length) : T.wordsNone(ws.query.trim()))];
+        if (hits.length) {
+          const list = el("ol", { className: "missed-list words-list" });
+          hits.slice(0, WORDS_MAX).forEach((x) => {
+            const tag = el("button", { type: "button", className: "words-tag" }, T.wordsWhere(cfg.levelName(x.level), x.lesson));
+            tag.addEventListener("click", () => {
+              const w = { level: x.level, lesson: x.lesson }; saveWords(w);
+              ws.query = ""; ws.open = false; const q = $("words-q"); if (q) q.value = "";
+              paintWordsBody(); $("words-card").scrollIntoView({ block: "start" });
+            });
+            list.append(wordRow(x.mm, tag));
+          });
+          parts.push(list);
+          if (hits.length > WORDS_MAX) parts.push(el("p", { className: "words-count" }, T.wordsMore(WORDS_MAX)));
+        }
+        body.replaceChildren(...parts);
+        return;
+      }
+      const w = wordsPlace(), ls = cfg.lessons(w.level) || [];
+      const go = (next, keepOpen) => { saveWords(next); ws.open = !!keepOpen; paintWordsBody(); };
+      // 급수
       const levels = el("div", { className: "words-levels" });
       levels.setAttribute("role", "group"); levels.setAttribute("aria-label", T.wordsLevel);
       LEVELS.forEach((lv) => {
         if (!(cfg.lessons(lv) || []).length) return;
         const b = el("button", { type: "button", className: "level-btn" + (lv === w.level ? " active" : "") }, cfg.levelName(lv));
         b.setAttribute("aria-pressed", String(lv === w.level));
-        b.addEventListener("click", () => { if (lv !== w.level) save({ level: lv, lesson: 1 }); });
+        b.addEventListener("click", () => { if (lv !== w.level) go({ level: lv, lesson: 1 }, true); });
         levels.append(b);
       });
-      const ls = cfg.lessons(w.level) || [];
+      // 단원 줄: ‹ 지금 단원 ›
       const all = ls.reduce((list, L) => list.concat(L.all || L.words), []);
-      const pick = el("select", { id: "words-unit", className: "words-unit" });
-      const label = el("label", { className: "sr-only", htmlFor: "words-unit" }, T.wordsUnit);
-      ls.forEach((L, idx) => { const o = el("option", { value: String(idx + 1) }, T.wordsUnitName(idx + 1, L.title, (L.all || L.words).length)); pick.append(o); });
-      pick.append(el("option", { value: "0" }, T.wordsAll(all.length)));
-      pick.value = String(w.lesson);
-      pick.addEventListener("change", () => save({ level: w.level, lesson: Number(pick.value) }));
+      const name = (i) => (i ? T.wordsUnitName(i, ls[i - 1].title, (ls[i - 1].all || ls[i - 1].words).length) : T.wordsAll(all.length));
+      const nav = el("div", { className: "words-nav" });
+      const prev = el("button", { type: "button", className: "words-step" }, "‹");
+      prev.setAttribute("aria-label", T.wordsPrev); prev.disabled = w.lesson <= 1;
+      prev.addEventListener("click", () => go({ level: w.level, lesson: w.lesson - 1 }));
+      const cur = el("button", { type: "button", className: "words-current", id: "words-current" });
+      cur.append(el("span", {}, name(w.lesson)), el("small", { className: "words-caret" }, ws.open ? "▲" : "▼"));
+      cur.setAttribute("aria-expanded", String(ws.open)); cur.setAttribute("aria-controls", "words-units");
+      cur.addEventListener("click", () => { ws.open = !ws.open; paintWordsBody(); });
+      const nextB = el("button", { type: "button", className: "words-step" }, "›");
+      nextB.setAttribute("aria-label", T.wordsNext); nextB.disabled = !w.lesson || w.lesson >= ls.length;
+      nextB.addEventListener("click", () => go({ level: w.level, lesson: w.lesson + 1 }));
+      nav.append(prev, cur, nextB);
+      const parts = [levels, nav];
+      // 단원 목록 (펼쳤을 때): 번호와 제목을 한눈에, 누르면 그 단원
+      if (ws.open) {
+        const units = el("ol", { className: "words-units", id: "words-units" });
+        ls.forEach((L, idx) => {
+          const b = el("button", { type: "button", className: "words-unit-btn" + (idx + 1 === w.lesson ? " is-on" : "") });
+          b.append(el("b", {}, String(idx + 1)), el("span", {}, L.title || T.wordsUnitName(idx + 1, "", (L.all || L.words).length)), el("small", {}, String((L.all || L.words).length)));
+          if (idx + 1 === w.lesson) b.setAttribute("aria-current", "true");
+          b.addEventListener("click", () => go({ level: w.level, lesson: idx + 1 }));
+          const li = el("li"); li.append(b); units.append(li);
+        });
+        const allB = el("button", { type: "button", className: "words-unit-btn words-unit-all" + (!w.lesson ? " is-on" : "") }, T.wordsAll(all.length));
+        allB.addEventListener("click", () => go({ level: w.level, lesson: 0 }));
+        const li = el("li"); li.append(allB); units.append(li);
+        parts.push(units);
+      }
       const words = w.lesson ? (ls[w.lesson - 1] ? ls[w.lesson - 1].all || ls[w.lesson - 1].words : []) : all;
       const list = el("ol", { className: "missed-list words-list" });
-      words.forEach((x) => { const mm = cfg.missed(x), li = el("li"); li.append(el("strong", { lang: mm.headLang || "" }, mm.head), el("span", {}, mm.sub || "")); list.append(li); });
-      const body = [head, el("p", { className: "path-lead" }, T.wordsLead), levels, label, pick, list];
-      if (w.lesson && cfg.steps) body.push(el("a", { className: "path-go words-study", href: studyHref(w.level, w.lesson) }, T.wordsStudy));
-      box.replaceChildren(...body);
+      words.forEach((x) => list.append(wordRow(cfg.missed(x))));
+      parts.push(list);
+      if (w.lesson && cfg.steps) parts.push(el("a", { className: "path-go words-study", href: studyHref(w.level, w.lesson) }, T.wordsStudy));
+      body.replaceChildren(...parts);
     }
     // 단원 학습 안내 카드: 마지막으로 연 단원의 다음 단계로 바로 가거나, 처음이면 N5 1단원부터
     function paintPath() {

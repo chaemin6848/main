@@ -1,5 +1,5 @@
 /* 단어장 공통 목록 (/wordbook, /tangocho, /en/wordbook/japanese, /en/wordbook/korean).
-   단원(20개씩) 아코디언, 내 단어장, 검색, 학습 완료 체크, ★ 내 단어장 넣고 빼기를 한곳에서 그린다.
+   단원(20개씩·주제별 접이식 묶음) 카드, 내 단어장, 검색, 학습 완료 체크, ★ 내 단어장 넣고 빼기를 한곳에서 그린다.
    페이지는 단어 배열·저장 방식·행에 보일 글자만 정해서 NDWordList.mount(cfg)를 부른다.
 
    cfg = {
@@ -25,19 +25,19 @@
       results: (n) => `검색 결과 ${n}개`, more: (n) => `더 보기 (+${n})`, save: (w) => `${w} 내 단어장에 저장`,
       emptyWrong: "모르는 단어가 없어요. 퀴즈에서 틀린 단어가 여기에 자동으로 모여요.",
       back: "단원 목록", prev: "이전 단원", next: "다음 단원", learnedOf: (a, b) => `외운 단어 ${a} / ${b}`, done: "다 외웠어요", cardMeta: (n, a) => `${n}단어${a ? ` · ${a}개 외움` : ""}`,
-      learned: "외웠어요", lessons: "단어 단원", range: (a, b) => ` (${a}-${b})`, dash: "-" },
+      learned: "외웠어요", lessons: "단어 단원", topicMeta: (k, n, a) => `${k}개 단원 · ${n}단어${a ? ` · ${a}개 외움` : ""}`, range: (a, b) => ` (${a}-${b})`, dash: "-" },
     ja: { words: (n) => `${n}語`, lesson: (i) => `第${i}課`, pick: "課を選んでください", none: "検索結果がありません。",
       emptySaved: "マイ単語帳に保存された単語はありません。単語の横の☆ボタンか、クイズの保存ボタンで追加できます。",
       results: (n) => `検索結果 ${n}件`, more: (n) => `もっと見る（+${n}）`, save: (w) => `${w}をマイ単語帳に保存`,
       emptyWrong: "わからない単語はありません。クイズで間違えた単語がここに自動で集まります。",
       back: "課の一覧", prev: "前の課", next: "次の課", learnedOf: (a, b) => `覚えた単語 ${a} / ${b}`, done: "全部覚えた", cardMeta: (n, a) => `${n}語${a ? ` · ${a}語覚えた` : ""}`,
-      learned: "覚えた", lessons: "単語の課", range: (a, b) => `（${a}-${b}）`, dash: "-" },
+      learned: "覚えた", lessons: "単語の課", topicMeta: (k, n, a) => `${k}課 · ${n}語${a ? ` · ${a}語覚えた` : ""}`, range: (a, b) => `（${a}-${b}）`, dash: "-" },
     en: { words: (n) => `${n} ${n === "1" ? "word" : "words"}`, lesson: (i) => `Lesson ${i}`, pick: "pick a lesson", none: "No matches.",
       emptySaved: "No saved words yet. Tap ☆ next to a word, or save words you miss in the quiz.",
       results: (n) => `${n} ${n === "1" ? "result" : "results"}`, more: (n) => `Show more (+${n})`, save: (w) => `Save ${w} to My words`,
       emptyWrong: "No missed words. Words you get wrong in the quiz are collected here.",
       back: "All lessons", prev: "Previous", next: "Next", learnedOf: (a, b) => `Learned ${a} / ${b}`, done: "All learned", cardMeta: (n, a) => `${n} words${a ? ` · ${a} learned` : ""}`,
-      learned: "Learned", lessons: "Lessons", range: (a, b) => ` (${a}–${b})`, dash: "–" }
+      learned: "Learned", lessons: "Lessons", topicMeta: (k, n, a) => `${k} ${k === "1" ? "lesson" : "lessons"} · ${n} words${a ? ` · ${a} learned` : ""}`, range: (a, b) => ` (${a}–${b})`, dash: "–" }
   };
   const PAGE = 20, MORE = 50;
   // 검색용 정규화: 전각·반각 통일(NFKC), 소문자, 가타카나 → 히라가나
@@ -58,7 +58,7 @@
     const COLLECTIONS = ["saved", "wrong"].filter((k) => cfg.keys[k]);           // 단어 모음 보기 (급수별로 묶어 보인다)
     const sets = {};
     KINDS.forEach((k) => { sets[k] = cfg.store.read(cfg.keys[k]); });
-    const state = { level: DEFAULT, query: "", lesson: 0, savedLevel: "", shown: MORE };
+    const state = { level: DEFAULT, query: "", lesson: 0, savedLevel: "", shown: MORE, topics: new Set() };   // topics: 펼친 주제 묶음
     let focusAfter = null;   // 다시 그린 뒤 포커스를 돌려줄 버튼 선택자
 
     count.setAttribute("aria-live", "polite");
@@ -191,20 +191,69 @@
       count.textContent = list.length ? `${T.words(fmt(list.length))} · ${curText}` : T.words(0);
       if (!list.length) { listEl.append(el("li", { className: "empty-list" }, T.none)); count.after(listEl); return; }
       const bar = (a, b) => { const track = el("span", { className: "lesson-bar" }); const fill = el("i"); fill.style.width = `${b ? Math.round((a / b) * 100) : 0}%`; track.append(fill); return track; };
+      const lessonCard = (L, i) => {
+        const a = learnedIn(L), done = a === L.words.length;
+        const card = el("button", { type: "button", className: "lesson-card" + (done ? " is-done" : "") });
+        card.dataset.lesson = String(i);
+        card.setAttribute("role", "listitem");
+        card.append(el("span", { className: "lesson-no" }, T.lesson(i) + (done ? " ✓" : "")), el("strong", { className: "lesson-title" }, L.title || range(i).join(T.dash)),
+          el("span", { className: "lesson-meta" }, done ? `${T.cardMeta(fmt(L.words.length), 0)} · ${T.done}` : T.cardMeta(fmt(L.words.length), a)), bar(a, L.words.length));
+        card.addEventListener("click", () => openLesson(i, true));
+        return card;
+      };
+      if (cur && cur.topic) state.topics.add(cur.topic);   // 단원 창에서 목록으로 돌아오면 그 주제가 펼쳐져 있게
+      // 주제가 있는 단원(lessons.js의 topic): 주제 줄 목록. 단원이 여럿인 주제는 눌러서 펼치면 단원 카드가 나오고, 하나뿐이면 바로 그 단원을 연다
+      if (!cur && lessons.some((L) => L.topic)) {
+        const box = el("div", { id: "lesson-list", className: "topic-list" });
+        box.setAttribute("aria-label", T.lessons);
+        const groups = [];
+        lessons.forEach((L, idx) => {
+          const last = groups[groups.length - 1], name = L.topic || L.title || "";
+          if (last && last.name === name) last.items.push(idx + 1); else groups.push({ name, items: [idx + 1] });
+        });
+        groups.forEach((g, gi) => {
+          const ls = g.items.map((i) => lessons[i - 1]);
+          const total = ls.reduce((s, L) => s + L.words.length, 0), a = ls.reduce((s, L) => s + learnedIn(L), 0), done = a === total;
+          const single = g.items.length === 1, open = !single && state.topics.has(g.name);
+          const section = el("section", { className: "topic-group" + (open ? " is-open" : "") });
+          const head = el("button", { type: "button", className: "topic-row" + (done ? " is-done" : "") });
+          const text = el("span", { className: "topic-text" });
+          text.append(el("strong", { className: "topic-title" }, (g.name || T.lesson(g.items[0])) + (done ? " ✓" : "")),
+            el("span", { className: "lesson-meta" }, single ? `${T.lesson(g.items[0])} · ${T.cardMeta(fmt(total), a)}` : T.topicMeta(fmt(g.items.length), fmt(total), a)));
+          const mark = el("span", { className: "topic-mark" }, single ? "→" : open ? "−" : "+");
+          mark.setAttribute("aria-hidden", "true");
+          head.append(text, mark, bar(a, total));
+          if (single) {
+            head.dataset.lesson = String(g.items[0]);
+            head.addEventListener("click", () => openLesson(g.items[0], true));
+          } else {
+            const panelId = `topic-panel-${gi}`;
+            head.dataset.topic = String(gi);
+            head.setAttribute("aria-expanded", String(open));
+            head.setAttribute("aria-controls", panelId);
+            head.addEventListener("click", () => {
+              if (state.topics.has(g.name)) state.topics.delete(g.name); else state.topics.add(g.name);
+              focusAfter = `.topic-row[data-topic="${gi}"]`;
+              render();
+            });
+          }
+          section.append(head);
+          if (open) {
+            const cards = el("div", { id: `topic-panel-${gi}`, className: "lesson-cards" });
+            cards.setAttribute("role", "list");
+            g.items.forEach((i) => cards.append(lessonCard(lessons[i - 1], i)));
+            section.append(cards);
+          }
+          box.append(section);
+        });
+        count.after(box);
+        return;
+      }
       if (!cur) {
         const box = el("div", { id: "lesson-list", className: "lesson-cards" });
         box.setAttribute("role", "list");
         box.setAttribute("aria-label", T.lessons);
-        lessons.forEach((L, idx) => {
-          const i = idx + 1, a = learnedIn(L), done = a === L.words.length;
-          const card = el("button", { type: "button", className: "lesson-card" + (done ? " is-done" : "") });
-          card.dataset.lesson = String(i);
-          card.setAttribute("role", "listitem");
-          card.append(el("span", { className: "lesson-no" }, T.lesson(i) + (done ? " ✓" : "")), el("strong", { className: "lesson-title" }, L.title || range(i).join(T.dash)),
-            el("span", { className: "lesson-meta" }, done ? `${T.cardMeta(fmt(L.words.length), 0)} · ${T.done}` : T.cardMeta(fmt(L.words.length), a)), bar(a, L.words.length));
-          card.addEventListener("click", () => openLesson(i, true));
-          box.append(card);
-        });
+        lessons.forEach((L, idx) => box.append(lessonCard(L, idx + 1)));
         count.after(box);
         return;
       }
@@ -253,10 +302,10 @@
       const was = state.lesson;
       // 이 페이지에서 쌓은 기록이면 뒤로 가기와 똑같이 (기록이 남지 않게), 아니면 바로 목록으로
       if (history.state && history.state.ndLesson) { history.back(); return; }
-      state.lesson = 0; focusAfter = `.lesson-card[data-lesson="${was}"]`; render(); scrollToCard(was);
+      state.lesson = 0; focusAfter = `#lesson-list [data-lesson="${was}"]`; render(); scrollToCard(was);
     }
     function scrollToCard(i) {
-      const card = document.querySelector(`.lesson-card[data-lesson="${i}"]`);
+      const card = document.querySelector(`#lesson-list [data-lesson="${i}"]`);
       if (card) card.scrollIntoView({ block: "center" });
     }
     function renderCollection(kind, list) {
@@ -338,7 +387,7 @@
     /* ---------- 이벤트 ---------- */
     buttons.forEach((b) => {
       b.type = "button";
-      b.addEventListener("click", () => { state.level = b.dataset.level; state.lesson = 0; state.savedLevel = ""; state.shown = MORE; render(); });
+      b.addEventListener("click", () => { if (state.level !== b.dataset.level) state.topics.clear(); state.level = b.dataset.level; state.lesson = 0; state.savedLevel = ""; state.shown = MORE; render(); });
     });
     search.addEventListener("input", () => { state.query = search.value; state.lesson = 0; state.savedLevel = ""; state.shown = MORE; render(); });
     const showScore = () => { if (cfg.score && $("score")) $("score").textContent = cfg.score(); };
@@ -352,10 +401,11 @@
       const was = state.lesson, level = state.level;
       Object.assign(state, { level: DEFAULT, query: "", lesson: 0, savedLevel: "", shown: MORE });
       readHash();
+      if (state.level !== level) state.topics.clear();
       const key = `${state.level}|${state.lesson}|${state.query}|${state.savedLevel}`;
       if (key === lastAddress) return;   // 뒤로 가기는 popstate와 hashchange를 함께 낼 수 있다: 한 번만 그린다
       if (state.lesson > 0) focusAfter = "#lesson-heading";
-      else if (was > 0 && state.level === level) focusAfter = `.lesson-card[data-lesson="${was}"]`;
+      else if (was > 0 && state.level === level) focusAfter = `#lesson-list [data-lesson="${was}"]`;
       render();
       if (state.lesson > 0 || state.savedLevel) scrollToOpen();
       else if (was > 0 && state.level === level) scrollToCard(was);

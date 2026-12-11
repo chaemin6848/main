@@ -221,7 +221,8 @@
     for (let i = 0; i < list.length; i += per) out.push(list.slice(i, i + per));
     return out;
   };
-  // words: 그 급수의 단어 (JLPT_VOCABULARY를 급수로 거른 순서 그대로). 돌려주는 값: [{ title, words }]
+  // words: 그 급수의 단어 (JLPT_VOCABULARY를 급수로 거른 순서 그대로). 돌려주는 값: [{ title, topic, words }]
+  // topic: 번호를 뗀 주제 이름. 단어장(/shared/wordlist.js)은 같은 topic의 단원을 접이식 묶음 하나로 보여 준다
   function build(level, words, opts = {}) {
     const map = MAPS[level];
     if (!map) {
@@ -234,7 +235,7 @@
       const title = titleOf(name, opts.lang, opts.target);
       if (!list.length) return;
       const parts = list.length <= SINGLE_MAX ? 1 : Math.ceil(list.length / SIZE);
-      chunk(list, parts).forEach((part, i) => out.push({ title: parts > 1 ? `${title} ${i + 1}` : title, words: part }));
+      chunk(list, parts).forEach((part, i) => out.push({ title: parts > 1 ? `${title} ${i + 1}` : title, topic: title, words: part }));
     };
     map.forEach(([title, keys]) => {
       const list = keys.map((k) => byKey.get(k)).filter((w) => w && !used.has(w));

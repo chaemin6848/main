@@ -17,7 +17,8 @@ if(!ok)location.replace('/jeildang/')})();
 <meta name="description" content="정당을 세워 정권을 잡고, 법안을 내고, 정부를 운영하며 총선 의석을 겨루는 무료 멀티 전략 게임. 한국·일본·미국·영국·프랑스 실제 의석으로도 할 수 있습니다. 방 코드만 나누면 친구와 바로 할 수 있습니다.">
 <link rel="canonical" href="https://nihongodic.com/jeildang/">
 <link rel="manifest" href="play/manifest.json">
-<meta name="theme-color" content="#f3f3f0">
+<meta name="theme-color" content="#f3f3f0" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#141413" media="(prefers-color-scheme: dark)">
 <link rel="apple-touch-icon" href="app/icon-192.png">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23cdb9ff'/%3E%3Ctext x='16' y='23' font-size='20' text-anchor='middle' fill='%231c211d'%3E票%3C/text%3E%3C/svg%3E">
 <meta property="og:title" content="제1당 | 정당 운영 멀티 전략 게임">
@@ -36,14 +37,21 @@ if(!ok)location.replace('/jeildang/')})();
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&family=Noto+Sans+JP:wght@400;700&family=DM+Mono:wght@400;500&display=swap">
 <style>
-/* 게임 화면: 투표용지·개표 상황표처럼 흰 종이에 검은 고딕, 강조색은 붉은 기표 도장 하나. 머리말 + 패널 묶음, 게임 화면만 세 단으로 넓힌다. */
+/* 게임 화면: 투표용지·개표 상황표처럼 흰 종이에 검은 고딕, 강조색은 붉은 기표 도장 하나. 폰·컴퓨터가 어두운 화면이면 밤 개표소처럼 검은 종이에 흰 글씨. 머리말 + 패널 묶음, 게임 화면만 세 단으로 넓힌다. */
 :root{
   --ink:#121212; --muted:#5b5b57; --paper:#f3f3f0; --card:#fff; --line:#d2d2cb; --mine:#ebebe5;
   --accent:#d9261c; --accent-ink:#c2211a; --on-accent:#fff; --stamp:#d9261c; --warn:#9a5a00; --shade:rgba(18,18,18,.55);
-  --bg:var(--paper); --ink2:var(--muted); --raise:none; --glow:none;
+  --bg:var(--paper); --ink2:var(--muted); --raise:none; --glow:none; --field:#fff; --hover:#fafaf7; --modal-shadow:rgba(18,18,18,.22);
   --sans:"Noto Sans KR",system-ui,-apple-system,sans-serif; --jp:"Noto Sans JP","Noto Sans KR",sans-serif; --mono:"DM Mono","Noto Sans KR",ui-monospace,monospace;
   color-scheme:light;
 }
+/* 어두운 화면: 같은 투표용지 틀을 검은 종이에 흰 글씨로. 고른 칸(흰 바탕·검은 글씨)과 붉은 도장은 그대로 뒤집혀 맞는다 */
+@media (prefers-color-scheme:dark){:root{
+  --ink:#ecebe6; --muted:#a3a29a; --paper:#141413; --card:#1d1d1b; --line:#3a3936; --mine:#2a2a27;
+  --accent:#d9301f; --accent-ink:#ff7466; --on-accent:#fff; --stamp:#e0392d; --warn:#e6a54a; --shade:rgba(0,0,0,.7);
+  --field:#121211; --hover:#252523; --modal-shadow:rgba(0,0,0,.6);
+  color-scheme:dark;
+}}
 *{box-sizing:border-box}
 [hidden]{display:none!important}
 :root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
@@ -316,16 +324,17 @@ h2{font-weight:900;letter-spacing:-.03em}
 .btn[data-a="submit"]:hover:not(:disabled){background:var(--ink);border-color:var(--ink)}
 .btn:disabled{opacity:.4;box-shadow:none}
 .btn.sm{padding:5px 10px}
-input,select{background:#fff;border:1px solid var(--line);border-radius:2px}
+input,select{background:var(--field);border:1px solid var(--line);border-radius:2px}
 input:focus,select:focus{border-color:var(--ink)}
 input:focus-visible,select:focus-visible{box-shadow:0 0 0 2px var(--accent)}
 input[type="checkbox"],input[type="radio"]{accent-color:var(--stamp)}
 .pill{background:transparent;border:1px solid var(--ink2);border-radius:2px;color:var(--ink);font-size:.76rem;padding:0 7px;backdrop-filter:none}
 .pill.hot{border-color:var(--stamp);color:var(--stamp)}
+@media (prefers-color-scheme:dark){.pill.hot{color:var(--accent-ink)}}
 .ideo,.act,.vote,.slot,.scen,.room,.map-info,.ach li,.summary-line,.notice,.ballot,.deal.ok{border-radius:0}
 .ideo,.act,.room{background:var(--card);border:1px solid var(--line)}
 /* 마우스가 있는 화면에서만, 고른 칸은 빼고: 폰에서는 누른 뒤에도 :hover 가 남아 고른 칸 바탕이 흰색으로 덮여 글씨가 사라졌다 */
-@media(hover:hover){.ideo:hover:not(:disabled):not([aria-pressed="true"]),.act:hover:not(:disabled):not([aria-pressed="true"]),.room:hover{border-color:var(--ink);box-shadow:none;background:#fafaf7}}
+@media(hover:hover){.ideo:hover:not(:disabled):not([aria-pressed="true"]),.act:hover:not(:disabled):not([aria-pressed="true"]),.room:hover{border-color:var(--ink);box-shadow:none;background:var(--hover)}}
 .ideo:hover,.act:hover{box-shadow:none}
 .ideo[aria-pressed="true"],.bill-opt[aria-pressed="true"],.react-opt[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:var(--paper);box-shadow:none}
 .ideo[aria-pressed="true"] span,.ideo[aria-pressed="true"] b,.bill-opt[aria-pressed="true"] b,.bill-opt[aria-pressed="true"] span,.bill-opt[aria-pressed="true"] em,.react-opt[aria-pressed="true"] b,.react-opt[aria-pressed="true"] span,.react-opt[aria-pressed="true"] em{color:var(--paper)}
@@ -352,8 +361,9 @@ input[type="checkbox"],input[type="radio"]{accent-color:var(--stamp)}
 .stamp{color:var(--stamp)}
 /* 의사당 사진은 신문 사진처럼 흑백으로 */
 #backdrop{filter:grayscale(1) contrast(1.08)}
+@media (prefers-color-scheme:dark){#backdrop{filter:grayscale(1) brightness(.75)}}
 #backdrop.inside{filter:grayscale(1) blur(1.5px)}
-.modal,#tut{background:var(--card);border:1px solid var(--ink);border-top:4px solid var(--ink);border-radius:0;box-shadow:0 12px 32px rgba(18,18,18,.22)}
+.modal,#tut{background:var(--card);border:1px solid var(--ink);border-top:4px solid var(--ink);border-radius:0;box-shadow:0 12px 32px var(--modal-shadow)}
 .toast{background:var(--ink);color:var(--paper);font-weight:700;border-radius:2px;box-shadow:none}
 .tut-target{border-radius:0}
 .tabs button i{display:none}

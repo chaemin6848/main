@@ -2,7 +2,8 @@
    window.JDAndroid(앱 자바 코드, android/tango/…/MainActivity.java)가 있을 때만 돈다.
    - 일본어 읽어주기: 퀴즈 정답·예문, 단어장의 단어·예문 옆에 🔊 버튼 → JDAndroid.speak
    - 매일 복습 알림: 모르는 단어 개수(localStorage nihongodic_wrong_words)를 JDAndroid.setReviewCount 로 알려 주고,
-     머리줄에 🔔 버튼(알림 설정 창)을 단다 */
+     머리줄에 🔔 버튼(알림 설정 창)을 단다
+   - 광고 개인정보 설정: 광고 동의를 다시 고를 수 있어야 하는 곳(EU 등)이면 아래쪽 안내 줄에 버튼을 단다 → JDAndroid.privacyOptions */
 (function () {
   var A = window.JDAndroid;
   if (!A || !A.speak) return;
@@ -115,5 +116,23 @@
     window.__tgBell = paint;   // 앱이 설정을 바꾼 뒤 부른다
     paint();
     actions.insertBefore(bell, actions.firstChild);
+  }
+
+  /* ---- 광고 개인정보 설정 (UMP): 필요한 곳에서만 보인다 ---- */
+  var links = document.querySelector("nav.site-links");
+  if (links && A.privacyOptions) {
+    var sep = document.createTextNode(" · ");
+    var opt = document.createElement("a");
+    opt.href = "#";
+    opt.textContent = "광고 개인정보 설정";
+    opt.addEventListener("click", function (e) { e.preventDefault(); A.privacyOptions(); });
+    var showOpt = function () {
+      var on = false;
+      try { on = A.privacyOptionsRequired(); } catch (e) {}
+      if (on && !opt.parentNode) { links.appendChild(sep); links.appendChild(opt); }
+      else if (!on && opt.parentNode) { sep.remove(); opt.remove(); }
+    };
+    window.__tgPrivacy = showOpt;   // 앱이 동의 정보를 받은 뒤 부른다
+    showOpt();
   }
 })();

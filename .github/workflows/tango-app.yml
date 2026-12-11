@@ -5,6 +5,7 @@
 #     TANGO_KEY_ALIAS  키 별칭
 #     TANGO_KEY_PASSWORD  키 비밀번호 (키스토어 비밀번호와 같으면 같은 값)
 # - 시크릿이 없으면 서명 없는 .aab 와, 휴대폰에 바로 깔 수 있는 디버그 .apk 를 만든다(시험용, Play 에는 못 올림).
+# - 결과 묶음 이름: 서명본은 tango-<버전>-signed, 서명 없는 시험본은 tango-test-UNSIGNED-not-for-play (Play 에 올리지 말 것).
 # - 공개 저장소라 결과물은 GitHub 에 로그인한 누구나 받을 수 있으므로 하루만 보관한다.
 name: Tango app build
 on:
@@ -44,11 +45,13 @@ jobs:
           cp tango/build/outputs/bundle/release/tango-release.aab "out/tango-$VER.aab"
           jarsigner -keystore "$KS" -storepass:env TANGO_KEYSTORE_PASSWORD -keypass:env TANGO_KEY_PASSWORD \
             -sigalg SHA256withRSA -digestalg SHA-256 "out/tango-$VER.aab" "$TANGO_KEY_ALIAS"
+          jarsigner -verify "out/tango-$VER.aab" | grep -m1 "jar verified"
           "$BT/zipalign" -f -p 4 tango/build/outputs/apk/release/tango-release-unsigned.apk "$RUNNER_TEMP/aligned.apk"
           "$BT/apksigner" sign --ks "$KS" --ks-pass env:TANGO_KEYSTORE_PASSWORD --key-pass env:TANGO_KEY_PASSWORD \
             --ks-key-alias "$TANGO_KEY_ALIAS" --out "out/tango-$VER.apk" "$RUNNER_TEMP/aligned.apk"
           rm -f "$KS"
           "$BT/apksigner" verify --print-certs "out/tango-$VER.apk" | grep -E "SHA-1|SHA-256"
+          echo "ART=tango-$VER-signed" >> "$GITHUB_ENV"
           ls -l out
       - name: Unsigned bundle and debug APK (no secrets)
         if: env.TANGO_KEYSTORE_BASE64 == '' || env.TANGO_KEYSTORE_PASSWORD == '' || env.TANGO_KEY_ALIAS == '' || env.TANGO_KEY_PASSWORD == ''
@@ -56,11 +59,12 @@ jobs:
         run: |
           ./gradlew --no-daemon :tango:assembleDebug
           mkdir -p out
-          cp tango/build/outputs/bundle/release/tango-release.aab out/tango-release-unsigned.aab
+          cp tango/build/outputs/bundle/release/tango-release.aab out/UNSIGNED-not-for-play.aab
           cp tango/build/outputs/apk/debug/tango-debug.apk out/tango-debug.apk
+          echo "ART=tango-test-UNSIGNED-not-for-play" >> "$GITHUB_ENV"
           ls -l out
       - uses: actions/upload-artifact@v4
         with:
-          name: tango-app
+          name: ${{ env.ART }}
           path: android/out/
           retention-days: 1

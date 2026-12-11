@@ -135,10 +135,17 @@ public class MainActivity extends Activity {
                 try { startActivity(new Intent(Intent.ACTION_VIEW, out)); } catch (Exception ignored) {}
                 return true;
             }
+
+            @Override
+            public void doUpdateVisitedHistory(WebView v, String url, boolean reload) { syncBack(); }
+
+            @Override
+            public void onPageFinished(WebView v, String url) { syncBack(); }
         });
         web.addJavascriptInterface(new Bridge(), "JDAndroid");
         if (saved != null) web.restoreState(saved);
         else web.loadUrl(HOME);
+        syncBack();
 
         startAds();
     }
@@ -240,14 +247,31 @@ public class MainActivity extends Activity {
         @JavascriptInterface public String version() { return BuildConfig.VERSION_NAME; }
     }
 
+    // ── 뒤로 가기 ─────────────────────────────────────────
+    // 안드로이드 16(targetSdk 36)부터 onBackPressed가 불리지 않는다.
+    // 13(API 33)부터는 페이지 기록이 있을 때만 콜백을 걸어 두고, 없으면 풀어서 앱을 닫게 둔다
+    private Object backCallback;
+    private boolean backRegistered;
+
+    private void syncBack() {
+        if (android.os.Build.VERSION.SDK_INT < 33 || web == null) return;
+        android.window.OnBackInvokedDispatcher d = getOnBackInvokedDispatcher();
+        if (backCallback == null) backCallback = (android.window.OnBackInvokedCallback) () -> { if (web.canGoBack()) web.goBack(); syncBack(); };
+        boolean want = web.canGoBack();
+        if (want == backRegistered) return;
+        if (want) d.registerOnBackInvokedCallback(android.window.OnBackInvokedDispatcher.PRIORITY_DEFAULT, (android.window.OnBackInvokedCallback) backCallback);
+        else d.unregisterOnBackInvokedCallback((android.window.OnBackInvokedCallback) backCallback);
+        backRegistered = want;
+    }
+
     @Override
-    public void onBackPressed() {
+    public void onBackPressed() {   // 안드로이드 12까지
         if (web.canGoBack()) web.goBack();
         else super.onBackPressed();
     }
 
     @Override protected void onSaveInstanceState(Bundle out) { super.onSaveInstanceState(out); web.saveState(out); }
     @Override protected void onPause() { if (adView != null) adView.pause(); web.onPause(); super.onPause(); }
-    @Override protected void onResume() { super.onResume(); web.onResume(); if (adView != null && adBox.getVisibility() == View.VISIBLE) adView.resume(); }
+    @Override protected void onResume() { super.onResume(); web.onResume(); syncBack(); if (adView != null && adBox.getVisibility() == View.VISIBLE) adView.resume(); }
     @Override protected void onDestroy() { if (adView != null) adView.destroy(); web.destroy(); super.onDestroy(); }
 }

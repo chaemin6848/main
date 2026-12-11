@@ -304,7 +304,7 @@ h2{font-weight:900;letter-spacing:-.03em}
 .btn:hover:not(:disabled){background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
 .btn:active:not(:disabled){transform:translateY(1px)}
 .btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--ink);box-shadow:none}
-.btn.ghost:hover:not(:disabled){background:var(--mine);color:var(--ink);border-color:var(--ink)}
+.btn.ghost:hover:not(:disabled):not([aria-pressed="true"]){background:var(--mine);color:var(--ink);border-color:var(--ink)}
 .btn[aria-pressed="true"],.btn.ghost[aria-pressed="true"]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
 .btn[data-a="submit"]{background:var(--stamp);border-color:var(--stamp);color:#fff;padding-inline:22px}
 .btn[data-a="submit"]:hover:not(:disabled){background:var(--ink);border-color:var(--ink)}
@@ -318,7 +318,9 @@ input[type="checkbox"],input[type="radio"]{accent-color:var(--stamp)}
 .pill.hot{border-color:var(--stamp);color:var(--stamp)}
 .ideo,.act,.vote,.slot,.scen,.room,.map-info,.ach li,.summary-line,.notice,.ballot,.deal.ok{border-radius:0}
 .ideo,.act,.room{background:var(--card);border:1px solid var(--line)}
-.ideo:hover:not(:disabled),.act:hover:not(:disabled),.room:hover{border-color:var(--ink);box-shadow:none;background:#fafaf7}
+/* 마우스가 있는 화면에서만, 고른 칸은 빼고: 폰에서는 누른 뒤에도 :hover 가 남아 고른 칸 바탕이 흰색으로 덮여 글씨가 사라졌다 */
+@media(hover:hover){.ideo:hover:not(:disabled):not([aria-pressed="true"]),.act:hover:not(:disabled):not([aria-pressed="true"]),.room:hover{border-color:var(--ink);box-shadow:none;background:#fafaf7}}
+.ideo:hover,.act:hover{box-shadow:none}
 .ideo[aria-pressed="true"],.bill-opt[aria-pressed="true"],.react-opt[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:var(--paper);box-shadow:none}
 .ideo[aria-pressed="true"] span,.ideo[aria-pressed="true"] b,.bill-opt[aria-pressed="true"] b,.bill-opt[aria-pressed="true"] span,.bill-opt[aria-pressed="true"] em,.react-opt[aria-pressed="true"] b,.react-opt[aria-pressed="true"] span,.react-opt[aria-pressed="true"] em{color:var(--paper)}
 .ideo[aria-pressed="true"] span,.bill-opt[aria-pressed="true"] span,.react-opt[aria-pressed="true"] span{opacity:.78}

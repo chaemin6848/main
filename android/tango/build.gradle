@@ -8,12 +8,11 @@
 apply plugin: 'com.android.application'
 
 // ── 운영자가 채우는 값 ────────────────────────────────────────────
-// AdMob 앱 ID 와 배너 광고 단위 ID. 지금은 Google '시험용' ID 다(시험 광고만 나오고 수익 없음).
-// AdMob 에서 이 앱(com.nihongodic.tango)을 새로 추가하고 배너 광고 단위를 만든 뒤 바꾼다
-def ADMOB_APP_ID = 'ca-app-pub-3940256099942544~3347511713'
-def ADMOB_BANNER_ID = 'ca-app-pub-3940256099942544/9214589741'
+// AdMob 앱 ID 와 배너 광고 단위 ID (AdMob 에 등록한 com.nihongodic.tango 앱의 실제 ID)
+def ADMOB_APP_ID = 'ca-app-pub-5925323367833464~1052806648'
+def ADMOB_BANNER_ID = 'ca-app-pub-5925323367833464/1075636184'
 // Firebase 콘솔 → Authentication → 로그인 방법 → Google → 웹 SDK 구성의 '웹 클라이언트 ID'. 비어 있으면 앱에서는 이메일 로그인만 보인다
-def GOOGLE_WEB_CLIENT_ID = ''
+def GOOGLE_WEB_CLIENT_ID = '838233679135-hp9gi9f2865pe3cka1oqqqs50uarudp2.apps.googleusercontent.com'
 // ────────────────────────────────────────────────────────────
 
 def siteDir = layout.buildDirectory.dir('siteAssets')

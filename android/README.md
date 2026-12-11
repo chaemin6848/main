@@ -102,9 +102,9 @@ JLPT 단어 퀴즈(`public/japanese/`)와 단어장(`public/wordbook/`)을 **앱
 
 | 값 | 어디서 | 비어 있으면 |
 |---|---|---|
-| `ADMOB_APP_ID` | AdMob → 앱 추가(`com.nihongodic.tango`) → 앱 설정의 앱 ID | 지금은 Google **시험용** ID. 수익 없음 |
-| `ADMOB_BANNER_ID` | AdMob → 이 앱 → 광고 단위 → 배너 | 위와 같음 |
-| `GOOGLE_WEB_CLIENT_ID` | 제1당과 같은 값(Firebase 웹 클라이언트 ID) | 이메일 로그인만 보인다 |
+| `ADMOB_APP_ID` | AdMob → 앱(`com.nihongodic.tango`) → 앱 설정의 앱 ID | 실제 ID로 채워 둠(`…~1052806648`) |
+| `ADMOB_BANNER_ID` | AdMob → 이 앱 → 광고 단위 → 배너 | 실제 ID로 채워 둠(`…/1075636184`) |
+| `GOOGLE_WEB_CLIENT_ID` | Firebase 웹 클라이언트 ID | 채워 둠. 비우면 이메일 로그인만 보인다 |
 
 Google 로그인을 켤 때는 Firebase 콘솔 → 내 앱에 Android 앱 `com.nihongodic.tango`를 추가하고 업로드 키·앱 서명 키 SHA-1을 넣는다.
 
@@ -115,7 +115,7 @@ cd android
 ./gradlew :tango:bundleRelease :tango:assembleRelease
 ```
 
-결과물: `tango/build/outputs/bundle/release/tango-release.aab`(Play 업로드), `tango/build/outputs/apk/release/tango-release-unsigned.apk`(시험용). 서명은 위 제1당과 같은 방법(새 앱이니 업로드 키를 새로 만들어도 된다).
+결과물: `tango/build/outputs/bundle/release/tango-release.aab`(Play 업로드), `tango/build/outputs/apk/release/tango-release-unsigned.apk`(시험용). 서명은 위 제1당과 같은 방법(제1당과 같은 업로드 키로 서명한다).
 
 ### 아이콘·스토어 이미지
 

@@ -21,7 +21,14 @@
    페이지는 S.active 일 때 다음 문제를 S.next()로 받고, 답을 확인하면 S.record(word, correct)를 부른다.
    사지선다·뜻 맞추기 보기는 S.choices(word, label(word) → 글자, lang, onPick(correct))로 #choices 에 그린다.
    필요한 칸: #quiz-card, #session-result, #level-badge, #word-count, #next-button(첫 글자 칸), #feedback, #choices
-   있으면 쓰는 칸: #mode-buttons, #count-buttons, #test-controls, #path-card, #unit-bar, #wrong-link·#wrong-count */
+   있으면 쓰는 칸: #mode-buttons, #count-buttons, #test-controls, #path-card, #unit-bar, #wrong-link·#wrong-count
+
+   화면은 셋 중 하나 (.app-shell 의 data-view):
+     home  학습 홈: 이어서 하기(#path-card) · 급수별 진도(#level-progress) · 따로 테스트 설정과 시작 버튼(#test-controls). 퀴즈 카드는 숨긴다
+     unit  단원 학습: 단계 줄(#unit-bar) + 퀴즈 카드
+     test  따로 테스트·모아서 풀기: 테스트 줄(#test-bar, ← 학습 홈) + 퀴즈 카드
+   주소: 아무것도 없으면 home, ?level=N3 은 그 급수 따로 테스트, ?level=&lesson=&quiz= 는 단원, ?mode=wrong|saved 는 모아서 풀기.
+   #level-progress·#test-bar·시작 버튼은 없으면 여기서 만든다 (페이지 HTML은 그대로 둬도 된다) */
 (function () {
   const TEXT = {
     ko: { lesson: (lv, i, t) => `${lv} · ${i}단원${t ? ` ${t}` : ""}`, wrong: "모르는 단어", saved: "내 단어장", again: "다시",
@@ -32,7 +39,10 @@
       nextStep: (s) => `다음 단계: ${s} →`, redo: "이 방식 처음부터 다시", perfect: "이 단원을 완벽하게 익혔어요!", studyNext: "다음 단원 외우기 →",
       passed: (s) => `${s} 통과!`, pathTitle: "단원 학습", pathLead: "단원마다 단어를 외우고, 세 가지 테스트로 완벽하게 익혀요.",
       pathResume: "이어서 하기", pathStart: (lv) => `${lv} 1단원부터 시작해요`, pathStudy: "단어 외우기 →", pathList: "단원 목록 →",
-      pathDone: "완벽", unitNow: "단원 학습 중", stepsLabel: "학습 순서" },
+      pathDone: "완벽", unitNow: "단원 학습 중", stepsLabel: "학습 순서",
+      progressTitle: "급수별 진도", progressRow: (p, n) => `${n}단원 중 ${p}단원 완벽`, progressNext: (i) => `다음 ${i}단원`,
+      testLead: "단원 진도와 상관없이 급수·방식·문제 수를 골라 바로 풀어요.", testStart: "테스트 시작 →", home: "← 학습 홈",
+      testName: "따로 테스트", savedLink: (n) => `내 단어장 ${n}개 풀기 →` },
     ja: { lesson: (lv, i, t) => `${lv} · 第${i}課${t ? ` ${t}` : ""}`, wrong: "わからない単語", saved: "マイ単語帳", again: "もう一度",
       score: (c, n) => (c === n ? "全問正解です！" : `${n}問中 ${c}問正解`), missed: (n) => `見直す単語 ${n}語 · わからない単語に集めました`,
       retry: (n) => `間違えた${n}語をもう一度`, nextLesson: "次の課 →", wordbook: "単語帳で見る", random: "テストだけ解く",
@@ -41,7 +51,10 @@
       nextStep: (s) => `次の段階：${s} →`, redo: "この方式を最初から", perfect: "この課は完璧です！", studyNext: "次の課を覚える →",
       passed: (s) => `${s} 合格！`, pathTitle: "課で学ぶ", pathLead: "課ごとに単語を覚えて、3つのテストで完璧にしましょう。",
       pathResume: "続きから", pathStart: (lv) => `${lv} 第1課から始めましょう`, pathStudy: "単語を覚える →", pathList: "課の一覧 →",
-      pathDone: "完璧", unitNow: "課で学習中", stepsLabel: "学習の順番" },
+      pathDone: "完璧", unitNow: "課で学習中", stepsLabel: "学習の順番",
+      progressTitle: "レベル別の進み具合", progressRow: (p, n) => `${n}課中 ${p}課 完璧`, progressNext: (i) => `次は第${i}課`,
+      testLead: "課の進み具合とは別に、レベル・方式・問題数を選んですぐ解けます。", testStart: "テストを始める →", home: "← ホーム",
+      testName: "テストだけ解く", savedLink: (n) => `マイ単語帳 ${n}語を解く →` },
     en: { lesson: (lv, i, t) => `${lv} · Lesson ${i}${t ? `: ${t}` : ""}`, wrong: "Missed words", saved: "My words", again: "again",
       score: (c, n) => (c === n ? "All correct!" : `You got ${c} of ${n}`), missed: (n) => `${n} to review · added to Missed words`,
       retry: (n) => `Retry ${n} missed`, nextLesson: "Next lesson →", wordbook: "See in word list", random: "Just take a test",
@@ -50,7 +63,10 @@
       nextStep: (s) => `Next step: ${s} →`, redo: "Redo this step", perfect: "You've mastered this lesson!", studyNext: "Study the next lesson →",
       passed: (s) => `${s} passed!`, pathTitle: "Learn by lesson", pathLead: "Study each lesson's words, then master them with three kinds of test.",
       pathResume: "Pick up where you left off", pathStart: (lv) => `Start with ${lv} lesson 1`, pathStudy: "Study the words →", pathList: "All lessons →",
-      pathDone: "Mastered", unitNow: "Lesson in progress", stepsLabel: "Steps" }
+      pathDone: "Mastered", unitNow: "Lesson in progress", stepsLabel: "Steps",
+      progressTitle: "Progress by level", progressRow: (p, n) => `${p} of ${n} lessons mastered`, progressNext: (i) => `Next: lesson ${i}`,
+      testLead: "Pick a level, a mode and how many questions. Tests don't change your lesson progress.", testStart: "Start the test →", home: "← Home",
+      testName: "Test", savedLink: (n) => `Practice ${n} saved words →` }
   };
   const LEVELS = ["N5", "N4", "N3", "N2", "N1"];
   const MODES = ["type", "pick", "meaning"], COUNTS = [10, 20, 50, 0];
@@ -63,6 +79,7 @@
     const ST = cfg.steps ? cfg.steps.text : null;
     const modeName = (m) => (ST ? ST[m] : m);
     let session = null;
+    let view = "home";   // home | unit | test (위 설명)
     const readSet = (kind) => cfg.store.read(cfg.keys[kind]);
     const byKeys = (keys) => cfg.words.filter((w) => keys.has(cfg.wordKey(w)));
     const nextLabel = (text) => { const b = $("next-button"); if (b && b.firstChild) b.firstChild.textContent = text; };
@@ -77,8 +94,8 @@
     const prefs = (() => {
       try {
         const p = JSON.parse(localStorage.getItem(cfg.keys.prefs) || "{}");
-        return { mode: MODES.includes(p.mode) ? p.mode : "type", count: COUNTS.includes(p.count) ? p.count : 20 };
-      } catch (e) { return { mode: "type", count: 20 }; }
+        return { mode: MODES.includes(p.mode) ? p.mode : "type", count: COUNTS.includes(p.count) ? p.count : 20, level: LEVELS.includes(p.level) ? p.level : "N5" };
+      } catch (e) { return { mode: "type", count: 20, level: "N5" }; }
     })();
     let mode = prefs.mode;
     const savePrefs = () => { try { localStorage.setItem(cfg.keys.prefs, JSON.stringify(prefs)); } catch (e) {} };
@@ -123,6 +140,7 @@
       const queue = shuffle(s.words);
       if (!queue.length) return false;
       session = { ...s, queue, index: -1, correct: 0, missed: [] };
+      view = s.unit ? "unit" : "test";
       if (s.mode) setMode(s.mode, false);
       showResult(false);
       paintChrome();
@@ -140,7 +158,10 @@
     function goLesson(level, i, m) { history.replaceState(history.state, "", lessonHref(level, i, m)); return startLesson(level, i, m); }
     // 따로 테스트: 그 급수에서 문제 수만큼 뽑는다. 문제 수가 "계속"(0)이면 false → 페이지가 끝없이 랜덤으로 낸다
     function startTest(level) {
-      if (!prefs.count) { if (session) leave(); return false; }
+      view = "test";
+      if (LEVELS.includes(level) && prefs.level !== level) { prefs.level = level; savePrefs(); }
+      if (new URLSearchParams(location.search).get("level") !== level || /lesson|mode/.test(location.search)) history.replaceState(history.state, "", `?level=${level}`);
+      if (!prefs.count) { if (session) leave(); paintChrome(); return false; }
       const pool = cfg.words.filter((w) => w.level === level);
       return start({ kind: "test", level, mode, title: `${T.test(cfg.levelName(level))} · ${modeName(mode)}`, words: shuffle(pool).slice(0, prefs.count) });
     }
@@ -152,14 +173,35 @@
       if (level && /^\d{1,3}$/.test(lesson) && startLesson(level, Number(lesson), p.get("quiz"))) return true;
       if (kind === "wrong" && start({ kind: "wrong", mode, title: T.wrong, words: byKeys(readSet("wrong")) })) return true;
       if (kind === "saved" && start({ kind: "saved", mode, title: T.saved, words: byKeys(readSet("saved")) })) return true;
-      if (kind === "wrong" || kind === "saved") setTimeout(() => { const f = $("feedback"); if (f) { f.textContent = kind === "wrong" ? T.emptyWrong : T.emptySaved; f.className = "feedback"; } });
+      if (kind === "wrong" || kind === "saved") { note(kind === "wrong" ? T.emptyWrong : T.emptySaved); history.replaceState(history.state, "", location.pathname); }
+      view = urlLevel() ? "test" : "home";
       paintChrome();
       return false;
     }
     const urlLevel = () => { const lv = new URLSearchParams(location.search).get("level"); return LEVELS.includes(lv) ? lv : ""; };
     function leave() {
       session = null; setMode(prefs.mode, false); showResult(false); nextLabel(T.next); paintChrome();
+    }
+    // 학습 홈으로: 퀴즈 카드를 숨기고 이어서 하기·진도·따로 테스트 설정을 보인다
+    function home() {
+      session = null; view = "home";
+      setMode(prefs.mode, false); showResult(false); nextLabel(T.next);
       if (location.search) history.replaceState(history.state, "", location.pathname);
+      paintChrome();
+      window.scrollTo({ top: 0 });
+    }
+    function goHome() { if (history.state && history.state.ndTest) history.back(); else home(); }
+    // 홈에서 고른 급수 (테스트는 시작 버튼을 눌러야 시작)
+    function pickLevel(level) {
+      if (!LEVELS.includes(level)) return;
+      prefs.level = level; savePrefs();
+      document.querySelectorAll("#level-buttons .level-btn").forEach((b) => { const on = b.dataset.level === level; b.classList.toggle("active", on); b.setAttribute("aria-pressed", String(on)); });
+    }
+    function note(text) { const n = ensureNote(); n.textContent = text; n.hidden = !text; }
+    function ensureNote() {
+      let n = $("home-note");
+      if (!n) { n = el("p", { id: "home-note", className: "home-note" }); n.hidden = true; const tc = $("test-controls"); if (tc) tc.append(n); }
+      return n;
     }
     // 다음 문제를 띄운다. 다 풀었으면 결과를 보이고 null
     function next() {
@@ -192,6 +234,9 @@
       const link = $("wrong-link"); if (!link) return;
       const n = byKeys(readSet("wrong")).length;
       link.hidden = !n; $("wrong-count").textContent = n;
+      let saved = $("saved-link");
+      if (!saved && link.parentNode) { saved = el("a", { id: "saved-link", href: "?mode=saved" }); link.parentNode.append(saved); }
+      if (saved) { const k = byKeys(readSet("saved")).length; saved.hidden = !k; saved.textContent = T.savedLink(k); }
     }
 
     /* ---------- 사지선다·뜻 맞추기 보기 ---------- */
@@ -248,17 +293,94 @@
       });
       return { ol, summary: m };
     }
+    // 없는 칸은 만든다: 급수별 진도(이어서 하기 카드 뒤), 테스트 줄(퀴즈 카드 앞), 시작 버튼(따로 테스트 설정 안)
+    const shell = document.querySelector(".app-shell");
+    function setupLayout() {
+      const path = $("path-card"), tc = $("test-controls"), card = $("quiz-card");
+      if (cfg.steps && !$("level-progress") && (path || tc)) {
+        const box = el("section", { id: "level-progress", className: "level-progress" });
+        box.setAttribute("aria-label", T.progressTitle); box.hidden = true;
+        if (path) path.after(box); else tc.before(box);
+      }
+      if (!$("test-bar") && card) { const bar = el("section", { id: "test-bar", className: "test-bar" }); bar.hidden = true; card.before(bar); }
+      if (tc && !$("test-start")) {
+        const title = tc.querySelector(".controls-title");
+        if (title && !tc.querySelector(".controls-lead")) title.after(el("p", { className: "controls-lead" }, T.testLead));
+        const row = el("div", { className: "test-start-row" });
+        const go = el("button", { type: "button", id: "test-start", className: "path-go test-start" }, T.testStart);
+        go.addEventListener("click", () => {
+          const level = prefs.level;
+          note("");
+          try { history.pushState({ ndTest: true }, "", `?level=${level}`); } catch (e) {}
+          cfg.random(level);
+          window.scrollTo({ top: 0 });
+        });
+        row.append(go);
+        const links = tc.querySelector(".session-links");
+        if (links) links.before(row); else tc.append(row);
+      }
+      pickLevel(prefs.level);
+    }
+    // 뒤로 가기로 주소가 비면 학습 홈으로 (시작 버튼이 기록을 하나 쌓는다)
+    window.addEventListener("popstate", () => { if (!location.search && view !== "home") home(); });
     function paintChrome() {
       const unit = !!(session && session.unit);
-      const bar = $("unit-bar"), tc = $("test-controls"), path = $("path-card");
-      if (tc) tc.hidden = unit;
-      if (path) { path.hidden = unit || !cfg.steps; if (!path.hidden) paintPath(); }
+      if (unit) view = "unit"; else if (session) view = "test";
+      const atHome = view === "home";
+      if (shell) shell.dataset.view = view;
+      const bar = $("unit-bar"), tc = $("test-controls"), path = $("path-card"), prog = $("level-progress"), tb = $("test-bar"), card = $("quiz-card");
+      document.querySelectorAll(".app-shell > .hero").forEach((h) => { h.hidden = !atHome; });
+      if (tc) tc.hidden = !atHome;
+      if (card) card.hidden = atHome;
+      if (path) { path.hidden = !atHome || !cfg.steps; if (!path.hidden) paintPath(); }
+      if (prog) { prog.hidden = !atHome || !cfg.steps; if (!prog.hidden) paintProgress(); }
+      if (atHome) updateLink();
+      if (tb) { tb.hidden = view !== "test"; if (!tb.hidden) paintTestBar(); }
       if (!bar) return;
       bar.hidden = !unit;
       if (!unit) { bar.replaceChildren(); return; }
       const top = el("div", { className: "unit-bar-top" });
       top.append(el("span", { className: "unit-bar-label" }, T.unitNow), el("a", { className: "unit-bar-back", href: studyHref(session.level, session.lesson) }, `← ${T.backUnit}`));
       bar.replaceChildren(top, el("strong", { className: "unit-bar-title" }, lessonTitle(session.level, session.lesson)), stepChips(session.level, session.lesson, session.mode).ol);
+    }
+    // 따로 테스트 중 위쪽 줄: 무엇을 푸는지 + 학습 홈으로
+    function paintTestBar() {
+      const tb = $("test-bar");
+      const what = session && session.kind !== "test" ? `${session.kind === "wrong" ? T.wrong : T.saved} · ${modeName(mode)}`
+        : `${cfg.levelName(session ? session.level : prefs.level)} · ${modeName(mode)} · ${T.count(prefs.count)}`;
+      const back = el("button", { type: "button", className: "unit-bar-back test-bar-home" }, T.home);
+      back.addEventListener("click", goHome);
+      const top = el("div", { className: "unit-bar-top" });
+      top.append(el("span", { className: "unit-bar-label" }, T.testName), back);
+      tb.replaceChildren(top, el("strong", { className: "unit-bar-title" }, what));
+    }
+    // 급수별 진도: 단원 몇 개를 완벽하게 했는지 + 단계까지 센 막대. 누르면 단어장의 그 급수 단원 목록
+    function paintProgress() {
+      const box = $("level-progress");
+      const rows = [];
+      LEVELS.forEach((level) => {
+        const ls = cfg.lessons(level) || [];
+        if (!ls.length) return;
+        let perfect = 0, part = 0, nextNo = 0;
+        ls.forEach((L, idx) => {
+          const m = cfg.steps.summary(L.all || L.words), all = m.words + m.total * 3;
+          if (m.perfect) perfect += 1; else if (!nextNo) nextNo = idx + 1;
+          part += all ? (m.learned + m.passed.type + m.passed.pick + m.passed.meaning) / all : 0;
+        });
+        const a = el("a", { className: "level-row" + (perfect === ls.length ? " is-done" : ""), href: `${cfg.wordbook}#level=${level}` });
+        const track = el("span", { className: "lesson-bar" }), fill = el("i");
+        fill.style.width = `${Math.round((part / ls.length) * 100)}%`; track.append(fill);
+        const text = el("span", { className: "level-row-text" });
+        text.append(el("strong", {}, cfg.levelName(level)), el("span", { className: "level-row-meta" }, T.progressRow(perfect, ls.length) + (nextNo && perfect ? ` · ${T.progressNext(nextNo)}` : "")));
+        a.append(text, el("span", { className: "topic-mark" }, "→"), track);
+        a.lastChild.previousSibling.setAttribute("aria-hidden", "true");
+        rows.push(a);
+      });
+      const head = el("div", { className: "path-head" });
+      head.append(el("h2", {}, T.progressTitle));
+      const list = el("div", { className: "level-rows" });
+      list.append(...rows);
+      box.replaceChildren(head, list);
     }
     // 단원 학습 안내 카드: 마지막으로 연 단원의 다음 단계로 바로 가거나, 처음이면 N5 1단원부터
     function paintPath() {
@@ -347,10 +469,11 @@
       box.append(actions);
       first.focus();
     }
+    setupLayout();
     return {
       get active() { return !!session; }, get mode() { return mode; }, get kind() { return session ? session.kind : ""; },
-      get count() { return prefs.count; },
-      fromUrl, urlLevel, next, record, skip, leave, updateLink, startTest, choices, controls, paintChrome
+      get count() { return prefs.count; }, get atHome() { return view === "home"; }, get level() { return prefs.level; },
+      fromUrl, urlLevel, next, record, skip, leave, home, pickLevel, updateLink, startTest, choices, controls, paintChrome
     };
   }
 

@@ -125,8 +125,8 @@ function selectLevel(level, keepUrl) {
   if (!session.startTest(level)) pickWord();
 }
 
-els.buttons.forEach((button) => button.addEventListener("click", () => selectLevel(button.dataset.level)));
-session.controls(() => selectLevel(state.level));
+els.buttons.forEach((button) => button.addEventListener("click", () => (session.atHome ? session.pickLevel(button.dataset.level) : selectLevel(button.dataset.level))));
+session.controls(() => { if (!session.atHome) selectLevel(state.level); });
 els.form.addEventListener("submit", async (event) => {
   event.preventDefault();
   if (!state.current || state.revealed) return;
@@ -169,7 +169,7 @@ $("tutorial-dismiss").addEventListener("change", (event) => { if (event.target.c
 state.score = KO.readScore();
 if (els.score) els.score.textContent = state.score;
 session.updateLink();
-if (!session.fromUrl()) selectLevel(session.urlLevel() || "N5", true);
+if (!session.fromUrl() && session.urlLevel()) selectLevel(session.urlLevel(), true);
 if (dialog && !KO.get(KO.TUTORIAL_KEY)) { dialog.showModal(); $("tutorial-start").focus(); }
 
 // ログインしたアカウントから新しい記録を受け取ったら(/shared/sync.js) 正解数と保存ボタンを描き直す

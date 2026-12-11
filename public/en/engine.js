@@ -213,8 +213,8 @@
       updateSave();
       if (session.mode !== "type") els.next.focus();
     }
-    els.buttons.forEach((b) => b.addEventListener("click", () => selectLevel(b.dataset.level)));
-    session.controls(() => selectLevel(state.level));
+    els.buttons.forEach((b) => b.addEventListener("click", () => (session.atHome ? session.pickLevel(b.dataset.level) : selectLevel(b.dataset.level))));
+    session.controls(() => { if (!session.atHome) selectLevel(state.level); });
     els.form.addEventListener("submit", async (event) => {
       event.preventDefault();
       if (!state.current || state.revealed) return;
@@ -262,7 +262,7 @@
     // 로그인한 계정에서 더 새 기록을 받으면(/shared/sync.js) 맞힌 개수와 저장 버튼을 다시 그린다
     window.addEventListener("nd:synced", () => { state.score = Math.max(state.score, readScore()); if (els.score) els.score.textContent = state.score; if (state.current && state.revealed) updateSave(); session.updateLink(); session.paintChrome(); });
     session.updateLink();
-    if (!session.fromUrl()) selectLevel(session.urlLevel() || "N5", true);
+    if (!session.fromUrl() && session.urlLevel()) selectLevel(session.urlLevel(), true);
     if (dialog && !get(KEYS.tutorial)) { dialog.showModal(); $("tutorial-start").focus(); }
   }
 

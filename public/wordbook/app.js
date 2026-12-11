@@ -35,7 +35,6 @@ function saveStoredSet(name, values) {
 }
 const meaningParts = (value = "") => value.split(/[,，、/;；]/).map((m) => m.trim()).filter(Boolean);
 const displayMeaning = (value) => meaningParts(value)[0] || "뜻 정보 없음";
-function readScore() { const n = Number.parseInt(readCookie("nihongodic_correct_answers"), 10); return Number.isSafeInteger(n) && n >= 0 ? n : 0; }
 
 NDWordList.mount({
   lang: "ko",
@@ -59,6 +58,5 @@ NDWordList.mount({
     meaning: displayMeaning(w.korean),
     small: w.english || "",
     examples: w.example ? [{ text: w.example, lang: "ja" }, { text: w.exampleKorean || "" }] : []
-  }),
-  score: readScore
+  })
 });

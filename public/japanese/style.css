@@ -138,8 +138,13 @@ h2 { margin:0; font-size:clamp(26px, 5vw, 38px); line-height:1.25; letter-spacin
 .lesson-meta { margin-top:auto; color:var(--muted); font-size:12px; }
 .lesson-bar { display:block; width:100%; height:5px; border-radius:3px; background:var(--cream); overflow:hidden; }
 .lesson-bar i { display:block; height:100%; background:var(--ink); border-radius:3px; transition:width .2s ease; }
-.lesson-card.is-done { border-color:var(--ink); }
-.lesson-card.is-done .lesson-no { color:var(--ink); font-weight:700; }
+/* 다 외운 단원: 연두 바탕 + 오른쪽 위 ✓ 배지 */
+.lesson-card { position:relative; }
+.lesson-card.is-done, .topic-row.is-done { border-color:var(--ink); background:var(--hl); color:var(--ink); }
+.lesson-card.is-done .lesson-no, .lesson-card.is-done .lesson-meta, .topic-row.is-done .lesson-meta { color:var(--ink); }
+.lesson-card.is-done .lesson-bar, .topic-row.is-done .lesson-bar { background:rgba(0,0,0,.12); }
+.done-badge { position:absolute; top:8px; right:8px; display:grid; place-items:center; width:22px; height:22px; border-radius:50%; background:var(--ink); color:var(--card); font-size:13px; font-weight:800; line-height:1; }
+.topic-title .done-badge { position:static; display:inline-grid; margin-left:8px; vertical-align:2px; width:20px; height:20px; font-size:12px; }
 /* 주제별 묶음: 주제 줄을 누르면 그 아래에 단원 카드가 펼쳐진다 (단원이 하나뿐인 주제는 바로 단원 창) */
 .topic-list { display:grid; gap:8px; margin:0 0 18px; }
 .topic-group.is-open { padding-bottom:4px; }
@@ -147,7 +152,6 @@ h2 { margin:0; font-size:clamp(26px, 5vw, 38px); line-height:1.25; letter-spacin
 .topic-row:hover { border-color:var(--ink); }
 .topic-row:focus-visible { outline:2px solid var(--ink); outline-offset:2px; }
 .topic-row[aria-expanded="true"] { border-color:var(--ink); box-shadow:3px 3px 0 var(--lime); }
-.topic-row.is-done { border-color:var(--ink); }
 .topic-text { display:flex; flex-direction:column; gap:3px; min-width:0; }
 .topic-title { font-size:16px; line-height:1.3; font-weight:800; word-break:keep-all; }
 .topic-mark { font-family:"DM Mono",monospace; font-size:20px; line-height:1; color:var(--muted); }

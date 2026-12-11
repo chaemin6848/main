@@ -264,8 +264,7 @@
           meaning: w.english, meaningLang: "en",
           examples: w.example ? [{ text: w.example, lang: "ja" }] : []
         })
-        : (w) => ({ head: koFirst(w.korean), headLang: "ko", sub: koMeanings(w.korean).slice(1).join(", "), subLang: "ko", meaning: w.english, meaningLang: "en" }),
-      score: readScore
+        : (w) => ({ head: koFirst(w.korean), headLang: "ko", sub: koMeanings(w.korean).slice(1).join(", "), subLang: "ko", meaning: w.english, meaningLang: "en" })
     });
   }
 

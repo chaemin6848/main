@@ -191,12 +191,15 @@
       count.textContent = list.length ? `${T.words(fmt(list.length))} · ${curText}` : T.words(0);
       if (!list.length) { listEl.append(el("li", { className: "empty-list" }, T.none)); count.after(listEl); return; }
       const bar = (a, b) => { const track = el("span", { className: "lesson-bar" }); const fill = el("i"); fill.style.width = `${b ? Math.round((a / b) * 100) : 0}%`; track.append(fill); return track; };
+      // 다 외운 단원·주제: 색을 바꾸고(.is-done) 오른쪽 위에 ✓ 표시. 글로는 meta의 "다 외웠어요"가 알린다
+      const doneBadge = () => { const b = el("span", { className: "done-badge" }, "✓"); b.setAttribute("aria-hidden", "true"); return b; };
       const lessonCard = (L, i) => {
         const a = learnedIn(L), done = a === L.words.length;
         const card = el("button", { type: "button", className: "lesson-card" + (done ? " is-done" : "") });
         card.dataset.lesson = String(i);
         card.setAttribute("role", "listitem");
-        card.append(el("span", { className: "lesson-no" }, T.lesson(i) + (done ? " ✓" : "")), el("strong", { className: "lesson-title" }, L.title || range(i).join(T.dash)),
+        if (done) card.append(doneBadge());
+        card.append(el("span", { className: "lesson-no" }, T.lesson(i)), el("strong", { className: "lesson-title" }, L.title || range(i).join(T.dash)),
           el("span", { className: "lesson-meta" }, done ? `${T.cardMeta(fmt(L.words.length), 0)} · ${T.done}` : T.cardMeta(fmt(L.words.length), a)), bar(a, L.words.length));
         card.addEventListener("click", () => openLesson(i, true));
         return card;
@@ -218,8 +221,10 @@
           const section = el("section", { className: "topic-group" + (open ? " is-open" : "") });
           const head = el("button", { type: "button", className: "topic-row" + (done ? " is-done" : "") });
           const text = el("span", { className: "topic-text" });
-          text.append(el("strong", { className: "topic-title" }, (g.name || T.lesson(g.items[0])) + (done ? " ✓" : "")),
-            el("span", { className: "lesson-meta" }, single ? `${T.lesson(g.items[0])} · ${T.cardMeta(fmt(total), a)}` : T.topicMeta(fmt(g.items.length), fmt(total), a)));
+          const title = el("strong", { className: "topic-title" }, g.name || T.lesson(g.items[0]));
+          if (done) title.append(doneBadge());
+          text.append(title,
+            el("span", { className: "lesson-meta" }, (single ? `${T.lesson(g.items[0])} · ${T.cardMeta(fmt(total), done ? 0 : a)}` : T.topicMeta(fmt(g.items.length), fmt(total), done ? 0 : a)) + (done ? ` · ${T.done}` : "")));
           const mark = el("span", { className: "topic-mark" }, single ? "→" : open ? "−" : "+");
           mark.setAttribute("aria-hidden", "true");
           head.append(text, mark, bar(a, total));

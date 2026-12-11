@@ -25,6 +25,5 @@ NDWordList.mount({
       meaning: w.reading && w.reading !== w.word ? `${w.word}（${w.reading}）` : w.word, meaningLang: "ja",
       small: w.english || ""
     };
-  },
-  score: KO.readScore
+  }
 });

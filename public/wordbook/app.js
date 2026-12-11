@@ -52,7 +52,7 @@ NDWordList.mount({
   // 단원은 퀴즈와 같은 정의(/japanese/lessons.js)를 써야 "이 단원 문제 풀기"가 같은 단어로 이어진다
   lessons: (level, list) => (/^N[1-5]$/.test(level) ? NDLessons.build(level, list) : null),
   lessonLink: (level, i) => ({ href: `/japanese/?level=${level}&lesson=${i}`, text: "이 단원 문제 풀기 →" }),
-  // 단원 학습: 외우기 → 일본어 입력 → 사지선다 → 뜻 맞추기
+  // 단원 학습: 외우기 → 사지선다 → 뜻 맞추기 → 일본어 입력
   steps: NDSteps.create({ lang: "ko", target: "ja", keys: { steps: STEPS_KEY, checked: CHECKED_WORDS_KEY, last: LAST_LESSON_KEY },
     store: { read: readStoredSet, save: saveStoredSet }, wordKey, quizzable: hasKoreanMeaning }),
   stepLink: (level, i, mode) => `/japanese/?level=${level}&lesson=${i}&quiz=${mode}`,

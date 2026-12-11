@@ -247,6 +247,7 @@ h1 em, .tutorial-dialog h2 em { padding:0 .08em; -webkit-box-decoration-break:cl
 .unit-perfect { display:flex; align-items:center; gap:10px; margin:2px 0 10px; color:var(--red); font-family:var(--serif); font-size:16px; font-weight:700; }
 .unit-perfect .done-badge { position:static; flex:none; }
 .unit-passed { margin:2px 0 10px; color:var(--ok); font-weight:700; }
+.unit-round { margin:2px 0 10px; color:var(--muted, #6b6b6b); font-size:14px; line-height:1.5; }
 .unit-steps { list-style:none; margin:0; padding:0; display:grid; gap:0; border-top:1px solid var(--line); }
 .unit-step { display:grid; grid-template-columns:28px minmax(0,1fr) auto; align-items:center; gap:10px; padding:10px 0; border-bottom:1px solid var(--line); }
 .unit-step-no { display:grid; place-items:center; width:26px; height:26px; border:1px solid var(--line); border-radius:50%; color:var(--muted); font-size:13px; font-weight:700; }
@@ -385,14 +386,19 @@ h1 em, .tutorial-dialog h2 em { padding:0 .08em; -webkit-box-decoration-break:cl
 .test-start-row { margin-top:6px; }
 @media (max-width:560px) { .test-start-row { margin-top:16px; } .test-start { width:100%; justify-content:center; } #test-controls .session-links { margin-top:12px; } .test-bar, .unit-bar { margin-top:6px; } }
 /* 화면 탭(학습 진도·따로 테스트·레벨 테스트)과 레벨 테스트 (12월 12일) */
-.home-tabs { display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); gap:0; margin:0 0 16px; border:1px solid var(--ink); border-radius:6px; overflow:hidden; background:var(--card); }
+.home-tabs { display:grid; grid-template-columns:repeat(4, minmax(0,1fr)); gap:0; margin:0 0 16px; border:1px solid var(--ink); border-radius:6px; overflow:hidden; background:var(--card); }
 .home-tabs[hidden] { display:none; }
-.home-tab { display:flex; align-items:center; justify-content:center; min-height:44px; padding:0 6px; border-left:1px solid var(--line); color:var(--muted); font-size:14px; font-weight:700; text-align:center; text-decoration:none; word-break:keep-all; }
+.home-tab { display:flex; align-items:center; justify-content:center; min-height:44px; padding:0 6px; border-left:1px solid var(--line); color:var(--muted); font-size:14px; font-weight:700; text-align:center; text-decoration:none; word-break:keep-all; overflow-wrap:anywhere; line-height:1.25; }
 .home-tab:first-child { border-left:0; }
 .home-tab:hover { color:var(--ink); background:var(--cream); }
 .home-tab.is-on { background:var(--ink); color:var(--on-ink); }
 .app-shell[data-view="quiz"] #test-controls { padding-top:0; border-top:0; }
 .place-note { margin:-4px 0 12px; color:var(--muted); font-size:12px; }
+.words-levels { display:flex; flex-wrap:wrap; gap:6px; margin:12px 0 10px; }
+.words-unit { width:100%; min-height:44px; margin:0 0 12px; padding:8px 10px; border:1px solid var(--field, var(--line)); border-radius:6px; background:var(--card); color:var(--ink); font-size:15px; }
+.words-list li { align-items:baseline; }
+.words-list span { flex:1; line-height:1.45; }
+.words-study { display:inline-flex; margin-top:14px; }
 .place-actions { display:flex; flex-wrap:wrap; align-items:center; gap:8px 10px; margin-top:12px; }
 .place-actions .path-go { min-height:44px; border:0; font:inherit; font-size:15px; font-weight:700; cursor:pointer; }
 .place-level { margin:6px 0 2px; font-family:var(--serif); font-size:22px; word-break:keep-all; }
@@ -405,7 +411,7 @@ h1 em, .tutorial-dialog h2 em { padding:0 .08em; -webkit-box-decoration-break:cl
 .session-result .place-level { margin-top:2px; }
 .choice-dunno { grid-column:1 / -1; justify-content:center; min-height:44px; border-style:dashed; color:var(--muted); font-size:14px; font-weight:600; }
 @media (max-width:560px) {
-  .home-tab { font-size:13px; }
+  .home-tab { font-size:13px; padding:0 3px; }
   .place-actions .path-go { width:100%; justify-content:center; }
   .place-actions .result-button { flex:1; text-align:center; }
 }

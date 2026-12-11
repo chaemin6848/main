@@ -1,7 +1,7 @@
 /* 퀴즈 공통 (단어 한 장 /japanese, 単語一枚 /korean, Wordcard /en/japanese·/en/korean).
    1) 단원 학습:  ?level=N5&lesson=3&quiz=type|pick|meaning
-      단원(짝 단어장과 같은 정의 /japanese/lessons.js)의 단어를 그 방식으로 한 번씩 낸다. 결과에 따라 다음 단계(입력 → 사지선다 → 뜻 맞추기)로 이끌고,
-      세 방식을 다 통과하면 단원이 완벽(済)해진다. 기록은 /shared/unitsteps.js (cfg.steps). quiz 가 없는 예전 주소는 입력 방식.
+      단원(짝 단어장과 같은 정의 /japanese/lessons.js)의 단어를 그 방식으로 10문제 라운드씩 낸다(기준을 넘을 때까지). 결과에 따라 다음 단계(사지선다 → 뜻 맞추기 → 입력)로 이끌고,
+      세 방식을 다 통과하면 단원이 완벽(済)해진다. 기록은 /shared/unitsteps.js (cfg.steps). quiz 가 없는 예전 주소는 첫 테스트(사지선다).
    2) 따로 테스트: 급수·방식·문제 수(10·20·50·계속)를 골라 푼다. 단원 진도에는 넣지 않는다. "계속"이면 끝없이 랜덤(페이지가 낸다).
    3) 모아서 풀기: ?mode=wrong (모르는 단어: 틀리면 넣고 맞히면 뺀다), ?mode=saved (내 단어장). 고른 방식으로 푼다.
    정해진 단어를 섞어 한 번씩 내고, 다 풀면 결과(맞힌 수·다시 볼 단어)와 다음 행동 버튼을 보여 준다.
@@ -27,9 +27,10 @@
       4개 이상 맞힌 급수가 N5부터 이어지는 데까지가 "내 단어 수준", 그 다음 급수가 시작 추천. 결과는 이 기기에 (keys.prefs + "_placement").
       모르는 단어 목록·단원 진도에는 넣지 않는다. 처음 온 사람(결과도, 연 단원도 없음)에게는 레벨 테스트 화면을 먼저 보인다.
 
-   화면 (.app-shell 의 data-view). 위쪽 탭(#home-tabs)으로 앞의 셋을 오간다:
+   화면 (.app-shell 의 data-view). 위쪽 탭(#home-tabs)으로 앞의 넷을 오간다:
      home   학습 진도: 이어서 하기(#path-card) · 급수별 진도(#level-progress)        주소 없음
      quiz   따로 테스트: 급수·방식·문제 수와 시작 버튼(#test-controls)              ?tab=quiz
+     words  단어장: 급수·단원을 골라 단어만 훑어보기(#words-card)                  ?tab=words
      level  레벨 테스트: 안내 또는 지난 결과(#place-card)                          ?tab=level
      unit   단원 학습: 단계 줄(#unit-bar) + 퀴즈 카드                              ?level=&lesson=&quiz=
      test   따로 테스트·모아서 풀기·레벨 테스트 푸는 중: 테스트 줄(#test-bar) + 퀴즈 카드   ?level=N3, ?mode=wrong|saved
@@ -41,14 +42,17 @@
       retry: (n) => `틀린 ${n}개 다시 풀기`, nextLesson: "다음 단원 →", wordbook: "단어장에서 보기", random: "따로 테스트로",
       next: "다음 단어 ", result: "결과 보기 ", emptyWrong: "모르는 단어가 아직 없어요. 틀린 단어가 여기에 모여요.", emptySaved: "내 단어장이 비어 있어요.",
       count: (n) => (n ? `${n}문제` : "계속"), test: (lv) => `${lv} 테스트`, newTest: "새 테스트", backUnit: "단원으로 돌아가기",
-      nextStep: (s) => `다음 단계: ${s} →`, redo: "이 방식 처음부터 다시", perfect: "이 단원을 완벽하게 익혔어요!", studyNext: "다음 단원 외우기 →",
+      nextStep: (s) => `다음 단계: ${s} →`, redo: "이 방식 처음부터 다시", round: (n) => `${n}라운드`,
+      roundNeed: (need, n) => `${n}문제 중 ${need}개 이상 맞히면 통과예요. 아직 못 맞힌 단어부터 다시 내요.`, roundNext: (n) => `다음 라운드 ${n}문제 →`, perfect: "이 단원을 완벽하게 익혔어요!", studyNext: "다음 단원 외우기 →",
       passed: (s) => `${s} 통과!`, pathTitle: "단원 학습", pathLead: "단원마다 단어를 외우고, 세 가지 테스트로 완벽하게 익혀요.",
       pathResume: "이어서 하기", pathStart: (lv) => `${lv} 1단원부터 시작해요`, pathStudy: "단어 외우기 →", pathList: "단원 목록 →",
       pathDone: "완벽", unitNow: "단원 학습 중", stepsLabel: "학습 순서",
       progressTitle: "급수별 진도", progressRow: (p, n) => `${n}단원 중 ${p}단원 완벽`, progressNext: (i) => `다음 ${i}단원`,
       testLead: "단원 진도와 상관없이 급수·방식·문제 수를 골라 바로 풀어요.", testStart: "테스트 시작 →", home: "← 따로 테스트",
       testName: "따로 테스트", savedLink: (n) => `내 단어장 ${n}개 풀기 →`,
-      tabsLabel: "학습 화면", tabHome: "학습 진도", tabTest: "따로 테스트", tabLevel: "레벨 테스트",
+      tabsLabel: "학습 화면", tabHome: "학습 진도", tabTest: "따로 테스트", tabLevel: "레벨 테스트", tabWords: "단어장",
+      wordsLead: "외우기·테스트 없이 급수와 단원별로 단어만 쭉 훑어봐요.", wordsLevel: "급수", wordsUnit: "단원", wordsAll: (n) => `전체 (${n}개)`,
+      wordsUnitName: (i, t, n) => `${i}단원${t ? ` ${t}` : ""} (${n}개)`, wordsStudy: "이 단원 외우기 →",
       placeTitle: "레벨 테스트", placeLead: (a, b) => `${a}부터 ${b}까지 급수마다 단어 5개씩 뜻을 골라요. 지금 내 단어 수준과 어느 단원부터 시작하면 좋을지 알려줘요.`,
       placeNote: "최대 25문제 · 모르는 단어는 '모르겠어요'를 고르세요", placeStart: "레벨 테스트 시작 →", placeSkip: (a) => `건너뛰고 ${a}부터 시작`,
       placeLast: (d) => `지난 결과 · ${d}`, placeLevel: (lv) => `내 단어 수준: ${lv}`, placeNone: (lv) => `${lv} 단어부터 차근차근 익혀요`,
@@ -61,14 +65,17 @@
       retry: (n) => `間違えた${n}語をもう一度`, nextLesson: "次の課 →", wordbook: "単語帳で見る", random: "テストだけ解く",
       next: "次の単語 ", result: "結果を見る ", emptyWrong: "わからない単語はまだありません。間違えた単語がここに集まります。", emptySaved: "マイ単語帳は空です。",
       count: (n) => (n ? `${n}問` : "続ける"), test: (lv) => `${lv} テスト`, newTest: "新しいテスト", backUnit: "課に戻る",
-      nextStep: (s) => `次の段階：${s} →`, redo: "この方式を最初から", perfect: "この課は完璧です！", studyNext: "次の課を覚える →",
+      nextStep: (s) => `次の段階：${s} →`, redo: "この方式を最初から", round: (n) => `${n}回目`,
+      roundNeed: (need, n) => `${n}問中${need}問以上で合格です。まだ正解していない単語から出します。`, roundNext: (n) => `次のラウンド ${n}問 →`, perfect: "この課は完璧です！", studyNext: "次の課を覚える →",
       passed: (s) => `${s} 合格！`, pathTitle: "課で学ぶ", pathLead: "課ごとに単語を覚えて、3つのテストで完璧にしましょう。",
       pathResume: "続きから", pathStart: (lv) => `${lv} 第1課から始めましょう`, pathStudy: "単語を覚える →", pathList: "課の一覧 →",
       pathDone: "完璧", unitNow: "課で学習中", stepsLabel: "学習の順番",
       progressTitle: "レベル別の進み具合", progressRow: (p, n) => `${n}課中 ${p}課 完璧`, progressNext: (i) => `次は第${i}課`,
       testLead: "課の進み具合とは別に、レベル・方式・問題数を選んですぐ解けます。", testStart: "テストを始める →", home: "← 戻る",
       testName: "テストだけ解く", savedLink: (n) => `マイ単語帳 ${n}語を解く →`,
-      tabsLabel: "学習の画面", tabHome: "進み具合", tabTest: "テストだけ解く", tabLevel: "レベルテスト",
+      tabsLabel: "学習の画面", tabHome: "進み具合", tabTest: "テスト", tabLevel: "レベルテスト", tabWords: "単語帳",
+      wordsLead: "覚える・テストなしで、レベルと課ごとに単語をざっと見られます。", wordsLevel: "レベル", wordsUnit: "課", wordsAll: (n) => `すべて（${n}語）`,
+      wordsUnitName: (i, t, n) => `第${i}課${t ? ` ${t}` : ""}（${n}語）`, wordsStudy: "この課を覚える →",
       placeTitle: "レベルテスト", placeLead: (a, b) => `${a}から${b}まで、レベルごとに5語ずつ意味を選びます。今の単語レベルと、どの課から始めればよいかがわかります。`,
       placeNote: "最大25問 · わからない単語は「わからない」を選んでください", placeStart: "レベルテストを始める →", placeSkip: (a) => `スキップして${a}から始める`,
       placeLast: (d) => `前回の結果 · ${d}`, placeLevel: (lv) => `今の単語レベル：${lv}`, placeNone: (lv) => `${lv}の単語から少しずつ覚えましょう`,
@@ -81,14 +88,17 @@
       retry: (n) => `Retry ${n} missed`, nextLesson: "Next lesson →", wordbook: "See in word list", random: "Just take a test",
       next: "Next word ", result: "See results ", emptyWrong: "No missed words yet. Words you get wrong are collected here.", emptySaved: "My words is empty.",
       count: (n) => (n ? `${n} questions` : "Endless"), test: (lv) => `${lv} test`, newTest: "New test", backUnit: "Back to the lesson",
-      nextStep: (s) => `Next step: ${s} →`, redo: "Redo this step", perfect: "You've mastered this lesson!", studyNext: "Study the next lesson →",
+      nextStep: (s) => `Next step: ${s} →`, redo: "Redo this step", round: (n) => `Round ${n}`,
+      roundNeed: (need, n) => `Get ${need} of ${n} right to pass. Words you haven't got yet come first.`, roundNext: (n) => `Next round: ${n} words →`, perfect: "You've mastered this lesson!", studyNext: "Study the next lesson →",
       passed: (s) => `${s} passed!`, pathTitle: "Learn by lesson", pathLead: "Study each lesson's words, then master them with three kinds of test.",
       pathResume: "Pick up where you left off", pathStart: (lv) => `Start with ${lv} lesson 1`, pathStudy: "Study the words →", pathList: "All lessons →",
       pathDone: "Mastered", unitNow: "Lesson in progress", stepsLabel: "Steps",
       progressTitle: "Progress by level", progressRow: (p, n) => `${p} of ${n} lessons mastered`, progressNext: (i) => `Next: lesson ${i}`,
       testLead: "Pick a level, a mode and how many questions. Tests don't change your lesson progress.", testStart: "Start the test →", home: "← Test settings",
       testName: "Test", savedLink: (n) => `Practice ${n} saved words →`,
-      tabsLabel: "Screens", tabHome: "Progress", tabTest: "Test", tabLevel: "Level test",
+      tabsLabel: "Screens", tabHome: "Progress", tabTest: "Test", tabLevel: "Level test", tabWords: "Word list",
+      wordsLead: "Just browse the words by level and lesson, with no studying or tests.", wordsLevel: "Level", wordsUnit: "Lesson", wordsAll: (n) => `All (${n} words)`,
+      wordsUnitName: (i, t, n) => `Lesson ${i}${t ? `: ${t}` : ""} (${n})`, wordsStudy: "Study this lesson →",
       placeTitle: "Level test", placeLead: (a, b) => `Pick the meaning of 5 words from each level, ${a} to ${b}. You'll see your vocabulary level and which lessons to start with.`,
       placeNote: "Up to 25 questions · Choose \"I don't know\" for words you don't know", placeStart: "Start the level test →", placeSkip: (a) => `Skip and start at ${a}`,
       placeLast: (d) => `Last result · ${d}`, placeLevel: (lv) => `Your vocabulary level: ${lv}`, placeNone: (lv) => `Start with ${lv} words`,
@@ -98,7 +108,7 @@
       placeWhat: (a, b) => `Meanings of ${a}–${b} words`, placeNotTested: "—", locale: "en-US" }
   };
   const LEVELS = ["N5", "N4", "N3", "N2", "N1"];
-  const MODES = ["type", "pick", "meaning"], COUNTS = [10, 20, 50, 0];
+  const MODES = ["pick", "meaning", "type"], COUNTS = [10, 20, 50, 0];
   const $ = (id) => document.getElementById(id);
   const el = (tag, props = {}, text = "") => { const n = document.createElement(tag); Object.assign(n, props); if (text) n.textContent = text; return n; };
   function shuffle(list) { const a = [...list]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
@@ -108,10 +118,10 @@
     const ST = cfg.steps ? cfg.steps.text : null;
     const modeName = (m) => (ST ? ST[m] : m);
     let session = null;
-    let view = "home";   // home | quiz | level | unit | test (위 설명)
-    const TABS = { home: "", quiz: "?tab=quiz", level: "?tab=level" };
+    let view = "home";   // home | words | quiz | level | unit | test (위 설명)
+    const TABS = { home: "", words: "?tab=words", quiz: "?tab=quiz", level: "?tab=level" };
     const isTab = (v) => Object.prototype.hasOwnProperty.call(TABS, v);
-    const urlTab = () => { const t = new URLSearchParams(location.search).get("tab"); return t === "quiz" || t === "level" ? t : ""; };
+    const urlTab = () => { const t = new URLSearchParams(location.search).get("tab"); return t && t !== "home" && isTab(t) ? t : ""; };
     // 레벨 테스트 결과 (이 기기에만): { known: "N4"|"", start: "N3", at, scores: { N5: [맞힌 수, 문제 수], ... } } 또는 건너뛰면 { skipped: true }
     const PLACE_N = 5;
     const placeKey = cfg.keys.placement || `${cfg.keys.prefs}_placement`;
@@ -186,14 +196,16 @@
       next();
       return true;
     }
-    function startLesson(level, i, m) {
+    // 단원 학습은 라운드로 낸다 (/shared/unitsteps.js): 10문제씩, 그 방식으로 아직 못 맞힌 단어부터. 주소에 방식이 없으면 첫 테스트(사지선다)
+    function startLesson(level, i, m, roundNo) {
       const L = lessonOf(level, i);
       if (!L) return false;
-      const unit = !!cfg.steps, md = MODES.includes(m) ? m : "type";
-      if (unit) cfg.steps.setLast(level, i);
-      return start({ kind: "lesson", unit, mode: md, level, lesson: i, title: unit ? `${lessonTitle(level, i)} · ${modeName(md)}` : lessonTitle(level, i), words: L.words });
+      const unit = !!cfg.steps, md = MODES.includes(m) ? m : unit ? NDSteps.MODES[0] : "type", no = roundNo || 1;
+      if (!unit) return start({ kind: "lesson", unit, mode: md, level, lesson: i, title: lessonTitle(level, i), words: L.words });
+      cfg.steps.setLast(level, i);
+      return start({ kind: "lesson", unit, round: no, mode: md, level, lesson: i, title: `${lessonTitle(level, i)} · ${modeName(md)} · ${T.round(no)}`, words: cfg.steps.round(md, L.words) });
     }
-    function goLesson(level, i, m) { history.replaceState(history.state, "", lessonHref(level, i, m)); return startLesson(level, i, m); }
+    function goLesson(level, i, m, roundNo) { history.replaceState(history.state, "", lessonHref(level, i, m)); return startLesson(level, i, m, roundNo); }
     // 따로 테스트: 그 급수에서 문제 수만큼 뽑는다. 문제 수가 "계속"(0)이면 false → 페이지가 끝없이 랜덤으로 낸다
     function startTest(level) {
       view = "test";
@@ -370,7 +382,7 @@
     });
 
     /* ---------- 화면 틀: 단원 학습 중이면 단계 줄, 아니면 단원 학습 안내 + 따로 테스트 설정 ---------- */
-    // 외우기 → 입력 → 사지선다 → 뜻 맞추기 단계 칩. 외우기는 단어장으로, 테스트는 그 방식으로 바로 시작
+    // 외우기 → 사지선다 → 뜻 맞추기 → 입력 단계 칩. 외우기는 단어장으로, 테스트는 그 방식으로 바로 시작
     function stepChips(level, i, current) {
       const m = cfg.steps.summary(unitWords(level, i));
       const ol = el("ol", { className: "unit-chips" });
@@ -392,13 +404,18 @@
       if (anchor && !$("home-tabs")) {
         const nav = el("nav", { id: "home-tabs", className: "home-tabs" });
         nav.setAttribute("aria-label", T.tabsLabel);
-        [["home", T.tabHome], ["quiz", T.tabTest], ["level", T.tabLevel]].forEach(([tab, text]) => {
+        [["home", T.tabHome], ["words", T.tabWords], ["quiz", T.tabTest], ["level", T.tabLevel]].forEach(([tab, text]) => {
           const a = el("a", { className: "home-tab", href: location.pathname + TABS[tab] }, text);
           a.dataset.tab = tab;
           a.addEventListener("click", (e) => { e.preventDefault(); note(""); showTab(tab); });
           nav.append(a);
         });
         anchor.before(nav);
+      }
+      if (anchor && !$("words-card")) {
+        const wc = el("section", { id: "words-card", className: "path-card words-card" });
+        wc.setAttribute("aria-label", T.tabWords); wc.hidden = true;
+        anchor.before(wc);
       }
       if (anchor && !$("place-card")) {
         const pc = el("section", { id: "place-card", className: "path-card place-card" });
@@ -442,7 +459,7 @@
       const atTab = isTab(view), atHome = view === "home";
       if (shell) shell.dataset.view = view;
       const bar = $("unit-bar"), tc = $("test-controls"), path = $("path-card"), prog = $("level-progress"), tb = $("test-bar"), card = $("quiz-card");
-      const tabs = $("home-tabs"), pc = $("place-card");
+      const tabs = $("home-tabs"), pc = $("place-card"), wc = $("words-card");
       document.querySelectorAll(".app-shell > .hero").forEach((h) => { h.hidden = !atTab; });
       if (tabs) {
         tabs.hidden = !atTab;
@@ -451,6 +468,7 @@
       if (tc) tc.hidden = view !== "quiz";
       if (card) card.hidden = atTab;
       if (pc) { pc.hidden = view !== "level"; if (!pc.hidden) paintPlace(); }
+      if (wc) { wc.hidden = view !== "words"; if (!wc.hidden) paintWords(); }
       if (path) { path.hidden = !atHome || !cfg.steps; if (!path.hidden) paintPath(); }
       if (prog) { prog.hidden = !atHome || !cfg.steps; if (!prog.hidden) paintProgress(); }
       if (atTab) updateLink();
@@ -490,9 +508,9 @@
         if (!ls.length) return;
         let perfect = 0, part = 0, nextNo = 0;
         ls.forEach((L, idx) => {
-          const m = cfg.steps.summary(L.all || L.words), all = m.words + m.total * 3;
+          const m = cfg.steps.summary(L.all || L.words);
           if (m.perfect) perfect += 1; else if (!nextNo) nextNo = idx + 1;
-          part += all ? (m.learned + m.passed.type + m.passed.pick + m.passed.meaning) / all : 0;
+          part += m.ratio;
         });
         const a = el("a", { className: "level-row" + (perfect === ls.length ? " is-done" : ""), href: `${cfg.wordbook}#level=${level}` });
         const track = el("span", { className: "lesson-bar" }), fill = el("i");
@@ -508,6 +526,46 @@
       const list = el("div", { className: "level-rows" });
       list.append(...rows);
       box.replaceChildren(head, list);
+    }
+    /* ---------- 단어장 탭: 급수·단원을 골라 단어만 훑어본다 (외우기 체크·테스트 없음, 진도에 넣지 않음) ---------- */
+    // 고른 급수·단원은 이 기기에만 기억 ({ level, lesson }, lesson 0 = 그 급수 전체). 처음엔 마지막으로 연 단원
+    const wordsKey = `${cfg.keys.prefs}_words`;
+    function wordsPlace() {
+      let w = null;
+      try { w = JSON.parse(localStorage.getItem(wordsKey) || "null"); } catch (e) {}
+      if (!w || !LEVELS.includes(w.level)) { const last = cfg.steps && cfg.steps.last(); w = last ? { level: last.level, lesson: last.lesson } : { level: prefs.level, lesson: 1 }; }
+      const ls = cfg.lessons(w.level) || [];
+      if (!(w.lesson >= 0 && w.lesson <= ls.length)) w.lesson = ls.length ? 1 : 0;
+      return w;
+    }
+    function paintWords() {
+      const box = $("words-card"), w = wordsPlace();
+      const save = (next) => { try { localStorage.setItem(wordsKey, JSON.stringify(next)); } catch (e) {} paintWords(); };
+      const head = el("div", { className: "path-head" });
+      head.append(el("h2", {}, T.tabWords));
+      const levels = el("div", { className: "words-levels" });
+      levels.setAttribute("role", "group"); levels.setAttribute("aria-label", T.wordsLevel);
+      LEVELS.forEach((lv) => {
+        if (!(cfg.lessons(lv) || []).length) return;
+        const b = el("button", { type: "button", className: "level-btn" + (lv === w.level ? " active" : "") }, cfg.levelName(lv));
+        b.setAttribute("aria-pressed", String(lv === w.level));
+        b.addEventListener("click", () => { if (lv !== w.level) save({ level: lv, lesson: 1 }); });
+        levels.append(b);
+      });
+      const ls = cfg.lessons(w.level) || [];
+      const all = ls.reduce((list, L) => list.concat(L.all || L.words), []);
+      const pick = el("select", { id: "words-unit", className: "words-unit" });
+      const label = el("label", { className: "sr-only", htmlFor: "words-unit" }, T.wordsUnit);
+      ls.forEach((L, idx) => { const o = el("option", { value: String(idx + 1) }, T.wordsUnitName(idx + 1, L.title, (L.all || L.words).length)); pick.append(o); });
+      pick.append(el("option", { value: "0" }, T.wordsAll(all.length)));
+      pick.value = String(w.lesson);
+      pick.addEventListener("change", () => save({ level: w.level, lesson: Number(pick.value) }));
+      const words = w.lesson ? (ls[w.lesson - 1] ? ls[w.lesson - 1].all || ls[w.lesson - 1].words : []) : all;
+      const list = el("ol", { className: "missed-list words-list" });
+      words.forEach((x) => { const mm = cfg.missed(x), li = el("li"); li.append(el("strong", { lang: mm.headLang || "" }, mm.head), el("span", {}, mm.sub || "")); list.append(li); });
+      const body = [head, el("p", { className: "path-lead" }, T.wordsLead), levels, label, pick, list];
+      if (w.lesson && cfg.steps) body.push(el("a", { className: "path-go words-study", href: studyHref(w.level, w.lesson) }, T.wordsStudy));
+      box.replaceChildren(...body);
     }
     // 단원 학습 안내 카드: 마지막으로 연 단원의 다음 단계로 바로 가거나, 처음이면 N5 1단원부터
     function paintPath() {
@@ -628,9 +686,12 @@
         return;
       }
       box.replaceChildren(el("p", { className: "reveal-label" }, s.title), el("h2", {}, T.score(s.correct, total)));
-      let m = null;
+      let m = null, ok = false;
       if (s.unit) {
-        // 단원 학습: 단계 줄을 새 기록으로 다시 그리고, 결과에 맞게 다음 단계로 이끈다
+        // 단원 학습: 라운드 기준을 넘었으면 그 단계 통과. 단계 줄을 새 기록으로 다시 그리고, 결과에 맞게 다음 라운드·다음 단계로 이끈다
+        const need = cfg.steps.need(total);
+        ok = s.correct >= need;
+        if (ok) cfg.steps.passRound(s.mode, unitWords(s.level, s.lesson));
         paintChrome();
         const chips = stepChips(s.level, s.lesson, s.mode);
         m = chips.summary;
@@ -638,7 +699,8 @@
           const p = el("p", { className: "unit-perfect" }, T.perfect);
           const stamp = el("span", { className: "done-badge" }, "済"); stamp.setAttribute("aria-hidden", "true");
           p.append(stamp); box.append(p);
-        } else if (m.done[s.mode]) box.append(el("p", { className: "unit-passed" }, T.passed(ST[s.mode])));
+        } else if (ok) box.append(el("p", { className: "unit-passed" }, T.passed(ST[s.mode])));
+        else box.append(el("p", { className: "unit-round" }, T.roundNeed(need, total)));
         box.append(chips.ol);
       }
       if (s.missed.length) {
@@ -650,14 +712,18 @@
       const button = (text, primary, onClick) => { const b = el("button", { type: "button", className: primary ? "next-button" : "result-button" }, text); b.addEventListener("click", onClick); actions.append(b); return b; };
       const link = (text, primary, href) => { const a = el("a", { className: primary ? "next-button" : "result-button", href }, text); actions.append(a); return a; };
       let first = null;
-      if (s.missed.length) first = button(T.retry(s.missed.length), true, () => start({ ...s, title: `${s.title} · ${T.again}`, words: s.missed }));
+      // 틀린 것만 다시 풀기는 따로 테스트·모아서 풀기에서만. 단원 학습은 다음 라운드가 못 맞힌 단어부터 다시 낸다
+      if (s.missed.length && !s.unit) first = button(T.retry(s.missed.length), true, () => start({ ...s, title: `${s.title} · ${T.again}`, words: s.missed }));
       if (s.unit) {
-        if (m.perfect) {
-          if (lessonOf(s.level, s.lesson + 1)) { const a = link(T.studyNext, !first, studyHref(s.level, s.lesson + 1)); first = first || a; }
+        if (!ok) {
+          const n = cfg.steps.round(s.mode, unitWords(s.level, s.lesson)).length;
+          const b = button(T.roundNext(n), true, () => { goLesson(s.level, s.lesson, s.mode, s.round + 1); window.scrollTo({ top: 0 }); }); first = b;
+        } else if (m.perfect) {
+          if (lessonOf(s.level, s.lesson + 1)) { const a = link(T.studyNext, true, studyHref(s.level, s.lesson + 1)); first = a; }
         } else if (m.next && m.next !== "study" && m.next !== s.mode) {
-          const b = button(T.nextStep(ST[m.next]), !first, () => goLesson(s.level, s.lesson, m.next)); first = first || b;
-        } else if (!s.missed.length) {
-          const b = button(T.redo, !first, () => goLesson(s.level, s.lesson, s.mode)); first = first || b;
+          const b = button(T.nextStep(ST[m.next]), true, () => { goLesson(s.level, s.lesson, m.next); window.scrollTo({ top: 0 }); }); first = b;
+        } else {
+          const b = button(T.redo, true, () => goLesson(s.level, s.lesson, s.mode)); first = b;
         }
         const back = link(T.backUnit, false, studyHref(s.level, s.lesson));
         first = first || back;

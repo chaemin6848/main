@@ -16,7 +16,7 @@
      search(word) → { exact: [], contains: [], extra: [] },   // 검색 대상 (순위: 표제어 일치 > 일치 > 앞부분 > 포함 > 기타). exact[0]은 행에 보이는 표제어
      row(word) → { head, headLang, sub, subLang, meaning, meaningLang, small, examples: [{ text, lang }] },
      score() → number,                     // 위쪽 점수 (없으면 생략)
-     steps?: NDSteps.create(...),          // 단원 학습 단계(/shared/unitsteps.js). 있으면 단원 창에 외우기→입력→사지선다→뜻 맞추기 순서가 나오고,
+     steps?: NDSteps.create(...),          // 단원 학습 단계(/shared/unitsteps.js). 있으면 단원 창에 외우기→사지선다→뜻 맞추기→입력 순서가 나오고,
                                            //   세 테스트를 다 통과한 단원만 済(완벽)로 칠한다. 없으면 예전처럼 "외웠어요" 체크 기준
      stepLink?(level, i, mode) → href      // 단원 창의 테스트 단계 "풀기" 주소
    }
@@ -204,10 +204,10 @@
       if (state.lesson > n) state.lesson = 0;
       const range = (i) => { const start = lessons.slice(0, i - 1).reduce((sum, x) => sum + x.words.length, 0); return [start + 1, start + lessons[i - 1].words.length]; };
       const learnedIn = (L) => L.words.filter((w) => sets.checked.has(wordKey(w))).length;
-      // 단원 학습 단계가 있으면: 막대 = (외운 단어 + 세 테스트 통과 수) / (단어 수 + 테스트 단어 수 × 3), 済 = 세 테스트 모두 통과
+      // 단원 학습 단계가 있으면: 막대 = summary().ratio (외운 단어 + 세 테스트 진도), 済 = 세 테스트 모두 통과
       const S = cfg.steps;
       const sumOf = (L) => S.summary(L.words);
-      const ratio = (m) => { const all = m.words + m.total * 3; return all ? (m.learned + m.passed.type + m.passed.pick + m.passed.meaning) / all : 0; };
+      const ratio = (m) => m.ratio;
       const cur = state.lesson > 0 ? lessons[state.lesson - 1] : null;
       const curText = !cur ? T.pick : cur.title ? `${T.lesson(state.lesson)} · ${cur.title} (${fmt(cur.words.length)})` : `${T.lesson(state.lesson)}${T.range(...range(state.lesson))}`;
       count.textContent = list.length ? `${T.words(fmt(list.length))} · ${curText}` : T.words(0);
@@ -215,7 +215,7 @@
       const bar = (a, b) => { const track = el("span", { className: "lesson-bar" }); const fill = el("i"); fill.style.width = `${b ? Math.round((a / b) * 100) : 0}%`; track.append(fill); return track; };
       // 다 외운 단원·주제: 색을 바꾸고(.is-done) 오른쪽 위에 ✓ 표시. 글로는 meta의 "다 외웠어요"가 알린다
       const doneBadge = () => { const b = el("span", { className: "done-badge" }, "✓"); b.setAttribute("aria-hidden", "true"); return b; };
-      // 단계 점 4개 (외우기·입력·사지선다·뜻 맞추기). 글로는 meta 의 "n/4단계"가 알린다
+      // 단계 점 4개 (외우기·사지선다·뜻 맞추기·입력). 글로는 meta 의 "n/4단계"가 알린다
       const dots = (m) => { const d = el("span", { className: "step-dots" }); d.setAttribute("aria-hidden", "true"); NDSteps.STEPS.forEach((k) => d.append(el("i", { className: m.done[k] ? "is-on" : "" }))); return d; };
       // 지금 할 단원: 이 급수에서 마지막으로 연 단원이 아직 완벽하지 않으면 그것, 아니면 완벽하지 않은 첫 단원
       let currentNo = 0;
@@ -384,7 +384,7 @@
       if (k && cfg.stepLink && m.total) box.append(el("a", { className: "unit-cta-go", href: cfg.stepLink(state.level, i, k) }, m.next === "study" ? T.afterStudy(t[k]) : T.ctaNext(NDSteps.STEPS.indexOf(k) + 1, t[k])));
       return box;
     }
-    /* 단원 창의 단계판: ① 외우기 ② 입력 ③ 사지선다 ④ 뜻 맞추기 를 가로 한 줄로, 그 아래 지금 할 일 하나.
+    /* 단원 창의 단계판: ① 외우기 ② 사지선다 ③ 뜻 맞추기 ④ 입력 을 가로 한 줄로, 그 아래 지금 할 일 하나.
        테스트 단계는 눌러서 바로 풀고(다 한 단계도 다시 풀 수 있다), 세 테스트를 다 통과하면 済 */
     function stepsPanel(cur, i, n) {
       const S = cfg.steps, t = S.text, m = S.summary(cur.words);
@@ -413,7 +413,7 @@
         if (i < n) { const b = el("button", { type: "button", className: "unit-cta-go" }, T.nextUnit); b.addEventListener("click", () => openLesson(i + 1, false)); cta.append(b); }
       } else if (m.next === "study") {
         cta.append(el("p", { className: "unit-cta-lead" }, T.ctaStudy));
-        if (cfg.stepLink && m.total) cta.append(el("a", { className: "unit-cta-skip", href: cfg.stepLink(state.level, i, "type") }, T.skipTo(t.type)));
+        if (cfg.stepLink && m.total) cta.append(el("a", { className: "unit-cta-skip", href: cfg.stepLink(state.level, i, NDSteps.MODES[0]) }, T.skipTo(t[NDSteps.MODES[0]])));
       } else if (m.next) {
         const k = m.next;
         cta.append(el("p", { className: "unit-cta-lead" }, `${t[k + "Desc"]}`));

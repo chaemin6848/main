@@ -116,7 +116,7 @@
   const $ = (id) => document.getElementById(id);
   function el(tag, props = {}, text = "") { const node = document.createElement(tag); Object.assign(node, props); if (text) node.textContent = text; return node; }
 
-  // 단원 학습 단계 (/shared/unitsteps.js): Study → Type → Multiple choice → Match the meaning. 퀴즈와 단어 사전이 같은 기록을 쓴다
+  // 단원 학습 단계 (/shared/unitsteps.js): Study → Multiple choice → Match the meaning → Type. 퀴즈와 단어 사전이 같은 기록을 쓴다
   function unitSteps() {
     return NDSteps.create({ lang: "en", target: JA ? "ja" : "ko", keys: { steps: PREFIX + "unit_steps", checked: KEYS.checked, last: PREFIX + "unit_last" },
       store: { read: readSet, save: saveSet }, wordKey });

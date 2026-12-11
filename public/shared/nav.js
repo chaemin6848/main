@@ -325,19 +325,19 @@
       '<p class="done" hidden>' + ACC.delDone[lang] + '</p><p class="hint" hidden></p><div class="in"><span class="wait">' + ACC.wait[lang] + '</span></div><a class="mylink" href="/mypage/">' + ACC.my[lang] + ' →</a><a class="coffee-pop" href="' + COFFEE_URL + '" target="_blank" rel="noopener">☕ ' + COFFEE_LABEL[lang] + "</a></div>";
   // 설정 버튼(머리줄)과 설정 창. 색은 페이지의 색 변수(--ink, --paper, --card, --lime …)를 그대로 물려받는다
   var SETCSS =
-    ".gear{position:relative;display:inline-flex;align-items:center;gap:7px;height:42px;padding:0 14px;border:1px solid var(--ink);border-radius:7px;background:var(--card,var(--paper));color:var(--ink);" +
-    "box-shadow:3px 3px 0 var(--lime,var(--line));font:inherit;font-size:15px;font-weight:700;cursor:pointer;white-space:nowrap;box-sizing:border-box;transition:transform .15s ease,box-shadow .15s ease}" +
-    ".gear:hover{transform:translate(-1px,-1px);box-shadow:5px 5px 0 var(--lime,var(--line))}" +
+    ".gear{position:relative;display:inline-flex;align-items:center;gap:7px;height:42px;padding:0 14px;border:1px solid var(--ink);border-radius:6px;background:var(--card,var(--paper));color:var(--ink);" +
+    "font:inherit;font-size:15px;font-weight:700;cursor:pointer;white-space:nowrap;box-sizing:border-box}" +
+    ".gear:hover{background:var(--cream,var(--line))}" +
     ".gear:focus-visible{outline:2px solid var(--ink);outline-offset:2px}" +
     ".gear svg{width:18px;height:18px;flex:none}" +
     ".gear .av{width:22px;height:22px;margin-right:-4px;border-radius:50%;overflow:hidden;display:grid;place-items:center;background:var(--cream,var(--line));font-size:11px;font-weight:800}" +
     ".gear .av img{width:100%;height:100%;object-fit:cover;display:block}" +
     "@media (max-width:560px){.gear{padding:0 12px;font-size:13px}}" +
     "@media (max-width:400px){.gear{padding:0 11px}.gear .t{display:none}}" +
-    ".sheet{width:min(440px,calc(100vw - 24px));max-height:min(86vh,720px);padding:0;border:1px solid var(--ink);border-radius:18px;background:var(--paper);color:var(--ink);" +
-    "box-shadow:8px 9px 0 var(--cream,var(--line));overflow:auto;box-sizing:border-box}" +
+    ".sheet{width:min(440px,calc(100vw - 24px));max-height:min(86vh,720px);padding:0;border:1px solid var(--ink);border-radius:8px;background:var(--paper);color:var(--ink);" +
+    "box-shadow:0 10px 30px rgba(0,0,0,.12);overflow:auto;box-sizing:border-box}" +
     ".sheet::backdrop{background:var(--overlay,rgba(0,0,0,.45))}" +
-    "@media (max-width:560px){.sheet{width:100%;max-width:none;margin:auto 0 0;border-width:1px 0 0;border-radius:20px 20px 0 0;box-shadow:0 -6px 24px rgba(0,0,0,.12);max-height:88vh}}" +
+    "@media (max-width:560px){.sheet{width:100%;max-width:none;margin:auto 0 0;border-width:1px 0 0;border-radius:10px 10px 0 0;box-shadow:0 -6px 24px rgba(0,0,0,.12);max-height:88vh}}" +
     ".sh{display:grid;gap:18px;padding:18px 18px calc(22px + env(safe-area-inset-bottom,0px))}" +
     ".sh-head{display:flex;align-items:center;justify-content:space-between}" +
     ".sh-head b{font-size:19px;letter-spacing:-.02em}" +

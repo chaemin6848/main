@@ -198,3 +198,44 @@ h2 { margin:0; font-size:clamp(26px, 5vw, 38px); line-height:1.25; letter-spacin
 /* 앱 안에서는 소개 글 없이 바로 레벨과 문제부터 */
 html.nd-app .hero { display:none; }
 html.nd-app .hero ~ .controls { margin-top:16px; }
+
+/* ---------- 손으로 만든 단어장 느낌 (12월 11일) ----------
+   흔한 "AI 디자인" 티를 빼려고: 모든 카드의 굵은 어긋난 그림자, 둥근 모서리, 영어 대문자 모노 글씨 꼬리표, 올라가는 움직임을 없애고
+   종이 단어장처럼 줄 노트, 명조체 단어, 빨간 "済" 도장으로 바꾼다. 색 변수와 대비는 그대로 */
+:root { --serif:"Noto Serif JP","Noto Serif KR",serif; --margin-line:color-mix(in srgb, var(--red) 38%, transparent); }
+/* 꼬리표 글씨: 모노·자간 대신 본문 글씨로 작게 */
+.control-label,.prompt-label,.reveal-label,.card-topline,.list-count,.lesson-no,.lesson-pos,.list-meaning small,.english-gloss,.ndc-home,.level-btn,.list-level,#level-badge,.saved-level-group h2 { font-family:inherit; letter-spacing:0; }
+.control-label,.prompt-label,.reveal-label { font-size:12px; font-weight:600; }
+.card-topline { font-size:12px; }
+.tutorial-steps li::before { font-family:var(--serif); font-size:13px; letter-spacing:0; content:counter(tutorial-step) "."; }
+/* 제목과 일본어 단어는 명조체로: 사전·단어장에 가까운 글씨 */
+h1, .prompt-area h2, .lesson-head h2, .session-result h2, .tutorial-dialog h2 { font-family:var(--serif); font-weight:700; letter-spacing:-.01em; }
+#japanese-word, .list-word, .missed-list strong { font-family:var(--serif); font-weight:700; letter-spacing:0; }
+h1 em, .tutorial-dialog h2 em { padding:0 .08em; -webkit-box-decoration-break:clone; box-decoration-break:clone; }
+/* 어긋난 그림자와 떠오르는 움직임 없애기 */
+.list-link, .list-link:hover, .vocabulary-list li, .vocabulary-list li:hover, .lesson-card, .lesson-card:hover, .topic-row[aria-expanded="true"], .list-tools input, .tutorial-dialog { box-shadow:none; transform:none; }
+.list-link { border-radius:6px; }
+.list-link:hover { background:var(--cream); }
+.vocabulary-list li:hover, .lesson-card:hover { border-color:var(--ink); }
+.topic-row[aria-expanded="true"] { border-color:var(--ink); background:var(--cream); }
+/* 모서리는 종이처럼 덜 둥글게 */
+.vocabulary-list li, .lesson-card, .topic-row, .lesson-head, .empty-list, .policy-content, .list-tools input { border-radius:6px; }
+.tutorial-dialog { border-radius:8px; }
+.lesson-step, .answer-reveal { border-radius:6px; }
+/* 퀴즈 카드: 줄 노트 한 장. 왼쪽에 빨간 여백 줄, 문제 칸에 가로줄, 뒤에 종이 한 장이 더 깔린 모양 */
+.quiz-card { position:relative; border-radius:4px; padding-left:44px;
+  box-shadow:0 1px 0 var(--line), 5px 5px 0 -1px var(--card), 5px 5px 0 0 var(--line); }
+.quiz-card::before { content:""; position:absolute; top:0; bottom:0; left:28px; width:1px; background:var(--margin-line); pointer-events:none; }
+.prompt-area { background-image:repeating-linear-gradient(to bottom, transparent 0 35px, var(--line) 35px 36px); background-position:0 6px; }
+@media (max-width:560px) { .quiz-card { padding-left:34px; border-radius:4px; } .quiz-card::before { left:20px; } }
+/* 단어 카드: 색인 카드처럼 위쪽 가는 줄 */
+.vocabulary-list li { border-top:3px solid var(--cream); }
+.list-meaning { border-top-style:dashed; border-top-color:var(--line); }
+/* 다 외운 단원·주제: 동그라미 ✓ 대신 빨간 "済" 도장 */
+.done-badge { width:26px; height:26px; top:7px; right:7px; border:1.5px solid var(--red); background:transparent; color:transparent; font-size:0; transform:rotate(-10deg); }
+.done-badge::after { content:"済"; color:var(--red); font-family:var(--serif); font-size:13px; font-weight:700; line-height:1; }
+.topic-title .done-badge { width:24px; height:24px; vertical-align:-1px; }
+.lesson-card.is-done .done-badge, .topic-row.is-done .done-badge { background:var(--card); }
+/* 레벨 배지: 꼬리표 대신 작은 도장처럼 */
+#level-badge, .list-level { border:1px solid var(--on-accent); border-radius:3px; }
+@media (prefers-color-scheme:dark) { #level-badge, .list-level { border-color:transparent; } }

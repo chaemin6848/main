@@ -201,8 +201,9 @@ function selectLevel(level, keepUrl) {
   state.level = level; state.seen.clear(); els.buttons.forEach((button) => button.classList.toggle("active", button.dataset.level === level));
   if (!session.startTest(level)) pickWord();
 }
-els.buttons.forEach((button) => button.addEventListener("click", () => selectLevel(button.dataset.level)));
-session.controls(() => selectLevel(state.level));
+// 학습 홈에서는 급수만 고르고(시작 버튼으로 시작), 테스트 중이면 바로 그 급수로 새로 시작
+els.buttons.forEach((button) => button.addEventListener("click", () => (session.atHome ? session.pickLevel(button.dataset.level) : selectLevel(button.dataset.level))));
+session.controls(() => { if (!session.atHome) selectLevel(state.level); });
 els.form.addEventListener("submit", async (event) => {
   event.preventDefault();
   if (!state.current || state.revealed) return;
@@ -231,7 +232,8 @@ els.next.addEventListener("click", () => {
 state.score = readScoreCookie();
 if (els.score) els.score.textContent = state.score;
 session.updateLink();
-if (!session.fromUrl()) selectLevel(session.urlLevel() || "N5", true);
+// 주소가 없으면 학습 홈(이어서 하기·진도·따로 테스트 설정). ?level=N3 이면 그 급수 따로 테스트
+if (!session.fromUrl() && session.urlLevel()) selectLevel(session.urlLevel(), true);
 $("tutorial-start")?.addEventListener("click", closeTutorial);
 $("tutorial-close")?.addEventListener("click", closeTutorial);
 $("tutorial-dismiss")?.addEventListener("change", (event) => { if (event.target.checked) saveTutorialPreference(); });

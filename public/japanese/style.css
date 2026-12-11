@@ -315,3 +315,72 @@ h1 em, .tutorial-dialog h2 em { padding:0 .08em; -webkit-box-decoration-break:cl
   .unit-chip { min-height:30px; padding:0 8px; font-size:12px; }
   .path-card, .unit-bar { padding:13px 14px; }
 }
+
+/* ---------- 학습 흐름에 맞춘 화면 구성 (12월 12일) ----------
+   퀴즈 첫 화면 = 학습 홈(.app-shell[data-view="home"]): 이어서 하기 · 급수별 진도(.level-progress) · 따로 테스트 설정과 시작 버튼. 퀴즈 카드는 숨긴다.
+   따로 테스트 중에는 위쪽 테스트 줄(.test-bar), 단원 학습 중에는 단계 줄(.unit-bar).
+   단어장: 급수 요약과 지금 할 단원(.level-summary), 단원 카드의 단계 점(.step-dots), 단원 창의 가로 단계표(.unit-track)와 할 일 버튼(.unit-cta) */
+.hero[hidden], .quiz-card[hidden], .level-progress[hidden], .test-bar[hidden], .home-note[hidden] { display:none; }
+.app-shell[data-view="home"] .hero { padding-bottom:16px; }
+.level-progress { margin:0 0 18px; padding:16px 18px; border:1px solid var(--line); border-radius:6px; background:var(--card); }
+.level-rows { display:grid; margin-top:8px; border-top:1px solid var(--line); }
+.level-row { display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:center; gap:6px 10px; padding:11px 0 12px; border-bottom:1px solid var(--line); color:var(--ink); text-decoration:none; }
+.level-row:last-child { border-bottom:0; padding-bottom:2px; }
+.level-row:hover strong { text-decoration:underline; }
+.level-row-text { display:flex; flex-wrap:wrap; align-items:baseline; gap:2px 12px; min-width:0; }
+.level-row-text strong { min-width:46px; font-family:var(--serif); font-size:17px; }
+.level-row-meta { color:var(--muted); font-size:13px; word-break:keep-all; }
+.level-row .topic-mark { color:var(--muted); }
+.level-row .lesson-bar { grid-column:1 / -1; }
+.level-row.is-done strong { color:var(--red); }
+.test-bar { margin:0 0 14px; padding:12px 16px; border:1px solid var(--line); border-left:3px solid var(--ink); border-radius:6px; background:var(--card); }
+.test-bar-home { padding:0; border:0; background:none; color:var(--ink); font:inherit; font-size:13px; font-weight:700; text-decoration:underline; cursor:pointer; }
+.controls-lead { flex-basis:100%; margin:-4px 0 0; color:var(--muted); font-size:13px; line-height:1.5; }
+.test-start-row { flex-basis:100%; }
+.test-start { min-height:46px; padding:0 20px; border:0; font:inherit; font-size:15px; font-weight:700; cursor:pointer; }
+#test-controls .session-links { display:flex; flex-wrap:wrap; gap:6px 18px; }
+.home-note { flex-basis:100%; margin:0; color:var(--muted); font-size:13px; }
+/* 단어장: 급수 요약 + 지금 할 단원 */
+.level-summary { display:grid; gap:10px; margin:0 0 12px; padding:14px 16px; border:1px solid var(--line); border-left:3px solid var(--ink); border-radius:6px; background:var(--card); }
+.level-summary-text { display:flex; flex-wrap:wrap; align-items:baseline; gap:2px 12px; }
+.level-summary-text strong { font-family:var(--serif); font-size:18px; }
+.level-summary-text span { color:var(--muted); font-size:13px; }
+.level-summary .unit-perfect { margin:0; }
+.level-summary-go { display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:center; gap:1px 12px; width:100%; padding:10px 14px; border:0; border-radius:6px; background:var(--ink); color:var(--on-ink); font:inherit; text-align:left; cursor:pointer; }
+.level-summary-go:hover { opacity:.9; }
+.level-summary-go small { grid-column:1; font-size:12px; font-weight:600; opacity:.8; }
+.level-summary-go strong { grid-column:1; font-size:15px; word-break:keep-all; }
+.level-summary-arrow { grid-column:2; grid-row:1 / span 2; font-size:18px; }
+.step-dots { display:inline-flex; gap:3px; margin-left:8px; vertical-align:1px; }
+.step-dots i { width:7px; height:7px; border:1px solid var(--muted); border-radius:50%; }
+.step-dots i.is-on { border-color:var(--ok); background:var(--ok); }
+.lesson-card.is-done .step-dots i, .topic-row.is-done .step-dots i { border-color:currentColor; background:currentColor; }
+.lesson-card.is-current, .topic-row.is-current { border-color:var(--ink); box-shadow:inset 3px 0 0 var(--ink); }
+.current-tag { display:inline-block; margin-left:8px; padding:1px 6px; border-radius:3px; background:var(--hl); color:var(--on-accent); font-family:inherit; font-size:11px; font-weight:700; letter-spacing:0; vertical-align:2px; }
+@media (prefers-color-scheme:dark) { .current-tag { color:var(--ink); } }
+/* 단원 창: ① 외우기 ② 입력 ③ 사지선다 ④ 뜻 맞추기 가로 단계표 + 지금 할 일 */
+.unit-track { list-style:none; margin:10px 0 0; padding:0; display:grid; grid-template-columns:repeat(4, minmax(0,1fr)); gap:6px; }
+.unit-track-step > a, .unit-track-step > span { display:flex; flex-direction:column; align-items:center; gap:3px; height:100%; box-sizing:border-box; padding:10px 4px 8px; border:1px solid var(--line); border-radius:6px; background:var(--card); color:var(--muted); text-align:center; text-decoration:none; }
+.unit-track-step > a:hover { border-color:var(--ink); color:var(--ink); }
+.unit-track-no { display:grid; place-items:center; width:24px; height:24px; border:1px solid currentColor; border-radius:50%; font-size:12px; font-weight:700; }
+.unit-track-step strong { font-size:13px; line-height:1.25; word-break:keep-all; }
+.unit-track-step small { font-size:11px; }
+.unit-track-step.is-done > a, .unit-track-step.is-done > span { border-color:var(--ok); color:var(--ok); }
+.unit-track-step.is-next > a, .unit-track-step.is-next > span { border:2px solid var(--ink); padding:9px 3px 7px; color:var(--ink); }
+.unit-cta { display:flex; flex-wrap:wrap; align-items:center; gap:8px 16px; margin-top:12px; }
+.unit-cta-lead { flex-basis:100%; margin:0; color:var(--muted); font-size:13px; line-height:1.5; }
+.unit-cta .unit-perfect { flex-basis:100%; margin:0; }
+.unit-cta-go { display:inline-flex; align-items:center; justify-content:center; min-height:44px; padding:0 18px; border:0; border-radius:6px; background:var(--ink); color:var(--on-ink); font:inherit; font-size:15px; font-weight:700; text-decoration:none; cursor:pointer; }
+.unit-cta-go:hover { opacity:.88; }
+.unit-cta-skip { color:var(--ink); font-size:13px; font-weight:700; }
+.unit-after { display:flex; margin:14px 0 4px; }
+.unit-after:empty { display:none; }
+.unit-after .unit-cta-go { width:100%; }
+@media (max-width:560px) {
+  .unit-track { gap:4px; }
+  .unit-track-step strong { font-size:12px; }
+  .level-progress, .level-summary, .test-bar { padding:13px 14px; }
+}
+.controls-lead { margin:4px 0 6px; }
+.test-start-row { margin-top:6px; }
+@media (max-width:560px) { .test-start-row { margin-top:16px; } .test-start { width:100%; justify-content:center; } #test-controls .session-links { margin-top:12px; } .test-bar, .unit-bar { margin-top:6px; } }

@@ -30,7 +30,10 @@
       back: "단원 목록", prev: "이전 단원", next: "다음 단원", learnedOf: (a, b) => `외운 단어 ${a} / ${b}`, done: "다 외웠어요", cardMeta: (n, a) => `${n}단어${a ? ` · ${a}개 외움` : ""}`,
       learned: "외웠어요", lessons: "단어 단원", topicMeta: (k, n, a) => `${k}개 단원 · ${n}단어${a ? ` · ${a}개 외움` : ""}`, range: (a, b) => ` (${a}-${b})`, dash: "-",
       stepsOf: (k) => `${k}/4단계`, passedOf: (a, b) => `통과 ${a}/${b}`, go: "풀기", again: "다시 풀기", perfect: "이 단원을 완벽하게 익혔어요", perfectShort: "완벽",
-      topicSteps: (k, n, p) => `${k}개 단원 · ${n}단어${p ? ` · ${p}개 완벽` : ""}`, studyHint: "아래 단어부터", stepsTitle: "학습 순서" },
+      topicSteps: (k, n, p) => `${k}개 단원 · ${n}단어${p ? ` · ${p}개 완벽` : ""}`, studyHint: "아래 단어부터", stepsTitle: "학습 순서",
+      levelDone: (p, n) => `${n}단원 중 ${p}단원 완벽`, resume: "이어서", startHere: "여기서 시작", allPerfect: "모든 단원을 완벽하게 익혔어요",
+      ctaStudy: "아래 단어를 보고, 외운 단어는 ‘외웠어요’를 체크해요. 다 외웠으면 테스트로 넘어가요.", skipTo: (s) => `바로 ${s} 풀기 →`,
+      ctaNext: (k, s) => `${k}단계 · ${s} 풀기 →`, afterStudy: (s) => `다 외웠어요 · ${s} 풀기 →`, perfectLead: "세 가지 테스트를 모두 통과했어요.", nextUnit: "다음 단원 →", current: "지금 단원" },
     ja: { words: (n) => `${n}語`, lesson: (i) => `第${i}課`, pick: "課を選んでください", none: "検索結果がありません。",
       emptySaved: "マイ単語帳に保存された単語はありません。単語の横の☆ボタンか、クイズの保存ボタンで追加できます。",
       results: (n) => `検索結果 ${n}件`, more: (n) => `もっと見る（+${n}）`, save: (w) => `${w}をマイ単語帳に保存`,
@@ -38,7 +41,10 @@
       back: "課の一覧", prev: "前の課", next: "次の課", learnedOf: (a, b) => `覚えた単語 ${a} / ${b}`, done: "全部覚えた", cardMeta: (n, a) => `${n}語${a ? ` · ${a}語覚えた` : ""}`,
       learned: "覚えた", lessons: "単語の課", topicMeta: (k, n, a) => `${k}課 · ${n}語${a ? ` · ${a}語覚えた` : ""}`, range: (a, b) => `（${a}-${b}）`, dash: "-",
       stepsOf: (k) => `${k}/4段階`, passedOf: (a, b) => `合格 ${a}/${b}`, go: "解く", again: "もう一度", perfect: "この課は完璧です", perfectShort: "完璧",
-      topicSteps: (k, n, p) => `${k}課 · ${n}語${p ? ` · ${p}課完璧` : ""}`, studyHint: "下の単語から", stepsTitle: "学習の順番" },
+      topicSteps: (k, n, p) => `${k}課 · ${n}語${p ? ` · ${p}課完璧` : ""}`, studyHint: "下の単語から", stepsTitle: "学習の順番",
+      levelDone: (p, n) => `${n}課中 ${p}課 完璧`, resume: "続きから", startHere: "ここから始める", allPerfect: "すべての課を完璧に覚えました",
+      ctaStudy: "下の単語を見て、覚えた単語は「覚えた」をチェックしましょう。覚えたらテストへ進みます。", skipTo: (s) => `すぐ${s}を解く →`,
+      ctaNext: (k, s) => `${k}段階目・${s}を解く →`, afterStudy: (s) => `覚えた！${s}を解く →`, perfectLead: "3つのテストすべてに合格しました。", nextUnit: "次の課 →", current: "今の課" },
     en: { words: (n) => `${n} ${n === "1" ? "word" : "words"}`, lesson: (i) => `Lesson ${i}`, pick: "pick a lesson", none: "No matches.",
       emptySaved: "No saved words yet. Tap ☆ next to a word, or save words you miss in the quiz.",
       results: (n) => `${n} ${n === "1" ? "result" : "results"}`, more: (n) => `Show more (+${n})`, save: (w) => `Save ${w} to My words`,
@@ -46,7 +52,10 @@
       back: "All lessons", prev: "Previous", next: "Next", learnedOf: (a, b) => `Learned ${a} / ${b}`, done: "All learned", cardMeta: (n, a) => `${n} words${a ? ` · ${a} learned` : ""}`,
       learned: "Learned", lessons: "Lessons", topicMeta: (k, n, a) => `${k} ${k === "1" ? "lesson" : "lessons"} · ${n} words${a ? ` · ${a} learned` : ""}`, range: (a, b) => ` (${a}–${b})`, dash: "–",
       stepsOf: (k) => `${k}/4 steps`, passedOf: (a, b) => `Passed ${a}/${b}`, go: "Start", again: "Redo", perfect: "You've mastered this lesson", perfectShort: "Mastered",
-      topicSteps: (k, n, p) => `${k} ${k === "1" ? "lesson" : "lessons"} · ${n} words${p ? ` · ${p} mastered` : ""}`, studyHint: "Words below", stepsTitle: "Steps" }
+      topicSteps: (k, n, p) => `${k} ${k === "1" ? "lesson" : "lessons"} · ${n} words${p ? ` · ${p} mastered` : ""}`, studyHint: "Words below", stepsTitle: "Steps",
+      levelDone: (p, n) => `${p} of ${n} lessons mastered`, resume: "Continue", startHere: "Start here", allPerfect: "You've mastered every lesson",
+      ctaStudy: "Go through the words below and tick the ones you know. Then move on to the tests.", skipTo: (s) => `Skip to ${s} →`,
+      ctaNext: (k, s) => `Step ${k}: ${s} →`, afterStudy: (s) => `Done studying: ${s} →`, perfectLead: "You passed all three tests.", nextUnit: "Next lesson →", current: "Current lesson" }
   };
   const PAGE = 20, MORE = 50;
   // 검색용 정규화: 전각·반각 통일(NFKC), 소문자, 가타카나 → 히라가나
@@ -146,7 +155,7 @@
 
     /* ---------- 그리기 ---------- */
     let paintProgress = () => {};   // 열린 단원 창의 "외운 단어" 막대를 다시 그린다 (renderLessons가 정한다)
-    function clearViews() { paintProgress = () => {}; $("lesson-list")?.remove(); $("lesson-view")?.remove(); $("saved-level-list")?.remove(); $("search-more")?.remove(); }
+    function clearViews() { paintProgress = () => {}; $("lesson-list")?.remove(); $("lesson-view")?.remove(); $("level-summary")?.remove(); $("saved-level-list")?.remove(); $("search-more")?.remove(); }
     function render() {
       // 행 안의 체크·★에 포커스가 있었다면(동기화로 다시 그릴 때 등) 같은 단어의 같은 버튼으로 돌려준다
       const a = document.activeElement;
@@ -206,9 +215,19 @@
       const bar = (a, b) => { const track = el("span", { className: "lesson-bar" }); const fill = el("i"); fill.style.width = `${b ? Math.round((a / b) * 100) : 0}%`; track.append(fill); return track; };
       // 다 외운 단원·주제: 색을 바꾸고(.is-done) 오른쪽 위에 ✓ 표시. 글로는 meta의 "다 외웠어요"가 알린다
       const doneBadge = () => { const b = el("span", { className: "done-badge" }, "✓"); b.setAttribute("aria-hidden", "true"); return b; };
+      // 단계 점 4개 (외우기·입력·사지선다·뜻 맞추기). 글로는 meta 의 "n/4단계"가 알린다
+      const dots = (m) => { const d = el("span", { className: "step-dots" }); d.setAttribute("aria-hidden", "true"); NDSteps.STEPS.forEach((k) => d.append(el("i", { className: m.done[k] ? "is-on" : "" }))); return d; };
+      // 지금 할 단원: 이 급수에서 마지막으로 연 단원이 아직 완벽하지 않으면 그것, 아니면 완벽하지 않은 첫 단원
+      let currentNo = 0;
+      if (S && !isCollection(state.level)) {
+        const last = S.last(), sums = lessons.map(sumOf);
+        if (last && last.level === state.level && lessons[last.lesson - 1] && !sums[last.lesson - 1].perfect) currentNo = last.lesson;
+        else currentNo = sums.findIndex((m) => !m.perfect) + 1;
+        var levelSums = sums;
+      }
       const lessonCard = (L, i) => {
         const a = learnedIn(L), m = S && sumOf(L), done = m ? m.perfect : a === L.words.length;
-        const card = el("button", { type: "button", className: "lesson-card" + (done ? " is-done" : "") });
+        const card = el("button", { type: "button", className: "lesson-card" + (done ? " is-done" : "") + (i === currentNo ? " is-current" : "") });
         card.dataset.lesson = String(i);
         card.setAttribute("role", "listitem");
         if (done) card.append(doneBadge());
@@ -216,6 +235,8 @@
           : done ? `${T.cardMeta(fmt(L.words.length), 0)} · ${T.done}` : T.cardMeta(fmt(L.words.length), a);
         card.append(el("span", { className: "lesson-no" }, T.lesson(i)), el("strong", { className: "lesson-title" }, L.title || range(i).join(T.dash)),
           el("span", { className: "lesson-meta" }, meta), m ? bar(Math.round(ratio(m) * 100), 100) : bar(a, L.words.length));
+        if (m) card.querySelector(".lesson-meta").append(dots(m));
+        if (i === currentNo) card.querySelector(".lesson-no").append(el("span", { className: "current-tag" }, T.current));
         card.addEventListener("click", () => openLesson(i, true));
         return card;
       };
@@ -237,7 +258,7 @@
           const done = ms ? perfectN === ls.length : a === total;
           const single = g.items.length === 1, open = !single && state.topics.has(g.name);
           const section = el("section", { className: "topic-group" + (open ? " is-open" : "") });
-          const head = el("button", { type: "button", className: "topic-row" + (done ? " is-done" : "") });
+          const head = el("button", { type: "button", className: "topic-row" + (done ? " is-done" : "") + (g.items.includes(currentNo) ? " is-current" : "") });
           const text = el("span", { className: "topic-text" });
           const title = el("strong", { className: "topic-title" }, g.name || T.lesson(g.items[0]));
           if (done) title.append(doneBadge());
@@ -245,6 +266,8 @@
             ? (single ? `${T.lesson(g.items[0])} · ${T.cardMeta(fmt(total), 0)} · ${done ? T.perfectShort : T.stepsOf(ms[0].count)}` : T.topicSteps(fmt(g.items.length), fmt(total), perfectN ? fmt(perfectN) : 0))
             : (single ? `${T.lesson(g.items[0])} · ${T.cardMeta(fmt(total), done ? 0 : a)}` : T.topicMeta(fmt(g.items.length), fmt(total), done ? 0 : a)) + (done ? ` · ${T.done}` : "");
           text.append(title, el("span", { className: "lesson-meta" }, metaText));
+          if (ms && single) text.lastChild.append(dots(ms[0]));
+          if (g.items.includes(currentNo)) title.append(el("span", { className: "current-tag" }, T.current));
           const mark = el("span", { className: "topic-mark" }, single ? "→" : open ? "−" : "+");
           mark.setAttribute("aria-hidden", "true");
           head.append(text, mark, bar(a, total));
@@ -272,6 +295,7 @@
           box.append(section);
         });
         count.after(box);
+        if (S) box.before(levelSummary(lessons, levelSums, currentNo));
         return;
       }
       if (!cur) {
@@ -280,6 +304,7 @@
         box.setAttribute("aria-label", T.lessons);
         lessons.forEach((L, idx) => box.append(lessonCard(L, idx + 1)));
         count.after(box);
+        if (S) box.before(levelSummary(lessons, levelSums, currentNo));
         return;
       }
       const i = state.lesson;
@@ -295,8 +320,13 @@
         // 단원 학습 단계: 1 외우기(아래 단어 체크) → 2·3·4 테스트. 체크할 때마다 단계판을 다시 그린다
         S.setLast(state.level, i);
         let panel = null;
-        paintProgress = () => { const next = stepsPanel(cur, i); if (panel) panel.replaceWith(next); else head.append(next); panel = next; };
-        paintProgress();
+        let after = null;
+        paintProgress = () => {
+          const next = stepsPanel(cur, i, n), foot = afterList(cur, i, n);
+          if (panel) panel.replaceWith(next); else head.append(next);
+          if (after) after.replaceWith(foot); else listEl.after(foot);
+          panel = next; after = foot;
+        };
       } else {
         const progress = el("p", { className: "lesson-meta" }), track = bar(0, 1);
         paintProgress = () => {
@@ -323,36 +353,73 @@
       step(i + 1, `${T.next} →`, "next");
       view.append(top, head, listEl, pager);
       count.after(view);
+      if (S) paintProgress();
     }
-    /* 단원 창의 단계판: 외우기 · 입력 · 사지선다 · 뜻 맞추기. 다음에 할 단계는 칠해서 보이고, 다 통과하면 済 */
-    function stepsPanel(cur, i) {
+    /* 급수 요약: 몇 단원을 완벽하게 했는지 + 지금 할 단원 바로 열기 */
+    function levelSummary(lessons, sums, currentNo) {
+      const perfect = sums.filter((m) => m.perfect).length, box = el("div", { id: "level-summary", className: "level-summary" });
+      const track = el("span", { className: "lesson-bar" }), fill = el("i");
+      fill.style.width = `${lessons.length ? Math.round((perfect / lessons.length) * 100) : 0}%`; track.append(fill);
+      const text = el("div", { className: "level-summary-text" });
+      text.append(el("strong", null, cfg.levelLabel(state.level)), el("span", null, T.levelDone(fmt(perfect), fmt(lessons.length))));
+      box.append(text, track);
+      if (currentNo) {
+        const L = lessons[currentNo - 1], m = sums[currentNo - 1], started = m.count > 0 || m.learned > 0;
+        const go = el("button", { type: "button", className: "level-summary-go" });
+        go.append(el("small", null, started ? T.resume : T.startHere), el("strong", null, `${T.lesson(currentNo)}${L.title ? ` · ${L.title}` : ""}`), el("span", { className: "level-summary-arrow" }, "→"));
+        go.lastChild.setAttribute("aria-hidden", "true");
+        go.addEventListener("click", () => openLesson(currentNo, true));
+        box.append(go);
+      } else box.append(el("p", { className: "unit-perfect" }, T.allPerfect));
+      return box;
+    }
+    /* 단원 창의 단어 목록 아래: 다음 할 일 하나 (외우기 다음이면 첫 테스트, 완벽하면 다음 단원) */
+    function afterList(cur, i, n) {
+      const S = cfg.steps, t = S.text, m = S.summary(cur.words), box = el("div", { className: "unit-after" });
+      if (m.perfect) {
+        if (i < n) { const b = el("button", { type: "button", className: "unit-cta-go" }, T.nextUnit); b.addEventListener("click", () => openLesson(i + 1, false)); box.append(b); }
+        return box;
+      }
+      const k = NDSteps.MODES.find((x) => !m.done[x]);
+      if (k && cfg.stepLink && m.total) box.append(el("a", { className: "unit-cta-go", href: cfg.stepLink(state.level, i, k) }, m.next === "study" ? T.afterStudy(t[k]) : T.ctaNext(NDSteps.STEPS.indexOf(k) + 1, t[k])));
+      return box;
+    }
+    /* 단원 창의 단계판: ① 외우기 ② 입력 ③ 사지선다 ④ 뜻 맞추기 를 가로 한 줄로, 그 아래 지금 할 일 하나.
+       테스트 단계는 눌러서 바로 풀고(다 한 단계도 다시 풀 수 있다), 세 테스트를 다 통과하면 済 */
+    function stepsPanel(cur, i, n) {
       const S = cfg.steps, t = S.text, m = S.summary(cur.words);
       const box = el("div", { className: "unit-panel" + (m.perfect ? " is-perfect" : "") });
-      if (m.perfect) {
-        const p = el("p", { className: "unit-perfect" }, T.perfect);
-        const stamp = el("span", { className: "done-badge" }, "✓"); stamp.setAttribute("aria-hidden", "true");
-        p.prepend(stamp);
-        box.append(p);
-      }
-      const ol = el("ol", { className: "unit-steps" });
+      const ol = el("ol", { className: "unit-track" });
       ol.setAttribute("aria-label", T.stepsTitle);
       NDSteps.STEPS.forEach((k, idx) => {
         const done = m.done[k], next = m.next === k;
-        const li = el("li", { className: "unit-step" + (done ? " is-done" : "") + (next ? " is-next" : "") });
-        const no = el("span", { className: "unit-step-no" }, done ? "✓" : String(idx + 1));
-        no.setAttribute("aria-hidden", "true");
-        const body = el("div", { className: "unit-step-body" });
-        const status = k === "study" ? T.learnedOf(fmt(m.learned), fmt(m.words)) : T.passedOf(fmt(m.passed[k]), fmt(m.total));
-        body.append(el("strong", null, t[k]), el("small", null, `${t[k + "Desc"]} · ${status}`));
-        li.append(no, body);
-        if (k !== "study" && cfg.stepLink && m.total) {
-          const go = el("a", { className: "unit-step-go" + (next ? " is-primary" : ""), href: cfg.stepLink(state.level, i, k) }, done ? T.again : `${T.go} →`);
-          go.setAttribute("aria-label", `${t[k]} ${done ? T.again : T.go}`);
-          li.append(go);
-        } else if (k === "study" && next) li.append(el("span", { className: "unit-step-hint" }, `${T.studyHint} ↓`));
-        ol.append(li);
+        const li = el("li", { className: "unit-track-step" + (done ? " is-done" : "") + (next ? " is-next" : "") });
+        const status = k === "study" ? `${fmt(m.learned)}/${fmt(m.words)}` : `${fmt(m.passed[k])}/${fmt(m.total)}`;
+        const label = k === "study" ? T.learnedOf(fmt(m.learned), fmt(m.words)) : T.passedOf(fmt(m.passed[k]), fmt(m.total));
+        const inner = k !== "study" && cfg.stepLink && m.total ? el("a", { href: cfg.stepLink(state.level, i, k) }) : el("span");
+        const no = el("span", { className: "unit-track-no" }, done ? "✓" : String(idx + 1)); no.setAttribute("aria-hidden", "true");
+        inner.append(no, el("strong", null, t[k]), el("small", null, status));
+        inner.setAttribute("aria-label", `${idx + 1}. ${t[k]} · ${label}${inner.tagName === "A" ? ` · ${done ? T.again : T.go}` : ""}`);
+        if (next) inner.setAttribute("aria-current", "step");
+        li.append(inner); ol.append(li);
       });
       box.append(ol);
+      const cta = el("div", { className: "unit-cta" });
+      if (m.perfect) {
+        const p = el("p", { className: "unit-perfect" });
+        const stamp = el("span", { className: "done-badge" }, "済"); stamp.setAttribute("aria-hidden", "true");
+        p.append(stamp, document.createTextNode(T.perfect));
+        cta.append(p, el("p", { className: "unit-cta-lead" }, T.perfectLead));
+        if (i < n) { const b = el("button", { type: "button", className: "unit-cta-go" }, T.nextUnit); b.addEventListener("click", () => openLesson(i + 1, false)); cta.append(b); }
+      } else if (m.next === "study") {
+        cta.append(el("p", { className: "unit-cta-lead" }, T.ctaStudy));
+        if (cfg.stepLink && m.total) cta.append(el("a", { className: "unit-cta-skip", href: cfg.stepLink(state.level, i, "type") }, T.skipTo(t.type)));
+      } else if (m.next) {
+        const k = m.next;
+        cta.append(el("p", { className: "unit-cta-lead" }, `${t[k + "Desc"]}`));
+        if (cfg.stepLink && m.total) cta.append(el("a", { className: "unit-cta-go", href: cfg.stepLink(state.level, i, k) }, T.ctaNext(NDSteps.STEPS.indexOf(k) + 1, t[k])));
+      }
+      box.append(cta);
       return box;
     }
     function openLesson(i, push) {

@@ -122,6 +122,7 @@ details>summary{cursor:pointer;font-weight:900;letter-spacing:-.02em}
 .ballot{border:1px solid var(--line);border-radius:8px;background:var(--card);overflow:hidden}
 .b-row{display:grid;grid-template-columns:44px minmax(0,1fr);align-items:stretch;border-top:1px solid var(--line)}
 .b-row:first-child{border-top:0}
+.b-row.has-act{grid-template-columns:44px minmax(0,1fr) auto}.b-row>.b-act{align-self:center;margin:0 8px;white-space:nowrap}
 .b-no{display:grid;place-items:center;align-content:center;gap:2px;font:500 1rem/1 var(--mono);color:#fff;background:var(--c)}
 .b-no .emb{width:22px;height:22px}
 .b-name{padding:8px 12px;min-width:0;overflow-wrap:anywhere}
@@ -279,6 +280,7 @@ html.trial .online-only{display:none!important}
 .chat-log{display:grid;gap:8px;align-content:start;max-height:440px;min-height:120px;overflow-y:auto;font-size:14px}
 .chat-msg{overflow-wrap:anywhere}
 .chat-msg .from{font-weight:700;font-size:12px;display:flex;gap:5px;align-items:center}
+.chat-flag{margin-left:auto;background:none;border:0;padding:2px 4px;font:500 11px/1 var(--sans);color:var(--ink2);text-decoration:underline;cursor:pointer}
 .whisper{color:var(--warn);font-weight:500}
 .chat-form{display:grid;grid-template-columns:minmax(0,1fr);gap:6px}
 .chat-form .line{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px}
@@ -440,8 +442,24 @@ const TRIAL=!DESKTOP&&!document.documentElement.classList.contains('nd-app')&&(T
 if(TRIAL)document.documentElement.classList.add('trial');
 const trialEnded=g=>TRIAL&&!!g&&g.round>E.nextGeneral({...g,round:1});
 const playBtn=()=>PLAY_LIVE?`<a class="btn" href="${PLAY_URL}" target="_blank" rel="noopener" style="text-decoration:none">Google Play에서 받기</a>`:`<span class="btn ghost" aria-disabled="true" style="cursor:default;opacity:.75">Google Play 출시 예정</span>`;
-// 안드로이드 앱 광고(AdMob 하단 배너)는 게임 화면에서만 보인다. 앱이 열어 준 window.JDAndroid 에 알린다
-function adSync(){try{if(window.JDAndroid)JDAndroid.showBanner(S.screen==='game'&&!!S.game)}catch(e){}}
+// 안드로이드 앱 광고(AdMob 하단 배너)는 게임 화면에서만 보인다. 앱이 열어 준 window.JDAndroid 에 알린다.
+// 글자 입력칸에 포커스가 있는 동안(키보드가 떠 있는 동안)은 숨겨 입력칸과 화면이 덜 좁아지게 한다
+let adTyping=false;
+function adSync(){try{if(window.JDAndroid)JDAndroid.showBanner(S.screen==='game'&&!!S.game&&!adTyping)}catch(e){}}
+if(window.JDAndroid){
+  const typingEl=el=>el&&(el.tagName==='TEXTAREA'||(el.tagName==='INPUT'&&!/^(checkbox|radio|button|submit|reset|range|color|file)$/i.test(el.type)));
+  const setTyping=v=>{if(v!==adTyping){adTyping=v;adSync()}};
+  document.addEventListener('focusin',e=>{if(typingEl(e.target))setTyping(true)});
+  // 다음 입력칸으로 바로 옮겨 가는 경우에는 다시 띄우지 않도록 잠깐 뒤에 본다
+  document.addEventListener('focusout',()=>setTimeout(()=>{if(!typingEl(document.activeElement))setTyping(false)},150));
+  // 뒤로 가기로 키보드만 닫히면(포커스는 그대로) 화면이 크게 늘어난다 → 다시 띄우고, 입력칸을 다시 누르면 또 숨긴다
+  let lastH=innerHeight;
+  addEventListener('resize',()=>{const h=innerHeight;if(h-lastH>150&&adTyping)setTyping(false);lastH=h});
+  document.addEventListener('pointerdown',e=>{if(typingEl(e.target))setTyping(true)});
+}
+// 광고 개인정보 설정(유럽 등 UMP): 필요한 곳에서만 첫 화면 아래에 보인다. 앱이 동의 정보를 받은 뒤 __jdPrivacy 를 부른다
+const adPrivacyOn=()=>{try{return!!(window.JDAndroid&&JDAndroid.privacyOptionsRequired&&JDAndroid.privacyOptionsRequired())}catch(e){return false}};
+window.__jdPrivacy=()=>{const el=$('#ad-privacy');if(el)el.hidden=!adPrivacyOn()};
 function appModal(end){
   $('#modal').innerHTML=`<div class="overlay"><div class="modal" role="dialog" aria-modal="true" aria-labelledby="app-t">
     <h2 id="app-t">${end?'체험판은 여기까지입니다':'앱 전용입니다'}</h2>
@@ -730,7 +748,7 @@ function previewParties(){
 previewParties.label=()=>{const C=E.COUNTRIES[S.profile.country||''];return C?`${C.name} ${C.house} ${C.parties.reduce((a,x)=>a+x.seats,0)}석`:'예시 국회'};
 previewParties.total=()=>{const C=E.COUNTRIES[S.profile.country||''];return C?C.total:400};
 function renderHome(){
-  S.screen='home';
+  S.screen='home';dropRoomState();
   if(TRIAL&&S.profile.country){S.profile.country='';S.profile.pick=''}
   $('#app').classList.remove('wide');
   $('#app').innerHTML=`
@@ -769,7 +787,7 @@ function renderHome(){
       <section class="panel" id="ach-panel">${achHtml()}</section>
     </div>
   </div>
-  <p class="small muted" style="margin-top:16px">멀티플레이는 사이트 공통 로그인(Google 또는 이메일)이 필요합니다. 정당 이름과 대화는 게임 진행을 위해 Google Firebase에 저장되고 같은 게임의 참가자에게 보이니 실명이나 연락처는 적지 마세요. <a href="/privacy">개인정보처리방침</a></p>`;
+  <p class="small muted" style="margin-top:16px">멀티플레이는 사이트 공통 로그인(Google 또는 이메일)이 필요합니다. 정당 이름과 대화는 게임 진행을 위해 Google Firebase에 저장되고 같은 게임의 참가자에게 보이니 실명이나 연락처는 적지 마세요. <a href="/privacy">개인정보처리방침</a> · <a href="#" data-a="ugc-rules">멀티 이용 규칙</a><span id="ad-privacy" ${adPrivacyOn()?'':'hidden'}> · <a href="#" data-a="ad-privacy">광고 개인정보 설정</a></span></p>`;
   renderRooms();
   renderResume();
   syncBackdrop();
@@ -889,6 +907,7 @@ async function pruneSolo(){
   all.filter(g=>g.status!=='over').sort((a,b)=>(b.createdAt||0)-(a.createdAt||0)).slice(4).forEach(g=>S.local.removeGame(g.code));
 }
 async function createRoom(mode,prev){
+  if(mode!=='solo'&&!ugcOk()){ugcModal(()=>createRoom(mode,prev));return}
   if(!prev&&!requireProfile())return;
   saveProfile();
   const store=mode==='solo'?S.local:S.online,me=mode==='solo'?'me':S.onlineMe;
@@ -911,10 +930,12 @@ async function enterRoom(code,mode='online'){
   if(mode==='online'&&S.onlineState!=='on'){toast(S.onlineState==='login'?'멀티플레이는 로그인(Google 또는 이메일)이 필요합니다.':'멀티 서버에 연결되지 않았습니다.');return}
   code=String(code||'').trim().toUpperCase();
   if(!/^[A-Z0-9]{4}$/.test(code)){toast('방 코드는 영문과 숫자 4자리입니다.');return}
+  if(mode==='online'&&!ugcOk()){ugcModal(()=>enterRoom(code,mode));return}
   const store=mode==='solo'?S.local:S.online,me=mode==='solo'?'me':S.onlineMe;
   const snap=await store.doc('games/'+code).get();
   if(!snap.exists){toast('그 코드의 방을 찾지 못했습니다.');return}
   const data=snap.data();
+  if(mode==='online'&&Array.isArray(data.banned)&&data.banned.includes(me)){forgetRoom(code);toast('방장이 내보낸 방이라 다시 들어갈 수 없습니다.');return}
   clearRoom();
   S.mode=mode;S.store=store;S.me=me;S.code=code;
   if(data.status==='lobby'&&mode==='online'&&S.canWrite){
@@ -929,8 +950,25 @@ async function enterRoom(code,mode='online'){
   subscribeRoom();
 }
 const forgetRoom=code=>lsSet('party1:recent',lsGet('party1:recent',[]).filter(c=>c!==code));
+/* 뒤로 가기: 방에 들어가면 기록을 하나 쌓아, 폰의 뒤로 가기가 앱을 닫지 않고 첫 화면으로 돌아가게 한다. */
+var navSkip=false;
+function pushRoomState(){try{if(!(history.state&&history.state.jd))history.pushState({jd:1},'')}catch(e){}}
+function dropRoomState(){try{if(history.state&&history.state.jd){navSkip=true;history.back()}}catch(e){}}
+function exitRoom(){
+  const playing=S.game&&S.game.status==='playing',solo=S.mode==='solo';
+  goHome();
+  if(playing)toast(solo?'저장했습니다. 첫 화면의 이어하기에서 계속할 수 있습니다.':'나가도 판은 이어집니다. 첫 화면의 이어하기로 돌아오세요.');
+}
+window.addEventListener('popstate',()=>{
+  if(navSkip){navSkip=false;return}
+  if(!S.code)return;
+  const md=$('#modal');
+  if(md&&md.innerHTML.trim()){md.innerHTML='';pushRoomState();return}
+  exitRoom();
+});
 function subscribeRoom(){
   const{code,store}=S;
+  pushRoomState();
   lsSet('party1:last',{mode:S.mode,code});
   if(S.mode==='online')lsSet('party1:recent',[code,...lsGet('party1:recent',[]).filter(c=>c!==code)].slice(0,10));
   S.screen='loading';
@@ -945,7 +983,9 @@ function subscribeRoom(){
     onGame(snap.data());
   },dbErr));
   S.unsub.push(store.collection(`games/${code}/members`).onSnapshot(s=>{
+    const was=!!S.members[S.me];
     S.members=Object.fromEntries(s.docs.map(d=>[d.id,d.data()]));
+    if(S.mode==='online'&&was&&!S.members[S.me]&&S.game&&Array.isArray(S.game.banned)&&S.game.banned.includes(S.me)){kickedOut();return}
     if(S.screen==='lobby')renderLobbyList();
   },dbErr));
   S.unsub.push(store.collection(`games/${code}/moves`).onSnapshot(s=>{
@@ -966,6 +1006,7 @@ function onGame(g){
   S.game=g.parties?E.normAllies(g):g;
   E.useMap({country:g.country||(g.settings&&g.settings.country)||null});
   if(g.status==='over'&&prevStatus==='playing')setTab('decide');
+  if(S.mode==='online'&&Array.isArray(g.banned)&&g.banned.includes(S.me)&&g.hostId!==S.me){kickedOut();return}
   if(g.status==='lobby'){
     const cn=g.settings.country||'';
     if(S.screen!=='lobby'||(prevCountry!==null&&prevCountry!==cn)){mountLobby();if(S.members[S.me])pushProfile()}else renderLobbySettings();
@@ -1014,7 +1055,7 @@ function renderLobbyList(){
   const ms=memberList(),C=E.COUNTRIES[roomCountry()],size=C?C.parties.length:S.game.settings.size;
   const bots=Math.max(0,size-ms.length);
   const pp=$('#party-picks');if(pp&&C)pp.innerHTML=partyPicksHtml(roomCountry());
-  box.innerHTML=`<div class="ballot">${ms.map((m,i)=>`<div class="b-row"><div class="b-no" style="--c:${memberColor(m)}">${embSvg(memberEmblem(m))}${i+1}</div><div class="b-name"><strong>${esc(m.name||'이름 없는 정당')}</strong><span class="small muted">${[memberLabel(m),m.leader?'대표 '+esc(m.leader):'',m.uid===S.game.hostId?'방장':'',m.uid===S.me?'나':''].filter(Boolean).join(' · ')}</span></div></div>`).join('')}
+  box.innerHTML=`<div class="ballot">${ms.map((m,i)=>`<div class="b-row${S.mode==='online'&&m.uid&&m.uid!==S.me?' has-act':''}"><div class="b-no" style="--c:${memberColor(m)}">${embSvg(memberEmblem(m))}${i+1}</div><div class="b-name"><strong>${esc(m.name||'이름 없는 정당')}</strong><span class="small muted">${[memberLabel(m),m.leader?'대표 '+esc(m.leader):'',m.uid===S.game.hostId?'방장':'',m.uid===S.me?'나':'',muted(m.uid)?'대화 숨김':''].filter(Boolean).join(' · ')}</span></div>${S.mode==='online'&&m.uid&&m.uid!==S.me?`<button class="btn ghost sm b-act" data-a="ugc-user" data-v="${esc(m.uid)}" aria-label="${esc(m.name||'이 정당')} 신고·숨기기${isHost()?'·내보내기':''}">${isHost()?'관리':'신고'}</button>`:''}</div>`).join('')}
   ${bots?`<div class="b-row"><div class="b-no" style="--c:var(--ink2)">+${bots}</div><div class="b-name"><strong>AI 정당 ${bots}곳</strong><span class="small muted">${C?'플레이어가 맡지 않은 정당은 AI가 맡습니다.':'빈 자리는 시작할 때 채워집니다.'}</span></div></div>`:''}</div>`;
   const st=$('#btn-start');if(st)st.textContent=C?`${C.name} 모드 시작`:`총 ${Math.max(size,ms.length)}개 정당으로 시작`;
 }
@@ -2221,14 +2262,14 @@ function renderChat(){
     S.game.parties.filter(p=>!p.bot&&p.ownerId!==S.me).forEach(p=>{const o=document.createElement('option');o.value=p.id;o.textContent=`${p.name}에게만`;sel.append(o)});
   }
   const all=[];
-  for(const uid in S.chat){for(const m of(S.chat[uid].msgs||[])){
+  for(const uid in S.chat){if(uid!==S.me&&muted(uid))continue;for(const m of(S.chat[uid].msgs||[])){
     if(m.to&&!(uid===S.me||(mine&&m.to===mine.id)))continue;
     all.push({...m,uid});
   }}
   all.sort((a,b)=>a.t-b.t);
   const stick=log.scrollHeight-log.scrollTop-log.clientHeight<60;
   log.innerHTML=all.length?all.slice(-80).map(m=>{const s=senderName(m.uid);const to=m.to&&S.game.parties?E.party(S.game,m.to):null;
-    return`<div class="chat-msg"><div class="from"><span class="dot" style="--c:${s.color}"></span>${esc(s.name)}${to?` <span class="whisper">→ ${esc(to.name)} 귓속말</span>`:''}</div>${esc(m.text)}</div>`}).join(''):'<p class="small muted">아직 메시지가 없습니다. 연대 약속은 여기서 잡습니다.</p>';
+    return`<div class="chat-msg"><div class="from"><span class="dot" style="--c:${s.color}"></span>${esc(s.name)}${to?` <span class="whisper">→ ${esc(to.name)} 귓속말</span>`:''}${m.uid!==S.me&&S.mode==='online'?`<button type="button" class="chat-flag" data-a="ugc-user" data-v="${esc(m.uid)}" aria-label="${esc(s.name)} 신고·숨기기">신고</button>`:''}</div>${esc(m.text)}</div>`}).join(''):'<p class="small muted">아직 메시지가 없습니다. 연대 약속은 여기서 잡습니다.</p>';
   if(stick)log.scrollTop=log.scrollHeight;
 }
 async function sendChat(text,to){
@@ -2239,6 +2280,54 @@ async function sendChat(text,to){
   S.chat[S.me]=body;renderChat();
   try{await ref.set(body)}catch(e){toast('메시지를 보내지 못했습니다.')}
 }
+
+/* ---------- 멀티 이용 규칙·신고·숨기기·내보내기 ---------- */
+// 대화·정당 이름·구호는 같은 방 참가자에게 보인다. 처음 멀티에 들어갈 때 규칙에 동의하고,
+// 다른 참가자는 신고(운영자 메일)·대화 숨기기(이 기기에만), 방장은 대기실에서 내보내기(다시 못 들어옴)를 할 수 있다.
+const REPORT_TO='pepcy011@icloud.com';
+const UGC_RULES=['욕설, 혐오·차별 표현, 성적인 내용, 괴롭힘을 쓰지 않습니다.','실명, 연락처, 주소 같은 개인정보를 적거나 묻지 않습니다.','광고, 도배, 다른 사이트로 끌어가기를 하지 않습니다.','실제 정치인이나 다른 사람을 사칭하지 않습니다.'];
+const ugcOk=()=>!!lsGet('party1:ugc-ok',null);
+const ugcRulesHtml=()=>`<ul class="small" style="margin:8px 0 0;padding-left:1.2em">${UGC_RULES.map(r=>`<li>${r}</li>`).join('')}</ul><p class="small muted" style="margin-top:8px">어긴 대화는 참가자 이름 옆 '신고'로 알려 주세요. 신고는 운영자가 확인해 처리하고, 방장은 대기실에서 참가자를 내보낼 수 있습니다.</p>`;
+let ugcNext=null;
+function ugcModal(next){
+  ugcNext=next||null;
+  $('#modal').innerHTML=`<div class="overlay"><div class="modal" role="dialog" aria-modal="true" aria-labelledby="ugc-t">
+    <h2 id="ugc-t">멀티 이용 규칙</h2><p>멀티 방의 대화, 정당 이름, 구호는 같은 방 참가자에게 보입니다.</p>${ugcRulesHtml()}
+    <div class="row" style="margin-top:12px">${next?'<button class="btn" data-a="ugc-agree">동의하고 계속</button><button class="btn ghost" data-a="close-modal">취소</button>':'<button class="btn ghost" data-a="close-modal">닫기</button>'}</div></div></div>`;
+}
+const mutedList=()=>lsGet('party1:muted',[]);
+const muted=uid=>mutedList().includes(uid);
+function setMuted(uid,on){const l=mutedList().filter(x=>x!==uid);if(on)l.push(uid);lsSet('party1:muted',l.slice(-200));renderChat();if(S.screen==='lobby')renderLobbyList()}
+const recentMsgs=uid=>((S.chat[uid]&&S.chat[uid].msgs)||[]).filter(m=>!m.to||uid===S.me||(myParty()&&m.to===myParty().id)).slice(-5);
+function ugcUserModal(uid){
+  const n=senderName(uid),host=isHost()&&S.game&&S.game.status==='lobby'&&uid!==S.game.hostId&&!!S.members[uid],m=S.members[uid];
+  $('#modal').innerHTML=`<div class="overlay"><div class="modal" role="dialog" aria-modal="true" aria-labelledby="ugc-u">
+    <h2 id="ugc-u">${esc(n.name)}</h2>
+    <p class="small muted">신고하면 방 코드, 정당 이름, 최근 대화가 담긴 메일이 운영자(${REPORT_TO})에게 갑니다. 보내기 전에 메일 앱에서 내용을 확인할 수 있습니다.</p>
+    <div class="row" style="flex-wrap:wrap;margin-top:12px">
+      <button class="btn" data-a="ugc-report" data-v="${esc(uid)}">신고하기</button>
+      <button class="btn ghost" data-a="ugc-mute" data-v="${esc(uid)}">${muted(uid)?'대화 다시 보기':'이 정당 대화 숨기기'}</button>
+      ${host?`<button class="btn ghost" data-a="ugc-kick" data-v="${esc(uid)}">방에서 내보내기</button>`:''}
+      <button class="btn ghost" data-a="close-modal">닫기</button></div>
+    ${host?'<p class="small muted" style="margin-top:8px">내보낸 참가자는 이 방에 다시 들어올 수 없습니다.</p>':''}${m&&m.slogan?`<p class="small muted">구호: ${esc(m.slogan)}</p>`:''}</div></div>`;
+}
+function ugcReport(uid){
+  const n=senderName(uid),m=S.members[uid]||{};
+  const lines=[`방 코드: ${S.code}`,`신고 대상 정당: ${n.name}`,m.leader?`대표: ${m.leader}`:'',m.slogan?`구호: ${m.slogan}`:'',`대상 ID: ${uid}`,`신고한 사람 ID: ${S.me}`,`앱 버전: ${(()=>{try{return window.JDAndroid?JDAndroid.version():'웹'}catch(e){return''}})()}`,'',
+    '최근 대화:',...recentMsgs(uid).map(x=>`- ${new Date(x.t).toLocaleString('ko-KR')} ${x.text}`),'','신고 이유(적어 주세요): '].filter(x=>x!=='');
+  location.href=`mailto:${REPORT_TO}?subject=${encodeURIComponent(`[제1당 신고] 방 ${S.code} · ${n.name}`)}&body=${encodeURIComponent(lines.join('\n'))}`;
+  setMuted(uid,true);
+  $('#modal').innerHTML='';
+  toast('메일 앱에서 보내면 신고가 접수됩니다. 이 정당의 대화는 숨겼습니다.');
+}
+async function ugcKick(uid){
+  if(!isHost()||!S.game||S.game.status!=='lobby'||uid===S.me)return;
+  const banned=[...new Set([...(Array.isArray(S.game.banned)?S.game.banned:[]),uid])];
+  $('#modal').innerHTML='';
+  try{await roomRef().update({banned});await S.store.doc(`games/${S.code}/members/${uid}`).delete();toast('내보냈습니다. 이 방에 다시 들어올 수 없습니다.')}
+  catch(e){toast('내보내지 못했습니다. 잠시 뒤 다시 시도해 주세요.')}
+}
+function kickedOut(){const c=S.code;forgetRoom(c);goHome();toast('방장이 이 방에서 내보냈습니다.')}
 
 /* ---------- 입력 처리 ---------- */
 function touchDraft(){const d=S.draft;d.touched=true;if(d.submitted)d.dirty=true}
@@ -2268,6 +2357,13 @@ document.addEventListener('click',async ev=>{
     case'emblem':S.profile.emblem=+v;paintEmbPicks();pushProfile();break;
     case'create':if(S.onlineState!=='on'){toast('멀티플레이는 로그인(Google 또는 이메일)이 필요합니다.');break}createRoom('online');break;
     case'login':openLogin();break;
+    case'ugc-rules':ev.preventDefault();ugcModal(null);break;
+    case'ugc-agree':{lsSet('party1:ugc-ok',Date.now());const f=ugcNext;ugcNext=null;$('#modal').innerHTML='';if(f)f();break}
+    case'ugc-user':ugcUserModal(v);break;
+    case'ugc-report':ugcReport(v);break;
+    case'ugc-mute':setMuted(v,!muted(v));$('#modal').innerHTML='';toast(muted(v)?'이 정당의 대화를 숨겼습니다. 이 기기에만 적용됩니다.':'숨긴 대화를 다시 보입니다.');break;
+    case'ugc-kick':ugcKick(v);break;
+    case'ad-privacy':ev.preventDefault();try{JDAndroid.privacyOptions()}catch(e){}break;
     case'solo':createRoom('solo');break;
     case'enter':enterRoom(v);break;
     case'start':startGame();break;
@@ -2275,12 +2371,7 @@ document.addEventListener('click',async ev=>{
       if(isHost()){const c=S.code,st=S.store;const ids=Object.keys(S.members);clearRoom();lsSet('party1:last',null);renderHome();try{await Promise.all(ids.map(i=>st.doc(`games/${c}/members/${i}`).delete()));await st.doc('games/'+c).delete()}catch(e){}}
       else{const c=S.code,st=S.store,me=S.me;forgetRoom(c);clearRoom();lsSet('party1:last',null);renderHome();try{await st.doc(`games/${c}/members/${me}`).delete()}catch(e){}}
       break;
-    case'exit':{
-      const playing=S.game&&S.game.status==='playing',solo=S.mode==='solo';
-      goHome();
-      if(playing)toast(solo?'저장했습니다. 첫 화면의 이어하기에서 계속할 수 있습니다.':'나가도 판은 이어집니다. 첫 화면의 이어하기로 돌아오세요.');
-      break;
-    }
+    case'exit':exitRoom();break;
     case'resume':enterRoom(v,b.dataset.mode);break;
     case'forget':forgetRoom(v);renderResume();break;
     case'discard':

@@ -60,6 +60,11 @@ Play 콘솔에서 업로드 키 재설정을 요청했다. 새 업로드 키(`je
 - 앱 서명 키(Google 보관)는 그대로다. 사용자 기기의 앱은 계속 업데이트를 받는다
 - Google 로그인을 켤 때 Firebase에 넣을 SHA-1은 앱 서명 키 값과 이 새 업로드 키 값이다
 
+## GitHub Actions 로 빌드 (제1당)
+
+Actions 탭 → **Jeildang app build** → Run workflow. 업로드 키가 단어 한 장과 같아서 시크릿 `TANGO_*` 4개로 서명하고,
+지문이 위 새 업로드 키 SHA-1 과 다르면 실패한다. 결과물(`jeildang-<버전>.aab`, `.apk`)은 Artifacts 에 하루 보관.
+
 ## Play Console
 
 1. 앱 콘텐츠 → **광고**: '광고 포함'

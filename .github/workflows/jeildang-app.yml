@@ -1,0 +1,70 @@
+# 제1당 안드로이드 앱 빌드: Actions 탭에서 손으로 눌러야만 돈다(자동으로 돌지 않는다).
+# - 업로드 키는 단어 한 장과 같은 jeildang-upload.keystore 이므로 저장소 시크릿 TANGO_* 4개를 그대로 쓴다.
+#   서명한 뒤 지문이 android/README.md 의 새 업로드 키 SHA-1 과 다르면 실패시킨다(잘못된 키로 서명하지 않게).
+# - 시크릿이 없으면 서명 없는 .aab 와 디버그 .apk 를 만든다(시험용, Play 에는 못 올림).
+# - 결과 묶음 이름: 서명본은 jeildang-<버전>-signed, 서명 없는 시험본은 jeildang-test-UNSIGNED-not-for-play.
+# - 공개 저장소라 결과물은 GitHub 에 로그인한 누구나 받을 수 있으므로 하루만 보관한다.
+name: Jeildang app build
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      KS_BASE64: ${{ secrets.TANGO_KEYSTORE_BASE64 }}
+      KS_PASSWORD: ${{ secrets.TANGO_KEYSTORE_PASSWORD }}
+      KEY_ALIAS: ${{ secrets.TANGO_KEY_ALIAS }}
+      KEY_PASSWORD: ${{ secrets.TANGO_KEY_PASSWORD }}
+      UPLOAD_SHA1: "AD:B5:6C:C7:EE:D0:99:9A:1D:F3:B8:02:73:52:57:DC:B4:A1:3D:0F"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - name: Build release bundle and APK
+        working-directory: android
+        run: |
+          echo "sdk.dir=$ANDROID_HOME" > local.properties
+          ./gradlew --no-daemon :app:bundleRelease :app:assembleRelease
+      - name: Sign with upload key
+        if: env.KS_BASE64 != '' && env.KS_PASSWORD != '' && env.KEY_ALIAS != '' && env.KEY_PASSWORD != ''
+        working-directory: android
+        run: |
+          set -euo pipefail
+          KS="$RUNNER_TEMP/upload.keystore"
+          echo "$KS_BASE64" | base64 -d > "$KS"
+          BT="$ANDROID_HOME/build-tools/$(ls "$ANDROID_HOME/build-tools" | sort -V | tail -1)"
+          VER=$(grep -m1 "versionName" app/build.gradle | sed -E "s/.*'([^']+)'.*/\1/")
+          mkdir -p out
+          cp app/build/outputs/bundle/release/app-release.aab "out/jeildang-$VER.aab"
+          jarsigner -keystore "$KS" -storepass:env KS_PASSWORD -keypass:env KEY_PASSWORD \
+            -sigalg SHA256withRSA -digestalg SHA-256 "out/jeildang-$VER.aab" "$KEY_ALIAS"
+          jarsigner -verify "out/jeildang-$VER.aab" | grep -m1 "jar verified"
+          "$BT/zipalign" -f -p 4 app/build/outputs/apk/release/app-release-unsigned.apk "$RUNNER_TEMP/aligned.apk"
+          "$BT/apksigner" sign --ks "$KS" --ks-pass env:KS_PASSWORD --key-pass env:KEY_PASSWORD \
+            --ks-key-alias "$KEY_ALIAS" --out "out/jeildang-$VER.apk" "$RUNNER_TEMP/aligned.apk"
+          rm -f "$KS"
+          "$BT/apksigner" verify --print-certs "out/jeildang-$VER.apk" | grep -E "SHA-1|SHA-256"
+          GOT=$("$BT/apksigner" verify --print-certs "out/jeildang-$VER.apk" | grep -m1 "SHA-1 digest" | sed -E 's/.*: //' | tr 'a-f' 'A-F' | sed 's/../&:/g; s/:$//')
+          if [ "$GOT" != "$UPLOAD_SHA1" ]; then echo "업로드 키 지문이 다르다: $GOT"; exit 1; fi
+          echo "ART=jeildang-$VER-signed" >> "$GITHUB_ENV"
+          ls -l out
+      - name: Unsigned bundle and debug APK (no secrets)
+        if: env.KS_BASE64 == '' || env.KS_PASSWORD == '' || env.KEY_ALIAS == '' || env.KEY_PASSWORD == ''
+        working-directory: android
+        run: |
+          ./gradlew --no-daemon :app:assembleDebug
+          mkdir -p out
+          cp app/build/outputs/bundle/release/app-release.aab out/UNSIGNED-not-for-play.aab
+          cp app/build/outputs/apk/debug/app-debug.apk out/jeildang-debug.apk
+          echo "ART=jeildang-test-UNSIGNED-not-for-play" >> "$GITHUB_ENV"
+          ls -l out
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ env.ART }}
+          path: android/out/
+          retention-days: 1

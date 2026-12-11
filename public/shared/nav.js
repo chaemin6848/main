@@ -16,6 +16,10 @@
   var me = document.currentScript;
   var APP = !!(me && me.hasAttribute("data-app")) || !!window.JDAndroid;   // JDAndroid: 제1당 안드로이드 앱(android/)
   if (APP) document.documentElement.classList.add("nd-app");
+  // 설정 모드: data-settings 를 붙인 페이지(단어 퀴즈·단어장)는 언어·로그인 버튼을 메뉴 줄에서 빼고,
+  // 머리줄의 ⚙ 설정 버튼 하나와 설정 창으로 모은다. 앱 안에서는 떠 있는 버튼 없이 설정 버튼만 남는다
+  var SETTINGS = !!(me && me.hasAttribute("data-settings"));
+  if (SETTINGS) document.documentElement.classList.add("nd-settings");
   var SUPPORTED = ["ko", "ja", "en"];
   var langs = ((me && me.getAttribute("data-langs")) || "ko,ja,en").split(",").map(function (s) { return s.trim(); })
     .filter(function (l) { return SUPPORTED.indexOf(l) >= 0; });
@@ -235,7 +239,7 @@
   };
   var LI = { ko: 0, ja: 1, en: 2 };
   var GROUPS = [
-    { path: "/words/", glyph: "語", accent: "#dfff70", tools: ["/japanese/", "/wordbook/", "/korean/", "/tangocho/", "/en/japanese/", "/en/korean/", "/en/wordbook/"] },
+    { path: "/words/", glyph: "語", accent: "#d4efb0", tools: ["/japanese/", "/wordbook/", "/korean/", "/tangocho/", "/en/japanese/", "/en/korean/", "/en/wordbook/"] },
     { path: "/eju/", glyph: "留", accent: "#ffb3c6", tools: ["/japanworld/", "/alarm/", "/politics/", "/tutoring/"] },
     { path: "/games/", glyph: "遊", accent: "#cdb9ff", tools: ["/jeildang/", "/geumbaeji/", "/guild/", "/pokemon/"] }
   ];
@@ -313,11 +317,51 @@
     // 한 언어만 있는 페이지도 같은 자리에 같은 크기로 언어를 보여 준다 (휴대폰에서 메뉴 폭이 페이지마다 달라지지 않게)
     : '<span class="lang fixed" title="' + ONLY_LANG[lang] + '" aria-label="' + ONLY_LANG[lang] + '"><span class="full" aria-hidden="true">' + LANG_NAME[lang] + '</span><span class="short" aria-hidden="true">' + LANG_SHORT[lang] + "</span></span>";
 
-  root.innerHTML =
-    "<style>" +
+  var ACCT_POP =
+    '<div class="acct-pop wide" role="dialog" aria-label="' + ACC.me[lang] + '" hidden><div class="me" hidden><b></b><span></span><span class="sync" hidden></span><button type="button" class="out">' + ACC.out[lang] + '</button>' +
+      '<button type="button" class="del">' + ACC.del[lang] + '</button>' +
+      '<div class="delbox" hidden><p>' + ACC.delWarn[lang] + '</p><p class="how"></p><input type="password" autocomplete="current-password" hidden><p class="msg" role="alert"></p>' +
+      '<div class="row"><button type="button" class="go">' + ACC.delGo[lang] + '</button><button type="button" class="no">' + ACC.delNo[lang] + '</button></div></div></div>' +
+      '<p class="done" hidden>' + ACC.delDone[lang] + '</p><p class="hint" hidden></p><div class="in"><span class="wait">' + ACC.wait[lang] + '</span></div><a class="mylink" href="/mypage/">' + ACC.my[lang] + ' →</a><a class="coffee-pop" href="' + COFFEE_URL + '" target="_blank" rel="noopener">☕ ' + COFFEE_LABEL[lang] + "</a></div>";
+  // 설정 버튼(머리줄)과 설정 창. 색은 페이지의 색 변수(--ink, --paper, --card, --lime …)를 그대로 물려받는다
+  var SETCSS =
+    ".gear{position:relative;display:inline-flex;align-items:center;gap:7px;height:42px;padding:0 14px;border:1px solid var(--ink);border-radius:7px;background:var(--card,var(--paper));color:var(--ink);" +
+    "box-shadow:3px 3px 0 var(--lime,var(--line));font:inherit;font-size:15px;font-weight:700;cursor:pointer;white-space:nowrap;box-sizing:border-box;transition:transform .15s ease,box-shadow .15s ease}" +
+    ".gear:hover{transform:translate(-1px,-1px);box-shadow:5px 5px 0 var(--lime,var(--line))}" +
+    ".gear:focus-visible{outline:2px solid var(--ink);outline-offset:2px}" +
+    ".gear svg{width:18px;height:18px;flex:none}" +
+    ".gear .av{width:22px;height:22px;margin-right:-4px;border-radius:50%;overflow:hidden;display:grid;place-items:center;background:var(--cream,var(--line));font-size:11px;font-weight:800}" +
+    ".gear .av img{width:100%;height:100%;object-fit:cover;display:block}" +
+    "@media (max-width:560px){.gear{padding:0 12px;font-size:13px}}" +
+    "@media (max-width:400px){.gear{padding:0 11px}.gear .t{display:none}}" +
+    ".sheet{width:min(440px,calc(100vw - 24px));max-height:min(86vh,720px);padding:0;border:1px solid var(--ink);border-radius:18px;background:var(--paper);color:var(--ink);" +
+    "box-shadow:8px 9px 0 var(--cream,var(--line));overflow:auto;box-sizing:border-box}" +
+    ".sheet::backdrop{background:var(--overlay,rgba(0,0,0,.45))}" +
+    "@media (max-width:560px){.sheet{width:100%;max-width:none;margin:auto 0 0;border-width:1px 0 0;border-radius:20px 20px 0 0;box-shadow:0 -6px 24px rgba(0,0,0,.12);max-height:88vh}}" +
+    ".sh{display:grid;gap:18px;padding:18px 18px calc(22px + env(safe-area-inset-bottom,0px))}" +
+    ".sh-head{display:flex;align-items:center;justify-content:space-between}" +
+    ".sh-head b{font-size:19px;letter-spacing:-.02em}" +
+    ".x{width:40px;height:40px;padding:0;border:1px solid var(--line);border-radius:50%;background:var(--card,var(--paper));color:var(--ink);font:inherit;font-size:22px;line-height:1;cursor:pointer}" +
+    ".sec{display:grid;gap:8px}" +
+    ".sec h3{margin:0;color:var(--muted);font-family:'DM Mono',monospace;font-size:11px;font-weight:500;letter-spacing:.11em}" +
+    ".sheet .acct-pop{position:static;width:auto;max-width:none;padding:14px;border:1px solid var(--line);border-radius:12px;background:var(--card,var(--paper));box-shadow:none}" +
+    ".sheet .acct-pop.wide{width:auto;max-width:none}" +
+    ".opt{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:50px;padding:10px 14px;border:1px solid var(--line);border-radius:12px;" +
+    "background:var(--card,var(--paper));color:var(--ink);font:inherit;font-size:14px;font-weight:700;text-align:left;cursor:pointer;box-sizing:border-box}" +
+    ".opt:hover,.langs a:hover{border-color:var(--ink)}" +
+    ".opt:focus-visible,.langs a:focus-visible,.x:focus-visible{outline:2px solid var(--ink);outline-offset:2px}" +
+    ".opt .val{flex:none;color:var(--muted);font-size:13px;font-weight:600}" +
+    ".langs{display:grid;grid-template-columns:repeat(auto-fit,minmax(96px,1fr));gap:6px}" +
+    ".langs a{display:grid;place-items:center;min-height:46px;padding:6px 10px;border:1px solid var(--line);border-radius:10px;background:var(--card,var(--paper));color:var(--ink);" +
+    "font-size:14px;font-weight:700;text-decoration:none;box-sizing:border-box}" +
+    ".langs a[aria-current]{border-color:var(--ink);background:var(--lime,var(--line));color:var(--on-accent,var(--ink))}" +
+    ".sheet .lang{justify-self:start;height:46px;min-width:140px;margin:0;font-size:14px}.sheet .lang .full{display:inline!important}.sheet .lang .short{display:none!important}" +
+    ":host(.inapp) .coffee-pop{display:none!important}";
+  var HOSTCSS =
     ":host{all:initial;display:block;position:relative;z-index:2147483000;--ink:#1c211d;--muted:#6c736b;--paper:#f8f7f2;--line:#dcdcd3;--on:#1c211d;" +
     "font-family:'Noto Sans KR','Noto Sans JP',system-ui,-apple-system,'Apple SD Gothic Neo',sans-serif}" +
-    "@media (prefers-color-scheme:dark){:host{--ink:#ecefe7;--muted:#9aa197;--paper:#151814;--line:#343a32}}" +
+    "@media (prefers-color-scheme:dark){:host{--ink:#ecefe7;--muted:#9aa197;--paper:#151814;--line:#343a32}}";
+  var CSS =
     "nav{display:flex;align-items:center;gap:6px;min-height:46px;padding:0 max(12px,env(safe-area-inset-right,0px)) 0 max(12px,env(safe-area-inset-left,0px));" +
     "background:var(--paper);border-bottom:1px solid var(--line);color:var(--ink);box-sizing:border-box}" +
     ".home{display:inline-flex;align-items:center;gap:7px;flex:none;font-weight:900;font-size:14px;letter-spacing:-.03em;color:var(--ink);text-decoration:none;padding:6px 8px 6px 0}" +
@@ -409,26 +453,115 @@
     ":host(.app) nav{background:none;border:0;padding-top:8px;align-items:flex-start}" +
     ":host(.app) .lang,:host(.app) .acct>button.in{background:var(--paper);box-shadow:0 1px 4px rgba(0,0,0,.18)}" +
     ":host(.app) .acct-pop .coffee-pop{display:none!important}" +
-    "</style>" +
+    SETCSS;
+  // 설정 모드 페이지(단어 퀴즈·단어장)는 메뉴 줄도 페이지의 색 변수(파스텔톤, 다크 모드)를 그대로 쓴다
+  if (SETTINGS && !APP) HOSTCSS = ":host{all:initial;display:block;position:relative;z-index:2147483000;--on:#2a2c35;" +
+    "font-family:'Noto Sans KR','Noto Sans JP',system-ui,-apple-system,'Apple SD Gothic Neo',sans-serif}";
+  root.innerHTML = "<style>" + HOSTCSS + CSS + "</style>" +
     '<nav aria-label="' + NAV_LABEL[lang] + '">' +
     (APP ? "" : '<a class="home" href="/"><i aria-hidden="true">日</i><b>nihongodic</b></a>' +
-    '<div class="tools">' + links + "</div>") + picker +
-    '<div class="acct"><button type="button" class="in" aria-haspopup="true" aria-expanded="false" title="' + ACC.google[lang] + '" aria-label="' + ACC.google[lang] + '"><span class="t">' + ACC.login[lang] + "</span>" + PERSON + "</button>" +
-    '<div class="acct-pop wide" role="dialog" aria-label="' + ACC.me[lang] + '" hidden><div class="me" hidden><b></b><span></span><span class="sync" hidden></span><button type="button" class="out">' + ACC.out[lang] + '</button>' +
-      '<button type="button" class="del">' + ACC.del[lang] + '</button>' +
-      '<div class="delbox" hidden><p>' + ACC.delWarn[lang] + '</p><p class="how"></p><input type="password" autocomplete="current-password" hidden><p class="msg" role="alert"></p>' +
-      '<div class="row"><button type="button" class="go">' + ACC.delGo[lang] + '</button><button type="button" class="no">' + ACC.delNo[lang] + '</button></div></div></div>' +
-      '<p class="done" hidden>' + ACC.delDone[lang] + '</p><p class="hint" hidden></p><div class="in"><span class="wait">' + ACC.wait[lang] + '</span></div><a class="mylink" href="/mypage/">' + ACC.my[lang] + ' →</a><a class="coffee-pop" href="' + COFFEE_URL + '" target="_blank" rel="noopener">☕ ' + COFFEE_LABEL[lang] + "</a></div></div>" +
+    '<div class="tools">' + links + "</div>") + (SETTINGS ? "" : picker) +
+    (SETTINGS ? "" : '<div class="acct"><button type="button" class="in" aria-haspopup="true" aria-expanded="false" title="' + ACC.google[lang] + '" aria-label="' + ACC.google[lang] + '"><span class="t">' + ACC.login[lang] + "</span>" + PERSON + "</button>" + ACCT_POP + "</div>") +
     (APP ? "" : '<a class="coffee" href="' + COFFEE_URL + '" target="_blank" rel="noopener" aria-label="' + COFFEE_LABEL[lang] + '" title="' + COFFEE_LABEL[lang] + '">' +
     '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
     '<path d="M4 9h13v5a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5z"/><path d="M17 10h1.5a2.5 2.5 0 0 1 0 5H17"/><path d="M8 3c0 1.2 1 1.2 1 2.4M12 3c0 1.2 1 1.2 1 2.4"/></svg></a>') +
     "</nav>";
 
-  if (me && me.parentNode) me.parentNode.insertBefore(host, me);
-  else document.body.insertBefore(host, document.body.firstChild);
+  // 앱 안의 설정 모드에서는 떠 있는 메뉴 버튼을 두지 않는다 (설정 버튼 하나만)
+  if (!(APP && SETTINGS)) {
+    if (me && me.parentNode) me.parentNode.insertBefore(host, me);
+    else document.body.insertBefore(host, document.body.firstChild);
+  }
+
+  /* ---------- 설정 버튼과 설정 창 (data-settings) ----------
+     언어·계정(로그인·로그아웃·계정 삭제)과 페이지·앱이 더하는 항목(사용법, 복습 알림, 광고 개인정보 설정)을 한 창에 모은다.
+     항목 더하기: ND.settings.add({ section: "study" | "app", label, value: () => "켜짐", shown: () => true, onClick }) */
+  var SET = {
+    open: { ko: "설정", ja: "設定", en: "Settings" },
+    close: { ko: "설정 닫기", ja: "設定を閉じる", en: "Close settings" },
+    lang: { ko: "언어", ja: "言語", en: "Language" },
+    acct: { ko: "계정", ja: "アカウント", en: "Account" },
+    study: { ko: "학습", ja: "学習", en: "Learning" },
+    app: { ko: "앱", ja: "アプリ", en: "App" },
+    howto: { ko: "사용법 다시 보기", ja: "使い方をもう一度見る", en: "Show the tutorial again" }
+  };
+  var GEAR = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/>' +
+    '<path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>';
+  var shost = null, sroot = null, sheet = null, setRows = [];
+  // 언어: 여러 언어를 지원하는 페이지는 고르는 칸, 한 언어 페이지는 같은 도구의 다른 언어판(<link rel="alternate" hreflang>)으로 가는 버튼
+  function langSection() {
+    if (langs.length > 1) return '<div class="sec"><h3>' + SET.lang[lang] + "</h3>" + picker + "</div>";
+    if (APP) return "";
+    var alts = [].slice.call(document.querySelectorAll('link[rel="alternate"][hreflang]')).filter(function (l) { return SUPPORTED.indexOf(l.getAttribute("hreflang")) >= 0; });
+    if (alts.length < 2) return "";
+    return '<div class="sec"><h3>' + SET.lang[lang] + '</h3><div class="langs">' + alts.map(function (l) {
+      var hl = l.getAttribute("hreflang"), path = "/";
+      try { path = new URL(l.getAttribute("href"), location.href).pathname; } catch (e) {}
+      return '<a href="' + path + '" data-hl="' + hl + '" lang="' + hl + '"' + (hl === lang ? ' aria-current="page"' : "") + ">" + LANG_NAME[hl] + "</a>";
+    }).join("") + "</div></div>";
+  }
+  function closeSheet() { if (sheet && sheet.open) sheet.close(); }
+  function addSetting(o) {
+    if (!SETTINGS) return null;
+    var sec = sroot.querySelector('.extra[data-sec="' + (o.section === "app" ? "app" : "study") + '"]');
+    var b = document.createElement("button"), t = document.createElement("span"), v = document.createElement("span");
+    b.type = "button"; b.className = "opt"; v.className = "val";
+    t.textContent = o.label; b.appendChild(t); b.appendChild(v);
+    var row = {
+      paint: function () {
+        var x = ""; try { x = o.value ? o.value() || "" : ""; } catch (e) {}
+        v.textContent = x; v.hidden = !x;
+        var on = true; try { on = o.shown ? !!o.shown() : true; } catch (e) {}
+        b.hidden = !on;
+        sec.hidden = !sec.querySelector(".opt:not([hidden])");
+      }
+    };
+    b.addEventListener("click", function () { if (o.keepOpen) { if (o.onClick) o.onClick(); row.paint(); return; } closeSheet(); if (o.onClick) o.onClick(); });
+    sec.appendChild(b); setRows.push(row); row.paint();
+    return row;
+  }
+  ND.settings = { on: SETTINGS, add: addSetting, refresh: function () { setRows.forEach(function (r) { r.paint(); }); }, open: function () { if (SETTINGS) openBox(); }, close: closeSheet };
+  if (SETTINGS) {
+    shost = document.createElement("div");
+    shost.id = "nd-settings";
+    shost.className = "st" + (APP ? " inapp" : "");
+    sroot = shost.attachShadow({ mode: "open" });
+    sroot.innerHTML = "<style>:host{all:initial;display:inline-block;font-family:inherit;color:var(--ink)}" + CSS + "</style>" +
+      '<button type="button" class="gear" aria-haspopup="dialog" aria-expanded="false" aria-label="' + SET.open[lang] + '">' + GEAR + '<span class="t">' + SET.open[lang] + '</span><span class="av" aria-hidden="true" hidden></span></button>' +
+      '<dialog class="sheet" aria-label="' + SET.open[lang] + '"><div class="sh">' +
+      '<div class="sh-head"><b>' + SET.open[lang] + '</b><button type="button" class="x" aria-label="' + SET.close[lang] + '">×</button></div>' +
+      langSection() +
+      '<div class="sec"><h3>' + SET.acct[lang] + "</h3>" + ACCT_POP + "</div>" +
+      '<div class="sec extra" data-sec="study" hidden><h3>' + SET.study[lang] + "</h3></div>" +
+      '<div class="sec extra" data-sec="app" hidden><h3>' + SET.app[lang] + "</h3></div>" +
+      "</div></dialog>";
+    sheet = sroot.querySelector(".sheet");
+    sroot.querySelector(".x").addEventListener("click", closeSheet);
+    // 바깥(어두운 배경)을 누르면 닫는다. 창 안쪽은 .sh 가 다 덮고 있어서 dialog 자신이 눌린 경우만 바깥이다
+    sheet.addEventListener("click", function (ev) { if (ev.target === sheet) closeSheet(); });
+    sheet.addEventListener("close", function () { sroot.querySelector(".gear").setAttribute("aria-expanded", "false"); });
+    [].forEach.call(sroot.querySelectorAll(".langs a[data-hl]"), function (a) {
+      a.addEventListener("click", function () { try { localStorage.setItem(KEY, a.getAttribute("data-hl")); } catch (e) {} });
+    });
+    // 머리줄(.header-actions) 맨 끝에 단다. 머리줄이 없는 페이지는 메뉴 줄 끝에
+    var mountSettings = function () {
+      var slot = document.querySelector("main header .header-actions") || document.querySelector(".header-actions");
+      if (slot) slot.appendChild(shost);
+      else if (!APP) root.querySelector("nav").appendChild(shost);
+      else { shost.style.cssText = "position:fixed;top:8px;right:8px;z-index:2147483000"; document.body.appendChild(shost); }
+      var tut = document.getElementById("tutorial-dialog");
+      if (tut && tut.showModal) addSetting({ section: "study", label: SET.howto[lang], onClick: function () {
+        try { tut.showModal(); } catch (e) { return; }
+        var go = document.getElementById("tutorial-start"); if (go) go.focus();
+      } });
+    };
+    if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", mountSettings);
+    else mountSettings();
+  }
 
   /* ---------- 계정 버튼 ---------- */
-  var accBtn = root.querySelector(".acct>button"), pop = root.querySelector(".acct-pop");
+  var accBtn = SETTINGS ? sroot.querySelector(".gear") : root.querySelector(".acct>button"), pop = (SETTINGS ? sroot : root).querySelector(".acct-pop");
+  if (SETTINGS) pop.hidden = false;   // 설정 창 안에서는 계정 칸이 늘 보인다
   var popMe = pop.querySelector(".me"), popIn = pop.querySelector(".in");
   var popName = popMe.querySelector("b"), popMail = popMe.querySelector("span"), popSync = popMe.querySelector(".sync"), popHint = pop.querySelector(".hint");
   // 기록 동기화(/shared/sync.js)를 쓰는 페이지가 계정 상자에 안내를 띄운다
@@ -437,12 +570,19 @@
   var me = null, form = null;
   // 상자는 계정 버튼 오른쪽 끝에 맞춰 열고, 화면 왼쪽 밖으로 나가면 그만큼 오른쪽으로 민다
   function place() {
+    if (SETTINGS) return;
     if (pop.hidden) return;
     pop.style.right = "0px";
     var left = pop.getBoundingClientRect().left;
     if (left < 12) pop.style.right = (left - 12) + "px";
   }
-  function setOpen(v) { pop.hidden = !v; accBtn.setAttribute("aria-expanded", String(v)); place(); }
+  function setOpen(v) {
+    if (SETTINGS) {
+      if (v && !sheet.open) { try { sheet.showModal(); } catch (e) { sheet.setAttribute("open", ""); } ND.settings.refresh(); }
+      else if (!v) closeSheet();
+      accBtn.setAttribute("aria-expanded", String(!!v)); return;
+    }
+    pop.hidden = !v; accBtn.setAttribute("aria-expanded", String(v)); place(); }
   window.addEventListener("resize", place);
   function paint(u) {
     var was = me && me.uid;
@@ -450,6 +590,18 @@
     if ((u && u.uid) !== was) { setOpen(false); if (form) form.reset(); }
     popMe.hidden = !u; popIn.hidden = !!u; popHint.hidden = !!u || !popHint.textContent;
     pop.classList.toggle("wide", !u);
+    if (SETTINGS) {
+      // 설정 버튼에는 로그인했을 때만 작은 프로필 사진(없으면 첫 글자)을 붙인다
+      var av = accBtn.querySelector(".av");
+      av.textContent = ""; av.hidden = !u;
+      if (u) {
+        var ini = function () { av.textContent = (u.name || u.email || "?").trim().charAt(0).toUpperCase(); };
+        if (u.photo) { var im = document.createElement("img"); im.alt = ""; im.referrerPolicy = "no-referrer"; im.src = u.photo; im.onerror = function () { av.textContent = ""; ini(); }; av.appendChild(im); }
+        else ini();
+        popName.textContent = u.name || ""; popMail.textContent = u.email || "";
+      }
+      return;
+    }
     accBtn.textContent = "";
     if (!u) {
       accBtn.className = "in"; accBtn.innerHTML = '<span class="t">' + ACC.login[lang] + "</span>" + PERSON; accBtn.title = ACC.google[lang]; accBtn.setAttribute("aria-label", ACC.google[lang]);
@@ -477,7 +629,7 @@
   }
   // 로그인 전: 로그인 상자(Google + 이메일 로그인·회원가입) / 로그인 후: 이름·이메일·로그아웃
   accBtn.addEventListener("click", function () {
-    if (!pop.hidden) { setOpen(false); return; }
+    if (SETTINGS ? sheet.open : !pop.hidden) { setOpen(false); return; }
     openBox();
   });
   function openBox() {
@@ -489,7 +641,7 @@
     });
   }
   // 다른 도구(제1당 멀티 등)가 로그인 상자를 열 때 쓴다. 클릭 이벤트가 문서까지 올라가 바로 닫히지 않게 다음 틱에 연다
-  ND.openLogin = function () { setTimeout(function () { try { host.scrollIntoView({ block: "start", behavior: "smooth" }); } catch (e) {} if (pop.hidden) openBox(); }, 0); };
+  ND.openLogin = function () { setTimeout(function () { try { host.scrollIntoView({ block: "start", behavior: "smooth" }); } catch (e) {} if (SETTINGS ? !sheet.open : pop.hidden) openBox(); }, 0); };
   pop.querySelector(".out").addEventListener("click", function () { withAccount(function (A) { A.signOut(); }); });
   /* 계정 삭제 (Play 정책: 앱 안에서도 직접 삭제). 본인 확인 → 기록·계정 삭제 (/shared/account.js deleteAccount) */
   var delBox = pop.querySelector(".delbox"), delPw = delBox.querySelector("input"), delMsg = delBox.querySelector(".msg"),
@@ -518,14 +670,14 @@
     });
   });
   // 계정 삭제 안내 페이지(/account/delete/)가 계정 상자를 삭제 확인 상태로 연다. 로그인 전이면 로그인 상자
-  ND.openDelete = function () { setTimeout(function () { if (pop.hidden) openBox(); if (me) showDel(true); }, 0); };
-  document.addEventListener("click", function (ev) { if (!pop.hidden && ev.composedPath().indexOf(host) < 0) setOpen(false); });
-  document.addEventListener("keydown", function (ev) { if (ev.key === "Escape" && !pop.hidden) { setOpen(false); accBtn.focus(); } });
+  ND.openDelete = function () { setTimeout(function () { if (SETTINGS ? !sheet.open : pop.hidden) openBox(); if (me) showDel(true); }, 0); };
+  document.addEventListener("click", function (ev) { if (!SETTINGS && !pop.hidden && ev.composedPath().indexOf(host) < 0) setOpen(false); });
+  document.addEventListener("keydown", function (ev) { if (ev.key === "Escape" && !SETTINGS && !pop.hidden) { setOpen(false); accBtn.focus(); } });
   // 페이지가 다 뜬 뒤에 로그인 상태를 확인한다 (첫 화면 속도에 영향 없게)
   var startAcc = function () { withAccount(function (A) { A.onUser(paint); }); };
   if (document.readyState === "complete") setTimeout(startAcc, 0); else window.addEventListener("load", startAcc);
 
-  var sel = root.querySelector("select");
+  var sel = (SETTINGS ? sroot : root).querySelector("select");
   if (sel) sel.addEventListener("change", function () { setLang(sel.value); });
 
   var cur = root.querySelector("[aria-current]");

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- 퀴즈·단어장 페이지의 바탕(paper) 색. 다크 모드 값은 values-night -->
+    <color name="bg">#F8F7F2</color>
+    <color name="iconBg">#F8F7F2</color>
+</resources>

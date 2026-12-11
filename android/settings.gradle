@@ -1,1 +1,2 @@
-include ':app'
+include ':app'     // 제1당 (com.nihongodic.jeildang)
+include ':tango'   // 단어 한 장 (com.nihongodic.tango)

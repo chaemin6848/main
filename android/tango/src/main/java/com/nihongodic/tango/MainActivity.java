@@ -1,0 +1,417 @@
+package com.nihongodic.tango;
+
+import android.annotation.SuppressLint;
+import android.app.Activity;
+import android.app.AlertDialog;
+import android.app.TimePickerDialog;
+import android.content.Intent;
+import android.content.SharedPreferences;
+import android.content.pm.PackageManager;
+import android.net.Uri;
+import android.os.Bundle;
+import android.os.CancellationSignal;
+import android.speech.tts.TextToSpeech;
+import android.util.DisplayMetrics;
+import android.view.Gravity;
+import android.view.View;
+import android.view.ViewGroup;
+import android.view.WindowInsets;
+import android.webkit.JavascriptInterface;
+import android.webkit.WebChromeClient;
+import android.webkit.WebResourceRequest;
+import android.webkit.WebResourceResponse;
+import android.webkit.WebSettings;
+import android.webkit.WebView;
+import android.webkit.WebViewClient;
+import android.widget.FrameLayout;
+import android.widget.LinearLayout;
+import android.widget.Toast;
+
+import androidx.credentials.CredentialManager;
+import androidx.credentials.CredentialManagerCallback;
+import androidx.credentials.CustomCredential;
+import androidx.credentials.GetCredentialRequest;
+import androidx.credentials.GetCredentialResponse;
+import androidx.credentials.exceptions.GetCredentialException;
+import androidx.webkit.WebViewAssetLoader;
+
+import com.google.android.gms.ads.AdRequest;
+import com.google.android.gms.ads.AdSize;
+import com.google.android.gms.ads.AdView;
+import com.google.android.gms.ads.MobileAds;
+import com.google.android.libraries.identity.googleid.GetSignInWithGoogleOption;
+import com.google.android.libraries.identity.googleid.GoogleIdTokenCredential;
+import com.google.android.ump.ConsentInformation;
+import com.google.android.ump.ConsentRequestParameters;
+import com.google.android.ump.UserMessagingPlatform;
+
+import org.json.JSONObject;
+
+import java.io.ByteArrayInputStream;
+import java.io.ByteArrayOutputStream;
+import java.io.IOException;
+import java.io.InputStream;
+import java.nio.charset.StandardCharsets;
+import java.util.Locale;
+import java.util.concurrent.Executors;
+import java.util.concurrent.atomic.AtomicBoolean;
+
+/**
+ * 단어 한 장 앱 화면 하나. 제1당 앱(app/ 의 MainActivity)과 같은 구조에 앱 전용 기능 두 가지를 더했다.
+ * - 페이지 파일은 앱 안 assets/site/ 에 있고, https://appassets.androidplatform.net/ 주소로 WebView 에 띄운다
+ *   (사이트와 같은 경로: /japanese/(퀴즈), /wordbook/(단어장), /shared/nav.js …). 그 밖의 주소(과외 신청 등)는 휴대폰 브라우저로 연다.
+ * - HTML 을 내줄 때 </body> 앞에 /app/tango.js 를 끼워 넣는다(앱 전용 스크립트, 사이트 파일은 그대로).
+ * - 페이지에는 window.JDAndroid 를 연다(제1당 앱과 같은 이름: nav.js·account.js 가 이걸 보고 앱 모드로 돈다):
+ *   showBanner(보일지), hasGoogle(), googleSignIn(), version(),
+ *   speak(일본어 글자) → 안드로이드 TTS 로 읽어 준다, setReviewCount(모르는 단어 수), reminderSettings() → 복습 알림 설정 창
+ * - 광고: AdMob 하단 배너. 페이지에 들어 있는 AdSense 스크립트는 앱에서 막는다(WebView 안 AdSense 는 정책상 안 된다).
+ */
+public class MainActivity extends Activity {
+    static final String HOST = "appassets.androidplatform.net";
+    static final String HOME = "https://" + HOST + "/japanese/";
+    /** HTML 마다 끼워 넣는 앱 전용 스크립트 (src/main/assets/site/app/tango.js) */
+    static final String INJECT = "<script src=\"/app/tango.js\"></script>";
+    static final String SITE = "https://nihongodic.com";
+
+    private WebView web;
+    private FrameLayout adBox;
+    private AdView adView;
+    private ConsentInformation consent;
+    private final AtomicBoolean adsReady = new AtomicBoolean(false);
+    private boolean wantBanner = true;
+    private TextToSpeech tts;
+    private boolean ttsInit = false, ttsReady = false;
+    private String ttsPending = null;
+    private boolean ttsWarned = false;
+
+    @SuppressLint({"SetJavaScriptEnabled", "JavascriptInterface"})
+    @Override
+    protected void onCreate(Bundle saved) {
+        super.onCreate(saved);
+
+        LinearLayout root = new LinearLayout(this);
+        root.setOrientation(LinearLayout.VERTICAL);
+        int bg = getColor(R.color.bg);   // 밝은/다크 모드에 따라 values·values-night
+        root.setBackgroundColor(bg);
+        web = new WebView(this);
+        root.addView(web, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f));
+        adBox = new FrameLayout(this);
+        adBox.setBackgroundColor(bg);
+        adBox.setVisibility(View.GONE);
+        root.addView(adBox, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+        // 안드로이드 15부터 화면이 상태바 밑까지 그려지므로 그만큼 띄운다
+        root.setOnApplyWindowInsetsListener((v, insets) -> {
+            int t, b, l, r;
+            if (android.os.Build.VERSION.SDK_INT >= 30) {
+                android.graphics.Insets i = insets.getInsets(WindowInsets.Type.systemBars() | WindowInsets.Type.ime());
+                t = i.top; b = i.bottom; l = i.left; r = i.right;
+            } else {
+                t = insets.getSystemWindowInsetTop(); b = insets.getSystemWindowInsetBottom();
+                l = insets.getSystemWindowInsetLeft(); r = insets.getSystemWindowInsetRight();
+            }
+            v.setPadding(l, t, r, b);
+            return insets;
+        });
+        setContentView(root);
+
+        WebViewAssetLoader loader = new WebViewAssetLoader.Builder()
+                .setDomain(HOST)
+                .addPathHandler("/", path -> {
+                    String p = resolve(path);
+                    if (p == null) return null;
+                    try {
+                        InputStream in = getAssets().open("site/" + p);
+                        if (p.endsWith(".html")) in = inject(in);
+                        return new WebResourceResponse(mime(p), "utf-8", in);
+                    } catch (IOException e) {
+                        return null;
+                    }
+                })
+                .build();
+
+        WebSettings s = web.getSettings();
+        s.setJavaScriptEnabled(true);
+        s.setDomStorageEnabled(true);
+        s.setDatabaseEnabled(true);
+        s.setAllowFileAccess(false);
+        s.setAllowContentAccess(false);
+        s.setMediaPlaybackRequiresUserGesture(true);
+        s.setTextZoom(100);
+        web.setBackgroundColor(bg);
+        web.setWebChromeClient(new WebChromeClient());
+        web.setWebViewClient(new WebViewClient() {
+            @Override
+            public WebResourceResponse shouldInterceptRequest(WebView v, WebResourceRequest req) {
+                String h = req.getUrl().getHost();
+                // 페이지 안의 AdSense(사이트용 광고)는 앱에서 불러오지 않는다. 앱 광고는 아래 AdMob 배너
+                if (h != null && (h.endsWith("googlesyndication.com") || h.endsWith("doubleclick.net") || h.endsWith("googletagservices.com")))
+                    return new WebResourceResponse("text/javascript", "utf-8", new ByteArrayInputStream(new byte[0]));
+                return loader.shouldInterceptRequest(req.getUrl());
+            }
+
+            @Override
+            public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest req) {
+                Uri u = req.getUrl();
+                if (HOST.equals(u.getHost()) && resolve(u.getPath() == null ? "/" : u.getPath().substring(1)) != null) return false;
+                // 앱 안에 없는 사이트 주소(마이페이지 등)와 바깥 주소는 브라우저로
+                Uri out = HOST.equals(u.getHost()) ? Uri.parse(SITE + u.getPath() + (u.getQuery() == null ? "" : "?" + u.getQuery())) : u;
+                try { startActivity(new Intent(Intent.ACTION_VIEW, out)); } catch (Exception ignored) {}
+                return true;
+            }
+        });
+        web.addJavascriptInterface(new Bridge(), "JDAndroid");
+        if (saved != null) web.restoreState(saved);
+        else web.loadUrl(pathUrl(getIntent()));
+
+        startAds();
+        startTts();
+        Reminder.schedule(this);   // 켜져 있으면 예약이 살아 있게
+        maybeAskReminder();
+    }
+
+    /** 알림을 눌러 열었으면 그 화면(예: /japanese/?mode=wrong), 아니면 첫 화면 */
+    private String pathUrl(Intent i) {
+        String p = i == null ? null : i.getStringExtra(Reminder.EXTRA_PATH);
+        if (p == null || !p.startsWith("/") || p.startsWith("//")) return HOME;
+        return "https://" + HOST + p;
+    }
+
+    @Override
+    protected void onNewIntent(Intent i) {
+        super.onNewIntent(i);
+        setIntent(i);
+        if (i.hasExtra(Reminder.EXTRA_PATH)) web.loadUrl(pathUrl(i));
+    }
+
+    /** HTML 끝(</body> 앞)에 앱 전용 스크립트를 넣는다 */
+    private static InputStream inject(InputStream in) throws IOException {
+        ByteArrayOutputStream buf = new ByteArrayOutputStream();
+        byte[] b = new byte[16384];
+        for (int n; (n = in.read(b)) > 0; ) buf.write(b, 0, n);
+        in.close();
+        String html = buf.toString("UTF-8");
+        int at = html.lastIndexOf("</body>");
+        html = at < 0 ? html + INJECT : html.substring(0, at) + INJECT + html.substring(at);
+        return new ByteArrayInputStream(html.getBytes(StandardCharsets.UTF_8));
+    }
+
+    /** 경로("japanese/", "privacy") → assets/site 안 파일 이름. 없으면 null */
+    private String resolve(String path) {
+        String p = path == null ? "" : path;
+        if (p.startsWith("/")) p = p.substring(1);
+        String[] tries = p.isEmpty() || p.endsWith("/") ? new String[]{p + "index.html"} : new String[]{p, p + ".html", p + "/index.html"};
+        for (String t : tries) {
+            try { getAssets().open("site/" + t).close(); return t; } catch (IOException ignored) {}
+        }
+        return null;
+    }
+
+    private static String mime(String p) {
+        String e = p.substring(p.lastIndexOf('.') + 1).toLowerCase();
+        switch (e) {
+            case "html": return "text/html";
+            case "js": case "mjs": return "text/javascript";
+            case "css": return "text/css";
+            case "json": return "application/json";
+            case "png": return "image/png";
+            case "jpg": case "jpeg": return "image/jpeg";
+            case "webp": return "image/webp";
+            case "svg": return "image/svg+xml";
+            case "mp3": return "audio/mpeg";
+            case "txt": return "text/plain";
+            default: return "application/octet-stream";
+        }
+    }
+
+    // ── 광고 ──────────────────────────────────────────────
+    private void startAds() {
+        consent = UserMessagingPlatform.getConsentInformation(this);
+        consent.requestConsentInfoUpdate(this, new ConsentRequestParameters.Builder().build(),
+                () -> UserMessagingPlatform.loadAndShowConsentFormIfRequired(this, err -> initAds()),
+                err -> initAds());
+        if (consent.canRequestAds()) initAds();
+    }
+
+    private void initAds() {
+        if (!consent.canRequestAds() || adsReady.getAndSet(true)) return;
+        Executors.newSingleThreadExecutor().execute(() -> {
+            MobileAds.initialize(this, st -> {});
+            runOnUiThread(this::paintBanner);
+        });
+    }
+
+    private void paintBanner() {
+        boolean show = wantBanner && adsReady.get();
+        if (show && adView == null) {
+            adView = new AdView(this);
+            adView.setAdUnitId(BuildConfig.ADMOB_BANNER_ID);
+            DisplayMetrics m = getResources().getDisplayMetrics();
+            int wDp = (int) (m.widthPixels / m.density);
+            adView.setAdSize(AdSize.getCurrentOrientationAnchoredAdaptiveBannerAdSize(this, wDp));
+            adBox.addView(adView, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.CENTER_HORIZONTAL));
+            adView.loadAd(new AdRequest.Builder().build());
+        }
+        adBox.setVisibility(show ? View.VISIBLE : View.GONE);
+        if (adView != null) { if (show) adView.resume(); else adView.pause(); }
+    }
+
+    // ── 일본어 읽어주기 ─────────────────────────────────────
+    private void startTts() {
+        tts = new TextToSpeech(this, st -> {
+            ttsInit = true;
+            if (st != TextToSpeech.SUCCESS) return;
+            int r = tts.setLanguage(Locale.JAPANESE);
+            ttsReady = r != TextToSpeech.LANG_MISSING_DATA && r != TextToSpeech.LANG_NOT_SUPPORTED;
+            tts.setSpeechRate(0.9f);
+            if (ttsReady && ttsPending != null) { speak(ttsPending); ttsPending = null; }
+        });
+    }
+
+    private void speak(String text) {
+        if (text == null || text.trim().isEmpty()) return;
+        if (tts == null) { startTts(); ttsPending = text; return; }
+        if (!ttsInit) { ttsPending = text; return; }   // 엔진 준비 중. 준비되면 읽는다
+        if (!ttsReady) {
+            // 일본어 음성이 없다. 한 번만 설치 안내
+            if (tts.isLanguageAvailable(Locale.JAPANESE) < TextToSpeech.LANG_AVAILABLE && !ttsWarned) {
+                ttsWarned = true;
+                Toast.makeText(this, "휴대폰에 일본어 음성이 없어요. 설치 화면을 열게요.", Toast.LENGTH_LONG).show();
+                try { startActivity(new Intent(TextToSpeech.Engine.ACTION_INSTALL_TTS_DATA)); } catch (Exception ignored) {}
+            }
+            return;
+        }
+        tts.speak(text, TextToSpeech.QUEUE_FLUSH, null, "say");
+    }
+
+    // ── 매일 복습 알림 ─────────────────────────────────────
+    private static final int REQ_NOTIFY = 7;
+    private Runnable afterPermission;
+
+    /** 앱을 두 번째로 열 때 한 번만 물어본다 (처음 열 때는 페이지 안내가 먼저 뜬다) */
+    private void maybeAskReminder() {
+        SharedPreferences p = Reminder.prefs(this);
+        int opens = p.getInt("opens", 0) + 1;
+        p.edit().putInt("opens", opens).apply();
+        if (opens < 2 || p.getBoolean("asked", false) || Reminder.enabled(this)) return;
+        p.edit().putBoolean("asked", true).apply();
+        new AlertDialog.Builder(this)
+                .setTitle("매일 복습 알림")
+                .setMessage("매일 저녁 8시에 모르는 단어 복습을 알려 드릴까요?\n그날 앱을 이미 열었으면 알리지 않아요. 시간은 퀴즈 화면 위쪽 🔔 에서 바꿀 수 있어요.")
+                .setPositiveButton("받을래요", (d, w) -> turnOn(20, 0))
+                .setNegativeButton("괜찮아요", null)
+                .show();
+    }
+
+    private void turnOn(int h, int m) {
+        withNotifyPermission(() -> {
+            Reminder.enable(this, h, m);
+            refreshBell();
+            Toast.makeText(this, String.format(Locale.KOREA, "매일 %s에 알려 드릴게요", clock(h, m)), Toast.LENGTH_SHORT).show();
+        });
+    }
+
+    private static String clock(int h, int m) {
+        return String.format(Locale.KOREA, "%s %d시%s", h < 12 ? "오전" : "오후", h % 12 == 0 ? 12 : h % 12, m == 0 ? "" : " " + m + "분");
+    }
+
+    private void withNotifyPermission(Runnable then) {
+        if (android.os.Build.VERSION.SDK_INT >= 33
+                && checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
+            afterPermission = then;
+            requestPermissions(new String[]{android.Manifest.permission.POST_NOTIFICATIONS}, REQ_NOTIFY);
+        } else {
+            then.run();
+            if (!Reminder.canNotify(this)) Toast.makeText(this, "휴대폰 설정에서 이 앱의 알림을 켜 주세요.", Toast.LENGTH_LONG).show();
+        }
+    }
+
+    @Override
+    public void onRequestPermissionsResult(int code, String[] perms, int[] res) {
+        super.onRequestPermissionsResult(code, perms, res);
+        if (code != REQ_NOTIFY) return;
+        Runnable r = afterPermission;
+        afterPermission = null;
+        if (res.length > 0 && res[0] == PackageManager.PERMISSION_GRANTED) { if (r != null) r.run(); }
+        else Toast.makeText(this, "알림이 꺼져 있어요. 휴대폰 설정에서 이 앱의 알림을 허용하면 받을 수 있어요.", Toast.LENGTH_LONG).show();
+    }
+
+    /** 🔔 버튼: 켜기/끄기·시간 바꾸기 */
+    private void reminderSettings() {
+        int h = Reminder.hour(this), m = Reminder.minute(this);
+        AlertDialog.Builder b = new AlertDialog.Builder(this).setTitle("매일 복습 알림");
+        if (Reminder.enabled(this)) {
+            b.setMessage("매일 " + clock(h, m) + "에 알려 드려요. 그날 앱을 이미 열었으면 알리지 않아요.")
+                    .setPositiveButton("시간 바꾸기", (d, w) -> pickTime(h, m))
+                    .setNegativeButton("끄기", (d, w) -> {
+                        Reminder.disable(this);
+                        refreshBell();
+                        Toast.makeText(this, "복습 알림을 껐어요", Toast.LENGTH_SHORT).show();
+                    })
+                    .setNeutralButton("닫기", null);
+        } else {
+            b.setMessage("하루 한 번, 모르는 단어 복습을 알려 드려요. 그날 앱을 이미 열었으면 알리지 않아요.")
+                    .setPositiveButton("켜기", (d, w) -> pickTime(h, m))
+                    .setNegativeButton("닫기", null);
+        }
+        b.show();
+    }
+
+    /** 페이지의 🔔 버튼 켜짐/꺼짐 표시를 다시 그린다 (tango.js 의 window.__tgBell) */
+    private void refreshBell() { web.evaluateJavascript("window.__tgBell&&window.__tgBell()", null); }
+
+    private void pickTime(int h, int m) {
+        new TimePickerDialog(this, (v, hh, mm) -> turnOn(hh, mm), h, m, false).show();
+    }
+
+    // ── Google 로그인 ─────────────────────────────────────
+    private void googleSignIn() {
+        GetSignInWithGoogleOption opt = new GetSignInWithGoogleOption.Builder(BuildConfig.GOOGLE_WEB_CLIENT_ID).build();
+        GetCredentialRequest req = new GetCredentialRequest.Builder().addCredentialOption(opt).build();
+        CredentialManager.create(this).getCredentialAsync(this, req, new CancellationSignal(), r -> runOnUiThread(r),
+                new CredentialManagerCallback<GetCredentialResponse, GetCredentialException>() {
+                    @Override
+                    public void onResult(GetCredentialResponse r) {
+                        try {
+                            if (r.getCredential() instanceof CustomCredential
+                                    && GoogleIdTokenCredential.TYPE_GOOGLE_ID_TOKEN_CREDENTIAL.equals(r.getCredential().getType())) {
+                                String token = GoogleIdTokenCredential.createFrom(r.getCredential().getData()).getIdToken();
+                                answerGoogle(token, null);
+                                return;
+                            }
+                        } catch (Exception e) { answerGoogle(null, e.toString()); return; }
+                        answerGoogle(null, "unsupported");
+                    }
+
+                    @Override
+                    public void onError(GetCredentialException e) { answerGoogle(null, e.getType()); }
+                });
+    }
+
+    private void answerGoogle(String token, String err) {
+        String js = "window.__jdGoogle&&window.__jdGoogle(" + JSONObject.quote(token == null ? "" : token) + "," + JSONObject.quote(err == null ? "" : err) + ")";
+        runOnUiThread(() -> web.evaluateJavascript(js, null));
+    }
+
+    /** 페이지에서 부르는 앱 기능 (window.JDAndroid) */
+    class Bridge {
+        @JavascriptInterface public void showBanner(boolean on) { runOnUiThread(() -> { wantBanner = on; paintBanner(); }); }
+        @JavascriptInterface public boolean hasGoogle() { return !BuildConfig.GOOGLE_WEB_CLIENT_ID.isEmpty(); }
+        @JavascriptInterface public void googleSignIn() { if (hasGoogle()) runOnUiThread(MainActivity.this::googleSignIn); else answerGoogle(null, "no-client-id"); }
+        @JavascriptInterface public String version() { return BuildConfig.VERSION_NAME; }
+        @JavascriptInterface public void speak(String text) { runOnUiThread(() -> MainActivity.this.speak(text)); }
+        @JavascriptInterface public void setReviewCount(int n) { Reminder.setReviewCount(MainActivity.this, n); }
+        @JavascriptInterface public void reminderSettings() { runOnUiThread(MainActivity.this::reminderSettings); }
+        @JavascriptInterface public boolean reminderOn() { return Reminder.enabled(MainActivity.this); }
+    }
+
+    @Override
+    public void onBackPressed() {
+        if (web.canGoBack()) web.goBack();
+        else super.onBackPressed();
+    }
+
+    @Override protected void onSaveInstanceState(Bundle out) { super.onSaveInstanceState(out); web.saveState(out); }
+    @Override protected void onPause() { if (adView != null) adView.pause(); web.onPause(); super.onPause(); }
+    @Override protected void onResume() { super.onResume(); Reminder.markOpened(this); web.onResume(); if (adView != null && adBox.getVisibility() == View.VISIBLE) adView.resume(); }
+    @Override protected void onDestroy() { if (tts != null) tts.shutdown(); if (adView != null) adView.destroy(); web.destroy(); super.onDestroy(); }
+}

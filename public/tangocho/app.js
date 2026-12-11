@@ -12,6 +12,10 @@ NDWordList.mount({
   // 課はクイズ(/korean)と同じ定義(/japanese/lessons.js)・同じ単語リストで作る
   lessons: (level, list) => (KO.LEVELS.includes(level) ? NDLessons.build(level, list, { lang: "ja", target: "ko" }) : null),
   lessonLink: (level, i) => ({ href: `/korean/?level=${level}&lesson=${i}`, text: "この課の問題を解く →" }),
+  // 課で学ぶ: 覚える → 韓国語入力 → 四択 → 意味当て (クイズ /korean と同じ記録)
+  steps: NDSteps.create({ lang: "ja", target: "ko", keys: { steps: "nihongodic_ko_unit_steps", checked: KO.CHECKED_KEY, last: "nihongodic_ko_unit_last" },
+    store: { read: KO.readSet, save: KO.saveSet }, wordKey: KO.wordKey }),
+  stepLink: (level, i, mode) => `/korean/?level=${level}&lesson=${i}&quiz=${mode}`,
   collectionLink: (kind, list) => (kind === "wrong"
     ? { href: "/korean/?mode=wrong", text: `わからない単語 ${list.length}語をまとめて解く →` }
     : { href: "/korean/?mode=saved", text: `マイ単語帳 ${list.length}語をまとめて解く →` }),

@@ -1,6 +1,6 @@
 const state = { words: window.JLPT_VOCABULARY || [], level: "N5", current: null, seen: new Set(), score: 0, revealed: false };
 const $ = (id) => document.getElementById(id);
-const els = { buttons: document.querySelectorAll(".level-btn"), badge: $("level-badge"), count: $("word-count"), meaning: $("meaning"), gloss: $("english-gloss"), reading: $("part-of-speech"), form: $("answer-form"), answer: $("answer"), check: $("check-button"), feedback: $("feedback"), reveal: $("answer-reveal"), save: $("save-word-button"), hint: $("hint-button"), next: $("next-button"), score: $("score") };
+const els = { buttons: document.querySelectorAll(".level-btn"), badge: $("level-badge"), count: $("word-count"), meaning: $("meaning"), gloss: $("english-gloss"), reading: $("part-of-speech"), form: $("answer-form"), answer: $("answer"), check: $("check-button"), feedback: $("feedback"), reveal: $("answer-reveal"), save: $("save-word-button"), hint: $("hint-button"), next: $("next-button"), score: $("score"), prompt: $("prompt-label"), choices: $("choices") };
 const SCORE_COOKIE = "nihongodic_correct_answers";
 const SCORE_COOKIE_MAX_AGE = 60 * 60 * 24 * 365;
 const SAVED_WORDS_KEY = "nihongodic_my_words";
@@ -131,20 +131,28 @@ function updateSaveButton() {
   const saved = savedWords().has(wordKey(state.current));
   els.save.hidden = false; els.save.setAttribute("aria-pressed", String(saved)); els.save.firstElementChild.textContent = saved ? "★" : "☆";
 }
-/* ---------- 모아서 풀기 (단원·모르는 단어·내 단어장): /shared/quizsession.js ---------- */
+/* ---------- 단원 학습·따로 테스트·모아서 풀기: /shared/quizsession.js, 단원 단계 기록: /shared/unitsteps.js ---------- */
+const STEPS_KEY = "nihongodic_unit_steps";          // 단원 학습 테스트 통과 기록 (단어장 /wordbook 과 같은 키, sync.js 가 동기화)
+const CHECKED_WORDS_KEY = "nihongodic_checked_words"; // 단어장의 "외웠어요"
+const LAST_LESSON_KEY = "nihongodic_unit_last";
+const PREFS_KEY = "nihongodic_test_prefs";           // 따로 테스트의 방식·문제 수 (이 기기에만)
+const steps = NDSteps.create({ lang: "ko", target: "ja", keys: { steps: STEPS_KEY, checked: CHECKED_WORDS_KEY, last: LAST_LESSON_KEY },
+  store: { read: readList, save: writeList }, wordKey, quizzable: hasKoreanMeaning });
 const session = NDQuizSession.create({
   lang: "ko",
   words: state.words.filter(hasKoreanMeaning),
   levelName: (level) => level,
   // 단원은 단어장(/wordbook)과 같은 정의·같은 단어 목록으로 만들어야 같은 단원이 된다
-  lessons: (level) => NDLessons.build(level, state.words.filter((word) => word.level === level)).map((L) => ({ ...L, words: L.words.filter(hasKoreanMeaning) })),
+  lessons: (level) => NDLessons.build(level, state.words.filter((word) => word.level === level)).map((L) => ({ ...L, all: L.words, words: L.words.filter(hasKoreanMeaning) })),
   wordKey,
-  keys: { saved: SAVED_WORDS_KEY, wrong: WRONG_WORDS_KEY },
+  keys: { saved: SAVED_WORDS_KEY, wrong: WRONG_WORDS_KEY, prefs: PREFS_KEY },
   store: { read: (key) => (key === SAVED_WORDS_KEY ? savedWords() : readList(key)), save: (key, set) => (key === SAVED_WORDS_KEY ? saveSavedWords(set) : writeList(key, set)) },
   wordbook: "/wordbook/",
+  steps,
   missed: (word) => ({ head: word.word, headLang: "ja", sub: `${word.reading && word.reading !== word.word ? `${word.reading} · ` : ""}${displayMeaning(word.korean)}` }),
   onStart: (s) => { if (s.level) state.level = s.level; els.buttons.forEach((button) => button.classList.toggle("active", button.dataset.level === s.level)); },
   show: (word) => { state.current = word; state.revealed = false; showQuestion(); },
+  onMode: () => { if (state.current && !state.revealed) showQuestion(); },
   random: (level) => selectLevel(level)
 });
 
@@ -160,14 +168,41 @@ function pickWord() {
   els.badge.textContent = `JLPT ${state.level}`;
   showQuestion();
 }
+// 방식마다 문제: 입력(뜻 → 일본어 쓰기), 사지선다(뜻 → 일본어 고르기), 뜻 맞추기(일본어 → 뜻 고르기)
+const PROMPTS = { type: "이 뜻의 일본어는 무엇일까요?", pick: "이 뜻의 일본어를 골라요", meaning: "이 일본어의 뜻을 골라요" };
 function showQuestion() {
-  els.meaning.textContent = displayMeaning(state.current.korean); els.gloss.textContent = state.current.english ? `EN · ${state.current.english}` : ""; els.reading.textContent = ""; els.answer.value = ""; els.answer.placeholder = "한자 또는 히라가나로 입력하세요"; els.feedback.textContent = ""; els.feedback.className = "feedback"; els.reveal.hidden = true; els.save.hidden = true; setEnabled(true); els.answer.focus();
+  const word = state.current, mode = session.mode, typing = mode === "type";
+  els.prompt.textContent = PROMPTS[mode];
+  if (mode === "meaning") {
+    els.meaning.textContent = word.word; els.meaning.lang = "ja";
+    els.gloss.textContent = word.reading && word.reading !== word.word ? word.reading : "";
+  } else {
+    els.meaning.textContent = displayMeaning(word.korean); els.meaning.removeAttribute("lang");
+    els.gloss.textContent = word.english ? `EN · ${word.english}` : "";
+  }
+  els.reading.textContent = ""; els.answer.value = ""; els.answer.placeholder = "한자 또는 히라가나로 입력하세요"; els.feedback.textContent = ""; els.feedback.className = "feedback"; els.reveal.hidden = true; els.save.hidden = true; setEnabled(true);
+  els.form.hidden = !typing; els.hint.hidden = !typing;
+  if (typing) { els.choices.hidden = true; els.choices.replaceChildren(); els.answer.focus(); }
+  else if (mode === "pick") session.choices(word, (w) => w.word, "ja", (correct) => finish(word, correct));
+  else session.choices(word, (w) => displayMeaning(w.korean), "ko", (correct) => finish(word, correct));
 }
+// 답을 확인한 뒤: 정답 보이기, 기록(모르는 단어·단원 단계), 맞힌 개수, 안내
+function finish(word, correct) {
+  state.revealed = true; displayAnswer();
+  session.record(word, correct);
+  if (correct) { state.score += 1; if (els.score) els.score.textContent = state.score; saveScoreCookie(); els.feedback.textContent = "정답이에요! 잘했어요."; els.feedback.className = "feedback correct"; }
+  else { els.feedback.textContent = "정답을 확인해 보세요. 모르는 단어에 모아 둘게요."; els.feedback.className = "feedback incorrect"; }
+  updateSaveButton();
+  if (session.mode !== "type") els.next.focus();
+}
+// 급수를 고르면 따로 테스트를 새로 시작한다. 문제 수가 "계속"이면 끝없이 랜덤
 function selectLevel(level, keepUrl) {
   if (session.active || (!keepUrl && location.search)) session.leave();
-  state.level = level; state.seen.clear(); els.buttons.forEach((button) => button.classList.toggle("active", button.dataset.level === level)); pickWord();
+  state.level = level; state.seen.clear(); els.buttons.forEach((button) => button.classList.toggle("active", button.dataset.level === level));
+  if (!session.startTest(level)) pickWord();
 }
 els.buttons.forEach((button) => button.addEventListener("click", () => selectLevel(button.dataset.level)));
+session.controls(() => selectLevel(state.level));
 els.form.addEventListener("submit", async (event) => {
   event.preventDefault();
   if (!state.current || state.revealed) return;
@@ -184,26 +219,22 @@ els.form.addEventListener("submit", async (event) => {
     finally { els.check.disabled = false; }
   }
   if (state.current !== word || state.revealed) return;   // 확인하는 사이 다음 단어로 넘어갔으면 무시
-  state.revealed = true; displayAnswer();
-  session.record(word, correct);
-  if (correct) { state.score += 1; if (els.score) els.score.textContent = state.score; saveScoreCookie(); els.feedback.textContent = "정답이에요! 잘했어요."; els.feedback.className = "feedback correct"; }
-  else { els.feedback.textContent = "정답을 확인해 보세요. 모르는 단어에 모아 둘게요."; els.feedback.className = "feedback incorrect"; }
-  updateSaveButton();
+  finish(word, correct);
 });
 els.save.addEventListener("click", () => { if (!state.current) return; const saved = savedWords(), key = wordKey(state.current); if (saved.has(key)) saved.delete(key); else saved.add(key); saveSavedWords(saved); updateSaveButton(); });
 els.hint.addEventListener("click", () => { if (!state.current) return; const chars = [...state.current.word]; els.answer.placeholder = `힌트: ${chars[0]}${"○".repeat(Math.max(0, chars.length - 1))}`; });
 els.next.addEventListener("click", () => {
-  // 모아서 풀기 중 답하지 않고 넘기면 이번 결과의 "다시 볼 단어"에 넣는다 (모르는 단어 목록에는 답을 틀렸을 때만 넣는다)
+  // 정해진 문제를 푸는 중 답하지 않고 넘기면 이번 결과의 "다시 볼 단어"에 넣는다 (모르는 단어 목록에는 답을 틀렸을 때만 넣는다)
   if (session.active && !state.revealed) session.skip(state.current);
   pickWord();
 });
 state.score = readScoreCookie();
 if (els.score) els.score.textContent = state.score;
 session.updateLink();
-if (!session.fromUrl()) { const level = session.urlLevel(); if (level) selectLevel(level, true); else pickWord(); }
+if (!session.fromUrl()) selectLevel(session.urlLevel() || "N5", true);
 $("tutorial-start")?.addEventListener("click", closeTutorial);
 $("tutorial-close")?.addEventListener("click", closeTutorial);
 $("tutorial-dismiss")?.addEventListener("change", (event) => { if (event.target.checked) saveTutorialPreference(); });
 openTutorial();
 // 로그인한 계정에서 더 새 기록을 받으면(/shared/sync.js) 맞힌 개수·저장 버튼·모르는 단어 수를 다시 그린다
-window.addEventListener("nd:synced", () => { state.score = Math.max(state.score, readScoreCookie()); if (els.score) els.score.textContent = state.score; if (state.current && state.revealed) updateSaveButton(); session.updateLink(); });
+window.addEventListener("nd:synced", () => { state.score = Math.max(state.score, readScoreCookie()); if (els.score) els.score.textContent = state.score; if (state.current && state.revealed) updateSaveButton(); session.updateLink(); session.paintChrome(); });

@@ -116,10 +116,16 @@
   const $ = (id) => document.getElementById(id);
   function el(tag, props = {}, text = "") { const node = document.createElement(tag); Object.assign(node, props); if (text) node.textContent = text; return node; }
 
+  // 단원 학습 단계 (/shared/unitsteps.js): Study → Type → Multiple choice → Match the meaning. 퀴즈와 단어 사전이 같은 기록을 쓴다
+  function unitSteps() {
+    return NDSteps.create({ lang: "en", target: JA ? "ja" : "ko", keys: { steps: PREFIX + "unit_steps", checked: KEYS.checked, last: PREFIX + "unit_last" },
+      store: { read: readSet, save: saveSet }, wordKey });
+  }
+
   /* ====================== 퀴즈 ====================== */
   function quiz() {
     const state = { level: "N5", current: null, seen: new Set(), score: readScore(), revealed: false };
-    const els = { buttons: document.querySelectorAll(".level-btn"), badge: $("level-badge"), count: $("word-count"), prompt: $("meaning"), form: $("answer-form"), answer: $("answer"), check: $("check-button"), feedback: $("feedback"), reveal: $("answer-reveal"), save: $("save-word-button"), hint: $("hint-button"), next: $("next-button"), score: $("score") };
+    const els = { buttons: document.querySelectorAll(".level-btn"), badge: $("level-badge"), count: $("word-count"), prompt: $("meaning"), label: $("prompt-label"), gloss: $("english-gloss"), choices: $("choices"), form: $("answer-form"), answer: $("answer"), check: $("check-button"), feedback: $("feedback"), reveal: $("answer-reveal"), save: $("save-word-button"), hint: $("hint-button"), next: $("next-button"), score: $("score") };
     const PLACEHOLDER = JA ? "Type in kana, kanji or romaji" : "Type in Hangul";
     const pool = () => words.filter((w) => w.level === state.level);
     const setEnabled = (on) => [els.answer, els.check, els.hint, els.next].forEach((b) => { b.disabled = !on; });
@@ -151,18 +157,22 @@
     /* Practice sets (lesson · missed words · My words): /shared/quizsession.js */
     const session = NDQuizSession.create({
       lang: "en", words, levelName: shortLevel, lessons: lessonsOf, wordKey,
-      keys: { saved: KEYS.saved, wrong: KEYS.wrong }, store: { read: readSet, save: saveSet },
+      keys: { saved: KEYS.saved, wrong: KEYS.wrong, prefs: PREFIX + "test_prefs" }, store: { read: readSet, save: saveSet },
       wordbook: LIST_URL,
+      steps: unitSteps(),
       missed: (w) => (JA
         ? { head: w.word, headLang: "ja", sub: `${w.reading && w.reading !== w.word ? `${w.reading} · ` : ""}${w.english}` }
         : { head: koFirst(w.korean), headLang: "ko", sub: w.english }),
       onStart: (s) => { if (s.level) state.level = s.level; els.buttons.forEach((x) => x.classList.toggle("active", x.dataset.level === s.level)); },
       show: (w) => { state.current = w; state.revealed = false; show(); },
+      onMode: () => { if (state.current && !state.revealed) show(); },
       random: (level) => selectLevel(level)
     });
+    // Choosing a level starts a new test; with "Endless" it keeps giving random words
     function selectLevel(level, keepUrl) {
       if (session.active || (!keepUrl && location.search)) session.leave();
-      state.level = level; state.seen.clear(); els.buttons.forEach((x) => x.classList.toggle("active", x.dataset.level === level)); pick();
+      state.level = level; state.seen.clear(); els.buttons.forEach((x) => x.classList.toggle("active", x.dataset.level === level));
+      if (!session.startTest(level)) pick();
     }
     function pick() {
       if (session.active) { session.next(); return; }
@@ -176,12 +186,35 @@
       state.current = w; state.seen.add(wordKey(w)); state.revealed = false;
       show();
     }
+    // Each mode: type (English → type the word), pick (English → pick the word), meaning (the word → pick the English)
+    const target = (w) => (JA ? w.word : koFirst(w.korean));
+    const PROMPTS = JA
+      ? { type: "What is this in Japanese?", pick: "Pick the Japanese for this", meaning: "What does this Japanese mean?" }
+      : { type: "What is this in Korean?", pick: "Pick the Korean for this", meaning: "What does this Korean mean?" };
     function show() {
-      els.prompt.textContent = state.current.english;
+      const w = state.current, mode = session.mode, typing = mode === "type";
+      els.label.textContent = PROMPTS[mode];
+      if (mode === "meaning") {
+        els.prompt.textContent = target(w); els.prompt.lang = JA ? "ja" : "ko";
+        els.gloss.textContent = JA ? [w.reading && w.reading !== w.word ? w.reading : "", toRomaji(w.reading || w.word)].filter(Boolean).join(" · ") : "";
+      } else { els.prompt.textContent = w.english; els.prompt.lang = "en"; els.gloss.textContent = ""; }
       els.answer.value = ""; els.answer.placeholder = PLACEHOLDER;
-      feedback(""); els.reveal.hidden = true; els.save.hidden = true; setEnabled(true); els.answer.focus();
+      feedback(""); els.reveal.hidden = true; els.save.hidden = true; setEnabled(true);
+      els.form.hidden = !typing; els.hint.hidden = !typing;
+      if (typing) { els.choices.hidden = true; els.choices.replaceChildren(); els.answer.focus(); }
+      else if (mode === "pick") session.choices(w, target, JA ? "ja" : "ko", (ok) => finish(w, ok));
+      else session.choices(w, (x) => x.english, "en", (ok) => finish(w, ok));
+    }
+    function finish(word, correct) {
+      state.revealed = true; displayAnswer();
+      session.record(word, correct);
+      if (correct) { state.score += 1; if (els.score) els.score.textContent = state.score; set(KEYS.score, String(state.score)); feedback("Correct! Nice work.", "correct"); }
+      else feedback("Here's the answer — added to Missed words.", "incorrect");
+      updateSave();
+      if (session.mode !== "type") els.next.focus();
     }
     els.buttons.forEach((b) => b.addEventListener("click", () => selectLevel(b.dataset.level)));
+    session.controls(() => selectLevel(state.level));
     els.form.addEventListener("submit", async (event) => {
       event.preventDefault();
       if (!state.current || state.revealed) return;
@@ -201,10 +234,7 @@
         finally { els.check.disabled = false; }
       }
       if (state.current !== word || state.revealed) return;   // moved on while checking
-      state.revealed = true; displayAnswer();
-      session.record(word, correct);
-      if (correct) { state.score += 1; if (els.score) els.score.textContent = state.score; set(KEYS.score, String(state.score)); feedback("Correct! Nice work.", "correct"); updateSave(); }
-      else { feedback("Here's the answer — added to Missed words.", "incorrect"); updateSave(); }
+      finish(word, correct);
     });
     els.save.addEventListener("click", () => { if (!state.current) return; const s = readSet(KEYS.saved), key = wordKey(state.current); if (s.has(key)) s.delete(key); else s.add(key); saveSet(KEYS.saved, s); updateSave(); });
     els.hint.addEventListener("click", () => {
@@ -230,9 +260,9 @@
     $("tutorial-dismiss").addEventListener("change", (e) => { if (e.target.checked) set(KEYS.tutorial, "1"); });
     if (els.score) els.score.textContent = state.score;
     // 로그인한 계정에서 더 새 기록을 받으면(/shared/sync.js) 맞힌 개수와 저장 버튼을 다시 그린다
-    window.addEventListener("nd:synced", () => { state.score = Math.max(state.score, readScore()); if (els.score) els.score.textContent = state.score; if (state.current && state.revealed) updateSave(); session.updateLink(); });
+    window.addEventListener("nd:synced", () => { state.score = Math.max(state.score, readScore()); if (els.score) els.score.textContent = state.score; if (state.current && state.revealed) updateSave(); session.updateLink(); session.paintChrome(); });
     session.updateLink();
-    if (!session.fromUrl()) { const level = session.urlLevel(); if (level) selectLevel(level, true); else pick(); }
+    if (!session.fromUrl()) selectLevel(session.urlLevel() || "N5", true);
     if (dialog && !get(KEYS.tutorial)) { dialog.showModal(); $("tutorial-start").focus(); }
   }
 
@@ -250,6 +280,8 @@
       searchAllLevels: true,
       lessons: (level) => (LEVELS.includes(level) ? lessonsOf(level) : null),
       lessonLink: (level, i) => ({ href: `${QUIZ_URL}?level=${level}&lesson=${i}`, text: "Practice this lesson →" }),
+      steps: unitSteps(),
+      stepLink: (level, i, mode) => `${QUIZ_URL}?level=${level}&lesson=${i}&quiz=${mode}`,
       collectionLink: (kind, list) => (kind === "wrong"
         ? { href: `${QUIZ_URL}?mode=wrong`, text: `Practice ${list.length} missed ${list.length === 1 ? "word" : "words"} →` }
         : { href: `${QUIZ_URL}?mode=saved`, text: `Practice ${list.length} saved ${list.length === 1 ? "word" : "words"} →` }),

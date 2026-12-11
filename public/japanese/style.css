@@ -1,8 +1,10 @@
-:root { --ink:#1c211d; --muted:#737a72; --paper:#f8f7f2; --cream:#f0eee5; --lime:#dfff70; --yellow:#ffe77b; --line:#dcdcd3; --red:#b94d43;
-  --card:#fff; --on-ink:#fff; --on-accent:#1c211d; --hl:#dfff70; --hl2:#ffe77b; --field:#bfc3b9; --field-off:#f3f3ef; --ok:#31703c; --overlay:rgba(28,33,29,.48); --bar:rgba(248,247,242,.97); --bar-shadow:var(--bar-shadow); }
+/* 파스텔톤: 크림 바탕에 라벤더 그림자, 피스타치오·버터·복숭아 강조. 글자 대비는 WCAG AA(4.5:1) 이상으로 맞췄다
+   (흐린 글자 --muted 는 바탕·카드·라벤더 위에서 모두 5:1 이상, 입력칸 테두리 --field 는 3:1 이상) */
+:root { --ink:#2a2c35; --muted:#5f6470; --paper:#fbf8f4; --cream:#f0ebf7; --lime:#d4efb0; --yellow:#fbe6a2; --peach:#fde0cc; --sky:#dbe9fb; --line:#e4dfea; --red:#ad4237;
+  --card:#fff; --on-ink:#fff; --on-accent:#2a2c35; --hl:#d4efb0; --hl2:#fde0cc; --field:#8f8a9c; --field-off:#f4f1f7; --ok:#2d6a39; --overlay:rgba(42,44,53,.45); --bar:rgba(251,248,244,.97); --bar-shadow:rgba(42,44,53,.06); }
 /* 다크 모드: 메인과 같은 색 규칙. 라임·노랑 배지는 밝은 색 그대로 두고 글자만 어둡게 고정한다 */
-@media (prefers-color-scheme:dark) { :root { --ink:#ecefe7; --muted:#9aa197; --paper:#151814; --cream:#232822; --line:#343a32; --red:#ef8a7e;
-  --card:#1d211c; --on-ink:#151814; --hl:#5f7020; --hl2:#7a6a1e; --field:#4a5148; --field-off:#232822; --ok:#7fcf8b; --overlay:rgba(0,0,0,.6); --bar:rgba(21,24,20,.97); --bar-shadow:rgba(0,0,0,.3); color-scheme:dark; } }
+@media (prefers-color-scheme:dark) { :root { --ink:#eceaf3; --muted:#aaa7b7; --paper:#16151c; --cream:#26242f; --line:#383645; --red:#f08b80;
+  --card:#1f1e26; --on-ink:#16151c; --hl:#3e5537; --hl2:#6b4a3a; --field:#6e6a7e; --field-off:#26242f; --ok:#86d49a; --overlay:rgba(0,0,0,.6); --bar:rgba(22,21,28,.97); --bar-shadow:rgba(0,0,0,.3); color-scheme:dark; } }
 /* 단어 한 장 로고는 검은 글자 그림이라 다크 모드에서 뒤집는다 */
 @media (prefers-color-scheme:dark) { img.brand-mark { filter:invert(.92); } }
 * { box-sizing:border-box; }
@@ -26,8 +28,11 @@ h1 em { background:linear-gradient(transparent 58%, var(--hl) 58%); font-style:n
 .hero > p:last-child { color:var(--muted); font-size:15px; margin:0; }
 .controls { display:flex; gap:20px; justify-content:space-between; align-items:end; margin-bottom:18px; }
 .level-buttons { display:flex; flex-wrap:wrap; gap:5px; margin-top:8px; }
-.level-btn { padding:6px 10px; background:transparent; border:1px solid var(--line); color:var(--muted); border-radius:6px; font-family:"DM Mono",monospace; font-size:12px; }
-.level-btn:hover,.level-btn.active { background:var(--ink); border-color:var(--ink); color:var(--on-ink); }
+.level-btn { min-height:36px; padding:6px 12px; background:var(--card); border:1px solid var(--line); color:var(--muted); border-radius:8px; font-family:"DM Mono",monospace; font-size:13px; }
+.level-btn:hover { border-color:var(--ink); color:var(--ink); }
+.level-btn.active { background:var(--lime); border-color:var(--on-accent); color:var(--on-accent); font-weight:500; }
+.level-btn[data-level="saved"].active { background:var(--yellow); }
+.level-btn[data-level="wrong"].active { background:var(--peach); }
 .only-useful { flex:none; padding:8px 0; color:var(--muted); font-size:12px; cursor:pointer; white-space:nowrap; }
 .only-useful input { accent-color:var(--ink); vertical-align:-2px; }
 .quiz-card { background:var(--card); padding:28px; border:1px solid var(--line); border-radius:18px; box-shadow:6px 7px 0 var(--cream); }
@@ -84,7 +89,7 @@ h2 { margin:0; font-size:clamp(26px, 5vw, 38px); line-height:1.25; letter-spacin
 .policy-content h2 { margin:28px 0 8px; font-size:20px; letter-spacing:-.02em; }
 .policy-content p { color:var(--muted); font-size:14px; line-height:1.8; }
 .list-hero { padding:65px 0 27px; }.list-hero h1 { margin-bottom:8px; }.list-hero > p:last-child { color:var(--muted); margin:0; font-size:14px; }
-.list-tools { display:flex; gap:9px; margin:0 0 17px; }.list-tools input { flex:1; min-width:0; padding:13px 14px 13px 40px; border:1px solid var(--line); border-radius:10px; background:var(--card) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='17' height='17' viewBox='0 0 24 24' fill='none' stroke='%23737a72' stroke-width='2'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='m20 20-4-4'/%3E%3C/svg%3E") no-repeat 14px center; outline:none; box-shadow:0 3px 0 var(--cream); }.list-tools input:focus { border-color:var(--ink); }
+.list-tools { display:flex; gap:9px; margin:0 0 17px; }.list-tools input { flex:1; min-width:0; padding:13px 14px 13px 40px; border:1px solid var(--line); border-radius:10px; background:var(--card) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='17' height='17' viewBox='0 0 24 24' fill='none' stroke='%235f6470' stroke-width='2'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='m20 20-4-4'/%3E%3C/svg%3E") no-repeat 14px center; outline:none; box-shadow:0 3px 0 var(--cream); }.list-tools input:focus { border-color:var(--ink); }
 .list-count { display:inline-block; margin:0 0 13px; padding:5px 8px; border-radius:5px; background:var(--cream); color:var(--muted); font-family:"DM Mono",monospace; font-size:11px; }.lesson-list { display:grid; grid-template-columns:repeat(auto-fill,minmax(110px,1fr)); gap:7px; margin:0 0 18px; }.lesson-group.is-active { grid-column:1 / -1; }.lesson-button { display:flex; flex-direction:column; gap:3px; width:100%; padding:9px 8px; border:1px solid var(--line); border-radius:7px; background:var(--card); color:var(--ink); text-align:left; }.lesson-button.active { border-color:var(--ink); background:var(--lime); color:var(--on-accent); }.lesson-button small { color:var(--muted); font-family:"DM Mono",monospace; font-size:10px; }.lesson-group.is-active .vocabulary-list { margin-top:10px; }.vocabulary-list { list-style:none; padding:0; margin:0; display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; }.vocabulary-list li { min-width:0; padding:17px; background:var(--card); border:1px solid var(--line); border-radius:12px; box-shadow:3px 4px 0 var(--cream); transition:transform .15s ease, box-shadow .15s ease; }.vocabulary-list li:hover { transform:translate(-1px,-2px); box-shadow:5px 6px 0 var(--lime); }.vocabulary-list li.is-checked { opacity:.58; }.word-check { width:18px; height:18px; margin:0 0 12px; accent-color:var(--ink); cursor:pointer; }.list-word-block { display:flex; align-items:flex-start; gap:10px; }.list-word { font-family:"Noto Sans JP"; font-size:25px; line-height:1.2; font-weight:600; letter-spacing:-.04em; }.list-reading { display:block; margin-top:6px; color:var(--muted); font-family:"Noto Sans JP"; font-size:12px; }.list-level { margin-left:auto; flex:none; padding:4px 6px; color:var(--on-accent); background:var(--lime); border-radius:4px; font-family:"DM Mono",monospace; font-size:10px; }.list-meaning { display:block; margin-top:18px; padding-top:12px; border-top:1px solid var(--cream); font-size:15px; font-weight:600; word-break:keep-all; }.list-meaning small { display:block; margin-top:4px; color:var(--muted); font-family:"DM Mono",monospace; font-size:10px; font-weight:400; line-height:1.45; }.list-example { margin-top:12px; padding-top:10px; border-top:1px dashed var(--line); }.list-example p { margin:3px 0 0; font-size:12px; line-height:1.5; }.list-example p:last-child { color:var(--muted); }.empty-list { grid-column:1 / -1; padding:35px !important; text-align:center; color:var(--muted); background:var(--card); border:1px solid var(--line); border-radius:12px; }
 .saved-level-list { display:grid; gap:24px; }.saved-level-group h2 { margin:0 0 10px; font-family:"DM Mono",monospace; font-size:16px; }.saved-level-group .vocabulary-list { margin:0; }
 .sr-only { position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0,0,0,0); }
@@ -172,3 +177,24 @@ h2 { margin:0; font-size:clamp(26px, 5vw, 38px); line-height:1.25; letter-spacin
 .lesson-step small { color:var(--muted); font-size:11px; }
 .lesson-step strong { font-size:14px; word-break:keep-all; }
 @media (prefers-reduced-motion: reduce) { .lesson-card, .lesson-bar i { transition:none; } }
+
+
+/* ---------- 퀴즈 첫 화면: 문제와 입력칸이 한 화면에 들어오게 (휴대폰·앱) ---------- */
+.hero { padding:40px 0 24px; }
+.hero h1 { font-size:clamp(30px, 6vw, 46px); }
+.prompt-area { padding:30px 0 24px; }
+/* 퀴즈의 레벨은 다섯 칸으로 나눈 큰 버튼 (단어장은 줄바꿈되는 알약 버튼 그대로) */
+.hero ~ .controls > div { flex:1; }
+.hero ~ .controls .level-buttons { display:grid; grid-template-columns:repeat(5, minmax(0, 1fr)); gap:6px; max-width:420px; }
+.hero ~ .controls .level-btn { min-height:44px; padding:6px 4px; font-size:14px; }
+@media (max-width:560px) {
+  .hero { padding:14px 0 12px; }
+  .hero h1 { margin:6px 0 0; font-size:26px; }
+  .hero > p:last-child { display:none; }
+  .hero ~ .controls .level-buttons { max-width:none; }
+  .prompt-area { padding:22px 0 18px; }
+  .list-hero { padding:28px 0 18px; }
+}
+/* 앱 안에서는 소개 글 없이 바로 레벨과 문제부터 */
+html.nd-app .hero { display:none; }
+html.nd-app .hero ~ .controls { margin-top:16px; }

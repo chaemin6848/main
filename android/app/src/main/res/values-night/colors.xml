@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- 어두운 화면: 게임 화면의 검은 종이(#141413)에 맞춘다 -->
+    <color name="bg">#141413</color>
+</resources>

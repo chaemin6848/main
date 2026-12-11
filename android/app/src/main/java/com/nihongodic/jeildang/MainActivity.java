@@ -3,7 +3,6 @@ package com.nihongodic.jeildang;
 import android.annotation.SuppressLint;
 import android.app.Activity;
 import android.content.Intent;
-import android.graphics.Color;
 import android.net.Uri;
 import android.os.Bundle;
 import android.os.CancellationSignal;
@@ -51,9 +50,12 @@ import java.util.concurrent.atomic.AtomicBoolean;
  * 제1당 앱 화면 하나.
  * - 게임 파일은 앱 안 assets/site/ 에 있고, https://appassets.androidplatform.net/ 주소로 WebView 에 띄운다
  *   (사이트와 같은 경로: /jeildang/, /shared/nav.js …). 그 밖의 주소는 휴대폰 브라우저로 연다.
- * - 페이지에는 window.JDAndroid 를 연다: showBanner(보일지), hasGoogle(), googleSignIn(), version()
+ * - 페이지에는 window.JDAndroid 를 연다: showBanner(보일지), hasGoogle(), googleSignIn(), version(),
+ *   privacyOptionsRequired(), privacyOptions() (유럽 등에서 광고 동의를 다시 고르는 창)
  *   게임(index.html·nav.js·account.js)은 이걸 보고 앱 모드(메뉴 없음, 체험판 제한 없음)로 돈다.
- * - 광고: AdMob 하단 배너. 게임 화면에서만 보인다. 유럽 등은 Google UMP 동의 창을 먼저 띄운다.
+ * - 광고: AdMob 하단 배너. 게임 화면에서만 보인다(키보드가 떠 있는 동안은 페이지가 숨긴다).
+ *   유럽 등은 Google UMP 동의 창을 먼저 띄우고, 첫 화면 아래 '광고 개인정보 설정'으로 언제든 다시 고를 수 있다.
+ * - 바탕색은 페이지 종이색(res/values·values-night 의 bg)에 맞춘다.
  */
 public class MainActivity extends Activity {
     static final String HOST = "appassets.androidplatform.net";
@@ -74,11 +76,14 @@ public class MainActivity extends Activity {
 
         LinearLayout root = new LinearLayout(this);
         root.setOrientation(LinearLayout.VERTICAL);
-        root.setBackgroundColor(Color.parseColor("#121A33"));
+        int bg = getColor(R.color.bg);   // 밝은/어두운 화면에 따라 values·values-night
+        root.setBackgroundColor(bg);
         web = new WebView(this);
         root.addView(web, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f));
         adBox = new FrameLayout(this);
-        adBox.setBackgroundColor(Color.parseColor("#121A33"));
+        adBox.setBackgroundColor(bg);
+        // 광고가 페이지 아래 탭 바(결재·국회·규칙) 바로 밑에 붙어 잘못 눌리지 않게 위에 간격을 둔다
+        adBox.setPadding(0, Math.round(10 * getResources().getDisplayMetrics().density), 0, 0);
         adBox.setVisibility(View.GONE);
         root.addView(adBox, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
         // 안드로이드 15부터 화면이 상태바 밑까지 그려지므로 그만큼 띄운다
@@ -118,7 +123,7 @@ public class MainActivity extends Activity {
         s.setAllowContentAccess(false);
         s.setMediaPlaybackRequiresUserGesture(true);
         s.setTextZoom(100);
-        web.setBackgroundColor(Color.parseColor("#121A33"));
+        web.setBackgroundColor(bg);
         web.setWebChromeClient(new WebChromeClient());
         web.setWebViewClient(new WebViewClient() {
             @Override
@@ -140,7 +145,7 @@ public class MainActivity extends Activity {
             public void doUpdateVisitedHistory(WebView v, String url, boolean reload) { syncBack(); }
 
             @Override
-            public void onPageFinished(WebView v, String url) { syncBack(); }
+            public void onPageFinished(WebView v, String url) { syncBack(); refreshPrivacy(); }
         });
         web.addJavascriptInterface(new Bridge(), "JDAndroid");
         if (saved != null) web.restoreState(saved);
@@ -182,7 +187,7 @@ public class MainActivity extends Activity {
     private void startAds() {
         consent = UserMessagingPlatform.getConsentInformation(this);
         consent.requestConsentInfoUpdate(this, new ConsentRequestParameters.Builder().build(),
-                () -> UserMessagingPlatform.loadAndShowConsentFormIfRequired(this, err -> initAds()),
+                () -> UserMessagingPlatform.loadAndShowConsentFormIfRequired(this, err -> { initAds(); refreshPrivacy(); }),
                 err -> initAds());
         if (consent.canRequestAds()) initAds();
     }
@@ -245,7 +250,20 @@ public class MainActivity extends Activity {
         @JavascriptInterface public boolean hasGoogle() { return !BuildConfig.GOOGLE_WEB_CLIENT_ID.isEmpty(); }
         @JavascriptInterface public void googleSignIn() { if (hasGoogle()) runOnUiThread(MainActivity.this::googleSignIn); else answerGoogle(null, "no-client-id"); }
         @JavascriptInterface public String version() { return BuildConfig.VERSION_NAME; }
+        @JavascriptInterface public boolean privacyOptionsRequired() { return privacyRequired(); }
+        @JavascriptInterface public void privacyOptions() { runOnUiThread(MainActivity.this::showPrivacyOptions); }
     }
+
+    /** 광고 동의를 다시 고를 수 있어야 하는 곳(EU 등)이면 첫 화면 아래 '광고 개인정보 설정'을 보이게 한다 */
+    private boolean privacyRequired() {
+        return consent != null && consent.getPrivacyOptionsRequirementStatus() == ConsentInformation.PrivacyOptionsRequirementStatus.REQUIRED;
+    }
+
+    private void showPrivacyOptions() {
+        UserMessagingPlatform.showPrivacyOptionsForm(this, err -> { initAds(); refreshPrivacy(); });
+    }
+
+    private void refreshPrivacy() { runOnUiThread(() -> { if (web != null) web.evaluateJavascript("window.__jdPrivacy&&window.__jdPrivacy()", null); }); }
 
     // ── 뒤로 가기 ─────────────────────────────────────────
     // 안드로이드 16(targetSdk 36)부터 onBackPressed가 불리지 않는다.

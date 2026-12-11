@@ -1,11 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!-- 밝은 테마: 앱 화면(WebView)의 prefers-color-scheme 이 폰 설정을 따르게 한다(어두운 모드는 values-night).
-         상태바·내비게이션 바는 지금처럼 남색 바탕에 흰 아이콘 -->
+         상태바·내비게이션 바는 종이색 바탕에 어두운 아이콘 (내비게이션 바 아이콘 색은 values-v27) -->
     <style name="AppTheme" parent="@android:style/Theme.DeviceDefault.Light.NoActionBar">
         <item name="android:windowBackground">@color/bg</item>
         <item name="android:statusBarColor">@color/bg</item>
         <item name="android:navigationBarColor">@color/bg</item>
-        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:windowLightStatusBar">true</item>
     </style>
 </resources>

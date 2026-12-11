@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="bg">#121A33</color>
+    <!-- 게임 화면 바탕(종이) 색. 상태 표시줄·아래 바·시작 화면도 이 색. 어두운 화면 값은 values-night -->
+    <color name="bg">#F3F3F0</color>
     <color name="shortcut_background">#F5F5F5</color>
 </resources>

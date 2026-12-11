@@ -3,7 +3,9 @@
    - 일본어 읽어주기: 퀴즈 정답·예문, 단어장의 단어·예문 옆에 🔊 버튼 → JDAndroid.speak
    - 매일 복습 알림: 모르는 단어 개수(localStorage nihongodic_wrong_words)를 JDAndroid.setReviewCount 로 알려 주고,
      머리줄에 🔔 버튼(알림 설정 창)을 단다
-   - 광고 개인정보 설정: 광고 동의를 다시 고를 수 있어야 하는 곳(EU 등)이면 아래쪽 안내 줄에 버튼을 단다 → JDAndroid.privacyOptions */
+   - 광고 개인정보 설정: 광고 동의를 다시 고를 수 있어야 하는 곳(EU 등)이면 아래쪽 안내 줄에 버튼을 단다 → JDAndroid.privacyOptions
+   - 설정 모드(nav.js data-settings, window.ND.settings.on): 🔔 버튼과 아래쪽 광고 설정 링크 대신 ⚙ 설정 창의 '앱' 칸에 항목을 넣는다
+   - 키보드가 떠 있는 동안 광고 배너를 숨겨 입력칸과 문제가 함께 보이게 한다 → JDAndroid.showBanner */
 (function () {
   var A = window.JDAndroid;
   if (!A || !A.speak) return;
@@ -17,7 +19,7 @@
     "border:1px solid var(--line,#d9dbd3);border-radius:999px;background:var(--card,#fff);color:inherit;font:inherit;cursor:pointer}" +
     ".tg-bell[data-on=\"0\"]{opacity:.55}" +
     // 앱 모드에서 오른쪽 위에 떠 있는 언어·로그인 버튼(nav.js)과 머리줄이 겹치지 않게
-    "html.nd-app main>header{padding-right:84px;flex-wrap:wrap;row-gap:8px}";
+    "html.nd-app:not(.nd-settings) main>header{padding-right:84px;flex-wrap:wrap;row-gap:8px}";
   document.head.appendChild(css);
 
   function sayButton(getText) {
@@ -104,8 +106,34 @@
   document.addEventListener("visibilitychange", report);
   window.addEventListener("pagehide", report);
 
+  var S = window.ND && window.ND.settings && window.ND.settings.on ? window.ND.settings : null;
+  if (S && A.reminderSettings) {
+    var remRow = S.add({ section: "app", label: "매일 복습 알림", onClick: function () { A.reminderSettings(); },
+      value: function () { try { return A.reminderOn() ? "켜짐" : "꺼짐"; } catch (e) { return ""; } } });
+    window.__tgBell = function () { if (remRow) remRow.paint(); };   // 앱이 설정을 바꾼 뒤 부른다
+  }
+  if (S && A.privacyOptions) {
+    var privRow = S.add({ section: "app", label: "광고 개인정보 설정", onClick: function () { A.privacyOptions(); },
+      shown: function () { try { return A.privacyOptionsRequired(); } catch (e) { return false; } } });
+    window.__tgPrivacy = function () { if (privRow) privRow.paint(); };   // 앱이 동의 정보를 받은 뒤 부른다
+  }
+
+  /* ---- 키보드가 뜨면 광고 배너 숨기기: 글자 입력칸에 포커스가 있는 동안 ---- */
+  if (A.showBanner) {
+    var typing = function (el) { return el && (el.tagName === "TEXTAREA" || (el.tagName === "INPUT" && !/^(checkbox|radio|button|submit|reset|range|color|file)$/i.test(el.type))); };
+    var bannerOn = true;
+    var setBanner = function (on) { if (on !== bannerOn) { bannerOn = on; try { A.showBanner(on); } catch (e) {} } };
+    document.addEventListener("focusin", function (e) { if (typing(e.target)) setBanner(false); });
+    // 다음 입력칸으로 바로 옮겨 가는 경우에는 배너를 다시 띄우지 않도록 잠깐 뒤에 본다
+    document.addEventListener("focusout", function () { setTimeout(function () { if (!typing(document.activeElement)) setBanner(true); }, 150); });
+    // 뒤로 가기로 키보드만 닫히면(입력칸 포커스는 그대로) 화면이 크게 늘어난다 → 배너를 다시 띄우고, 입력칸을 다시 누르면 또 숨긴다
+    var lastH = window.innerHeight;
+    window.addEventListener("resize", function () { var h = window.innerHeight; if (h - lastH > 150 && !bannerOn) setBanner(true); lastH = h; });
+    document.addEventListener("pointerdown", function (e) { if (typing(e.target)) setBanner(false); });
+  }
+
   var actions = document.querySelector(".header-actions");
-  if (actions && A.reminderSettings) {
+  if (!S && actions && A.reminderSettings) {
     var bell = document.createElement("button");
     bell.type = "button";
     bell.className = "tg-bell";
@@ -120,7 +148,7 @@
 
   /* ---- 광고 개인정보 설정 (UMP): 필요한 곳에서만 보인다 ---- */
   var links = document.querySelector("nav.site-links");
-  if (links && A.privacyOptions) {
+  if (!S && links && A.privacyOptions) {
     var sep = document.createTextNode(" · ");
     var opt = document.createElement("a");
     opt.href = "#";

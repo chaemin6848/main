@@ -239,3 +239,25 @@ h1 em, .tutorial-dialog h2 em { padding:0 .08em; -webkit-box-decoration-break:cl
 /* 레벨 배지: 꼬리표 대신 작은 도장처럼 */
 #level-badge, .list-level { border:1px solid var(--on-accent); border-radius:3px; }
 @media (prefers-color-scheme:dark) { #level-badge, .list-level { border-color:transparent; } }
+/* ---------- 메뉴 (단어 한 장 /japanese): 일본어 입력 · 사지선다 · 뜻 맞추기 · 단어장 · 설정 ----------
+   단어장 버튼(.list-link)과 같은 "기호 + 단어" 모양. 고른 퀴즈 방식은 검게 칠한다 */
+.quiz-menu { display:flex; flex-wrap:wrap; gap:8px; margin:6px 0 4px; }
+.menu-item { display:inline-flex; align-items:center; gap:7px; min-height:42px; padding:9px 14px; border:1px solid var(--ink); border-radius:6px; background:var(--card); color:var(--ink); font:inherit; font-size:14px; font-weight:700; text-decoration:none; white-space:nowrap; cursor:pointer; }
+.menu-item span { font-family:"Noto Sans JP",sans-serif; font-size:16px; line-height:1; }
+.menu-item:hover { background:var(--cream); }
+.menu-item[aria-pressed="true"] { background:var(--ink); color:var(--on-ink); }
+.menu-item:focus-visible { outline:2px solid var(--ink); outline-offset:2px; }
+.menu-item[hidden] { display:none; }
+@media (max-width:560px) { .quiz-menu { display:grid; grid-template-columns:repeat(3,1fr); gap:6px; } .menu-item { justify-content:center; padding:8px 6px; font-size:13px; } .menu-item span { font-size:15px; } }
+/* 보기 4개 */
+#answer-form[hidden], .text-button[hidden], .choices[hidden] { display:none; }
+.choices { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+.choice { display:flex; align-items:center; gap:10px; min-height:54px; padding:10px 12px; border:1px solid var(--field); border-radius:6px; background:var(--card); color:var(--ink); font:inherit; font-size:17px; font-weight:700; text-align:left; word-break:keep-all; cursor:pointer; }
+.choice[lang="ja"] { font-family:var(--serif); font-size:19px; }
+.choice-no { flex:none; display:grid; place-items:center; width:22px; height:22px; border:1px solid var(--line); border-radius:50%; color:var(--muted); font-family:inherit; font-size:11px; font-weight:600; }
+.choice:hover:not(:disabled) { border-color:var(--ink); }
+.choice:focus-visible { outline:2px solid var(--ink); outline-offset:2px; }
+.choice:disabled { cursor:default; opacity:.55; }
+.choice.is-right { opacity:1; border:2px solid var(--ok); color:var(--ok); }
+.choice.is-wrong { opacity:1; border:2px solid var(--red); color:var(--red); text-decoration:line-through; }
+@media (max-width:560px) { .choices { grid-template-columns:1fr; } .choice { min-height:48px; } }

@@ -45,8 +45,14 @@
     <header><a class="brand" href="./" aria-label="첫 화면으로">
       <img class="brand-mark" src="IMG_2028.png" alt="단어 한 장 로고" />
     </a>
-    <div class="header-actions"><a class="list-link dictionary-link" href="/wordbook/">
-      <span aria-hidden="true">☷</span> 단어장</a></div></header>
+    <div class="header-actions"></div></header>
+    <nav class="quiz-menu" id="quiz-menu" aria-label="메뉴">
+      <button type="button" class="menu-item" data-mode="type" aria-pressed="true"><span aria-hidden="true">あ</span> 일본어 입력</button>
+      <button type="button" class="menu-item" data-mode="pick" aria-pressed="false"><span aria-hidden="true">④</span> 사지선다</button>
+      <button type="button" class="menu-item" data-mode="meaning" aria-pressed="false"><span aria-hidden="true">意</span> 뜻 맞추기</button>
+      <a class="menu-item" href="/wordbook/"><span aria-hidden="true">☷</span> 단어장</a>
+      <button type="button" class="menu-item" id="menu-settings" hidden><span aria-hidden="true">⚙</span> 설정</button>
+    </nav>
     <section class="hero"><h1>단어 한 장 | 일본어 사전</h1>
 <p>
   JLPT N1부터 N5까지 일본어 단어를 공부하고 일본어 퀴즈로 실력을 확인해보세요.<br><br>정확한 단어가 달라도 정답으로 인정되는 경우가 있습니다. 
@@ -65,9 +71,9 @@
     <section class="quiz-card" id="quiz-card" aria-live="polite">
       <div class="card-topline"><span id="level-badge">JLPT N5</span>
         <span id="word-count">불러오는 중…</span></div>
-        <div class="prompt-area"><p class="prompt-label">이 뜻의 일본어는 무엇일까요?</p>
+        <div class="prompt-area"><p class="prompt-label" id="prompt-label">이 뜻의 일본어는 무엇일까요?</p>
           <h2 id="meaning">불러오는 중…</h2><p class="english-gloss" id="english-gloss"></p>
-          <p class="part-of-speech" id="part-of-speech"></p></div><form id="answer-form" autocomplete="off"><label class="sr-only" for="answer">일본어 정답</label><input id="answer" type="text" placeholder="일본어로 입력하세요" lang="ja" disabled /><button type="submit" id="check-button" disabled>정답 확인</button></form><p class="feedback" id="feedback" role="status"></p><div class="answer-reveal" id="answer-reveal" hidden></div><button class="save-word-button" id="save-word-button" type="button" aria-pressed="false" hidden><span class="save-star" aria-hidden="true">☆</span> 내 단어장에 저장</button><div class="card-actions"><button class="text-button" id="hint-button" type="button" disabled>힌트 보기</button><button class="next-button" id="next-button" type="button" disabled>다음 단어 <span>→</span></button></div><div class="session-result" id="session-result" hidden></div></section>
+          <p class="part-of-speech" id="part-of-speech"></p></div><form id="answer-form" autocomplete="off"><label class="sr-only" for="answer">일본어 정답</label><input id="answer" type="text" placeholder="일본어로 입력하세요" lang="ja" disabled /><button type="submit" id="check-button" disabled>정답 확인</button></form><div class="choices" id="choices" role="group" aria-labelledby="prompt-label" hidden></div><p class="feedback" id="feedback" role="status"></p><div class="answer-reveal" id="answer-reveal" hidden></div><button class="save-word-button" id="save-word-button" type="button" aria-pressed="false" hidden><span class="save-star" aria-hidden="true">☆</span> 내 단어장에 저장</button><div class="card-actions"><button class="text-button" id="hint-button" type="button" disabled>힌트 보기</button><button class="next-button" id="next-button" type="button" disabled>다음 단어 <span>→</span></button></div><div class="session-result" id="session-result" hidden></div></section>
     <p class="site-links kaiwa-link"><a href="/tutoring/?track=hobby">혼자 외우기 지루하다면? 일본어 회화 과외 신청 →</a></p><nav class="site-links" aria-label="사이트 안내"><a href="/privacy?lang=ko">개인정보처리방침</a> · <a href="/privacy?lang=ko#sources">데이터 출처</a></nav>
   </main>
   <dialog class="tutorial-dialog" id="tutorial-dialog" aria-labelledby="tutorial-title">
@@ -75,9 +81,9 @@
     <h2 id="tutorial-title">일본어 단어를<br /><em>한 장씩</em> 공부해요.</h2>
     <ol class="tutorial-steps">
       <li><strong>난이도를 골라요</strong><span>N5부터 N1까지 원하는 JLPT 레벨을 선택하세요.</span></li>
-      <li><strong>뜻을 보고 정답을 입력해요</strong><span>한자나 히라가나로 입력하면 정답을 확인할 수 있어요.</span></li>
+      <li><strong>퀴즈 방식을 골라요</strong><span>메뉴에서 일본어 입력(한자나 히라가나로 쓰기), 사지선다(뜻 보고 일본어 고르기), 뜻 맞추기(일본어 보고 뜻 고르기) 중에 고를 수 있어요.</span></li>
       <li><strong>단어를 반복해서 익혀요</strong><span>틀린 단어는 모르는 단어에 자동으로 모여요. 단어장에서 단원별로 풀거나, 모르는 단어만 모아서 다시 풀 수 있어요.</span></li>
-      <li><strong>단어 사전도 확인해요</strong><span>우측 상단의 단어 사전에서 JLPT 단어를 검색하고 예문과 함께 학습할 수 있어요.</span></li>
+      <li><strong>단어장도 확인해요</strong><span>메뉴의 단어장에서 JLPT 단어를 검색하고 예문과 함께 학습할 수 있어요.</span></li>
     </ol>
     <label class="tutorial-dismiss"><input id="tutorial-dismiss" type="checkbox" /> 다시 보지 않기</label>
     <button class="tutorial-start" id="tutorial-start" type="button">학습 시작하기 <span aria-hidden="true">→</span></button>

@@ -1,4 +1,8 @@
-# 제1당 안드로이드 앱 (Play 스토어)
+# nihongodic 안드로이드 앱 (Play 스토어)
+
+이 Gradle 프로젝트에는 앱이 있다: `app/` = 제1당, `tango/` = 단어 한 장(맨 아래). 아래 '빌드'·'Play Console' 안내는 두 앱에 똑같이 쓴다(모듈 이름만 바꾼다).
+
+## 제1당 (`app/` 모듈)
 
 게임 파일을 **앱 안에 넣고** WebView로 띄우는 앱이다(1.1.0부터. 1.0.x는 사이트를 크롬으로 띄우는 TWA였다).
 
@@ -78,3 +82,48 @@ Play 콘솔에서 업로드 키 재설정을 요청했다. 새 업로드 키(`je
 - 1.1.5(versionCode 17): AI 판세 읽기(통과될 법안·접전 지역·선거 직전 집중·거대 정당 견제), 연속 입법 체감, 가상 공화국 판별 목표, 행동별 예상 의석, 분기 한 줄 요약, 노선 균형과 나라별 목표 재조정
 - 1.1.9(versionCode 21): 새 업로드 키로 서명한 첫 버전(재설정 승인 뒤). 권역 쏠림 완화(한국 모드 서울·경기)와 나라별 목표 재조정 포함
 - 웹(`/jeildang/`)은 체험판, 1.0.x(TWA)용 앱 화면 `/jeildang/play/`는 업데이트하지 않은 테스터를 위해 당분간 둔다
+
+
+## 단어 한 장 (`tango/` 모듈)
+
+JLPT 단어 퀴즈(`public/japanese/`)와 단어장(`public/wordbook/`)을 **앱 안에 넣고** WebView로 띄우는 앱. 제1당 앱과 같은 구조다.
+
+- 패키지 이름: `com.nihongodic.tango` (Play에 한 번 올리면 바꿀 수 없다), 앱 이름 '단어 한 장'
+- 앱 안에 들어가는 것: `public/japanese/`, `public/wordbook/`, `public/shared/`(`og/` 제외), `public/privacy.html`. 단어 8,111개가 다 들어 있어 **인터넷 없이** 퀴즈·단어장이 된다(로그인·동기화만 인터넷 필요)
+- **사이트 파일은 고치지 않는다.** 앱에만 있는 기능은 앱이 HTML 끝에 끼워 넣는 `tango/src/main/assets/site/app/tango.js`와 자바 코드에 있다
+  - 일본어 읽어주기: 퀴즈 정답·예문, 단어장 단어·예문 옆 🔊 → 안드로이드 TTS(`JDAndroid.speak`). 휴대폰에 일본어 음성이 없으면 설치 화면을 한 번 띄운다
+  - 매일 복습 알림: 머리줄 🔔 로 켜기·끄기·시간 바꾸기(처음 값 저녁 8시). 앱을 두 번째 열 때 한 번 물어본다. 그날 앱을 이미 열었으면 알리지 않는다.
+    모르는 단어가 있으면 'N개가 기다리고 있어요' → 누르면 `/japanese/?mode=wrong`. 개수는 페이지가 `JDAndroid.setReviewCount`로 알려 준다
+  - 페이지에 든 AdSense는 앱에서 막는다(WebView 안 AdSense는 정책 위반). 앱 광고는 AdMob 하단 배너
+- 기록(내 단어장·모르는 단어·학습 완료)은 이 기기 localStorage. 사이트에서 쌓은 기록을 앱에서 보려면 같은 계정으로 로그인한다
+- 퀴즈·단어장을 고쳤으면 `tango/build.gradle`의 `versionCode`를 올려 다시 빌드·업로드한다
+
+### 운영자가 채울 값 (`tango/build.gradle` 위쪽)
+
+| 값 | 어디서 | 비어 있으면 |
+|---|---|---|
+| `ADMOB_APP_ID` | AdMob → 앱 추가(`com.nihongodic.tango`) → 앱 설정의 앱 ID | 지금은 Google **시험용** ID. 수익 없음 |
+| `ADMOB_BANNER_ID` | AdMob → 이 앱 → 광고 단위 → 배너 | 위와 같음 |
+| `GOOGLE_WEB_CLIENT_ID` | 제1당과 같은 값(Firebase 웹 클라이언트 ID) | 이메일 로그인만 보인다 |
+
+Google 로그인을 켤 때는 Firebase 콘솔 → 내 앱에 Android 앱 `com.nihongodic.tango`를 추가하고 업로드 키·앱 서명 키 SHA-1을 넣는다.
+
+### 빌드
+
+```bash
+cd android
+./gradlew :tango:bundleRelease :tango:assembleRelease
+```
+
+결과물: `tango/build/outputs/bundle/release/tango-release.aab`(Play 업로드), `tango/build/outputs/apk/release/tango-release-unsigned.apk`(시험용). 서명은 위 제1당과 같은 방법(새 앱이니 업로드 키를 새로 만들어도 된다).
+
+### 아이콘·스토어 이미지
+
+`node tools/tango/app/icons.js` → `tango/src/main/res/mipmap-*`, `tango/store/play-icon-512.png`, `tango/store/feature-1024x500.png`
+
+### Play Console (새 앱)
+
+- 앱 콘텐츠 → 광고: '광고 포함'. 데이터 보안은 제1당과 같게(광고 ID·대략적 위치를 AdMob과 공유, 로그인 시 이메일·학습 기록 Firebase)
+- 권한 설명: 알림(복습 알림), 부팅 후 실행(재부팅 뒤 알림 예약 복구). 정확한 알람 권한은 쓰지 않는다
+- 개인정보처리방침: https://nihongodic.com/privacy.html
+- 개인 계정이면 테스터 12명 이상, 14일 비공개 테스트가 먼저 필요하다

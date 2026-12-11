@@ -1,0 +1,66 @@
+# 단어 한 장 안드로이드 앱 빌드: Actions 탭에서 손으로 눌러야만 돈다(자동으로 돌지 않는다).
+# - 저장소 시크릿 4개가 모두 있으면 업로드 키로 서명한 .aab(Play 업로드용)와 .apk(휴대폰 시험용)를 만든다.
+#     TANGO_KEYSTORE_BASE64  업로드 키스토어 파일을 base64 로 바꾼 글자 (맥: base64 -i 파일.keystore | pbcopy)
+#     TANGO_KEYSTORE_PASSWORD  키스토어 비밀번호
+#     TANGO_KEY_ALIAS  키 별칭
+#     TANGO_KEY_PASSWORD  키 비밀번호 (키스토어 비밀번호와 같으면 같은 값)
+# - 시크릿이 없으면 서명 없는 .aab 와, 휴대폰에 바로 깔 수 있는 디버그 .apk 를 만든다(시험용, Play 에는 못 올림).
+# - 공개 저장소라 결과물은 GitHub 에 로그인한 누구나 받을 수 있으므로 하루만 보관한다.
+name: Tango app build
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      TANGO_KEYSTORE_BASE64: ${{ secrets.TANGO_KEYSTORE_BASE64 }}
+      TANGO_KEYSTORE_PASSWORD: ${{ secrets.TANGO_KEYSTORE_PASSWORD }}
+      TANGO_KEY_ALIAS: ${{ secrets.TANGO_KEY_ALIAS }}
+      TANGO_KEY_PASSWORD: ${{ secrets.TANGO_KEY_PASSWORD }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - name: Build release bundle and APK
+        working-directory: android
+        run: |
+          echo "sdk.dir=$ANDROID_HOME" > local.properties
+          ./gradlew --no-daemon :tango:bundleRelease :tango:assembleRelease
+      - name: Sign with upload key
+        if: env.TANGO_KEYSTORE_BASE64 != '' && env.TANGO_KEYSTORE_PASSWORD != '' && env.TANGO_KEY_ALIAS != '' && env.TANGO_KEY_PASSWORD != ''
+        working-directory: android
+        run: |
+          set -euo pipefail
+          KS="$RUNNER_TEMP/upload.keystore"
+          echo "$TANGO_KEYSTORE_BASE64" | base64 -d > "$KS"
+          BT="$ANDROID_HOME/build-tools/$(ls "$ANDROID_HOME/build-tools" | sort -V | tail -1)"
+          VER=$(grep -m1 "versionName" tango/build.gradle | sed -E "s/.*'([^']+)'.*/\1/")
+          mkdir -p out
+          cp tango/build/outputs/bundle/release/tango-release.aab "out/tango-$VER.aab"
+          jarsigner -keystore "$KS" -storepass:env TANGO_KEYSTORE_PASSWORD -keypass:env TANGO_KEY_PASSWORD \
+            -sigalg SHA256withRSA -digestalg SHA-256 "out/tango-$VER.aab" "$TANGO_KEY_ALIAS"
+          "$BT/zipalign" -f -p 4 tango/build/outputs/apk/release/tango-release-unsigned.apk "$RUNNER_TEMP/aligned.apk"
+          "$BT/apksigner" sign --ks "$KS" --ks-pass env:TANGO_KEYSTORE_PASSWORD --key-pass env:TANGO_KEY_PASSWORD \
+            --ks-key-alias "$TANGO_KEY_ALIAS" --out "out/tango-$VER.apk" "$RUNNER_TEMP/aligned.apk"
+          rm -f "$KS"
+          "$BT/apksigner" verify --print-certs "out/tango-$VER.apk" | grep -E "SHA-1|SHA-256"
+          ls -l out
+      - name: Unsigned bundle and debug APK (no secrets)
+        if: env.TANGO_KEYSTORE_BASE64 == '' || env.TANGO_KEYSTORE_PASSWORD == '' || env.TANGO_KEY_ALIAS == '' || env.TANGO_KEY_PASSWORD == ''
+        working-directory: android
+        run: |
+          ./gradlew --no-daemon :tango:assembleDebug
+          mkdir -p out
+          cp tango/build/outputs/bundle/release/tango-release.aab out/tango-release-unsigned.aab
+          cp tango/build/outputs/apk/debug/tango-debug.apk out/tango-debug.apk
+          ls -l out
+      - uses: actions/upload-artifact@v4
+        with:
+          name: tango-app
+          path: android/out/
+          retention-days: 1

@@ -44,24 +44,20 @@
 # 옛 iOS가 찾는 아이콘 이름
 /apple-touch-icon-precomposed.png  /apple-touch-icon.png  301
 # 일본어 사전이 /japanese/로 옮기기 전의 단어 목록 주소
-/vocabulary-list       /wordbook/  301
-/vocabulary-list.html  /wordbook/  301
+/vocabulary-list       /japanese/?tab=words  301
+/vocabulary-list.html  /japanese/?tab=words  301
 # 단어 사전·내 단어장을 단어 퀴즈에서 떼어 독립 도구(단어장)로 옮겼다
-/wordbook   /wordbook/   301
-/tangocho   /tangocho/   301
-/japanese/vocabulary-list       /wordbook/  301
-/japanese/vocabulary-list.html  /wordbook/  301
-/korean/vocabulary-list         /tangocho/  301
-/korean/vocabulary-list.html    /tangocho/  301
-/en/japanese/vocabulary-list       /en/wordbook/japanese/  301
-/en/japanese/vocabulary-list.html  /en/wordbook/japanese/  301
-/en/korean/vocabulary-list         /en/wordbook/korean/  301
-/en/korean/vocabulary-list.html    /en/wordbook/korean/  301
-/en/wordbook/japanese  /en/wordbook/japanese/  301
-/en/wordbook/korean    /en/wordbook/korean/  301
+/japanese/vocabulary-list       /japanese/?tab=words  301
+/japanese/vocabulary-list.html  /japanese/?tab=words  301
+/korean/vocabulary-list         /korean/?tab=words  301
+/korean/vocabulary-list.html    /korean/?tab=words  301
+/en/japanese/vocabulary-list       /en/japanese/?tab=words  301
+/en/japanese/vocabulary-list.html  /en/japanese/?tab=words  301
+/en/korean/vocabulary-list         /en/korean/?tab=words  301
+/en/korean/vocabulary-list.html    /en/korean/?tab=words  301
 # JLPT 단어 목록(정적 페이지)은 단어장과 역할이 겹쳐 지웠다 → 단어장으로
-/japanese/jlpt     /wordbook/  301
-/japanese/jlpt/*   /wordbook/  301
+/japanese/jlpt     /japanese/?tab=words  301
+/japanese/jlpt/*   /japanese/?tab=words  301
 # 단어장 페이지는 퀴즈 첫 화면의 단어장 탭으로 합쳤다 (주소의 # 단원 위치는 브라우저가 그대로 넘긴다)
 /wordbook   /japanese/?tab=words  301
 /wordbook/  /japanese/?tab=words  301

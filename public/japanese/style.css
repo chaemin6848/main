@@ -412,3 +412,32 @@ button.level-row { width:100%; margin:0; border:0; border-bottom:1px solid var(-
 }
 .answer-reveal[hidden] { display:none; }
 .session-result a.next-button, .session-result a.result-button { text-decoration:none; }
+/* 외우기 플래시카드 (12월 12일): 단원 학습의 외우기 단계. 색인 카드 한 장을 넘기며 알아요·아직이에요로 나눈다 (#flash-card, quizsession.js) */
+.flash-card { margin:0 0 20px; padding:18px 18px 16px; border:1px solid var(--line); border-radius:4px; background:var(--card); box-shadow:0 1px 0 var(--line), 5px 5px 0 -1px var(--card), 5px 5px 0 0 var(--line); }
+.flash-card[hidden] { display:none; }
+.flash-meta { display:flex; justify-content:space-between; gap:10px; color:var(--muted); font-size:13px; font-weight:600; }
+.flash-pos { font-family:"DM Mono",monospace; }
+.flash-progress { display:block; height:3px; margin:8px 0 14px; background:var(--field-off); }
+.flash-progress i { display:block; height:100%; background:var(--ink); transition:width .2s ease; }
+.flash-note { margin:0 0 12px; color:var(--muted); font-size:13px; line-height:1.55; }
+.flash-face { position:relative; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:10px; width:100%; min-height:250px; padding:30px 18px; border:1px solid var(--field); border-top:3px solid var(--red); border-radius:4px;
+  background:var(--card) repeating-linear-gradient(to bottom, transparent 0 35px, var(--line) 35px 36px); background-position:0 52px; color:var(--ink); font:inherit; text-align:center; cursor:pointer; touch-action:pan-y; user-select:none; -webkit-user-select:none; }
+.flash-face:focus-visible { outline:2px solid var(--ink); outline-offset:3px; }
+.flash-head { font-family:var(--serif); font-size:40px; font-weight:700; line-height:1.25; word-break:keep-all; overflow-wrap:anywhere; }
+.flash-face.is-flipped .flash-head { font-size:26px; }
+.flash-hint { color:var(--muted); font-size:13px; }
+.flash-back { display:grid; gap:6px; justify-items:center; padding:12px 14px; border-radius:4px; background:var(--card); }
+.flash-sub { color:var(--muted); font-size:17px; }
+.flash-meaning { font-size:21px; font-weight:700; line-height:1.4; word-break:keep-all; }
+.flash-small { color:var(--muted); font-size:13px; line-height:1.45; }
+.flash-actions { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:14px; }
+.flash-actions button { min-height:52px; padding:10px 12px; border-radius:8px; font:inherit; font-size:16px; font-weight:700; cursor:pointer; }
+.flash-again { border:1px solid var(--field); background:var(--card); color:var(--ink); }
+.flash-know { border:0; background:var(--ink); color:var(--on-ink); }
+.flash-keys { margin:10px 0 0; color:var(--muted); font-size:12px; text-align:center; }
+@media (hover:none) { .flash-keys { display:none; } }
+.flash-end { display:grid; gap:10px; }
+.flash-end .reveal-label { margin:0; }
+.flash-end-title { font-family:var(--serif); font-size:22px; line-height:1.4; word-break:keep-all; }
+.flash-end .result-actions { margin-top:6px; }
+@media (max-width:560px) { .flash-card { padding:14px 14px 14px; } .flash-face { min-height:230px; } .flash-head { font-size:34px; } }

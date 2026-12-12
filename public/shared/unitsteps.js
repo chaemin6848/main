@@ -1,6 +1,6 @@
 /* 단원 학습 단계 (단어 한 장·単語一枚·Wordcard 공통). 단어장(/shared/wordlist.js)과 퀴즈(/shared/quizsession.js)가 함께 쓴다.
    한 단원은 네 단계로 익힌다 (이 순서대로):
-     study   외우기      단어를 보고 "외웠어요" 체크 (checked 저장 키)
+     study   외우기      플래시카드로 넘기며 "알아요"면 외웠어요로 저장 (checked 저장 키, 단어장 탭의 체크와 같다)
      pick    사지선다    뜻을 보고 배우는 말 4개 중 고르기
      meaning 뜻 맞추기   배우는 말을 보고 뜻 4개 중 고르기
      type    입력        뜻을 보고 배우는 말로 직접 쓰기
@@ -14,7 +14,7 @@
    테스트 기록은 단원 학습에서 푼 것만 쌓는다(따로 푸는 테스트는 단원 진도를 바꾸지 않는다).
 
    const S = NDSteps.create({ lang, target, keys: { steps, checked, last }, store: { read(key) → Set, save(key, Set) }, wordKey, quizzable?(word) });
-   S.record(mode, word, correct)
+   S.record(mode, word, correct)      S.learn(word, known) → 외우기 카드의 알아요(켬)·아직이에요(끔)   S.isLearned(word)
    S.round(mode, words) → 이번 라운드 단어(최대 ROUND개)     S.need(n) → n문제 라운드의 통과 기준     S.passRound(mode, words)
    S.summary(words) → { total, learned, passed: {pick,meaning,type}, done: {study,pick,meaning,type}, count, perfect, next, ratio }
    S.last() → { level, lesson } | null    S.setLast(level, lesson)
@@ -28,17 +28,17 @@
   const TEXT = {
     ko: {
       ja: { study: "외우기", type: "일본어 입력", pick: "사지선다", meaning: "뜻 맞추기",
-        studyDesc: "단어를 보고 외웠으면 체크", typeDesc: "뜻을 보고 일본어로 쓰기", pickDesc: "뜻을 보고 일본어 고르기", meaningDesc: "일본어를 보고 뜻 고르기" }
+        studyDesc: "카드를 넘기며 알아요·아직이에요로 나누기", typeDesc: "뜻을 보고 일본어로 쓰기", pickDesc: "뜻을 보고 일본어 고르기", meaningDesc: "일본어를 보고 뜻 고르기" }
     },
     ja: {
       ko: { study: "覚える", type: "韓国語入力", pick: "四択", meaning: "意味当て",
-        studyDesc: "単語を見て覚えたらチェック", typeDesc: "日本語を見てハングルで書く", pickDesc: "日本語を見て韓国語を選ぶ", meaningDesc: "韓国語を見て意味を選ぶ" }
+        studyDesc: "カードをめくって覚えた・まだに分ける", typeDesc: "日本語を見てハングルで書く", pickDesc: "日本語を見て韓国語を選ぶ", meaningDesc: "韓国語を見て意味を選ぶ" }
     },
     en: {
       ja: { study: "Study", type: "Type Japanese", pick: "Multiple choice", meaning: "Match the meaning",
-        studyDesc: "Tick each word once you know it", typeDesc: "See the meaning, type the Japanese", pickDesc: "See the meaning, pick the Japanese", meaningDesc: "See the Japanese, pick the meaning" },
+        studyDesc: "Flip through cards: know it or still learning", typeDesc: "See the meaning, type the Japanese", pickDesc: "See the meaning, pick the Japanese", meaningDesc: "See the Japanese, pick the meaning" },
       ko: { study: "Study", type: "Type Korean", pick: "Multiple choice", meaning: "Match the meaning",
-        studyDesc: "Tick each word once you know it", typeDesc: "See the meaning, type the Korean", pickDesc: "See the meaning, pick the Korean", meaningDesc: "See the Korean, pick the meaning" }
+        studyDesc: "Flip through cards: know it or still learning", typeDesc: "See the meaning, type the Korean", pickDesc: "See the meaning, pick the Korean", meaningDesc: "See the Korean, pick the meaning" }
     }
   };
   const text = (lang, target) => (TEXT[lang] && (TEXT[lang][target] || Object.values(TEXT[lang])[0])) || TEXT.en.ja;
@@ -64,6 +64,14 @@
         const c = read("checked");
         if (!c.has(key)) { c.add(key); cfg.store.save(cfg.keys.checked, c); }
       }
+    }
+    // 외우기 카드: 알아요 → 외웠어요 켬, 아직이에요 → 끔.  isLearned(word): 외웠어요인지
+    const isLearned = (word) => read("checked").has(cfg.wordKey(word));
+    function learn(word, known) {
+      const key = cfg.wordKey(word), c = read("checked");
+      if (known === c.has(key)) return;
+      if (known) c.add(key); else c.delete(key);
+      cfg.store.save(cfg.keys.checked, c);
     }
     // 이번 라운드: 그 방식으로 아직 못 맞힌 단어를 먼저(섞어서), 모자라면 맞힌 단어로 채운다
     function round(mode, words) {
@@ -104,7 +112,7 @@
       } catch (e) { return null; }
     }
     function setLast(level, lesson) { try { localStorage.setItem(cfg.keys.last, `${level}:${lesson}`); } catch (e) {} }
-    return { record, round, need, passRound, summary, last, setLast, text: text(cfg.lang, cfg.target) };
+    return { record, learn, isLearned, round, need, passRound, summary, last, setLast, text: text(cfg.lang, cfg.target) };
   }
 
   window.NDSteps = { create, text, MODES, STEPS, ROUND, PASS };

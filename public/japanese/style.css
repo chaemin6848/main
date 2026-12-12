@@ -420,11 +420,31 @@ button.level-row { width:100%; margin:0; border:0; border-bottom:1px solid var(-
 .flash-progress { display:block; height:3px; margin:8px 0 14px; background:var(--field-off); }
 .flash-progress i { display:block; height:100%; background:var(--ink); transition:width .2s ease; }
 .flash-note { margin:0 0 12px; color:var(--muted); font-size:13px; line-height:1.55; }
-.flash-face { position:relative; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:10px; width:100%; min-height:250px; padding:30px 18px; border:1px solid var(--field); border-top:3px solid var(--red); border-radius:4px;
-  background:var(--card) repeating-linear-gradient(to bottom, transparent 0 35px, var(--line) 35px 36px); background-position:0 52px; color:var(--ink); font:inherit; text-align:center; cursor:pointer; touch-action:pan-y; user-select:none; -webkit-user-select:none; }
-.flash-face:focus-visible { outline:2px solid var(--ink); outline-offset:3px; }
+/* 카드는 앞면·뒷면 두 장(.flash-side)을 겹쳐 두고 .flash-inner 를 Y축으로 돌려 뒤집는다. 바깥 .flash-face 는 끌기·날아가기만 맡는다 */
+.flash-face { position:relative; display:block; width:100%; padding:0; border:0; background:none; color:var(--ink); font:inherit; text-align:center; cursor:pointer; touch-action:pan-y; user-select:none; -webkit-user-select:none; perspective:1100px; will-change:transform; }
+.flash-face:focus-visible { outline:2px solid var(--ink); outline-offset:3px; border-radius:4px; }
+.flash-inner { display:grid; transform-style:preserve-3d; transition:transform .45s cubic-bezier(.2,.7,.2,1); }
+.flash-face.is-flipped .flash-inner { transform:rotateY(180deg); }
+.flash-side { grid-area:1/1; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:10px; min-height:250px; padding:30px 18px; border:1px solid var(--field); border-top:3px solid var(--red); border-radius:4px;
+  background:var(--card) repeating-linear-gradient(to bottom, transparent 0 35px, var(--line) 35px 36px); background-position:0 52px; backface-visibility:hidden; -webkit-backface-visibility:hidden; transition:border-color .15s; }
+.flash-backside { transform:rotateY(180deg); }
+.flash-face[data-lean="know"] .flash-side { border-color:var(--ink); }
+.flash-face[data-lean="again"] .flash-side { border-color:var(--red); }
 .flash-head { font-family:var(--serif); font-size:40px; font-weight:700; line-height:1.25; word-break:keep-all; overflow-wrap:anywhere; }
-.flash-face.is-flipped .flash-head { font-size:26px; }
+.flash-head-small { font-size:26px; }
+.flash-face.enter-next { animation:flash-in .24s ease-out; }
+.flash-face.enter-back-right { animation:flash-back-r .28s ease-out; }
+.flash-face.enter-back-left { animation:flash-back-l .28s ease-out; }
+@keyframes flash-in { from { opacity:0; transform:translateY(12px) scale(.96); } to { opacity:1; transform:none; } }
+@keyframes flash-back-r { from { opacity:0; transform:translateX(110%) rotate(14deg); } to { opacity:1; transform:none; } }
+@keyframes flash-back-l { from { opacity:0; transform:translateX(-110%) rotate(-14deg); } to { opacity:1; transform:none; } }
+.flash-card { overflow:hidden; }
+.flash-meta { align-items:center; }
+.flash-prev { min-height:36px; margin:-8px 0 -8px -8px; padding:6px 8px; border:0; background:none; color:var(--ink); font:inherit; font-size:13px; font-weight:700; cursor:pointer; }
+.flash-prev:disabled { color:var(--muted); opacity:.45; cursor:default; }
+.flash-prev-end { justify-self:start; margin:0 0 -4px -8px; }
+.flash-meta .flash-pos { margin-right:auto; }
+@media (prefers-reduced-motion: reduce) { .flash-inner { transition:none; } .flash-face[class*="enter-"] { animation:none; } }
 .flash-hint { color:var(--muted); font-size:13px; }
 .flash-back { display:grid; gap:6px; justify-items:center; padding:12px 14px; border-radius:4px; background:var(--card); }
 .flash-sub { color:var(--muted); font-size:17px; }
@@ -440,4 +460,4 @@ button.level-row { width:100%; margin:0; border:0; border-bottom:1px solid var(-
 .flash-end .reveal-label { margin:0; }
 .flash-end-title { font-family:var(--serif); font-size:22px; line-height:1.4; word-break:keep-all; }
 .flash-end .result-actions { margin-top:6px; }
-@media (max-width:560px) { .flash-card { padding:14px 14px 14px; } .flash-face { min-height:230px; } .flash-head { font-size:34px; } }
+@media (max-width:560px) { .flash-card { padding:14px 14px 14px; } .flash-side { min-height:230px; } .flash-head { font-size:34px; } .flash-head-small { font-size:24px; } }

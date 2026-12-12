@@ -45,7 +45,7 @@
       count: (n) => (n ? `${n}문제` : "계속"), test: (lv) => `${lv} 테스트`, newTest: "새 테스트", backUnit: "단원 목록으로",
       flashFlip: "카드를 누르면 뜻이 보여요", flashKnow: "알아요", flashAgain: "아직이에요", flashTally: (k, a) => `알아요 ${k} · 아직 ${a}`,
       flashRoundEnd: (k, a) => `이번에 ${k}개를 외웠어요. ${a}개가 남았어요.`, flashMore: (a) => `남은 ${a}장 다시 →`, flashDone: "이 단원 단어를 다 외웠어요!",
-      flashReview: "처음부터 다시 보기", flashReviewAll: (n) => `다 외운 단원이라 ${n}장을 모두 다시 봐요.`, flashUnchecked: (n, k) => `아직 안 외운 ${n}장만 나와요. 외운 ${k}장은 빼 두었어요.`, flashKeys: "← 아직이에요 · → 알아요 · 스페이스로 뒤집기",
+      flashReview: "처음부터 다시 보기", flashReviewAll: (n) => `다 외운 단원이라 ${n}장을 모두 다시 봐요.`, flashUnchecked: (n, k) => `아직 안 외운 ${n}장만 나와요. 외운 ${k}장은 빼 두었어요.`, flashKeys: "← 아직이에요 · → 알아요 · 스페이스로 뒤집기 · ⌫ 이전 단어", flashPrev: "이전 단어",
       nextStep: (s) => `다음 단계: ${s} →`, redo: "이 방식 처음부터 다시", round: (n) => `${n}라운드`,
       roundNeed: (need, n) => `${n}문제 중 ${need}개 이상 맞히면 통과예요. 아직 못 맞힌 단어부터 다시 내요.`, roundNext: (n) => `다음 라운드 ${n}문제 →`, perfect: "이 단원을 완벽하게 익혔어요!", studyNext: "다음 단원 외우기 →",
       passed: (s) => `${s} 통과!`, pathTitle: "단원 학습", pathLead: "단원마다 단어를 외우고, 세 가지 테스트로 완벽하게 익혀요.",
@@ -70,7 +70,7 @@
       count: (n) => (n ? `${n}問` : "続ける"), test: (lv) => `${lv} テスト`, newTest: "新しいテスト", backUnit: "課の一覧へ",
       flashFlip: "カードをタップすると意味が出ます", flashKnow: "覚えた", flashAgain: "まだ", flashTally: (k, a) => `覚えた ${k} · まだ ${a}`,
       flashRoundEnd: (k, a) => `今回${k}語覚えました。残りは${a}語です。`, flashMore: (a) => `残り${a}枚をもう一度 →`, flashDone: "この課の単語を全部覚えました！",
-      flashReview: "最初からもう一度", flashReviewAll: (n) => `全部覚えた課なので、${n}枚をすべてもう一度見ます。`, flashUnchecked: (n, k) => `まだ覚えていない${n}枚だけ出します。覚えた${k}枚は外しました。`, flashKeys: "← まだ · → 覚えた · スペースでめくる",
+      flashReview: "最初からもう一度", flashReviewAll: (n) => `全部覚えた課なので、${n}枚をすべてもう一度見ます。`, flashUnchecked: (n, k) => `まだ覚えていない${n}枚だけ出します。覚えた${k}枚は外しました。`, flashKeys: "← まだ · → 覚えた · スペースでめくる · ⌫ 前の単語", flashPrev: "前の単語",
       nextStep: (s) => `次の段階：${s} →`, redo: "この方式を最初から", round: (n) => `${n}回目`,
       roundNeed: (need, n) => `${n}問中${need}問以上で合格です。まだ正解していない単語から出します。`, roundNext: (n) => `次のラウンド ${n}問 →`, perfect: "この課は完璧です！", studyNext: "次の課を覚える →",
       passed: (s) => `${s} 合格！`, pathTitle: "課で学ぶ", pathLead: "課ごとに単語を覚えて、3つのテストで完璧にしましょう。",
@@ -95,7 +95,7 @@
       count: (n) => (n ? `${n} questions` : "Endless"), test: (lv) => `${lv} test`, newTest: "New test", backUnit: "Back to lessons",
       flashFlip: "Tap the card to see the meaning", flashKnow: "Know it", flashAgain: "Still learning", flashTally: (k, a) => `Know ${k} · Learning ${a}`,
       flashRoundEnd: (k, a) => `You learned ${k} this time. ${a} to go.`, flashMore: (a) => `Go through the ${a} left →`, flashDone: "You know every word in this lesson!",
-      flashReview: "Start over", flashReviewAll: (n) => `You know them all, so here are all ${n} cards again.`, flashUnchecked: (n, k) => `Showing the ${n} cards you don't know yet. The ${k} you know are set aside.`, flashKeys: "← Still learning · → Know it · Space to flip",
+      flashReview: "Start over", flashReviewAll: (n) => `You know them all, so here are all ${n} cards again.`, flashUnchecked: (n, k) => `Showing the ${n} cards you don't know yet. The ${k} you know are set aside.`, flashKeys: "← Still learning · → Know it · Space to flip · ⌫ Previous", flashPrev: "Previous",
       nextStep: (s) => `Next step: ${s} →`, redo: "Redo this step", round: (n) => `Round ${n}`,
       roundNeed: (need, n) => `Get ${need} of ${n} right to pass. Words you haven't got yet come first.`, roundNext: (n) => `Next round: ${n} words →`, perfect: "You've mastered this lesson!", studyNext: "Study the next lesson →",
       passed: (s) => `${s} passed!`, pathTitle: "Learn by lesson", pathLead: "Study each lesson's words, then master them with three kinds of test.",
@@ -125,7 +125,7 @@
     const ST = cfg.steps ? cfg.steps.text : null;
     const modeName = (m) => (ST ? ST[m] : m);
     let session = null;
-    let flash = null;   // 외우기 플래시카드: { level, lesson, queue, index, known, again, flipped, done, note }
+    let flash = null;   // 외우기 플래시카드: { level, lesson, queue, index, known, again, history(이전 단어용), flipped, done, note, enter(들어오는 움직임) }
     let view = "home";   // home | words | quiz | level | unit | test | flash(외우기 카드) (위 설명)
     const TABS = { home: "", words: "?tab=words", quiz: "?tab=quiz", level: "?tab=level" };
     const isTab = (v) => Object.prototype.hasOwnProperty.call(TABS, v);
@@ -593,21 +593,58 @@
       const open = full ? [] : words.filter((w) => !cfg.steps.isLearned(w));
       const queue = open.length ? open : [...words];
       const note = full ? "" : open.length && open.length < words.length ? T.flashUnchecked(open.length, words.length - open.length) : !open.length ? T.flashReviewAll(words.length) : "";
-      flash = { level, lesson: i, queue, index: 0, known: 0, again: [], flipped: false, done: false, note };
+      flash = { level, lesson: i, queue, index: 0, known: 0, again: [], history: [], flipped: false, done: false, note, enter: "" };
       view = "flash";
       paintChrome();
       return true;
     }
     function goFlash(level, i, full) { history.replaceState(history.state, "", studyHref(level, i)); const ok = startFlash(level, i, full); window.scrollTo({ top: 0 }); return ok; }
-    function flashAnswer(known) {
-      if (!flash || flash.done || flash.index >= flash.queue.length) return;
-      const w = flash.queue[flash.index];
-      cfg.steps.learn(w, known);
-      if (known) flash.known += 1; else flash.again.push(w);
-      flash.index += 1; flash.flipped = false;
-      if (flash.index >= flash.queue.length) paintChrome(); else paintFlash(true);   // 한 바퀴 끝: 단계 줄(외우기 ✓)도 새로
+    /* 움직임: 뒤집기는 카드 속(.flash-inner)이 Y축으로 돈다. 넘기기는 카드가 고른 쪽(알아요 → 오른쪽, 아직이에요 → 왼쪽)으로 날아가고
+       다음 카드가 뒤에서 올라온다. 손가락으로 끌면 카드가 따라온다. 동작 줄이기 설정이면 움직임 없이 바로 바뀐다 */
+    const calm = () => !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+    let flashBusy = false;
+    function flyOut(dir, then) {
+      const face = document.querySelector("#flash-card .flash-face");
+      if (!face || calm()) { then(); return; }
+      flashBusy = true;
+      face.style.transition = "transform .26s ease-in, opacity .26s ease-in";
+      face.style.transform = `translateX(${dir * 115}%) rotate(${dir * 14}deg)`;
+      face.style.opacity = "0";
+      setTimeout(() => { flashBusy = false; then(); }, 260);
     }
-    function flashFlip() { if (!flash || flash.index >= flash.queue.length) return; flash.flipped = !flash.flipped; paintFlash(true); }
+    function flashAnswer(known) {
+      if (!flash || flash.done || flashBusy || flash.index >= flash.queue.length) return;
+      const w = flash.queue[flash.index];
+      flyOut(known ? 1 : -1, () => {
+        flash.history.push({ known, was: cfg.steps.isLearned(w) });   // 이전 단어로 돌아가면 이 기록으로 되돌린다
+        cfg.steps.learn(w, known);
+        if (known) flash.known += 1; else flash.again.push(w);
+        flash.index += 1; flash.flipped = false; flash.enter = "next";
+        if (flash.index >= flash.queue.length) paintChrome(); else paintFlash(true);   // 한 바퀴 끝: 단계 줄(외우기 ✓)도 새로
+      });
+    }
+    // 이전 단어: 한 장 뒤로 가며 그 카드에 매긴 알아요·아직이에요를 되돌린다(외웠어요 표시도 매기기 전으로). 한 바퀴 안에서만
+    function flashPrev() {
+      if (!flash || flashBusy || !flash.history.length) return;
+      const atEnd = flash.index >= flash.queue.length;
+      const h = flash.history.pop();
+      flash.index -= 1;
+      cfg.steps.learn(flash.queue[flash.index], h.was);
+      if (h.known) flash.known -= 1; else flash.again.pop();
+      flash.flipped = false; flash.done = false; flash.enter = h.known ? "back-right" : "back-left";
+      if (atEnd) paintChrome(); else paintFlash(true);
+    }
+    function flashFlip() {
+      if (!flash || flashBusy || flash.index >= flash.queue.length) return;
+      flash.flipped = !flash.flipped;
+      const face = document.querySelector("#flash-card .flash-face");
+      if (!face) { paintFlash(true); return; }
+      face.classList.toggle("is-flipped", flash.flipped);
+      face.setAttribute("aria-pressed", String(flash.flipped));
+      const [fr, bk] = face.querySelectorAll(".flash-side");
+      if (fr) fr.setAttribute("aria-hidden", String(flash.flipped));
+      if (bk) bk.setAttribute("aria-hidden", String(!flash.flipped));
+    }
     function paintFlash(keepFocus) {
       const card = $("quiz-card");
       let box = $("flash-card");
@@ -622,7 +659,7 @@
         const btn = (text, primary, onClick) => { const b = el("button", { type: "button", className: primary ? "next-button" : "result-button" }, text); b.addEventListener("click", onClick); actions.append(b); return b; };
         if (f.again.length) {
           end.append(el("p", { className: "reveal-label" }, ST.study), el("strong", { className: "flash-end-title" }, T.flashRoundEnd(f.known, f.again.length)));
-          btn(T.flashMore(f.again.length), true, () => { flash = { ...f, queue: shuffle(f.again), index: 0, known: 0, again: [], flipped: false, note: "" }; paintFlash(); window.scrollTo({ top: 0 }); });
+          btn(T.flashMore(f.again.length), true, () => { flash = { ...f, queue: shuffle(f.again), index: 0, known: 0, again: [], history: [], flipped: false, note: "", enter: "next" }; paintFlash(); window.scrollTo({ top: 0 }); });
         } else {
           f.done = true;
           end.append(el("p", { className: "reveal-label" }, ST.study), el("strong", { className: "flash-end-title" }, T.flashDone));
@@ -633,6 +670,7 @@
           btn(T.flashReview, false, () => goFlash(f.level, f.lesson, true));
         }
         const back = btn(T.backUnit, false, () => openUnits(f.level, f.lesson));
+        if (f.history.length) { const pv = el("button", { type: "button", className: "flash-prev flash-prev-end" }, "‹ " + T.flashPrev); pv.addEventListener("click", flashPrev); end.append(pv); }
         end.append(actions);
         box.replaceChildren(end);
         const first = actions.querySelector("button") || back;
@@ -641,27 +679,47 @@
       }
       const w = f.queue[f.index], r = cardRow(w);
       const meta = el("div", { className: "flash-meta" });
-      meta.append(el("span", { className: "flash-pos" }, `${f.index + 1} / ${total}`), el("span", { className: "flash-tally" }, T.flashTally(f.known, f.again.length)));
+      const prev = el("button", { type: "button", className: "flash-prev" }, "‹ " + T.flashPrev);
+      prev.disabled = !f.history.length;
+      prev.addEventListener("click", flashPrev);
+      meta.append(prev, el("span", { className: "flash-pos" }, `${f.index + 1} / ${total}`), el("span", { className: "flash-tally" }, T.flashTally(f.known, f.again.length)));
       const bar = el("span", { className: "flash-progress" }), fill = el("i"); fill.style.width = `${Math.round((f.index / total) * 100)}%`; bar.append(fill);
-      const face = el("button", { type: "button", className: "flash-face" + (f.flipped ? " is-flipped" : "") });
+      // 앞면·뒷면을 함께 그려 두고 .is-flipped 로 돌린다 (뒤집을 때 다시 그리지 않아야 움직임이 보인다)
+      const face = el("button", { type: "button", className: "flash-face" + (f.flipped ? " is-flipped" : "") + (f.enter && !calm() ? " enter-" + f.enter : "") });
+      f.enter = "";
       face.setAttribute("aria-pressed", String(f.flipped));
-      const front = el("span", { className: "flash-head", lang: r.headLang || "" }, r.head);
-      face.append(front);
-      if (f.flipped) {
-        const back = el("span", { className: "flash-back" });
-        if (r.sub && r.sub !== r.head) back.append(el("span", { className: "flash-sub", lang: r.subLang || "" }, r.sub));
-        if (r.meaning) back.append(el("span", { className: "flash-meaning" }, r.meaning));
-        if (r.small) back.append(el("span", { className: "flash-small" }, r.small));
-        face.append(back);
-      } else face.append(el("span", { className: "flash-hint" }, T.flashFlip));
-      // 누르면 뒤집기, 옆으로 밀면 알아요(→)·아직이에요(←)
-      let sx = null, sy = null, swiped = false;
-      face.addEventListener("pointerdown", (e) => { sx = e.clientX; sy = e.clientY; swiped = false; });
+      const inner = el("span", { className: "flash-inner" });
+      const front = el("span", { className: "flash-side flash-front" });
+      front.append(el("span", { className: "flash-head", lang: r.headLang || "" }, r.head), el("span", { className: "flash-hint" }, T.flashFlip));
+      const back = el("span", { className: "flash-side flash-backside" });
+      back.append(el("span", { className: "flash-head flash-head-small", lang: r.headLang || "" }, r.head));
+      const backBox = el("span", { className: "flash-back" });
+      if (r.sub && r.sub !== r.head) backBox.append(el("span", { className: "flash-sub", lang: r.subLang || "" }, r.sub));
+      if (r.meaning) backBox.append(el("span", { className: "flash-meaning" }, r.meaning));
+      if (r.small) backBox.append(el("span", { className: "flash-small" }, r.small));
+      back.append(backBox);
+      front.setAttribute("aria-hidden", String(f.flipped)); back.setAttribute("aria-hidden", String(!f.flipped));
+      inner.append(front, back); face.append(inner);
+      // 누르면 뒤집기, 끌면 카드가 따라오고 60px 넘게 옆으로 놓으면 알아요(→)·아직이에요(←)
+      let sx = null, sy = null, dx = 0, drag = false, swiped = false;
+      const snap = () => { face.style.transition = "transform .2s ease-out"; face.style.transform = ""; face.removeAttribute("data-lean"); };
+      face.addEventListener("pointerdown", (e) => { if (flashBusy) return; sx = e.clientX; sy = e.clientY; dx = 0; drag = false; swiped = false; });
+      face.addEventListener("pointermove", (e) => {
+        if (sx == null) return;
+        dx = e.clientX - sx; const dy = e.clientY - sy;
+        if (!drag && Math.abs(dx) > 8 && Math.abs(dx) > Math.abs(dy)) { drag = true; try { face.setPointerCapture(e.pointerId); } catch (_) {} face.style.transition = "none"; }
+        if (!drag) return;
+        face.style.transform = `translateX(${dx}px) rotate(${dx / 20}deg)`;
+        if (Math.abs(dx) > 60) face.setAttribute("data-lean", dx > 0 ? "know" : "again"); else face.removeAttribute("data-lean");
+      });
       face.addEventListener("pointerup", (e) => {
         if (sx == null) return;
-        const dx = e.clientX - sx, dy = e.clientY - sy; sx = null;
+        dx = e.clientX - sx; const dy = e.clientY - sy; sx = null;
         if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.5) { swiped = true; flashAnswer(dx > 0); }
+        else if (drag) { swiped = true; snap(); }
+        drag = false;
       });
+      face.addEventListener("pointercancel", () => { sx = null; drag = false; snap(); });
       face.addEventListener("click", () => { if (swiped) { swiped = false; return; } flashFlip(); });
       const actions = el("div", { className: "flash-actions" });
       const again = el("button", { type: "button", className: "flash-again" }, T.flashAgain);
@@ -675,10 +733,12 @@
       box.replaceChildren(...parts);
       if (keepFocus) face.focus({ preventScroll: true });
     }
-    // 키보드: ← 아직이에요, → 알아요 (스페이스·엔터는 카드 버튼이 뒤집는다)
+    // 키보드: ← 아직이에요, → 알아요, ⌫ 이전 단어 (스페이스·엔터는 카드 버튼이 뒤집는다)
     document.addEventListener("keydown", (e) => {
-      if (!flash || view !== "flash" || flash.index >= flash.queue.length || e.altKey || e.ctrlKey || e.metaKey) return;
+      if (!flash || view !== "flash" || e.altKey || e.ctrlKey || e.metaKey) return;
       if (/^(INPUT|TEXTAREA|SELECT)$/.test((e.target && e.target.tagName) || "")) return;
+      if (e.key === "Backspace") { e.preventDefault(); flashPrev(); return; }
+      if (flash.index >= flash.queue.length) return;
       if (e.key === "ArrowRight") { e.preventDefault(); flashAnswer(true); }
       else if (e.key === "ArrowLeft") { e.preventDefault(); flashAnswer(false); }
     });

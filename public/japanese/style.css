@@ -273,7 +273,7 @@ h1 em, .tutorial-dialog h2 em { padding:0 .08em; -webkit-box-decoration-break:cl
 .path-card[hidden], .unit-bar[hidden] { display:none; }
 .path-head { display:flex; justify-content:space-between; align-items:baseline; gap:10px; }
 .path-head h2 { margin:0; font-family:var(--serif); font-size:19px; }
-.path-list { color:var(--ink); font-size:13px; font-weight:700; }
+.path-list { padding:0; border:0; background:none; color:var(--ink); font:inherit; font-size:13px; font-weight:700; cursor:pointer; }
 .path-lead { margin:6px 0 10px; color:var(--muted); font-size:13px; }
 .path-row { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px 12px; }
 .path-title { font-size:16px; word-break:keep-all; }
@@ -320,7 +320,7 @@ h1 em, .tutorial-dialog h2 em { padding:0 .08em; -webkit-box-decoration-break:cl
 /* ---------- 학습 흐름에 맞춘 화면 구성 (12월 12일) ----------
    퀴즈 첫 화면 = 학습 홈(.app-shell[data-view="home"]): 이어서 하기 · 급수별 진도(.level-progress) · 따로 테스트 설정과 시작 버튼. 퀴즈 카드는 숨긴다.
    따로 테스트 중에는 위쪽 테스트 줄(.test-bar), 단원 학습 중에는 단계 줄(.unit-bar).
-   단어장: 급수 요약과 지금 할 단원(.level-summary), 단원 카드의 단계 점(.step-dots), 단원 창의 가로 단계표(.unit-track)와 할 일 버튼(.unit-cta) */
+   단어장: 단원 창의 가로 단계표(.unit-track)와 할 일 버튼(.unit-cta) */
 .hero[hidden], .quiz-card[hidden], .level-progress[hidden], .test-bar[hidden], .home-note[hidden] { display:none; }
 .level-progress { margin:0 0 18px; padding:16px 18px; border:1px solid var(--line); border-radius:6px; background:var(--card); }
 .level-rows { display:grid; margin-top:8px; border-top:1px solid var(--line); }
@@ -333,6 +333,20 @@ h1 em, .tutorial-dialog h2 em { padding:0 .08em; -webkit-box-decoration-break:cl
 .level-row .topic-mark { color:var(--muted); }
 .level-row .lesson-bar { grid-column:1 / -1; }
 .level-row.is-done strong { color:var(--red); }
+/* 급수별 진도를 펼친 단원 목록 (12월 12일): 급수 줄은 버튼, 단원마다 외우기·사지선다·뜻 맞추기·입력 칸 */
+button.level-row { width:100%; margin:0; border:0; border-bottom:1px solid var(--line); border-radius:0; background:none; font:inherit; text-align:left; cursor:pointer; }
+.level-group:last-child > .level-row { border-bottom:0; padding-bottom:2px; }
+.level-group.is-open > .level-row { border-bottom:1px solid var(--line); padding-bottom:12px; }
+.unit-rows { list-style:none; margin:0; padding:0 0 4px; border-bottom:1px solid var(--line); }
+.level-group:last-child .unit-rows { border-bottom:0; }
+.unit-row { padding:11px 0 12px 12px; border-left:3px solid transparent; }
+.unit-row + .unit-row { border-top:1px dashed var(--line); }
+.unit-row.is-current { border-left-color:var(--ink); }
+.unit-row-head { display:flex; flex-wrap:wrap; align-items:baseline; gap:2px 10px; }
+.unit-row-no { color:var(--muted); font-size:13px; font-weight:600; }
+.unit-row-title { font-size:15px; word-break:keep-all; }
+.unit-row .unit-chips { margin-top:8px; }
+.unit-row .path-done { font-size:12px; }
 .test-bar { margin:0 0 14px; padding:12px 16px; border:1px solid var(--line); border-left:3px solid var(--ink); border-radius:6px; background:var(--card); }
 .test-bar-home { padding:0; border:0; background:none; color:var(--ink); font:inherit; font-size:13px; font-weight:700; text-decoration:underline; cursor:pointer; }
 .controls-lead { flex-basis:100%; margin:-4px 0 0; color:var(--muted); font-size:13px; line-height:1.5; }
@@ -341,20 +355,6 @@ h1 em, .tutorial-dialog h2 em { padding:0 .08em; -webkit-box-decoration-break:cl
 #test-controls .session-links { display:flex; flex-wrap:wrap; gap:6px 18px; }
 .home-note { flex-basis:100%; margin:0; color:var(--muted); font-size:13px; }
 /* 단어장: 급수 요약 + 지금 할 단원 */
-.level-summary { display:grid; gap:10px; margin:0 0 12px; padding:14px 16px; border:1px solid var(--line); border-left:3px solid var(--ink); border-radius:6px; background:var(--card); }
-.level-summary-text { display:flex; flex-wrap:wrap; align-items:baseline; gap:2px 12px; }
-.level-summary-text strong { font-family:var(--serif); font-size:18px; }
-.level-summary-text span { color:var(--muted); font-size:13px; }
-.level-summary .unit-perfect { margin:0; }
-.level-summary-go { display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:center; gap:1px 12px; width:100%; padding:10px 14px; border:0; border-radius:6px; background:var(--ink); color:var(--on-ink); font:inherit; text-align:left; cursor:pointer; }
-.level-summary-go:hover { opacity:.9; }
-.level-summary-go small { grid-column:1; font-size:12px; font-weight:600; opacity:.8; }
-.level-summary-go strong { grid-column:1; font-size:15px; word-break:keep-all; }
-.level-summary-arrow { grid-column:2; grid-row:1 / span 2; font-size:18px; }
-.step-dots { display:inline-flex; gap:3px; margin-left:8px; vertical-align:1px; }
-.step-dots i { width:7px; height:7px; border:1px solid var(--muted); border-radius:50%; }
-.step-dots i.is-on { border-color:var(--ok); background:var(--ok); }
-.lesson-card.is-done .step-dots i, .topic-row.is-done .step-dots i { border-color:currentColor; background:currentColor; }
 .lesson-card.is-current, .topic-row.is-current { border-color:var(--ink); box-shadow:inset 3px 0 0 var(--ink); }
 .current-tag { display:inline-block; margin-left:8px; padding:1px 6px; border-radius:3px; background:var(--hl); color:var(--on-accent); font-family:inherit; font-size:11px; font-weight:700; letter-spacing:0; vertical-align:2px; }
 @media (prefers-color-scheme:dark) { .current-tag { color:var(--ink); } }

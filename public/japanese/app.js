@@ -174,9 +174,7 @@ const session = NDQuizSession.create({
     searchAllLevels: true,
     placeholder: "단어·읽기·뜻으로 검색", searchLabel: "단어 검색",
     lessons: (level, list) => (/^N[1-5]$/.test(level) ? NDLessons.build(level, list) : null),
-    lessonLink: (level, i) => ({ href: `/japanese/?level=${level}&lesson=${i}`, text: "이 단원 문제 풀기 →" }),
     steps,
-    stepLink: (level, i, mode) => `/japanese/?level=${level}&lesson=${i}&quiz=${mode}`,
     collectionLink: (kind, list) => (kind === "wrong"
       ? { href: "/japanese/?mode=wrong", text: `모르는 단어 ${list.length}개 모아서 풀기 →` }
       : { href: "/japanese/?mode=saved", text: `내 단어장 ${list.length}개 모아서 풀기 →` }),

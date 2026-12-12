@@ -322,7 +322,6 @@ h1 em, .tutorial-dialog h2 em { padding:0 .08em; -webkit-box-decoration-break:cl
    따로 테스트 중에는 위쪽 테스트 줄(.test-bar), 단원 학습 중에는 단계 줄(.unit-bar).
    단어장: 급수 요약과 지금 할 단원(.level-summary), 단원 카드의 단계 점(.step-dots), 단원 창의 가로 단계표(.unit-track)와 할 일 버튼(.unit-cta) */
 .hero[hidden], .quiz-card[hidden], .level-progress[hidden], .test-bar[hidden], .home-note[hidden] { display:none; }
-.app-shell[data-view="home"] .hero { padding-bottom:16px; }
 .level-progress { margin:0 0 18px; padding:16px 18px; border:1px solid var(--line); border-radius:6px; background:var(--card); }
 .level-rows { display:grid; margin-top:8px; border-top:1px solid var(--line); }
 .level-row { display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:center; gap:6px 10px; padding:11px 0 12px; border-bottom:1px solid var(--line); color:var(--ink); text-decoration:none; }

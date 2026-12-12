@@ -79,9 +79,7 @@ const session = NDQuizSession.create({
     searchAllLevels: true,
     placeholder: "ハングル・日本語・読みで検索", searchLabel: "単語検索",
     lessons: (level, list) => (KO.LEVELS.includes(level) ? NDLessons.build(level, list, { lang: "ja", target: "ko" }) : null),
-    lessonLink: (level, i) => ({ href: `/korean/?level=${level}&lesson=${i}`, text: "この課の問題を解く →" }),
     steps,
-    stepLink: (level, i, mode) => `/korean/?level=${level}&lesson=${i}&quiz=${mode}`,
     collectionLink: (kind, list) => (kind === "wrong"
       ? { href: "/korean/?mode=wrong", text: `わからない単語 ${list.length}語をまとめて解く →` }
       : { href: "/korean/?mode=saved", text: `マイ単語帳 ${list.length}語をまとめて解く →` }),

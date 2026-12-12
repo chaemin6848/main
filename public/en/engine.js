@@ -281,9 +281,7 @@
       searchAllLevels: true,
       placeholder: JA ? "Search Japanese, reading, romaji or English" : "Search Hangul or English", searchLabel: "Search words",
       lessons: (level) => (LEVELS.includes(level) ? lessonsOf(level) : null),
-      lessonLink: (level, i) => ({ href: `${QUIZ_URL}?level=${level}&lesson=${i}`, text: "Practice this lesson →" }),
       steps: unitSteps(),
-      stepLink: (level, i, mode) => `${QUIZ_URL}?level=${level}&lesson=${i}&quiz=${mode}`,
       collectionLink: (kind, list) => (kind === "wrong"
         ? { href: `${QUIZ_URL}?mode=wrong`, text: `Practice ${list.length} missed ${list.length === 1 ? "word" : "words"} →` }
         : { href: `${QUIZ_URL}?mode=saved`, text: `Practice ${list.length} saved ${list.length === 1 ? "word" : "words"} →` }),

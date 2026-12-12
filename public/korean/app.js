@@ -174,7 +174,7 @@ els.form.addEventListener("submit", async (event) => {
 els.save.addEventListener("click", () => { if (!state.current) return; const saved = KO.readSet(KO.SAVED_KEY), key = KO.wordKey(state.current); if (saved.has(key)) saved.delete(key); else saved.add(key); KO.saveSet(KO.SAVED_KEY, saved); updateSaveButton(); });
 els.hint.addEventListener("click", () => {
   if (!state.current) return;
-  const chars = [...KO.firstMeaning(state.current.korean).replace(/[~～]/g, "")];
+  const chars = [...KO.firstMeaning(state.current.korean).replace(/\([^)]*\)/g, "").replace(/[~～]/g, "").trim()];
   els.answer.placeholder = `ヒント：${chars[0]}${chars.slice(1).map((c) => (c === " " ? " " : "○")).join("")}`;
 });
 els.next.addEventListener("click", () => {

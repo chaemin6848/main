@@ -245,7 +245,7 @@
         const r = toRomaji(w.reading || w.word);
         els.answer.placeholder = `Hint: ${chars[0]}${"○".repeat(Math.max(0, chars.length - 1))} · ${r.slice(0, 2)}…`;
       } else {
-        const chars = [...koFirst(w.korean).replace(/[~～]/g, "")];
+        const chars = [...koFirst(w.korean).replace(/\([^)]*\)/g, "").replace(/[~～]/g, "").trim()];
         els.answer.placeholder = `Hint: ${chars[0]}${chars.slice(1).map((c) => (c === " " ? " " : "○")).join("")}`;
       }
     });

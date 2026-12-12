@@ -161,6 +161,20 @@
     ["접속사·문법 표현", ["しかしながら:しかしながら", "～どころか:～どころか", "とんだ:とんだ", "乃至:ないし", "並びに:ならびに", "～なんか:～なんか", "にも関わらず:にもかかわらず", "於いて:おいて", "及び:および", "且つ:かつ", "かなわない:かなわない", "～きり:～きり", "それゆえ:それゆえ", "だったら:だったら", "他方:たほう", "ろくな:ろくな", "まして:まして", "～まみれ:～まみれ", "もしくは:もしくは", "故:ゆえ", "よって:よって", "ひいては:ひいては", "～丸ごと:～まるごと", "ならでは:ならでは"]],
   ];
   const MAPS = { N5, N4, N3, N2, N1 };
+  /* 배우는 순서 (단원 번호 순서). 2026-12 바꿈: 처음부터 감탄사·인사말·접사 같은 말이 나오지 않게,
+     ① 그림이 떠오르는 생활 명사(음식·집·사람·몸)부터 ② 명사 묶음 사이사이에 동사·형용사를 끼워 짧은 문장을 만들 수 있게 하고
+     ③ 추상적인 주제(사회·생각·일 처리)는 중간 뒤로 ④ 부사·세는 말·접사·문법 표현·경어·인사는 맨 뒤로 둔다.
+     "주제"는 그 주제의 남은 단원 전부, ["주제", n]은 다음 n개 단원. 여기 없는 주제는 위 목록 순서대로 뒤에 붙는다. */
+  const ORDER_UPPER = ["음식·요리", "이동 동사", "집·생활", "몸·일상 동작 동사", "사람·가족", "い형용사", "몸·건강", "사물 다루기 동사",
+    "옷·소지품", "가게·돈", "な형용사", "장소·교통", "변화·상태 동사", "학교·공부", "마음·감정", "마음·생각", "취미·여가·문화", "사회·관계 동사",
+    "자연·날씨·동물", "성질·상태", "위치·방향·모양", "때·날짜", "일·회사·산업", "생각·판단", "말·의사소통", "계획·일 처리",
+    "기술·과학·미디어", "사회·세계·사건", "부사", "수·단위", "세는 말·접사", "접두사·접미사", "접속사·문법 표현", "경어 표현", "인사·예절"];
+  const ORDER = {
+    N5: ["음식·음료", ["동사", 2], "사람·가족", ["い형용사", 1], "집·생활용품", ["동사", 2], "몸·건강", "옷·소지품", "な형용사",
+      "장소·교통", ["동사", 2], "학교·공부", ["い형용사", 2], "때·날짜", "숫자·세는 말", "지시어·의문사", "자연·날씨·동물", "색·모양",
+      "위치·방향", "취미·생활", "부사·접속사", "인사·대답"],
+    N4: ORDER_UPPER, N3: ORDER_UPPER, N2: ORDER_UPPER, N1: ORDER_UPPER,
+  };
   // 단원 제목 번역 (키는 위 목록의 한국어 이름). koTarget: 한국어를 배우는 페이지에서 쓸 이름
   const TITLES = {
     "인사·대답": { ja: "あいさつ・返事", en: "Greetings & replies" },
@@ -237,13 +251,25 @@
       const parts = list.length <= SINGLE_MAX ? 1 : Math.ceil(list.length / SIZE);
       chunk(list, parts).forEach((part, i) => out.push({ title: parts > 1 ? `${title} ${i + 1}` : title, topic: title, words: part }));
     };
+    const byTopic = new Map();
     map.forEach(([title, keys]) => {
       const list = keys.map((k) => byKey.get(k)).filter((w) => w && !used.has(w));
       list.forEach((w) => used.add(w));
+      const start = out.length;
       add(title, list);
+      byTopic.set(title, out.slice(start));
     });
+    // 배우는 순서: ORDER에 적힌 차례로 단원을 늘어놓는다. 단원 안의 단어는 그대로라 단원 기록(라운드 통과 해시)은 바뀌지 않는다.
+    const ordered = [];
+    (ORDER[level] || []).forEach((item) => {
+      const [name, n] = Array.isArray(item) ? item : [item, Infinity];
+      const left = byTopic.get(name);
+      if (left) ordered.push(...left.splice(0, n));
+    });
+    byTopic.forEach((left) => ordered.push(...left));   // ORDER에 없는 주제는 목록 순서대로 뒤에
+    const etcStart = out.length;
     add("기타", words.filter((w) => !used.has(w)));
-    return out;
+    return ordered.concat(out.slice(etcStart));
   }
   window.NDLessons = { build };
 })();

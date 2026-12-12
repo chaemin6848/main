@@ -218,7 +218,9 @@
         card.addEventListener("click", () => openLesson(i, true));
         return card;
       };
-      if (cur && (cur.topic || cur.title)) state.topics.add(cur.topic || cur.title);   // 단원 창에서 목록으로 돌아오면 그 주제가 펼쳐져 있게
+      // 펼친 묶음은 "주제#첫 단원 번호"로 기억한다 (같은 주제가 순서상 떨어져 두 번 나올 수 있어서: lessons.js ORDER)
+      const nameOf = (L) => L.topic || L.title || "";
+      if (cur && nameOf(cur)) { let s = state.lesson; while (s > 1 && nameOf(lessons[s - 2]) === nameOf(cur)) s--; state.topics.add(nameOf(cur) + "#" + s); }   // 단원 창에서 목록으로 돌아오면 그 주제가 펼쳐져 있게
       // 주제가 있는 단원(lessons.js의 topic): 주제 줄 목록. 눌러서 펼치면 단원 카드가 나오고, 카드를 누르면 단어가 보인다 (단원이 하나뿐인 주제도 같다)
       if (!cur && lessons.some((L) => L.topic)) {
         const box = el("div", { id: "lesson-list", className: "topic-list" });
@@ -232,7 +234,7 @@
           const ls = g.items.map((i) => lessons[i - 1]);
           const total = ls.reduce((s, L) => s + L.words.length, 0);
           const done = S ? ls.every((L) => sumOf(L).perfect) : ls.every((L) => learnedIn(L) === L.words.length);
-          const single = g.items.length === 1, open = state.topics.has(g.name);
+          const single = g.items.length === 1, open = state.topics.has(g.name + "#" + g.items[0]);
           const section = el("section", { className: "topic-group" + (open ? " is-open" : "") });
           const head = el("button", { type: "button", className: "topic-row" + (done ? " is-done" : "") });
           const text = el("span", { className: "topic-text" });
@@ -247,7 +249,8 @@
           head.setAttribute("aria-expanded", String(open));
           head.setAttribute("aria-controls", `topic-panel-${gi}`);
           head.addEventListener("click", () => {
-            if (state.topics.has(g.name)) state.topics.delete(g.name); else state.topics.add(g.name);
+            const gk = g.name + "#" + g.items[0];
+            if (state.topics.has(gk)) state.topics.delete(gk); else state.topics.add(gk);
             focusAfter = `.topic-row[data-topic="${gi}"]`;
             render();
           });

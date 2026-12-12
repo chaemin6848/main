@@ -198,6 +198,8 @@ h2 { margin:0; font-size:clamp(26px, 5vw, 38px); line-height:1.25; letter-spacin
 /* 앱 안에서는 소개 글 없이 바로 레벨과 문제부터 */
 html.nd-app .hero { display:none; }
 html.nd-app .hero ~ .controls { margin-top:16px; }
+/* 앱 안에서는 소개 글(.hero)이 없어 로고 머리줄 바로 밑에 메뉴 탭이 붙는다 → 사이트처럼 띄운다 (12월 12일) */
+html.nd-app .hero ~ .home-tabs { margin-top:16px; }
 
 /* ---------- 손으로 만든 단어장 느낌 (12월 11일) ----------
    흔한 "AI 디자인" 티를 빼려고: 모든 카드의 굵은 어긋난 그림자, 둥근 모서리, 영어 대문자 모노 글씨 꼬리표, 올라가는 움직임을 없애고
@@ -280,7 +282,7 @@ h1 em, .tutorial-dialog h2 em { padding:0 .08em; -webkit-box-decoration-break:cl
 .path-go { display:inline-flex; align-items:center; min-height:40px; padding:0 14px; border-radius:6px; background:var(--ink); color:var(--on-ink); font-size:14px; font-weight:700; text-decoration:none; }
 .path-go:hover { opacity:.88; }
 .path-done { color:var(--red); font-family:var(--serif); font-weight:700; }
-.unit-bar { margin:0 0 14px; padding:12px 16px; border:1px solid var(--line); border-left:3px solid var(--ink); border-radius:6px; background:var(--card); }
+.unit-bar { margin:10px 0 14px; padding:12px 16px; border:1px solid var(--line); border-left:3px solid var(--ink); border-radius:6px; background:var(--card); }
 .unit-bar-top { display:flex; justify-content:space-between; align-items:center; gap:10px; }
 .unit-bar-label { color:var(--muted); font-size:12px; font-weight:600; }
 .unit-bar-back { color:var(--ink); font-size:13px; font-weight:700; }
@@ -347,7 +349,7 @@ button.level-row { width:100%; margin:0; border:0; border-bottom:1px solid var(-
 .unit-row-title { font-size:15px; word-break:keep-all; }
 .unit-row .unit-chips { margin-top:8px; }
 .unit-row .path-done { font-size:12px; }
-.test-bar { margin:0 0 14px; padding:12px 16px; border:1px solid var(--line); border-left:3px solid var(--ink); border-radius:6px; background:var(--card); }
+.test-bar { margin:10px 0 14px; padding:12px 16px; border:1px solid var(--line); border-left:3px solid var(--ink); border-radius:6px; background:var(--card); }
 .test-bar-home { padding:0; border:0; background:none; color:var(--ink); font:inherit; font-size:13px; font-weight:700; text-decoration:underline; cursor:pointer; }
 .controls-lead { flex-basis:100%; margin:-4px 0 0; color:var(--muted); font-size:13px; line-height:1.5; }
 .test-start-row { flex-basis:100%; }
@@ -383,7 +385,7 @@ button.level-row { width:100%; margin:0; border:0; border-bottom:1px solid var(-
 }
 .controls-lead { margin:4px 0 6px; }
 .test-start-row { margin-top:6px; }
-@media (max-width:560px) { .test-start-row { margin-top:16px; } .test-start { width:100%; justify-content:center; } #test-controls .session-links { margin-top:12px; } .test-bar, .unit-bar { margin-top:6px; } }
+@media (max-width:560px) { .test-start-row { margin-top:16px; } .test-start { width:100%; justify-content:center; } #test-controls .session-links { margin-top:12px; } .test-bar, .unit-bar { margin-top:16px; } }
 /* 화면 탭(학습 진도·따로 테스트·레벨 테스트)과 레벨 테스트 (12월 12일) */
 .home-tabs { display:grid; grid-template-columns:repeat(4, minmax(0,1fr)); gap:0; margin:0 0 16px; border:1px solid var(--ink); border-radius:6px; overflow:hidden; background:var(--card); }
 .home-tabs[hidden] { display:none; }

@@ -7,7 +7,7 @@ Cloudflare Workers(정적 자산)로 배포되는 사이트. `main`에 올라가
 - `public/index.html`: 메인. 분류는 **01 단어 / 02 EJU · 유학 / 03 게임** 세 개
 - `public/words/`, `public/eju/`, `public/games/`: 분류별 묶음 페이지(위쪽 메뉴의 세 아이콘이 여기로 온다)
 - `public/<도구>/`: 각 도구 (japanese, korean, en/*, japanworld, alarm, politics, jeildang, pokemon)
-- 단어장(단어 사전 + 내 단어장)은 퀴즈와 따로 된 도구: `wordbook`(단어 한 장 짝), `tangocho`(単語一枚 짝), `en/wordbook/japanese`·`en/wordbook/korean`(Wordcard 짝). 짝 퀴즈와 같은 저장 키·계정 동기화 칸을 쓴다
+- 단어장(단어 사전 + 내 단어장)은 네 퀴즈 첫 화면의 단어장 탭(`?tab=words`, `shared/wordlist.js`)에 합쳐져 있다. 예전 주소 `wordbook`·`tangocho`·`en/wordbook/japanese`·`en/wordbook/korean`은 그 탭으로 보내는 페이지와 `_redirects`만 남아 있다
 - `public/tutoring/`: 과외 신청서 하나에 EJU·유학(`track: "exam"`)과 취미·회화(`track: "hobby"`, 예전 `/kaiwa`는 `?track=hobby`로 301)를 함께 받는다(Firestore `tutoringRequests`). `admin.html`은 나가타초 노트 관리자 계정으로 신청서 확인·상태 변경
 - `public/jeildang/`: 제1당 웹 체험판. `public/jeildang/play/`는 안드로이드 앱이 여는 전체판으로 **생성물**(`tools/jeildang/app/build_play.py`). `jeildang/index.html`을 고치면 다시 돌린다
 - `public/shared/nav.js`: 모든 페이지 위쪽 공통 메뉴 + 한/일/영 번역 엔진 + 로그인 버튼

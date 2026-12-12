@@ -239,7 +239,7 @@
   };
   var LI = { ko: 0, ja: 1, en: 2 };
   var GROUPS = [
-    { path: "/words/", glyph: "語", accent: "#d4efb0", tools: ["/japanese/", "/wordbook/", "/korean/", "/tangocho/", "/en/japanese/", "/en/korean/", "/en/wordbook/"] },
+    { path: "/words/", glyph: "語", accent: "#d4efb0", tools: ["/japanese/", "/korean/", "/en/japanese/", "/en/korean/"] },
     { path: "/eju/", glyph: "留", accent: "#ffb3c6", tools: ["/japanworld/", "/alarm/", "/politics/", "/tutoring/"] },
     { path: "/games/", glyph: "遊", accent: "#cdb9ff", tools: ["/jeildang/", "/geumbaeji/", "/guild/", "/pokemon/"] }
   ];
@@ -249,9 +249,6 @@
     { path: "/korean/", langs: ["ja"] },
     { path: "/en/japanese/", langs: ["en"] },
     { path: "/en/korean/", langs: ["en"] },
-    { path: "/wordbook/", langs: ["ko"] },
-    { path: "/tangocho/", langs: ["ja"] },
-    { path: "/en/wordbook/", langs: ["en"] },
     { path: "/japanworld/", langs: ["ko"] },
     { path: "/alarm/", langs: ["ko", "en"] },
     { path: "/politics/", langs: ["ko"] },

@@ -61,7 +61,7 @@
     decorate();
   }
 
-  /* ---- 단어장 (/wordbook/): 목록의 단어·예문 옆에 🔊 ---- */
+  /* ---- 단어장 (퀴즈 첫 화면의 단어장 탭, 예전 /wordbook/): 목록의 단어·예문 옆에 🔊 ---- */
   function decorateList(root) {
     var words = root.querySelectorAll ? root.querySelectorAll(".list-word[lang=ja]:not([data-tg])") : [];
     for (var i = 0; i < words.length; i++) {
@@ -79,7 +79,7 @@
       })(exs[j]);
     }
   }
-  if (document.querySelector(".list-word, #word-list, .wordlist") || /\/wordbook\//.test(location.pathname)) {
+  if (document.querySelector(".list-word, #word-list, .wordlist, #words-card") || /\/wordbook\//.test(location.pathname)) {
     var pending = false;
     new MutationObserver(function () {
       if (pending) return;

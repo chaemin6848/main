@@ -62,3 +62,12 @@
 # JLPT 단어 목록(정적 페이지)은 단어장과 역할이 겹쳐 지웠다 → 단어장으로
 /japanese/jlpt     /wordbook/  301
 /japanese/jlpt/*   /wordbook/  301
+# 단어장 페이지는 퀴즈 첫 화면의 단어장 탭으로 합쳤다 (주소의 # 단원 위치는 브라우저가 그대로 넘긴다)
+/wordbook   /japanese/?tab=words  301
+/wordbook/  /japanese/?tab=words  301
+/tangocho   /korean/?tab=words  301
+/tangocho/  /korean/?tab=words  301
+/en/wordbook/japanese   /en/japanese/?tab=words  301
+/en/wordbook/japanese/  /en/japanese/?tab=words  301
+/en/wordbook/korean   /en/korean/?tab=words  301
+/en/wordbook/korean/  /en/korean/?tab=words  301

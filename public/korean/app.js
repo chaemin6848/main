@@ -48,7 +48,7 @@ function displayAnswer() {
   els.reveal.append(answer);
   els.reveal.hidden = false;
 }
-// 単語帳(/tangocho)の★と同じ: 押すたびに追加・削除し、状態は★/☆と aria-pressed だけで伝える
+// 単語帳タブの★と同じ: 押すたびに追加・削除し、状態は★/☆と aria-pressed だけで伝える
 function updateSaveButton() {
   const saved = KO.readSet(KO.SAVED_KEY).has(KO.wordKey(state.current));
   els.save.hidden = false; els.save.setAttribute("aria-pressed", String(saved)); els.save.firstElementChild.textContent = saved ? "★" : "☆";
@@ -61,13 +61,39 @@ const session = NDQuizSession.create({
   lang: "ja",
   words: state.words,
   levelName: KO.levelName,
-  // 課は単語帳(/tangocho)と同じ定義・同じ単語リストで作る
+  // 課は単語帳タブと同じ定義・同じ単語リストで作る
   lessons: (level) => NDLessons.build(level, state.words.filter((word) => word.level === level), { lang: "ja", target: "ko" }),
   wordKey: KO.wordKey,
   keys: { saved: KO.SAVED_KEY, wrong: KO.WRONG_KEY, prefs: "nihongodic_ko_test_prefs" },
   store: { read: KO.readSet, save: KO.saveSet },
-  wordbook: "/tangocho/",
+  wordbook: "/korean/?tab=words",
   steps,
+  // 単語帳タブ: 以前の /tangocho ページと同じ一覧 (課・覚えたチェック・★・わからない単語・検索)
+  wordList: () => ({
+    lang: "ja",
+    words: (window.JLPT_VOCABULARY || []).filter(KO.hasKorean),
+    levels: KO.LEVELS,
+    levelLabel: KO.levelName,
+    keys: { saved: KO.SAVED_KEY, checked: KO.CHECKED_KEY, wrong: KO.WRONG_KEY },
+    defaultLevel: "N5",
+    searchAllLevels: true,
+    placeholder: "ハングル・日本語・読みで検索", searchLabel: "単語検索",
+    lessons: (level, list) => (KO.LEVELS.includes(level) ? NDLessons.build(level, list, { lang: "ja", target: "ko" }) : null),
+    lessonLink: (level, i) => ({ href: `/korean/?level=${level}&lesson=${i}`, text: "この課の問題を解く →" }),
+    steps,
+    stepLink: (level, i, mode) => `/korean/?level=${level}&lesson=${i}&quiz=${mode}`,
+    collectionLink: (kind, list) => (kind === "wrong"
+      ? { href: "/korean/?mode=wrong", text: `わからない単語 ${list.length}語をまとめて解く →` }
+      : { href: "/korean/?mode=saved", text: `マイ単語帳 ${list.length}語をまとめて解く →` }),
+    store: { read: KO.readSet, save: KO.saveSet },
+    search: (w) => ({ exact: [...KO.meanings(w.korean), w.word, w.reading], contains: [w.korean, w.word, w.reading], extra: [w.english] }),
+    row: (w) => ({
+      head: KO.firstMeaning(w.korean), headLang: "ko",
+      sub: KO.meanings(w.korean).slice(1).join(", "), subLang: "ko",
+      meaning: jaLabel(w), meaningLang: "ja",
+      small: w.english || ""
+    })
+  }),
   missed: (word) => ({ head: KO.firstMeaning(word.korean), headLang: "ko", sub: jaLabel(word) }),
   onStart: (s) => { if (s.level) state.level = s.level; els.buttons.forEach((button) => button.classList.toggle("active", button.dataset.level === s.level)); },
   show: (word) => { state.current = word; state.revealed = false; showQuestion(); },

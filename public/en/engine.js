@@ -1,6 +1,6 @@
 /* Wordcard — 영어 화자용 단어 퀴즈·사전 공통 엔진 (/en/japanese, /en/korean).
    단어 한 장(/japanese)·単語一枚(/korean)과 같은 방식: 뜻을 보고 답을 입력한다. 여기서는 영어 뜻을 보고 일본어 또는 한국어로 답한다.
-   페이지가 먼저 window.WORDCARD = { target: "ja" | "ko", page: "quiz" | "list" } 를 정한다.
+   페이지가 먼저 window.WORDCARD = { target: "ja" | "ko", page: "quiz" } 를 정한다. 단어 사전(예전 /en/wordbook)은 퀴즈 첫 화면의 Word list 탭이다.
    단어 데이터는 /japanese/vocabulary.js(JLPT 단어 + 한국어·영어 뜻)를 그대로 쓴다. */
 (function () {
   const CFG = window.WORDCARD || {};
@@ -112,7 +112,7 @@
   const words = (window.JLPT_VOCABULARY || []).filter((w) => hasEnglish(w) && (JA || hasKorean(w)));
   // 단원: 퀴즈와 단어 사전이 같은 정의(/japanese/lessons.js)·같은 단어 목록으로 만들어야 "Practice this lesson"이 같은 단어로 이어진다
   const lessonsOf = (level) => NDLessons.build(level, words.filter((w) => w.level === level), { lang: "en", target: CFG.target });
-  const QUIZ_URL = JA ? "/en/japanese/" : "/en/korean/", LIST_URL = JA ? "/en/wordbook/japanese/" : "/en/wordbook/korean/";
+  const QUIZ_URL = JA ? "/en/japanese/" : "/en/korean/", LIST_URL = QUIZ_URL + "?tab=words";   // 단어 사전은 퀴즈 첫 화면의 Word list 탭
   const $ = (id) => document.getElementById(id);
   function el(tag, props = {}, text = "") { const node = document.createElement(tag); Object.assign(node, props); if (text) node.textContent = text; return node; }
 
@@ -160,6 +160,7 @@
       keys: { saved: KEYS.saved, wrong: KEYS.wrong, prefs: PREFIX + "test_prefs" }, store: { read: readSet, save: saveSet },
       wordbook: LIST_URL,
       steps: unitSteps(),
+      wordList: listConfig,
       missed: (w) => (JA
         ? { head: w.word, headLang: "ja", sub: `${w.reading && w.reading !== w.word ? `${w.reading} · ` : ""}${w.english}` }
         : { head: koFirst(w.korean), headLang: "ko", sub: w.english }),
@@ -266,11 +267,11 @@
     if (dialog && !get(KEYS.tutorial)) { dialog.showModal(); $("tutorial-start").focus(); }
   }
 
-  /* ====================== 단어 사전 ====================== */
-  function list() {
+  /* ====================== 단어 사전 (퀴즈 첫 화면의 Word list 탭) ====================== */
+  function listConfig() {
     // 목록 그리기·검색·★ My words는 /shared/wordlist.js 가 맡는다. 여기서는 무엇을 보여 주고 무엇으로 찾을지만 정한다
     const enParts = (w) => split((w.english || "").toLowerCase().replace(/\([^)]*\)/g, "")).map((m) => m.replace(/^(to|a|an|the)\s+/, ""));
-    NDWordList.mount({
+    return {
       lang: "en",
       words,
       levels: LEVELS,
@@ -278,6 +279,7 @@
       keys: { saved: KEYS.saved, checked: KEYS.checked, wrong: KEYS.wrong },
       defaultLevel: "N5",
       searchAllLevels: true,
+      placeholder: JA ? "Search Japanese, reading, romaji or English" : "Search Hangul or English", searchLabel: "Search words",
       lessons: (level) => (LEVELS.includes(level) ? lessonsOf(level) : null),
       lessonLink: (level, i) => ({ href: `${QUIZ_URL}?level=${level}&lesson=${i}`, text: "Practice this lesson →" }),
       steps: unitSteps(),
@@ -297,9 +299,9 @@
           examples: w.example ? [{ text: w.example, lang: "ja" }] : []
         })
         : (w) => ({ head: koFirst(w.korean), headLang: "ko", sub: koMeanings(w.korean).slice(1).join(", "), subLang: "ko", meaning: w.english, meaningLang: "en" })
-    });
+    };
   }
 
   window.Wordcard = { toRomaji, romajiKey, jaExact, koExact, englishMatches };
-  if (CFG.page === "quiz") quiz(); else if (CFG.page === "list") list();
+  if (CFG.page === "quiz") quiz();
 })();

@@ -1,4 +1,4 @@
-/* 단어장 공통 목록 (/wordbook, /tangocho, /en/wordbook/japanese, /en/wordbook/korean).
+/* 단어장 공통 목록: 네 퀴즈 첫 화면(/japanese, /korean, /en/japanese, /en/korean)의 단어장 탭 (예전 /wordbook·/tangocho·/en/wordbook 페이지).
    단원(20개씩·주제별 접이식 묶음) 카드, 내 단어장, 검색, 학습 완료 체크, ★ 내 단어장 넣고 빼기를 한곳에서 그린다.
    페이지는 단어 배열·저장 방식·행에 보일 글자만 정해서 NDWordList.mount(cfg)를 부른다.
 
@@ -19,6 +19,7 @@
      steps?: NDSteps.create(...),          // 단원 학습 단계(/shared/unitsteps.js). 있으면 단원 창에 외우기→사지선다→뜻 맞추기→입력 순서가 나오고,
                                            //   세 테스트를 다 통과한 단원만 済(완벽)로 칠한다. 없으면 예전처럼 "외웠어요" 체크 기준
      stepLink?(level, i, mode) → href      // 단원 창의 테스트 단계 "풀기" 주소
+     root?: Element                        // 이 안의 #search·#list-count·#vocabulary-list·.level-btn 만 쓴다 (퀴즈 첫 화면의 단어장 탭처럼 다른 급수 버튼이 있는 페이지)
    }
    저장은 매번 저장소를 다시 읽고 고친 뒤 쓴다: 다른 탭·퀴즈·계정 동기화가 그 사이 쓴 값을 덮어쓰지 않도록. */
 (function () {
@@ -67,9 +68,10 @@
     const T = TEXT[cfg.lang] || TEXT.en;
     const fmt = (n) => n.toLocaleString(cfg.lang);
     const words = cfg.words;
-    const $ = (id) => document.getElementById(id);
+    const root = cfg.root || document;
+    const $ = (id) => (cfg.root && cfg.root.querySelector(`#${id}`)) || document.getElementById(id);
     const listEl = $("vocabulary-list"), count = $("list-count"), search = $("search");
-    const buttons = [...document.querySelectorAll(".level-btn")];
+    const buttons = [...root.querySelectorAll(".level-btn")];
     const DEFAULT = cfg.defaultLevel || "all";
     const LEVEL_SET = new Set([DEFAULT, ...buttons.map((b) => b.dataset.level)]);   // 화면에 있는 탭만 받는다
     const KINDS = ["saved", "checked", "wrong"].filter((k) => cfg.keys[k]);
@@ -549,7 +551,7 @@
     showScore();
     render();
     if (state.lesson > 0 || state.savedLevel) scrollToOpen();
-    return { render };
+    return { render, refresh: () => { reload(); render(); } };
   }
 
   window.NDWordList = { mount, norm, wordKey };

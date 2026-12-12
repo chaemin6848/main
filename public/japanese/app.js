@@ -5,7 +5,7 @@ const SCORE_COOKIE = "nihongodic_correct_answers";
 const SCORE_COOKIE_MAX_AGE = 60 * 60 * 24 * 365;
 const SAVED_WORDS_KEY = "nihongodic_my_words";
 const SAVED_WORDS_MAX_AGE = 60 * 60 * 24 * 365;
-// 모르는 단어: 틀리면 넣고 맞히면 뺀다. 단어장(/wordbook)의 "모르는 단어" 탭과 계정 동기화(sync.js)가 같은 키를 쓴다
+// 모르는 단어: 틀리면 넣고 맞히면 뺀다. 단어장 탭의 "모르는 단어"과 계정 동기화(sync.js)가 같은 키를 쓴다
 const WRONG_WORDS_KEY = "nihongodic_wrong_words";
 const TUTORIAL_COOKIE = "nihongodic_tutorial_hidden";
 const TUTORIAL_COOKIE_MAX_AGE = 60 * 60 * 24 * 365;
@@ -126,29 +126,70 @@ function displayAnswer() {
   }
   els.reveal.hidden = false;
 }
-// 단어장(/wordbook)의 ★과 같은 모양·동작: 누를 때마다 넣고 빼며, 상태는 ★/☆와 aria-pressed로만 알린다
+// 단어장 탭의 ★과 같은 모양·동작: 누를 때마다 넣고 빼며, 상태는 ★/☆와 aria-pressed로만 알린다
 function updateSaveButton() {
   const saved = savedWords().has(wordKey(state.current));
   els.save.hidden = false; els.save.setAttribute("aria-pressed", String(saved)); els.save.firstElementChild.textContent = saved ? "★" : "☆";
 }
 /* ---------- 단원 학습·따로 테스트·모아서 풀기: /shared/quizsession.js, 단원 단계 기록: /shared/unitsteps.js ---------- */
-const STEPS_KEY = "nihongodic_unit_steps";          // 단원 학습 테스트 통과 기록 (단어장 /wordbook 과 같은 키, sync.js 가 동기화)
+const STEPS_KEY = "nihongodic_unit_steps";          // 단원 학습 테스트 통과 기록 (단어장 탭과 같은 키, sync.js 가 동기화)
 const CHECKED_WORDS_KEY = "nihongodic_checked_words"; // 단어장의 "외웠어요"
 const LAST_LESSON_KEY = "nihongodic_unit_last";
 const PREFS_KEY = "nihongodic_test_prefs";           // 따로 테스트의 방식·문제 수 (이 기기에만)
+// 단어장 탭(/shared/wordlist.js)의 저장: 예전 단어장 페이지(/wordbook)처럼 옛 쿠키 값도 합쳐 읽고, 저장하면 쿠키를 지운다
+function readStoredSet(key) {
+  if (key === SAVED_WORDS_KEY) return savedWords();
+  const cookieValue = readCookie(key), set = new Set([...readList(key), ...parseStoredList(cookieValue)]);
+  if (cookieValue) saveStoredSet(key, set);
+  return set;
+}
+function saveStoredSet(key, set) {
+  if (key === SAVED_WORDS_KEY) { saveSavedWords(set); return; }
+  writeList(key, set);
+  if (readCookie(key)) document.cookie = `${key}=; Max-Age=0; Path=/; SameSite=Lax`;
+}
+const meaningParts = (value = "") => value.split(/[,，、/;；]/).map((m) => m.trim()).filter(Boolean);
+const englishParts = (value = "") => meaningParts(value.toLowerCase().replace(/\([^)]*\)/g, "")).map((m) => m.replace(/^(to|a|an|the)\s+/, ""));
 const steps = NDSteps.create({ lang: "ko", target: "ja", keys: { steps: STEPS_KEY, checked: CHECKED_WORDS_KEY, last: LAST_LESSON_KEY },
   store: { read: readList, save: writeList }, wordKey, quizzable: hasKoreanMeaning });
 const session = NDQuizSession.create({
   lang: "ko",
   words: state.words.filter(hasKoreanMeaning),
   levelName: (level) => level,
-  // 단원은 단어장(/wordbook)과 같은 정의·같은 단어 목록으로 만들어야 같은 단원이 된다
+  // 단원은 단어장 탭과 같은 정의·같은 단어 목록으로 만들어야 같은 단원이 된다
   lessons: (level) => NDLessons.build(level, state.words.filter((word) => word.level === level)).map((L) => ({ ...L, all: L.words, words: L.words.filter(hasKoreanMeaning) })),
   wordKey,
   keys: { saved: SAVED_WORDS_KEY, wrong: WRONG_WORDS_KEY, prefs: PREFS_KEY },
   store: { read: (key) => (key === SAVED_WORDS_KEY ? savedWords() : readList(key)), save: (key, set) => (key === SAVED_WORDS_KEY ? saveSavedWords(set) : writeList(key, set)) },
-  wordbook: "/wordbook/",
+  wordbook: "/japanese/?tab=words",
   steps,
+  // 단어장 탭: 예전 /wordbook 페이지와 같은 목록 (단원·외우기 체크·★·모르는 단어·검색)
+  wordList: () => ({
+    lang: "ko",
+    words: state.words,
+    levels: ["N5", "N4", "N3", "N2", "N1"],
+    levelLabel: (level) => level,
+    keys: { saved: SAVED_WORDS_KEY, checked: CHECKED_WORDS_KEY, wrong: WRONG_WORDS_KEY },
+    defaultLevel: "N5",
+    searchAllLevels: true,
+    placeholder: "단어·읽기·뜻으로 검색", searchLabel: "단어 검색",
+    lessons: (level, list) => (/^N[1-5]$/.test(level) ? NDLessons.build(level, list) : null),
+    lessonLink: (level, i) => ({ href: `/japanese/?level=${level}&lesson=${i}`, text: "이 단원 문제 풀기 →" }),
+    steps,
+    stepLink: (level, i, mode) => `/japanese/?level=${level}&lesson=${i}&quiz=${mode}`,
+    collectionLink: (kind, list) => (kind === "wrong"
+      ? { href: "/japanese/?mode=wrong", text: `모르는 단어 ${list.length}개 모아서 풀기 →` }
+      : { href: "/japanese/?mode=saved", text: `내 단어장 ${list.length}개 모아서 풀기 →` }),
+    store: { read: readStoredSet, save: saveStoredSet },
+    search: (w) => ({ exact: [w.word, w.reading, ...meaningParts(w.korean), ...englishParts(w.english)], contains: [w.word, w.reading, w.korean], extra: [w.english, w.example, w.exampleKorean] }),
+    row: (w) => ({
+      head: w.word, headLang: "ja",
+      sub: w.reading, subLang: "ja",
+      meaning: displayMeaning(w.korean),
+      small: w.english || "",
+      examples: w.example ? [{ text: w.example, lang: "ja" }, { text: w.exampleKorean || "" }] : []
+    })
+  }),
   missed: (word) => ({ head: word.word, headLang: "ja", sub: `${word.reading && word.reading !== word.word ? `${word.reading} · ` : ""}${displayMeaning(word.korean)}` }),
   onStart: (s) => { if (s.level) state.level = s.level; els.buttons.forEach((button) => button.classList.toggle("active", button.dataset.level === s.level)); },
   show: (word) => { state.current = word; state.revealed = false; showQuestion(); },

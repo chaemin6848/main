@@ -6,7 +6,9 @@
      머리줄에 🔔 버튼(알림 설정 창)을 단다
    - 광고 개인정보 설정: 광고 동의를 다시 고를 수 있어야 하는 곳(EU 등)이면 아래쪽 안내 줄에 버튼을 단다 → JDAndroid.privacyOptions
    - 설정 모드(nav.js data-settings, window.ND.settings.on): 🔔 버튼과 아래쪽 광고 설정 링크 대신 ⚙ 설정 창의 '앱' 칸에 항목을 넣는다
-   - 키보드가 떠 있는 동안 광고 배너를 숨겨 입력칸과 문제가 함께 보이게 한다 → JDAndroid.showBanner */
+   - 키보드가 떠 있는 동안 광고 배너를 숨겨 입력칸과 문제가 함께 보이게 한다 → JDAndroid.showBanner
+   - 광고 없애기(Play 결제, 한 번 사면 평생): ⚙ 설정 창 '앱' 칸에 '광고 없애기'(가격)·'구매 복원' →
+     JDAndroid.buyAdFree(로그인했으면 uid, 앱이 해시로 바꿔 Play 에 넘김)·restoreAdFree. 상태가 바뀌면 앱이 window.__tgAdFree() 를 부른다 */
 (function () {
   var A = window.JDAndroid;
   if (!A || !A.speak) return;
@@ -136,6 +138,43 @@
       shown: function () { try { return A.privacyOptionsRequired(); } catch (e) { return false; } } });
     window.__tgPrivacy = function () { if (privRow) privRow.paint(); };   // 앱이 동의 정보를 받은 뒤 부른다
   }
+
+  /* ---- 광고 없애기 ---- */
+  function adFree() { try { return !!A.adFree(); } catch (e) { return false; } }
+  function buyAdFree() {
+    var uid = "";
+    try { var u = window.ND && ND.account && ND.account.currentUser && ND.account.currentUser(); uid = (u && u.uid) || ""; } catch (e) {}
+    A.buyAdFree(uid);
+  }
+  var adRows = [];
+  if (S && A.buyAdFree) {
+    adRows.push(S.add({ section: "app", label: "광고 없애기", onClick: buyAdFree,
+      value: function () {
+        if (adFree()) return "구매함";
+        try { if (A.adFreePending()) return "결제 대기 중"; } catch (e) {}
+        try { return A.adFreePrice() || ""; } catch (e) { return ""; }
+      } }));
+    adRows.push(S.add({ section: "app", label: "구매 복원", onClick: function () { A.restoreAdFree(); },
+      shown: function () { return !adFree(); } }));
+  }
+  var adLink = null, adSep = null;
+  var linksNav = document.querySelector("nav.site-links");
+  if (!S && linksNav && A.buyAdFree) {
+    adSep = document.createTextNode(" · ");
+    adLink = document.createElement("a");
+    adLink.href = "#";
+    adLink.textContent = "광고 없애기";
+    adLink.addEventListener("click", function (e) { e.preventDefault(); buyAdFree(); });
+  }
+  window.__tgAdFree = function () {
+    adRows.forEach(function (r) { if (r) r.paint(); });
+    if (adLink) {
+      var on = !adFree();
+      if (on && !adLink.parentNode) { linksNav.appendChild(adSep); linksNav.appendChild(adLink); }
+      else if (!on && adLink.parentNode) { adSep.remove(); adLink.remove(); }
+    }
+  };
+  window.__tgAdFree();
 
   /* ---- 키보드가 뜨면 광고 배너 숨기기: 글자 입력칸에 포커스가 있는 동안 ---- */
   if (A.showBanner) {

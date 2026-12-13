@@ -65,6 +65,8 @@ import java.util.concurrent.atomic.AtomicBoolean;
  *   showBanner(보일지), hasGoogle(), googleSignIn(), version(),
  *   speak(일본어 글자) → 안드로이드 TTS 로 읽어 준다, setReviewCount(모르는 단어 수), setReviewDays(날짜별 복습할 단어 수 JSON), reminderSettings() → 복습 알림 설정 창
  * - 광고: AdMob 하단 배너. 페이지에 들어 있는 AdSense 스크립트는 앱에서 막는다(WebView 안 AdSense 는 정책상 안 된다).
+ * - 광고 없애기: Play 결제로 한 번 사면 배너·광고 동의 창을 띄우지 않는다(Billing.java).
+ *   페이지에는 adFree(), adFreePrice(), adFreePending(), buyAdFree(uid), restoreAdFree() 를 연다. 상태가 바뀌면 window.__tgAdFree() 를 부른다
  */
 public class MainActivity extends Activity {
     static final String HOST = "appassets.androidplatform.net";
@@ -79,6 +81,7 @@ public class MainActivity extends Activity {
     private ConsentInformation consent;
     private final AtomicBoolean adsReady = new AtomicBoolean(false);
     private boolean wantBanner = true;
+    private Billing billing;
     private TextToSpeech tts;
     private boolean ttsInit = false, ttsReady = false;
     private String ttsPending = null;
@@ -113,6 +116,11 @@ public class MainActivity extends Activity {
             return insets;
         });
         setContentView(root);
+
+        billing = new Billing(this, new Billing.Listener() {
+            @Override public void onAdFreeChanged(boolean on) { runOnUiThread(() -> applyAdFree(on)); }
+            @Override public void onMessage(String text) { runOnUiThread(() -> Toast.makeText(MainActivity.this, text, Toast.LENGTH_LONG).show()); }
+        });
 
         WebViewAssetLoader loader = new WebViewAssetLoader.Builder()
                 .setDomain(HOST)
@@ -170,7 +178,7 @@ public class MainActivity extends Activity {
         else web.loadUrl(pathUrl(getIntent()));
         syncBack();
 
-        startAds();
+        if (!billing.adFree()) startAds();   // 광고를 없앤 사람에게는 광고 동의 창도 띄우지 않는다
         startTts();
         Reminder.schedule(this);   // 켜져 있으면 예약이 살아 있게
         maybeAskReminder();
@@ -239,8 +247,10 @@ public class MainActivity extends Activity {
         if (consent.canRequestAds()) initAds();
     }
 
+    private boolean adFree() { return billing != null && billing.adFree(); }
+
     private void initAds() {
-        if (!consent.canRequestAds() || adsReady.getAndSet(true)) return;
+        if (adFree() || !consent.canRequestAds() || adsReady.getAndSet(true)) return;
         Executors.newSingleThreadExecutor().execute(() -> {
             MobileAds.initialize(this, st -> {});
             runOnUiThread(this::paintBanner);
@@ -248,7 +258,7 @@ public class MainActivity extends Activity {
     }
 
     private void paintBanner() {
-        boolean show = wantBanner && adsReady.get();
+        boolean show = wantBanner && adsReady.get() && !adFree();
         if (show && adView == null) {
             adView = new AdView(this);
             adView.setAdUnitId(BuildConfig.ADMOB_BANNER_ID);
@@ -260,6 +270,17 @@ public class MainActivity extends Activity {
         }
         adBox.setVisibility(show ? View.VISIBLE : View.GONE);
         if (adView != null) { if (show) adView.resume(); else adView.pause(); }
+    }
+
+    /** 광고 없애기를 샀거나(on) 환불·취소돼 기록이 사라졌을 때(off) */
+    private void applyAdFree(boolean on) {
+        if (on) {
+            if (adView != null) { adBox.removeAllViews(); adView.destroy(); adView = null; }
+            adBox.setVisibility(View.GONE);
+        } else if (consent == null) startAds();
+        else { initAds(); paintBanner(); }
+        web.evaluateJavascript("window.__tgAdFree&&window.__tgAdFree()", null);
+        refreshPrivacy();
     }
 
     // ── 일본어 읽어주기 ─────────────────────────────────────
@@ -412,11 +433,16 @@ public class MainActivity extends Activity {
         @JavascriptInterface public boolean reminderOn() { return Reminder.enabled(MainActivity.this); }
         @JavascriptInterface public boolean privacyOptionsRequired() { return privacyRequired(); }
         @JavascriptInterface public void privacyOptions() { runOnUiThread(MainActivity.this::showPrivacyOptions); }
+        @JavascriptInterface public boolean adFree() { return MainActivity.this.adFree(); }
+        @JavascriptInterface public String adFreePrice() { return billing == null ? "" : billing.price(); }
+        @JavascriptInterface public boolean adFreePending() { return billing != null && billing.pending(); }
+        @JavascriptInterface public void buyAdFree(String uid) { runOnUiThread(() -> { if (billing != null) billing.buy(MainActivity.this, uid); }); }
+        @JavascriptInterface public void restoreAdFree() { runOnUiThread(() -> { if (billing != null) billing.restore(); }); }
     }
 
     /** 광고 동의를 다시 고를 수 있어야 하는 곳(EU 등)이면 화면 아래 '광고 개인정보 설정' 버튼을 보이게 한다 */
     private boolean privacyRequired() {
-        return consent != null && consent.getPrivacyOptionsRequirementStatus() == ConsentInformation.PrivacyOptionsRequirementStatus.REQUIRED;
+        return !adFree() && consent != null && consent.getPrivacyOptionsRequirementStatus() == ConsentInformation.PrivacyOptionsRequirementStatus.REQUIRED;
     }
 
     private void showPrivacyOptions() {
@@ -450,6 +476,6 @@ public class MainActivity extends Activity {
 
     @Override protected void onSaveInstanceState(Bundle out) { super.onSaveInstanceState(out); web.saveState(out); }
     @Override protected void onPause() { if (adView != null) adView.pause(); web.onPause(); super.onPause(); }
-    @Override protected void onResume() { super.onResume(); Reminder.markOpened(this); web.onResume(); syncBack(); if (adView != null && adBox.getVisibility() == View.VISIBLE) adView.resume(); }
-    @Override protected void onDestroy() { if (tts != null) tts.shutdown(); if (adView != null) adView.destroy(); web.destroy(); super.onDestroy(); }
+    @Override protected void onResume() { super.onResume(); Reminder.markOpened(this); web.onResume(); syncBack(); if (billing != null) billing.refresh(); if (adView != null && adBox.getVisibility() == View.VISIBLE) adView.resume(); }
+    @Override protected void onDestroy() { if (billing != null) billing.end(); if (tts != null) tts.shutdown(); if (adView != null) adView.destroy(); web.destroy(); super.onDestroy(); }
 }

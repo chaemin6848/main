@@ -5268,6 +5268,42 @@ ND.add({
 "目標",
 "Goals"
 ],
+"구매 복원": [
+"購入を復元",
+"Restore purchase"
+],
+"광고 제거됨. 응원해 주셔서 고맙습니다.": [
+"広告は削除済みです。応援ありがとうございます。",
+"Ads removed. Thanks for your support."
+],
+"광고 제거 결제가 처리되는 중입니다.": [
+"広告削除のお支払いを処理しています。",
+"Your ad-removal payment is being processed."
+],
+"광고를 제거했습니다. 고맙습니다!": [
+"広告を削除しました。ありがとうございます！",
+"Ads removed. Thank you!"
+],
+"결제가 처리되면 광고가 사라집니다.": [
+"お支払いが処理されると広告が消えます。",
+"Ads will disappear once the payment goes through."
+],
+"Google Play 결제를 열지 못했습니다. 잠시 뒤 다시 시도해 주세요.": [
+"Google Playのお支払い画面を開けませんでした。しばらくしてからもう一度お試しください。",
+"Couldn't open Google Play billing. Please try again in a moment."
+],
+"광고 제거 구매를 복원했습니다.": [
+"広告削除の購入を復元しました。",
+"Ad removal restored."
+],
+"이 Google 계정에는 광고 제거 구매 기록이 없습니다.": [
+"このGoogleアカウントには広告削除の購入記録がありません。",
+"No ad-removal purchase found for this Google account."
+],
+"Google Play에서 구매 기록을 확인하는 중입니다.": [
+"Google Playで購入記録を確認しています。",
+"Checking your purchases on Google Play."
+],
 "단독 내각": [
 "単独内閣",
 "Single-party cabinet"
@@ -5594,6 +5630,7 @@ ND.pat([
 [/^(.*?)이\ 주는\ 것$/,"$1が出すもの","What $1 gives"],
 [/^국민투표:\ (.*?)$/,"国民投票: $1","Referendum: $1"],
 [/^주\ 비준:\ (.*?)$/,"州の批准: $1","State ratification: $1"],
+[/^광고\ 제거\ (.*?)$/,"広告を削除 $1","Remove ads $1"],
 [/^대선\ 후보\ (.*?)$/,"大統領候補 $1","Presidential candidate: $1"],
 [/^지역구\ (.*?)석$/,"選挙区$1議席","$1 district seats"],
 [/^(.*?)\ \/\ (.*?)분기$/,"$1 / $2四半期","Q$1 / $2"],

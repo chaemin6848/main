@@ -454,6 +454,23 @@ if(window.JDAndroid){
 // 광고 개인정보 설정(유럽 등 UMP): 필요한 곳에서만 첫 화면 아래에 보인다. 앱이 동의 정보를 받은 뒤 __jdPrivacy 를 부른다
 const adPrivacyOn=()=>{try{return!!(window.JDAndroid&&JDAndroid.privacyOptionsRequired&&JDAndroid.privacyOptionsRequired())}catch(e){return false}};
 window.__jdPrivacy=()=>{const el=$('#ad-privacy');if(el)el.hidden=!adPrivacyOn()};
+// 광고 제거(앱의 Google Play 일회성 결제 remove_ads). 앱이 가격을 받아 오기 전이나 Play 에 상품이 없으면 아무것도 보이지 않는다.
+// 산 사람은 앱이 배너를 띄우지 않는다. 결제·환불 결과는 앱이 __jdAdFree(이벤트)로 알린다.
+const adFreeState=()=>{try{return window.JDAndroid&&JDAndroid.adFreeState?JSON.parse(JDAndroid.adFreeState()):null}catch(e){return null}};
+function adFreeHtml(){
+  const s=adFreeState();if(!s)return'';
+  if(s.owned)return'<span class="muted">광고 제거됨. 응원해 주셔서 고맙습니다.</span>';
+  if(s.pending)return'<span class="muted">광고 제거 결제가 처리되는 중입니다.</span> <a href="#" data-a="ad-free-restore">구매 복원</a>';
+  if(!s.price)return'';
+  return`<button class="btn ghost" data-a="ad-free-buy" style="padding:4px 12px">광고 제거 ${esc(s.price)}</button> <a href="#" data-a="ad-free-restore">구매 복원</a>`;
+}
+window.__jdAdFree=ev=>{
+  const el=$('#ad-free');if(el){const h=adFreeHtml();el.innerHTML=h;el.hidden=!h}
+  window.__jdPrivacy();
+  const msg={bought:'광고를 제거했습니다. 고맙습니다!',pending:'결제가 처리되면 광고가 사라집니다.',error:'Google Play 결제를 열지 못했습니다. 잠시 뒤 다시 시도해 주세요.'}[ev];
+  if(msg)toast(msg);
+  else if(ev==='restore'){const s=adFreeState();toast(s&&s.owned?'광고 제거 구매를 복원했습니다.':'이 Google 계정에는 광고 제거 구매 기록이 없습니다.')}
+};
 function appModal(end){
   $('#modal').innerHTML=`<div class="overlay"><div class="modal" role="dialog" aria-modal="true" aria-labelledby="app-t">
     <h2 id="app-t">${end?'체험판은 여기까지입니다':'앱 전용입니다'}</h2>
@@ -781,7 +798,8 @@ function renderHome(){
       <section class="panel" id="ach-panel">${achHtml()}</section>
     </div>
   </div>
-  <p class="small muted" style="margin-top:16px">멀티플레이는 사이트 공통 로그인(Google 또는 이메일)이 필요합니다. 정당 이름과 대화는 게임 진행을 위해 Google Firebase에 저장되고 같은 게임의 참가자에게 보이니 실명이나 연락처는 적지 마세요. <a href="/privacy">개인정보처리방침</a> · <a href="#" data-a="ugc-rules">멀티 이용 규칙</a><span id="ad-privacy" ${adPrivacyOn()?'':'hidden'}> · <a href="#" data-a="ad-privacy">광고 개인정보 설정</a></span></p>`;
+  <p class="small muted" style="margin-top:16px">멀티플레이는 사이트 공통 로그인(Google 또는 이메일)이 필요합니다. 정당 이름과 대화는 게임 진행을 위해 Google Firebase에 저장되고 같은 게임의 참가자에게 보이니 실명이나 연락처는 적지 마세요. <a href="/privacy">개인정보처리방침</a> · <a href="#" data-a="ugc-rules">멀티 이용 규칙</a><span id="ad-privacy" ${adPrivacyOn()?'':'hidden'}> · <a href="#" data-a="ad-privacy">광고 개인정보 설정</a></span></p>
+  <p class="small" id="ad-free" style="margin-top:8px" ${adFreeHtml()?'':'hidden'}>${adFreeHtml()}</p>`;
   renderRooms();
   renderResume();
   syncBackdrop();
@@ -2358,6 +2376,8 @@ document.addEventListener('click',async ev=>{
     case'ugc-mute':setMuted(v,!muted(v));$('#modal').innerHTML='';toast(muted(v)?'이 정당의 대화를 숨겼습니다. 이 기기에만 적용됩니다.':'숨긴 대화를 다시 보입니다.');break;
     case'ugc-kick':ugcKick(v);break;
     case'ad-privacy':ev.preventDefault();try{JDAndroid.privacyOptions()}catch(e){}break;
+    case'ad-free-buy':ev.preventDefault();try{JDAndroid.buyAdFree()}catch(e){}break;
+    case'ad-free-restore':ev.preventDefault();try{JDAndroid.restorePurchases();toast('Google Play에서 구매 기록을 확인하는 중입니다.')}catch(e){}break;
     case'solo':createRoom('solo');break;
     case'enter':enterRoom(v);break;
     case'start':startGame();break;

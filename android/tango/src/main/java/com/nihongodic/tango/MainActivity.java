@@ -63,7 +63,7 @@ import java.util.concurrent.atomic.AtomicBoolean;
  * - HTML 을 내줄 때 </body> 앞에 /app/tango.js 를 끼워 넣는다(앱 전용 스크립트, 사이트 파일은 그대로).
  * - 페이지에는 window.JDAndroid 를 연다(제1당 앱과 같은 이름: nav.js·account.js 가 이걸 보고 앱 모드로 돈다):
  *   showBanner(보일지), hasGoogle(), googleSignIn(), version(),
- *   speak(일본어 글자) → 안드로이드 TTS 로 읽어 준다, setReviewCount(모르는 단어 수), reminderSettings() → 복습 알림 설정 창
+ *   speak(일본어 글자) → 안드로이드 TTS 로 읽어 준다, setReviewCount(모르는 단어 수), setReviewDays(날짜별 복습할 단어 수 JSON), reminderSettings() → 복습 알림 설정 창
  * - 광고: AdMob 하단 배너. 페이지에 들어 있는 AdSense 스크립트는 앱에서 막는다(WebView 안 AdSense 는 정책상 안 된다).
  */
 public class MainActivity extends Activity {
@@ -407,6 +407,7 @@ public class MainActivity extends Activity {
         @JavascriptInterface public String version() { return BuildConfig.VERSION_NAME; }
         @JavascriptInterface public void speak(String text) { runOnUiThread(() -> MainActivity.this.speak(text)); }
         @JavascriptInterface public void setReviewCount(int n) { Reminder.setReviewCount(MainActivity.this, n); }
+        @JavascriptInterface public void setReviewDays(String json) { Reminder.setReviewDays(MainActivity.this, json); }
         @JavascriptInterface public void reminderSettings() { runOnUiThread(MainActivity.this::reminderSettings); }
         @JavascriptInterface public boolean reminderOn() { return Reminder.enabled(MainActivity.this); }
         @JavascriptInterface public boolean privacyOptionsRequired() { return privacyRequired(); }

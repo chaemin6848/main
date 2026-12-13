@@ -1,7 +1,8 @@
 /* 단어 한 장 안드로이드 앱 전용 스크립트. 앱이 HTML 마다 </body> 앞에 끼워 넣는다(사이트에는 없는 파일).
    window.JDAndroid(앱 자바 코드, android/tango/…/MainActivity.java)가 있을 때만 돈다.
    - 일본어 읽어주기: 퀴즈 정답·예문, 단어장의 단어·예문 옆에 🔊 버튼 → JDAndroid.speak
-   - 매일 복습 알림: 모르는 단어 개수(localStorage nihongodic_wrong_words)를 JDAndroid.setReviewCount 로 알려 주고,
+   - 매일 복습 알림: 모르는 단어 개수(localStorage nihongodic_wrong_words)를 JDAndroid.setReviewCount 로,
+     오늘 복습 일정(nihongodic_review 의 "단계|날짜|단어", /shared/unitsteps.js)을 날짜별 개수로 JDAndroid.setReviewDays 로 알려 주고,
      머리줄에 🔔 버튼(알림 설정 창)을 단다
    - 광고 개인정보 설정: 광고 동의를 다시 고를 수 있어야 하는 곳(EU 등)이면 아래쪽 안내 줄에 버튼을 단다 → JDAndroid.privacyOptions
    - 설정 모드(nav.js data-settings, window.ND.settings.on): 🔔 버튼과 아래쪽 광고 설정 링크 대신 ⚙ 설정 창의 '앱' 칸에 항목을 넣는다
@@ -96,10 +97,28 @@
       return Array.isArray(v) ? v.length : 0;
     } catch (e) { return 0; }
   }
-  var last = -1;
+  // 오늘 복습: 날짜(1970-01-01부터 센 그 지역 날짜 번호)별로 복습할 단어 수 → {"20800":3, ...}
+  function reviewDays() {
+    var days = {}, seen = {};
+    try {
+      var v = JSON.parse(localStorage.getItem("nihongodic_review") || "[]");
+      if (!Array.isArray(v)) return "{}";
+      for (var i = 0; i < v.length; i++) {
+        var m = /^(\d)\|(\d{1,6})\|(.+)$/.exec(v[i]);
+        if (!m) continue;
+        var d = +m[2], k = m[3];
+        if (seen[k] != null) { if (seen[k] >= d) continue; days[seen[k]]--; }   // 같은 단어가 두 번 있으면 늦은 날짜
+        seen[k] = d; days[d] = (days[d] || 0) + 1;
+      }
+    } catch (e) { return "{}"; }
+    for (var key in days) if (days[key] <= 0) delete days[key];
+    return JSON.stringify(days);
+  }
+  var last = -1, lastDays = "";
   function report() {
     var n = wrongCount();
     if (n !== last) { last = n; try { A.setReviewCount(n); } catch (e) {} }
+    if (A.setReviewDays) { var d = reviewDays(); if (d !== lastDays) { lastDays = d; try { A.setReviewDays(d); } catch (e) {} } }
   }
   report();
   setInterval(report, 5000);

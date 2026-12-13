@@ -4,19 +4,25 @@
      pick    사지선다    뜻을 보고 배우는 말 4개 중 고르기
      meaning 뜻 맞추기   배우는 말을 보고 뜻 4개 중 고르기
      type    입력        뜻을 보고 배우는 말로 직접 쓰기
-   테스트는 라운드로 낸다: 한 라운드 ROUND(10)문제, 그 방식으로 아직 못 맞힌 단어부터. PASS(9)개 이상 맞히면 그 단계 통과,
-   못 넘으면 다음 라운드를 다시 낸다. 단원 단어가 10개보다 적으면 단어 수만큼 내고 기준도 같은 비율(9/10)로 줄인다.
-   기록 두 가지 (steps 저장 키, 동기화된다):
+   테스트는 라운드로 낸다: 한 라운드 ROUND(10)문제, 그 방식으로 아직 못 맞힌 단어부터. 단원의 모든 단어를 그 방식으로
+   한 번씩 맞혀야 그 단계 통과다 (12월 13일부터. 단원은 대부분 13~25단어라 10문제 한 라운드로는 다 나오지 않는다).
+   못 맞힌 단어가 남아 있으면 다음 라운드가 그 단어부터 낸다. PASS(9/10)는 이제 라운드 점수 안내에만 쓴다.
+   기록 (steps 저장 키, 동기화된다):
      단어마다 "그 방식으로 마지막에 맞혔는지"   "t:"·"p:"·"m:" + 단어 키
-     단원마다 "그 방식 라운드를 통과했는지"     "r:" + "t:"·"p:"·"m:" + 단원 키(그 단원 퀴즈 단어 키로 만든 짧은 해시)
-   단계 통과 = 라운드 통과 또는 (예전 기록) 단원의 모든 단어를 그 방식으로 맞힘. 세 테스트를 다 통과하면 그 단원은 완벽(済).
-   세 방식을 다 맞힌 단어는 "외웠어요"도 자동으로 체크한다.
+     (예전 기록) 단원마다 "그 방식 라운드를 통과했는지"  "r:" + "t:"·"p:"·"m:" + 단원 키. 12월 13일 전에 남은 것은 그대로 통과로 친다
+   세 테스트를 다 통과하면 그 단원은 완벽(済). 세 방식을 다 맞힌 단어는 "외웠어요"도 자동으로 체크한다.
    테스트 기록은 단원 학습에서 푼 것만 쌓는다(따로 푸는 테스트는 단원 진도를 바꾸지 않는다).
+   오늘 복습 (간격 반복, review 저장 키 = steps 키의 unit_steps 를 review 로 바꾼 것, 동기화된다):
+     "외웠어요"인 단어마다 "단계|다음 복습 날|단어 키". 맞히면 다음 간격(1·3·7·14·30·60일)으로, 틀리면 1단계로 내일 다시.
+     외웠어요가 된 단어는 내일부터 나온다. 기록이 없던 예전 외운 단어는 2주에 나눠 넣는다. 외웠어요를 끄면 빠진다.
+     날은 이 기기 시각의 날짜 번호(1970-01-01부터 센 날). 앱 알림(android/tango Reminder)도 같은 번호로 센다.
 
    const S = NDSteps.create({ lang, target, keys: { steps, checked, last }, store: { read(key) → Set, save(key, Set) }, wordKey, quizzable?(word) });
    S.record(mode, word, correct)      S.learn(word, known) → 외우기 카드의 알아요(켬)·아직이에요(끔)   S.isLearned(word)
    S.round(mode, words) → 이번 라운드 단어(최대 ROUND개)     S.need(n) → n문제 라운드의 통과 기준     S.passRound(mode, words)
    S.summary(words) → { total, learned, passed: {pick,meaning,type}, done: {study,pick,meaning,type}, count, perfect, next, ratio }
+   S.reviewDue(words) → 오늘 복습할 단어(오래 밀린 것부터)   S.reviewCount(words) → { due, total }   S.reviewAnswer(word, correct)
+   S.reviewDays(words) → { 날 번호: 단어 수 } (앱 알림용)   NDSteps.today() → 오늘 날 번호
    S.last() → { level, lesson } | null    S.setLast(level, lesson)
    NDSteps.text(lang, target) → 단계 이름·설명 */
 (function () {
@@ -24,6 +30,9 @@
   const ROUND = 10, PASS = 9;   // 라운드 문제 수와 통과 기준 (10문제 중 9개). 기준을 바꾸려면 PASS만 고치면 된다
   const STEPS = ["study", ...MODES];
   const PREFIX = { type: "t:", pick: "p:", meaning: "m:" };
+  const INTERVALS = [1, 3, 7, 14, 30, 60];   // 오늘 복습 간격(일). 단계 0부터
+  const SPREAD = 14;                         // 예전에 외운 단어를 처음 복습에 넣을 때 나누는 날 수
+  const today = () => { const t = Date.now(); return Math.floor((t - new Date(t).getTimezoneOffset() * 60000) / 86400000); };
 
   const TEXT = {
     ko: {
@@ -62,7 +71,7 @@
       // 세 방식을 모두 맞힌 단어는 단어장의 "외웠어요"도 켠다 (끄는 것은 사람이 직접)
       if (correct && MODES.every((m) => s.has(PREFIX[m] + key))) {
         const c = read("checked");
-        if (!c.has(key)) { c.add(key); cfg.store.save(cfg.keys.checked, c); }
+        if (!c.has(key)) { c.add(key); cfg.store.save(cfg.keys.checked, c); schedule(key); }
       }
     }
     // 외우기 카드: 알아요 → 외웠어요 켬, 아직이에요 → 끔.  isLearned(word): 외웠어요인지
@@ -72,6 +81,65 @@
       if (known === c.has(key)) return;
       if (known) c.add(key); else c.delete(key);
       cfg.store.save(cfg.keys.checked, c);
+      if (known) schedule(key); else unschedule(key);
+    }
+    /* ---------- 오늘 복습 ---------- */
+    const reviewKey = cfg.keys.review || String(cfg.keys.steps).replace(/unit_steps$/, "review");
+    // 저장 칸 → Map(단어 키 → { stage, due }). 기기 사이 합치다 같은 단어가 둘이면 다음 복습 날이 늦은 쪽
+    function readReview() {
+      const map = new Map();
+      cfg.store.read(reviewKey).forEach((item) => {
+        const m = /^(\d)\|(\d{1,6})\|(.+)$/.exec(item);
+        if (!m) return;
+        const v = { stage: Math.min(Number(m[1]), INTERVALS.length - 1), due: Number(m[2]) }, prev = map.get(m[3]);
+        if (!prev || v.due > prev.due) map.set(m[3], v);
+      });
+      return map;
+    }
+    function saveReview(map) { cfg.store.save(reviewKey, new Set([...map].map(([k, v]) => `${v.stage}|${v.due}|${k}`))); }
+    function schedule(key) { const map = readReview(); if (map.has(key)) return; map.set(key, { stage: 0, due: today() + INTERVALS[0] }); saveReview(map); }
+    function unschedule(key) { const map = readReview(); if (map.delete(key)) saveReview(map); }
+    // 외웠어요인 단어와 복습 기록을 맞춘다: 기록 없는 외운 단어는 2주에 나눠 넣고, 외웠어요가 꺼진 단어는 뺀다
+    function reviewMap(words) {
+      const map = readReview(), c = read("checked"), now = today();
+      let changed = false;
+      words.filter(quizzable).forEach((w) => {
+        const key = cfg.wordKey(w);
+        if (c.has(key) && !map.has(key)) { map.set(key, { stage: 0, due: now + 1 + (parseInt(hash(key), 36) % SPREAD) }); changed = true; }
+      });
+      map.forEach((v, key) => { if (!c.has(key)) { map.delete(key); changed = true; } });
+      if (changed) saveReview(map);
+      return map;
+    }
+    function reviewDue(words) {
+      const map = reviewMap(words), now = today();
+      return words.filter((w) => { const v = map.get(cfg.wordKey(w)); return v && v.due <= now; })
+        .sort((a, b) => map.get(cfg.wordKey(a)).due - map.get(cfg.wordKey(b)).due);
+    }
+    function reviewCount(words) {
+      const map = reviewMap(words), now = today();
+      let due = 0; map.forEach((v) => { if (v.due <= now) due += 1; });
+      return { due, total: map.size };
+    }
+    function reviewDays(words) {
+      const out = {};
+      reviewMap(words).forEach((v) => { out[v.due] = (out[v.due] || 0) + 1; });
+      return out;
+    }
+    // 복습 기록이 있는 단어를 풀었을 때 (어느 퀴즈에서든): 복습 날이 된 단어를 맞히면 다음 간격으로, 틀리면 1단계로 내일
+    function reviewAnswer(word, correct) {
+      if (!quizzable(word)) return;
+      const key = cfg.wordKey(word), map = readReview(), v = map.get(key), now = today();
+      if (!v) return;
+      if (correct) {
+        if (v.due > now) return;
+        const stage = Math.min(v.stage + 1, INTERVALS.length - 1);
+        map.set(key, { stage, due: now + INTERVALS[stage] });
+      } else {
+        if (v.stage === 0 && v.due === now + INTERVALS[0]) return;
+        map.set(key, { stage: 0, due: now + INTERVALS[0] });
+      }
+      saveReview(map);
     }
     // 이번 라운드: 그 방식으로 아직 못 맞힌 단어를 먼저(섞어서), 모자라면 맞힌 단어로 채운다
     function round(mode, words) {
@@ -79,12 +147,8 @@
       const has = (w) => s.has(PREFIX[mode] + cfg.wordKey(w));
       return [...shuffle(quiz.filter((w) => !has(w))), ...shuffle(quiz.filter(has))].slice(0, ROUND);
     }
-    function passRound(mode, words) {
-      const quiz = words.filter(quizzable);
-      if (!PREFIX[mode] || !quiz.length) return;
-      const s = read("steps"), mark = roundMark(mode, quiz);
-      if (!s.has(mark)) { s.add(mark); cfg.store.save(cfg.keys.steps, s); }
-    }
+    // 예전에는 라운드를 통과하면 단계 통과 표시를 남겼다. 이제는 단원 단어를 다 맞혀야 통과라 아무것도 남기지 않는다 (예전 표시는 summary 가 그대로 읽는다)
+    function passRound() {}
     function summary(words) {
       const s = read("steps"), c = read("checked");
       const quiz = words.filter(quizzable), total = quiz.length;
@@ -112,8 +176,8 @@
       } catch (e) { return null; }
     }
     function setLast(level, lesson) { try { localStorage.setItem(cfg.keys.last, `${level}:${lesson}`); } catch (e) {} }
-    return { record, learn, isLearned, round, need, passRound, summary, last, setLast, text: text(cfg.lang, cfg.target) };
+    return { record, learn, isLearned, round, need, passRound, summary, last, setLast, reviewDue, reviewCount, reviewDays, reviewAnswer, text: text(cfg.lang, cfg.target) };
   }
 
-  window.NDSteps = { create, text, MODES, STEPS, ROUND, PASS };
+  window.NDSteps = { create, text, today, MODES, STEPS, ROUND, PASS, INTERVALS };
 })();

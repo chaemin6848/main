@@ -20,7 +20,8 @@ import java.util.Locale;
  * 매일 복습 알림.
  * - 켜면 정한 시각(처음엔 저녁 8시)에 하루 한 번 알림을 띄운다. AlarmManager 의 '대략 맞춤' 반복이라 몇 분 늦을 수 있다(정확한 알람 권한이 필요 없다).
  * - 그날 앱을 이미 열었으면 띄우지 않는다.
- * - 모르는 단어 개수는 페이지(tango.js)가 JDAndroid.setReviewCount 로 알려 준다. 개수가 있으면 '모르는 단어 풀기' 화면으로 연다.
+ * - 오늘 복습할 단어가 있으면 '오늘 복습' 화면(?mode=review)으로 연다. 날짜별 개수는 페이지(tango.js)가 JDAndroid.setReviewDays 로 알려 준다.
+ * - 복습할 단어가 없고 모르는 단어가 있으면(JDAndroid.setReviewCount) '모르는 단어 풀기' 화면으로 연다.
  */
 final class Reminder {
     static final String PREFS = "reminder";
@@ -42,6 +43,25 @@ final class Reminder {
     static void markOpened(Context c) { prefs(c).edit().putString("openedDay", today()).apply(); }
 
     static void setReviewCount(Context c, int n) { prefs(c).edit().putInt("reviewCount", Math.max(0, n)).apply(); }
+
+    /** 날짜별 복습할 단어 수 {"날짜 번호": 개수} (날짜 번호 = 1970-01-01부터 센 그 지역 날짜, 페이지 unitsteps.js 의 today 와 같다) */
+    static void setReviewDays(Context c, String json) { prefs(c).edit().putString("reviewDays", json == null ? "{}" : json).apply(); }
+
+    /** 오늘(그 지역 날짜)까지 복습할 단어 수 */
+    static int reviewDue(Context c) {
+        long now = System.currentTimeMillis();
+        long day = Math.floorDiv(now + java.util.TimeZone.getDefault().getOffset(now), 86400000L);
+        int n = 0;
+        try {
+            org.json.JSONObject o = new org.json.JSONObject(prefs(c).getString("reviewDays", "{}"));
+            java.util.Iterator<String> keys = o.keys();
+            while (keys.hasNext()) {
+                String k = keys.next();
+                try { if (Long.parseLong(k) <= day) n += Math.max(0, o.optInt(k, 0)); } catch (NumberFormatException ignored) {}
+            }
+        } catch (org.json.JSONException ignored) {}
+        return n;
+    }
 
     static void enable(Context c, int hour, int minute) {
         prefs(c).edit().putBoolean("enabled", true).putInt("hour", hour).putInt("minute", minute).apply();
@@ -91,10 +111,21 @@ final class Reminder {
             ch.setDescription("하루 한 번 단어 복습을 알려 드려요");
             nm.createNotificationChannel(ch);
         }
-        int n = prefs(c).getInt("reviewCount", 0);
-        String title = n > 0 ? "모르는 단어 " + n + "개가 기다리고 있어요" : "오늘의 단어 한 장";
-        String text = n > 0 ? "틀렸던 단어를 다시 풀어 보면 오래 기억에 남아요." : "하루 몇 문제만 풀어도 단어가 쌓여요.";
-        String path = n > 0 ? "/japanese/?mode=wrong" : "/japanese/";
+        int due = reviewDue(c), n = prefs(c).getInt("reviewCount", 0);
+        String title, text, path;
+        if (due > 0) {
+            title = "오늘 복습할 단어 " + due + "개";
+            text = "잊어버릴 때쯤 다시 보면 오래 기억에 남아요.";
+            path = "/japanese/?mode=review";
+        } else if (n > 0) {
+            title = "모르는 단어 " + n + "개가 기다리고 있어요";
+            text = "틀렸던 단어를 다시 풀어 보면 오래 기억에 남아요.";
+            path = "/japanese/?mode=wrong";
+        } else {
+            title = "오늘의 단어 한 장";
+            text = "하루 몇 문제만 풀어도 단어가 쌓여요.";
+            path = "/japanese/";
+        }
         Intent open = new Intent(c, MainActivity.class)
                 .setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP)
                 .putExtra(EXTRA_PATH, path);

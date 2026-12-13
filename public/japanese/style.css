@@ -59,6 +59,7 @@ h2 { margin:0; font-size:clamp(26px, 5vw, 38px); line-height:1.25; letter-spacin
 #romanization { color:var(--muted); font-size:13px; }
 .example p { margin:3px 0 0; font-size:13px; line-height:1.5; }.example p:last-child { color:var(--muted); }
 .card-actions { display:flex; justify-content:space-between; align-items:center; margin-top:22px; }
+.text-buttons { display:flex; gap:18px; align-items:center; }
 .text-button { padding:8px 0; border:0; background:transparent; color:var(--muted); text-decoration:underline; text-underline-offset:3px; font-size:13px; }
 .next-button { padding:11px 15px; }.next-button span { padding-left:9px; font-size:18px; }
 .footer-note { margin:25px 0 0; text-align:center; color:var(--muted); font-size:11px; }
@@ -82,6 +83,7 @@ h2 { margin:0; font-size:clamp(26px, 5vw, 38px); line-height:1.25; letter-spacin
 .tutorial-steps span { margin-top:2px; color:var(--muted); font-size:12px; line-height:1.55; }
 .tutorial-dismiss { display:flex; align-items:center; gap:7px; margin:25px 0 15px; color:var(--muted); font-size:12px; cursor:pointer; }
 .tutorial-dismiss input { width:16px; height:16px; accent-color:var(--ink); }
+p.tutorial-dismiss { cursor:default; }
 .tutorial-start { width:100%; padding:13px 16px; border:0; border-radius:8px; color:var(--on-ink); background:var(--ink); font-weight:700; }
 .tutorial-start span { padding-left:8px; font-size:18px; }
 .policy-content { margin:65px 0 120px; padding:28px; background:var(--card); border:1px solid var(--line); border-radius:12px; }

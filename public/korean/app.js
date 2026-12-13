@@ -185,10 +185,11 @@ els.next.addEventListener("click", () => {
 
 /* ---------- 튜토리얼 ---------- */
 const dialog = $("tutorial-dialog");
-function closeTutorial() { if ($("tutorial-dismiss").checked) KO.set(KO.TUTORIAL_KEY, "1"); dialog.close(); }
+// 튜토리얼은 처음 한 번만: 어떻게 닫든(버튼·×·Esc) 닫히면 다시 띄우지 않는다
+function closeTutorial() { dialog.close(); }
+dialog?.addEventListener("close", () => KO.set(KO.TUTORIAL_KEY, "1"));
 $("tutorial-start").addEventListener("click", closeTutorial);
 $("tutorial-close").addEventListener("click", closeTutorial);
-$("tutorial-dismiss").addEventListener("change", (event) => { if (event.target.checked) KO.set(KO.TUTORIAL_KEY, "1"); });
 
 state.score = KO.readScore();
 if (els.score) els.score.textContent = state.score;

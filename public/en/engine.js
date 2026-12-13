@@ -255,10 +255,11 @@
       pick();
     });
     const dialog = $("tutorial-dialog");
-    const close = () => { if ($("tutorial-dismiss").checked) set(KEYS.tutorial, "1"); dialog.close(); };
+    // The guide shows once: however it closes (button, ×, Esc), it stays hidden afterwards
+    const close = () => dialog.close();
+    if (dialog) dialog.addEventListener("close", () => set(KEYS.tutorial, "1"));
     $("tutorial-start").addEventListener("click", close);
     $("tutorial-close").addEventListener("click", close);
-    $("tutorial-dismiss").addEventListener("change", (e) => { if (e.target.checked) set(KEYS.tutorial, "1"); });
     if (els.score) els.score.textContent = state.score;
     // 로그인한 계정에서 더 새 기록을 받으면(/shared/sync.js) 맞힌 개수와 저장 버튼을 다시 그린다
     window.addEventListener("nd:synced", () => { state.score = Math.max(state.score, readScore()); if (els.score) els.score.textContent = state.score; if (state.current && state.revealed) updateSave(); session.updateLink(); session.paintChrome(); });

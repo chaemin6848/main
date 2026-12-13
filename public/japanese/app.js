@@ -1,6 +1,6 @@
 const state = { words: window.JLPT_VOCABULARY || [], level: "N5", current: null, seen: new Set(), score: 0, revealed: false };
 const $ = (id) => document.getElementById(id);
-const els = { buttons: document.querySelectorAll(".level-btn"), badge: $("level-badge"), count: $("word-count"), meaning: $("meaning"), gloss: $("english-gloss"), reading: $("part-of-speech"), form: $("answer-form"), answer: $("answer"), check: $("check-button"), feedback: $("feedback"), reveal: $("answer-reveal"), save: $("save-word-button"), hint: $("hint-button"), next: $("next-button"), score: $("score"), prompt: $("prompt-label"), choices: $("choices") };
+const els = { buttons: document.querySelectorAll(".level-btn"), badge: $("level-badge"), count: $("word-count"), meaning: $("meaning"), gloss: $("english-gloss"), reading: $("part-of-speech"), form: $("answer-form"), answer: $("answer"), check: $("check-button"), feedback: $("feedback"), reveal: $("answer-reveal"), save: $("save-word-button"), hint: $("hint-button"), show: $("show-answer-button"), next: $("next-button"), score: $("score"), prompt: $("prompt-label"), choices: $("choices") };
 const SCORE_COOKIE = "nihongodic_correct_answers";
 const SCORE_COOKIE_MAX_AGE = 60 * 60 * 24 * 365;
 const SAVED_WORDS_KEY = "nihongodic_my_words";
@@ -50,9 +50,11 @@ function saveSavedWords(words) {
 }
 function readList(key) { try { return new Set(parseStoredList(localStorage.getItem(key))); } catch (error) { return new Set(); } }
 function writeList(key, set) { try { localStorage.setItem(key, JSON.stringify([...set])); } catch (error) {} }
+// 튜토리얼은 처음 한 번만 보인다: 어떻게 닫든(시작 버튼·×·Esc) 닫히면 다시 띄우지 않는다 (12월 13일 전에는 '다시 보지 않기'를 체크해야만 저장됐다)
 function openTutorial() {
   const dialog = $("tutorial-dialog");
   if (!dialog || readCookie(TUTORIAL_COOKIE) || localStorage.getItem(TUTORIAL_COOKIE)) return;
+  dialog.addEventListener("close", saveTutorialPreference, { once: true });
   dialog.showModal();
   $("tutorial-start").focus();
 }
@@ -63,7 +65,6 @@ function saveTutorialPreference() {
 function closeTutorial() {
   const dialog = $("tutorial-dialog");
   if (!dialog) return;
-  if ($("tutorial-dismiss").checked) saveTutorialPreference();
   dialog.close();
 }
 
@@ -72,7 +73,7 @@ function closeTutorial() {
 // 표시되는 일을 막습니다.
 function hasKoreanMeaning(word) { return typeof word.korean === "string" && /[가-힣]/.test(word.korean); }
 function pool() { return state.words.filter((word) => word.level === state.level && hasKoreanMeaning(word)); }
-function setEnabled(enabled) { [els.answer, els.check, els.hint, els.next].forEach((item) => { item.disabled = !enabled; }); }
+function setEnabled(enabled) { [els.answer, els.check, els.hint, els.show, els.next].filter(Boolean).forEach((item) => { item.disabled = !enabled; }); }
 function normalise(value = "") { return value.normalize("NFKC").trim().replace(/\s/g, ""); }
 function answerCandidates(value = "") {
   // ～ 나 괄호가 붙은 표제어(ほんの～, ～丁目)는 기호 없이 입력해도 정답으로 인정합니다.
@@ -88,6 +89,43 @@ function meaningCandidates(value = "") {
     return withoutNote && withoutNote !== candidate ? [candidate, withoutNote] : [candidate];
   });
 }
+/* ---------- 로마자 → 히라가나: 일본어 자판이 없어도 입력 방식을 풀 수 있게 (taberu → たべる, gakkou → がっこう, kon'ya → こんや) ---------- */
+const ROMAJI = (() => {
+  const t = { "-": "ー", a: "あ", i: "い", u: "う", e: "え", o: "お" };
+  const rows = { k: "かきくけこ", s: "さしすせそ", t: "たちつてと", n: "なにぬねの", h: "はひふへほ", m: "まみむめも", r: "らりるれろ",
+    g: "がぎぐげご", z: "ざじずぜぞ", d: "だぢづでど", b: "ばびぶべぼ", p: "ぱぴぷぺぽ" };
+  Object.entries(rows).forEach(([c, ks]) => [..."aiueo"].forEach((v, i) => { t[c + v] = ks[i]; }));
+  Object.assign(t, { ya: "や", yu: "ゆ", yo: "よ", ye: "いぇ", wa: "わ", wi: "うぃ", we: "うぇ", wo: "を",
+    shi: "し", chi: "ち", tsu: "つ", fu: "ふ", ji: "じ", si: "し", ti: "ち", tu: "つ", hu: "ふ", zi: "じ", di: "ぢ", du: "づ",
+    fa: "ふぁ", fi: "ふぃ", fe: "ふぇ", fo: "ふぉ", va: "ゔぁ", vi: "ゔぃ", vu: "ゔ", ve: "ゔぇ", vo: "ゔぉ", she: "しぇ", je: "じぇ", che: "ちぇ",
+    thi: "てぃ", dhi: "でぃ", tyu: "ちゅ", dyu: "ぢゅ" });
+  const small = { a: "ぁ", i: "ぃ", u: "ぅ", e: "ぇ", o: "ぉ", ya: "ゃ", yu: "ゅ", yo: "ょ", tu: "っ", tsu: "っ", wa: "ゎ" };
+  Object.entries(small).forEach(([r, k]) => { t["x" + r] = k; t["l" + r] = k; });
+  const yoon = { ky: "き", gy: "ぎ", sy: "し", zy: "じ", jy: "じ", ty: "ち", cy: "ち", dy: "ぢ", ny: "に", hy: "ひ", by: "び", py: "ぴ", my: "み", ry: "り" };
+  const ya = { a: "ゃ", u: "ゅ", o: "ょ" };
+  Object.entries(yoon).forEach(([c, k]) => Object.entries(ya).forEach(([v, y]) => { t[c + v] = k + y; }));
+  Object.entries({ sh: "し", j: "じ", ch: "ち" }).forEach(([c, k]) => Object.entries(ya).forEach(([v, y]) => { t[c + v] = k + y; }));
+  return t;
+})();
+function romajiToKana(input) {
+  const s = input.toLowerCase().replace(/[’`]/g, "'");
+  let out = "";
+  for (let i = 0; i < s.length;) {
+    const c = s[i], n = s[i + 1] || "", after = s[i + 2] || "";
+    if (c === "n" && n === "'") { out += "ん"; i += 2; continue; }
+    if (c === "n" && n === "n") { out += "ん"; i += /[aiueo]/.test(after) ? 1 : 2; continue; }   // onna → おんな, konnya → こんや
+    if (c === "n" && !/[aiueoy]/.test(n)) { out += "ん"; i += 1; continue; }                     // kanji → かんじ, hon → ほん
+    if (c === n && /[bcdfghjkmpqrstvwxyz]/.test(c)) { out += "っ"; i += 1; continue; }          // gakkou → がっこう
+    if (c === "t" && n === "c" && after === "h") { out += "っ"; i += 1; continue; }             // matcha → まっちゃ
+    let hit = false;
+    for (let len = 4; len > 0 && !hit; len--) { const k = ROMAJI[s.slice(i, i + len)]; if (k) { out += k; i += len; hit = true; } }
+    if (!hit) { out += c; i += 1; }
+  }
+  return out;
+}
+const hasLatin = (value) => /[a-z]/i.test(value);
+// 가타카나는 히라가나로 맞춰 비교한다 (テレビ 를 てれび 로 써도 정답)
+const foldKana = (value = "") => value.replace(/[ァ-ヶ]/g, (ch) => String.fromCharCode(ch.charCodeAt(0) - 0x60));
 function hasJapanese(value) { return /[ぁ-ゖァ-ヺ一-龯々ー]/.test(value); }
 function meaningForms(value) {
   const normalised = normalise(value).replace(/[~～.!?。]/g, "");
@@ -219,8 +257,8 @@ function showQuestion() {
     els.meaning.textContent = displayMeaning(word.korean); els.meaning.removeAttribute("lang");
     els.gloss.textContent = word.english ? `EN · ${word.english}` : "";
   }
-  els.reading.textContent = ""; els.answer.value = ""; els.answer.placeholder = "한자 또는 히라가나로 입력하세요"; els.feedback.textContent = ""; els.feedback.className = "feedback"; els.reveal.hidden = true; els.save.hidden = true; setEnabled(true);
-  els.form.hidden = !typing; els.hint.hidden = !typing;
+  els.reading.textContent = ""; els.answer.value = ""; els.answer.placeholder = "히라가나·한자 또는 로마자로 입력하세요"; els.feedback.textContent = ""; els.feedback.className = "feedback"; els.reveal.hidden = true; els.save.hidden = true; setEnabled(true);
+  els.form.hidden = !typing; els.hint.hidden = !typing; if (els.show) els.show.hidden = !typing;
   if (typing) { els.choices.hidden = true; els.choices.replaceChildren(); els.answer.focus(); }
   else if (mode === "pick") session.choices(word, (w) => w.word, "ja", (correct) => finish(word, correct));
   else session.choices(word, (w) => displayMeaning(w.korean), "ko", (correct) => finish(word, correct));
@@ -247,21 +285,38 @@ els.form.addEventListener("submit", async (event) => {
   event.preventDefault();
   if (!state.current || state.revealed) return;
   const word = state.current;
+  // 로마자로 썼으면 히라가나로 바꿔 입력칸에도 보여 준다
+  if (hasLatin(els.answer.value)) els.answer.value = romajiToKana(normalise(els.answer.value));
   const answer = normalise(els.answer.value);
-  let correct = answerCandidates(word.word).includes(answer) || answerCandidates(word.reading).includes(answer);
-  if (!correct && answer) {
+  if (!answer) return;
+  const folded = foldKana(answer), same = (value) => answerCandidates(value).some((c) => foldKana(c) === folded);
+  let correct = same(word.word) || same(word.reading);
+  if (!correct) {
+    // 정답 표기와 다르면 번역 서비스로 같은 뜻의 다른 표현인지 본다. 연결이 안 되거나 모르는 표현이면 다시 쓰거나 정답 보기를 고르게 한다
+    const stuck = (text) => { els.feedback.textContent = text; els.feedback.className = "feedback incorrect"; };
+    if (hasLatin(answer)) { stuck("로마자를 히라가나로 바꾸지 못했어요. 표기를 다시 확인하거나 '정답 보기'를 눌러 주세요."); return; }
+    if (navigator.onLine === false) { stuck("인터넷에 연결되지 않아 다른 표현인지 확인하지 못했어요. 정답 표기로 다시 쓰거나 '정답 보기'를 눌러 주세요."); return; }
     els.feedback.textContent = "번역 서비스로 확인 중이에요..."; els.feedback.className = "feedback"; els.check.disabled = true;
     try {
       const analysis = await analyseMeaning(answer, word.korean);
       correct = analysis.correct;
-      if (!analysis.exists) { els.feedback.textContent = "번역 서비스에서 확인되지 않는 표현이에요. 표기를 다시 확인해 주세요."; els.feedback.className = "feedback incorrect"; return; }
-    } catch (error) { els.feedback.textContent = "번역 서비스 확인에 실패했어요. 잠시 후 다시 시도해 주세요."; els.feedback.className = "feedback incorrect"; return; }
+      if (!analysis.exists) { if (state.current === word) stuck("번역 서비스에서 확인되지 않는 표현이에요. 표기를 다시 확인하거나 '정답 보기'를 눌러 주세요."); return; }
+    } catch (error) { if (state.current === word) stuck("번역 서비스에 연결하지 못해 다른 표현인지 확인하지 못했어요. 정답 표기로 다시 쓰거나 '정답 보기'를 눌러 주세요."); return; }
     finally { els.check.disabled = false; }
   }
   if (state.current !== word || state.revealed) return;   // 확인하는 사이 다음 단어로 넘어갔으면 무시
   finish(word, correct);
 });
 els.save.addEventListener("click", () => { if (!state.current) return; const saved = savedWords(), key = wordKey(state.current); if (saved.has(key)) saved.delete(key); else saved.add(key); saveSavedWords(saved); updateSaveButton(); });
+// 정답 보기: 모르겠으면 정답을 보고 넘어간다 (틀린 것으로 기록해 모르는 단어에 모은다)
+els.show?.addEventListener("click", () => { if (state.current && !state.revealed && session.mode === "type") finish(state.current, false); });
+// 로마자로 쓰는 중이면 히라가나로 어떻게 바뀌는지 아래에 미리 보여 준다
+els.answer.addEventListener("input", () => {
+  if (state.revealed) return;
+  const v = els.answer.value;
+  if (hasLatin(v)) { els.feedback.textContent = `→ ${romajiToKana(normalise(v))}`; els.feedback.className = "feedback"; }
+  else if (/^→ /.test(els.feedback.textContent)) els.feedback.textContent = "";
+});
 els.hint.addEventListener("click", () => { if (!state.current) return; const chars = [...state.current.word]; els.answer.placeholder = `힌트: ${chars[0]}${"○".repeat(Math.max(0, chars.length - 1))}`; });
 els.next.addEventListener("click", () => {
   // 정해진 문제를 푸는 중 답하지 않고 넘기면 이번 결과의 "다시 볼 단어"에 넣는다 (모르는 단어 목록에는 답을 틀렸을 때만 넣는다)
@@ -275,7 +330,6 @@ session.updateLink();
 if (!session.fromUrl() && session.urlLevel()) selectLevel(session.urlLevel(), true);
 $("tutorial-start")?.addEventListener("click", closeTutorial);
 $("tutorial-close")?.addEventListener("click", closeTutorial);
-$("tutorial-dismiss")?.addEventListener("change", (event) => { if (event.target.checked) saveTutorialPreference(); });
 openTutorial();
 // 로그인한 계정에서 더 새 기록을 받으면(/shared/sync.js) 맞힌 개수·저장 버튼·모르는 단어 수를 다시 그린다
 window.addEventListener("nd:synced", () => { state.score = Math.max(state.score, readScoreCookie()); if (els.score) els.score.textContent = state.score; if (state.current && state.revealed) updateSaveButton(); session.updateLink(); session.paintChrome(); });

@@ -7,6 +7,7 @@ syncTool(JA ? "wordcardEnJa" : "wordcardEnKo", [
   { name: "checked", type: "set", local: P + "checked_words" },
   { name: "wrong", type: "set", local: P + "wrong_words" },
   { name: "steps", type: "set", local: P + "unit_steps" },
+  { name: "review", type: "set", local: P + "review" },
   { name: "score", type: "max", local: P + "correct_answers" },
   { name: "tutorial", type: "flag", local: P + "tutorial_hidden" },
 ]);

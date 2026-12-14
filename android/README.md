@@ -73,6 +73,12 @@ Actions 탭 → **Jeildang app build** → Run workflow. 업로드 키가 단어
 4. 새 개인 계정은 테스터 12명 이상이 14일 동안 비공개 테스트를 해야 프로덕션 출시를 신청할 수 있다
 5. 스토어 이미지: `store/play-icon-512.png`, `store/feature-1024x500.png`
 
+## 스토어 스크린샷
+
+`android/store/screenshots/{ko,ja,en}/`: 휴대폰 1080×1920(9:16) 7장씩. 한국어는 한국 모드, 일본어는 일본 모드, 영어는 영국 모드로 찍었다.
+1 첫 화면 · 2 국회(의석) · 3 결과 보고 · 4 이번 분기 사건 · 5 행동(예상 의석) · 6 국가 상태 · 7 재보궐 개표 결과.
+게임 화면을 바꾸면 `tools/jeildang/app/screenshots.js`로 다시 찍는다(파일 위쪽 사용법).
+
 ## 아이콘
 
 `node tools/jeildang/app/icons.js` → 스토어용은 `android/store/`. 앱 아이콘(mipmap)은 1.0.x 때 만든 것을 그대로 쓴다.

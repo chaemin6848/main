@@ -127,20 +127,23 @@ if not sys.stdout.isatty() or os.environ.get("NO_COLOR"):
     DIM = BOLD = CYAN = YELLOW = RESET = ""
 
 
-class ThinkPrinter:
-    """Streams text, showing <think>…</think> dimmed (or hiding it)."""
+class ThinkSplitter:
+    """Splits streamed text into ("think", s) and ("answer", s) pieces."""
 
-    def __init__(self, show_thinking: bool, starts_inside: bool):
-        self.show = show_thinking
+    def __init__(self, starts_inside: bool):
         self.inside = starts_inside
         self.buf = ""
-        self.answer = []
-        if self.inside and self.show:
-            sys.stdout.write(DIM + "(생각 중) ")
+        self.strip_next = False
 
-    def feed(self, text: str) -> None:
+    def feed(self, text: str) -> list[tuple[str, str]]:
+        out = []
         self.buf += text
         while self.buf:
+            if self.strip_next:
+                self.buf = self.buf.lstrip("\n")
+                if not self.buf:
+                    break
+                self.strip_next = False
             tag = "</think>" if self.inside else "<think>"
             i = self.buf.find(tag)
             if i == -1:
@@ -150,31 +153,47 @@ class ThinkPrinter:
                     if self.buf.endswith(tag[:k]):
                         keep = k
                 cut = len(self.buf) - keep
-                out, self.buf = self.buf[:cut], self.buf[cut:]
-                self._emit(out)
-                return
-            self._emit(self.buf[:i])
+                self._add(out, self.buf[:cut])
+                self.buf = self.buf[cut:]
+                break
+            self._add(out, self.buf[:i])
             self.buf = self.buf[i + len(tag):]
             self.inside = not self.inside
-            if self.show:
-                sys.stdout.write(DIM + "(생각 중) " if self.inside else RESET + "\n")
-            if not self.inside:
-                self.buf = self.buf.lstrip("\n")
+            self.strip_next = True
+        return out
 
-    def _emit(self, s: str) -> None:
-        if not s:
-            return
-        if self.inside:
+    def _add(self, out: list, s: str) -> None:
+        if s:
+            out.append(("think" if self.inside else "answer", s))
+
+    def close(self) -> list[tuple[str, str]]:
+        out = []
+        self._add(out, self.buf)
+        self.buf = ""
+        return out
+
+
+class ThinkPrinter:
+    """Prints a stream to the terminal, with thinking dimmed (or hidden)."""
+
+    def __init__(self, show_thinking: bool):
+        self.show = show_thinking
+        self.mode = "answer"
+        self.answer = []
+
+    def write(self, kind: str, s: str) -> None:
+        if kind != self.mode:
             if self.show:
-                sys.stdout.write(s)
-        else:
+                sys.stdout.write(DIM + "(생각 중) " if kind == "think" else RESET + "\n")
+            self.mode = kind
+        if kind == "answer":
             self.answer.append(s)
+            sys.stdout.write(s)
+        elif self.show:
             sys.stdout.write(s)
         sys.stdout.flush()
 
     def close(self) -> str:
-        self._emit(self.buf)
-        self.buf = ""
         sys.stdout.write(RESET)
         return "".join(self.answer)
 
@@ -183,10 +202,11 @@ class ThinkPrinter:
 
 
 class Engine:
-    def __init__(self, repo: str, prof: Profile, variant: str):
+    def __init__(self, repo: str, prof: Profile, variant: str, log=None):
         import mlx.core as mx
         from mlx_lm import load
 
+        log = log or (lambda s: print(f"{DIM}{s}{RESET}"))
         self.mx = mx
         self.prof = prof
         self.variant = variant
@@ -195,10 +215,10 @@ class Engine:
         if hasattr(mx, "set_cache_limit"):
             mx.set_cache_limit(int(prof.cache_limit_gb * 2**30))
 
-        print(f"{DIM}모델 불러오는 중: {repo} (처음이면 내려받기에 몇 분 걸립니다){RESET}")
+        log(f"모델 불러오는 중: {repo} (처음이면 내려받기에 몇 분 걸립니다)")
         t = time.perf_counter()
         self.model, self.tok = load(repo)
-        print(f"{DIM}불러오기 {time.perf_counter() - t:.1f}초{RESET}")
+        log(f"불러오기 {time.perf_counter() - t:.1f}초")
         self.reset()
 
     # -- chat state
@@ -234,24 +254,30 @@ class Engine:
         )
         return self.tail + text
 
-    def chat(self, user: str, system: str | None, think: bool, show_thinking: bool):
+    def stream(self, user: str, system: str | None, think: bool):
+        """Yields ("notice"|"think"|"answer", text) and finally ("done", response).
+
+        Closing the generator early (Ctrl+C, Stop button) keeps the chat usable.
+        """
         from mlx_lm import stream_generate
         from mlx_lm.sample_utils import make_sampler
 
         prompt = self._prompt(user, system, think)
         tokens = self.tok.encode(prompt, add_special_tokens=False)
         if self.used() + len(tokens) + self.prof.max_tokens > self.prof.context:
-            print(f"{YELLOW}[대화가 길어져 기록을 비웁니다 — 메모리 보호]{RESET}")
+            yield "notice", "대화가 길어져 기록을 비웁니다 — 메모리 보호"
             self.reset()
             prompt = self._prompt(user, system, think)
             tokens = self.tok.encode(prompt, add_special_tokens=False)
 
         thinking = (self.variant == "hybrid" and think) or self.variant == "thinking"
         sampler = make_sampler(**(SAMPLING_THINK if thinking else SAMPLING_FAST))
-        printer = ThinkPrinter(show_thinking, starts_inside=self.variant == "thinking")
+        splitter = ThinkSplitter(starts_inside=self.variant == "thinking")
 
         last = None
         self.first_turn = False
+        # Anything but a clean stop leaves the assistant turn open; close it.
+        self.tail = "<|im_end|>\n"
         try:
             for r in stream_generate(
                 self.model,
@@ -265,21 +291,34 @@ class Engine:
                 kv_group_size=64,
                 quantized_kv_start=1024,
             ):
-                printer.feed(r.text)
                 last = r
+                yield from splitter.feed(r.text)
+            yield from splitter.close()
+            # The KV cache already holds the whole reply, so the next turn only
+            # sends the new message instead of re-reading the conversation.
+            if last is not None and last.finish_reason == "stop":
+                self.tail = "\n"  # <|im_end|> is already in the cache
+            yield "done", last
+        finally:
+            self.mx.clear_cache()
+
+    def chat(self, user: str, system: str | None, think: bool, show_thinking: bool):
+        printer = ThinkPrinter(show_thinking)
+        gen = self.stream(user, system, think)
+        last = None
+        try:
+            for kind, val in gen:
+                if kind == "done":
+                    last = val
+                elif kind == "notice":
+                    print(f"{YELLOW}[{val}]{RESET}")
+                else:
+                    printer.write(kind, val)
         except KeyboardInterrupt:
+            gen.close()
             print(f"\n{YELLOW}[중단]{RESET}", end="")
-            last = None
         answer = printer.close()
         print()
-
-        # The KV cache already holds the whole reply, so the next turn only
-        # sends the new message instead of re-reading the conversation.
-        if last is not None and last.finish_reason == "stop":
-            self.tail = "\n"  # <|im_end|> is already in the cache
-        else:
-            self.tail = "<|im_end|>\n"
-        self.mx.clear_cache()
         return answer, last
 
 
@@ -454,6 +493,20 @@ def cmd_serve(args) -> None:
     os.execv(sys.executable, cmd)
 
 
+def cmd_download(args) -> None:
+    from huggingface_hub import snapshot_download
+
+    _, repo = build_config(args)
+    if os.path.isdir(repo):
+        print(f"로컬 폴더라 받을 것이 없습니다: {repo}")
+        return
+    print(f"모델 내려받는 중: {repo}")
+    path = snapshot_download(
+        repo, allow_patterns=["*.json", "*.safetensors", "*.py", "*.jinja", "*.txt", "*.model", "*.tiktoken"]
+    )
+    print(f"완료: {path}")
+
+
 def cmd_info(args) -> None:
     prof, repo = build_config(args)
     kv = f"{prof.kv_bits}bit" if prof.kv_bits else "16bit"
@@ -497,18 +550,19 @@ def main() -> None:
     s.add_argument("--host", default="127.0.0.1")
     s.add_argument("--port", type=int, default=8080)
     sub.add_parser("info", parents=[common], help="감지된 사양과 설정 보기")
+    sub.add_parser("download", parents=[common], help="모델만 미리 내려받기")
 
     argv = sys.argv[1:]
     if not argv or (argv[0].startswith("-") and argv[0] not in ("-h", "--help")):
         argv = ["chat"] + argv
     args = p.parse_args(argv)
 
-    if args.cmd != "info":
+    if args.cmd not in ("info", "download"):
         check_platform()
     if args.variant != "hybrid":
         args.think = args.variant == "thinking"
     handlers = {"chat": cmd_chat, "ask": cmd_ask, "bench": cmd_bench,
-                "serve": cmd_serve, "info": cmd_info}
+                "serve": cmd_serve, "info": cmd_info, "download": cmd_download}
     handlers[args.cmd](args)
 
 

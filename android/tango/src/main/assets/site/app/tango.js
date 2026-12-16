@@ -1,6 +1,6 @@
 /* 단어 한 장 안드로이드 앱 전용 스크립트. 앱이 HTML 마다 </body> 앞에 끼워 넣는다(사이트에는 없는 파일).
    window.JDAndroid(앱 자바 코드, android/tango/…/MainActivity.java)가 있을 때만 돈다.
-   - 일본어 읽어주기: 퀴즈 정답·예문, 단어장의 단어·예문 옆에 🔊 버튼 → JDAndroid.speak
+   - 일본어 읽어주기: 퀴즈 정답·예문, 외우기 카드, 단어장의 단어·예문 옆에 🔊 버튼 → JDAndroid.speak
    - 매일 복습 알림: 모르는 단어 개수(localStorage nihongodic_wrong_words)를 JDAndroid.setReviewCount 로,
      오늘 복습 일정(nihongodic_review 의 "단계|날짜|단어", /shared/unitsteps.js)을 날짜별 개수로 JDAndroid.setReviewDays 로 알려 주고,
      머리줄에 🔔 버튼(알림 설정 창)을 단다
@@ -64,6 +64,27 @@
     decorate();
   }
 
+  /* ---- 외우기 카드(#flash-card): 위쪽 줄(n / 전체 옆)에 🔊. 카드는 단어마다 새로 그려지므로 그때마다 단다 ---- */
+  function decorateFlash() {
+    var box = document.getElementById("flash-card");
+    var meta = box && box.querySelector(".flash-meta");
+    if (!meta || meta.querySelector(".tg-say")) return;
+    var head = box.querySelector(".flash-front .flash-head[lang=ja]");
+    if (!head) return;
+    var sub = box.querySelector(".flash-sub[lang=ja]");
+    var word = head.textContent, reading = sub ? sub.textContent : "";
+    var b = sayButton(function () { return pick(word, reading); });
+    b.classList.add("tg-say-flash");
+    meta.appendChild(b);
+  }
+  var flashPending = false;
+  new MutationObserver(function () {
+    if (flashPending) return;
+    flashPending = true;
+    requestAnimationFrame(function () { flashPending = false; decorateFlash(); });
+  }).observe(document.body, { childList: true, subtree: true });
+  decorateFlash();
+
   /* ---- 단어장 (퀴즈 첫 화면의 단어장 탭, 예전 /wordbook/): 목록의 단어·예문 옆에 🔊 ---- */
   function decorateList(root) {
     var words = root.querySelectorAll ? root.querySelectorAll(".list-word[lang=ja]:not([data-tg])") : [];
@@ -124,6 +145,22 @@
   }
   report();
   setInterval(report, 5000);
+
+  // 첫 공부를 마치면(외우기 카드 한 바퀴 끝 또는 테스트 결과 화면) 앱이 매일 복습 알림을 한 번 물어본다 → JDAndroid.studied
+  // (예전에는 앱을 두 번째로 열 때 물었다. 물어본 적이 있으면 앱이 다시 묻지 않는다)
+  if (A.studied) {
+    var told = false;
+    var studiedWatch = new MutationObserver(function () {
+      if (told) return;
+      var result = document.getElementById("session-result");
+      if (document.querySelector("#flash-card .flash-end") || (result && !result.hidden && result.childElementCount)) {
+        told = true;
+        studiedWatch.disconnect();
+        setTimeout(function () { try { A.studied(); } catch (e) {} }, 1200);   // 결과를 잠깐 보고 나서
+      }
+    });
+    studiedWatch.observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ["hidden"] });
+  }
   document.addEventListener("visibilitychange", report);
   window.addEventListener("pagehide", report);
 

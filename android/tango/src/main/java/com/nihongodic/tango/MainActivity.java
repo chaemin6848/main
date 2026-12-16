@@ -63,7 +63,7 @@ import java.util.concurrent.atomic.AtomicBoolean;
  * - HTML 을 내줄 때 </body> 앞에 /app/tango.js 를 끼워 넣는다(앱 전용 스크립트, 사이트 파일은 그대로).
  * - 페이지에는 window.JDAndroid 를 연다(제1당 앱과 같은 이름: nav.js·account.js 가 이걸 보고 앱 모드로 돈다):
  *   showBanner(보일지), hasGoogle(), googleSignIn(), version(),
- *   speak(일본어 글자) → 안드로이드 TTS 로 읽어 준다, setReviewCount(모르는 단어 수), setReviewDays(날짜별 복습할 단어 수 JSON), reminderSettings() → 복습 알림 설정 창
+ *   speak(일본어 글자) → 안드로이드 TTS 로 읽어 준다, setReviewCount(모르는 단어 수), setReviewDays(날짜별 복습할 단어 수 JSON), reminderSettings() → 복습 알림 설정 창, studied() → 첫 공부를 마침(복습 알림을 한 번 묻는다)
  * - 광고: AdMob 하단 배너. 페이지에 들어 있는 AdSense 스크립트는 앱에서 막는다(WebView 안 AdSense 는 정책상 안 된다).
  * - 광고 없애기: Play 결제로 한 번 사면 배너·광고 동의 창을 띄우지 않는다(Billing.java).
  *   페이지에는 adFree(), adFreePrice(), adFreePending(), buyAdFree(uid), restoreAdFree() 를 연다. 상태가 바뀌면 window.__tgAdFree() 를 부른다
@@ -180,8 +180,7 @@ public class MainActivity extends Activity {
 
         if (!billing.adFree()) startAds();   // 광고를 없앤 사람에게는 광고 동의 창도 띄우지 않는다
         startTts();
-        Reminder.schedule(this);   // 켜져 있으면 예약이 살아 있게
-        maybeAskReminder();
+        Reminder.schedule(this);   // 켜져 있으면 예약이 살아 있게 (알림을 받을지는 첫 공부를 마친 뒤 묻는다: Bridge.studied)
     }
 
     /** 알림을 눌러 열었으면 그 화면(예: /japanese/?mode=wrong), 아니면 첫 화면 */
@@ -315,16 +314,15 @@ public class MainActivity extends Activity {
     private static final int REQ_NOTIFY = 7;
     private Runnable afterPermission;
 
-    /** 앱을 두 번째로 열 때 한 번만 물어본다 (처음 열 때는 페이지 안내가 먼저 뜬다) */
+    /** 첫 공부(외우기 카드 한 바퀴나 테스트 한 번)를 마쳤을 때 한 번만 물어본다 (12월 16일 전에는 앱을 두 번째로 열 때 물었다) */
     private void maybeAskReminder() {
+        if (isFinishing()) return;
         SharedPreferences p = Reminder.prefs(this);
-        int opens = p.getInt("opens", 0) + 1;
-        p.edit().putInt("opens", opens).apply();
-        if (opens < 2 || p.getBoolean("asked", false) || Reminder.enabled(this)) return;
+        if (p.getBoolean("asked", false) || Reminder.enabled(this)) return;
         p.edit().putBoolean("asked", true).apply();
         new AlertDialog.Builder(this)
                 .setTitle("매일 복습 알림")
-                .setMessage("매일 저녁 8시에 모르는 단어 복습을 알려 드릴까요?\n그날 앱을 이미 열었으면 알리지 않아요. 시간은 퀴즈 화면 위쪽 🔔 에서 바꿀 수 있어요.")
+                .setMessage("첫 공부를 마쳤어요! 매일 저녁 8시에 그날 복습할 단어를 알려 드릴까요?\n그날 앱을 이미 열었으면 알리지 않아요. 시간은 ⚙ 설정의 '앱' 칸에서 바꿀 수 있어요.")
                 .setPositiveButton("받을래요", (d, w) -> turnOn(20, 0))
                 .setNegativeButton("괜찮아요", null)
                 .show();
@@ -429,6 +427,7 @@ public class MainActivity extends Activity {
         @JavascriptInterface public void speak(String text) { runOnUiThread(() -> MainActivity.this.speak(text)); }
         @JavascriptInterface public void setReviewCount(int n) { Reminder.setReviewCount(MainActivity.this, n); }
         @JavascriptInterface public void setReviewDays(String json) { Reminder.setReviewDays(MainActivity.this, json); }
+        @JavascriptInterface public void studied() { runOnUiThread(MainActivity.this::maybeAskReminder); }
         @JavascriptInterface public void reminderSettings() { runOnUiThread(MainActivity.this::reminderSettings); }
         @JavascriptInterface public boolean reminderOn() { return Reminder.enabled(MainActivity.this); }
         @JavascriptInterface public boolean privacyOptionsRequired() { return privacyRequired(); }

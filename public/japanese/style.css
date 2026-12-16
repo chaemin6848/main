@@ -465,3 +465,23 @@ button.level-row { width:100%; margin:0; border:0; border-bottom:1px solid var(-
 .flash-end-title { font-family:var(--serif); font-size:22px; line-height:1.4; word-break:keep-all; }
 .flash-end .result-actions { margin-top:6px; }
 @media (max-width:560px) { .flash-card { padding:14px 14px 14px; } .flash-side { min-height:230px; } .flash-head { font-size:34px; } .flash-head-small { font-size:24px; } }
+/* 외우기 카드 안다·모른다 (12월 16일): 끄는 쪽 도장(.flash-stamp, 밀수록 진해짐 --lean), 그쪽 버튼 불(.is-lean), 바퀴 끝 단어 목록(.flash-list) */
+.flash-stamp { position:absolute; top:18px; z-index:2; padding:5px 11px; border:3px solid currentColor; border-radius:6px; background:var(--card); font-size:19px; font-weight:800; letter-spacing:.02em; line-height:1.2; white-space:nowrap; opacity:0; pointer-events:none; transition:opacity .1s; }
+.flash-stamp-know { left:16px; color:var(--ok); transform:rotate(-10deg); }
+.flash-stamp-again { right:16px; color:var(--red); transform:rotate(10deg); }
+.flash-face[data-side="know"] .flash-stamp-know, .flash-face[data-side="again"] .flash-stamp-again { opacity:var(--lean, 0); }
+.flash-face[data-lean="know"] .flash-side { border-color:var(--ok); }
+.flash-actions button { transition:transform .12s, box-shadow .12s; }
+.flash-know.is-lean { box-shadow:0 0 0 3px var(--ok); transform:scale(1.03); }
+.flash-again.is-lean { box-shadow:0 0 0 3px var(--red); border-color:var(--red); color:var(--red); transform:scale(1.03); }
+.flash-swipe { display:none; margin:10px 0 0; color:var(--muted); font-size:12px; text-align:center; }
+@media (hover:none) { .flash-swipe { display:block; } }
+.flash-list { padding:10px 12px; border:1px solid var(--line); border-left:4px solid var(--ok); border-radius:4px; }
+.flash-list.is-again { border-left-color:var(--red); }
+.flash-list-title { margin:0 0 6px; font-size:13px; font-weight:700; color:var(--ok); }
+.flash-list.is-again .flash-list-title { color:var(--red); }
+.flash-list ul { display:grid; gap:4px; margin:0; padding:0; list-style:none; max-height:260px; overflow:auto; }
+.flash-list li { display:flex; gap:10px; align-items:baseline; font-size:14px; line-height:1.4; }
+.flash-list-head { flex:none; font-family:var(--serif); font-weight:700; font-size:16px; }
+.flash-list-meaning { min-width:0; color:var(--muted); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+@media (prefers-reduced-motion: reduce) { .flash-stamp, .flash-actions button { transition:none; } .flash-know.is-lean, .flash-again.is-lean { transform:none; } }

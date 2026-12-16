@@ -45,11 +45,12 @@
     ko: { lesson: (lv, i, t) => `${lv} · ${i}단원${t ? ` ${t}` : ""}`, wrong: "모르는 단어", saved: "내 단어장", again: "다시",
       score: (c, n) => (c === n ? "모두 맞혔어요!" : `${n}문제 중 ${c}개 맞혔어요`), missed: (n) => `다시 볼 단어 ${n}개 · 모르는 단어에 모아 뒀어요`,
       retry: (n) => `틀린 ${n}개 다시 풀기`, nextLesson: "다음 단원 →", wordbook: "단어장에서 보기", random: "따로 테스트로",
-      next: "다음 단어 ", result: "결과 보기 ", emptyWrong: "모르는 단어가 아직 없어요. 틀린 단어가 여기에 모여요.", emptySaved: "내 단어장이 비어 있어요.",
+      next: "다음 단어 ", result: "결과 보기 ", emptyWrong: "모르는 단어가 아직 없어요. 틀린 단어와 외우기에서 ‘아직이에요’로 넘긴 단어가 여기에 모여요.", emptySaved: "내 단어장이 비어 있어요.",
       count: (n) => (n ? `${n}문제` : "계속"), test: (lv) => `${lv} 테스트`, newTest: "새 테스트", backUnit: "단원 목록으로",
       flashFlip: "카드를 누르면 뜻이 보여요", flashKnow: "알아요", flashAgain: "아직이에요", flashTally: (k, a) => `알아요 ${k} · 아직 ${a}`,
       flashRoundEnd: (k, a) => `이번에 ${k}개를 외웠어요. ${a}개가 남았어요.`, flashMore: (a) => `남은 ${a}장 다시 →`, flashDone: "이 단원 단어를 다 외웠어요!",
       flashReview: "처음부터 다시 보기", flashReviewAll: (n) => `다 외운 단원이라 ${n}장을 모두 다시 봐요.`, flashUnchecked: (n, k) => `아직 안 외운 ${n}장만 나와요. 외운 ${k}장은 빼 두었어요.`, flashKeys: "← 아직이에요 · → 알아요 · 스페이스로 뒤집기 · ⌫ 이전 단어", flashPrev: "이전 단어",
+      flashSwipe: "← 밀면 아직이에요 · 밀면 알아요 →", flashListKnow: (n) => `알아요 ${n}`, flashListAgain: (n) => `아직이에요 ${n} · 모르는 단어에 모아 뒀어요`,
       nextStep: (s) => `다음 단계: ${s} →`, redo: "이 방식 처음부터 다시", round: (n) => `${n}라운드`,
       roundNeed: (need, n) => `${n}문제 중 ${need}개 이상 맞히면 통과예요. 아직 못 맞힌 단어부터 다시 내요.`, roundNext: (n) => `다음 라운드 ${n}문제 →`, roundLeft: (n) => `이 방식으로 아직 못 맞힌 단어가 ${n}개 남았어요. 다음 라운드에 먼저 나와요.`,
       review: "오늘 복습", reviewDue: (n) => `오늘 복습할 단어 ${n}개`, reviewGo: (n) => `${n}개 복습하기 →`,
@@ -74,11 +75,12 @@
     ja: { lesson: (lv, i, t) => `${lv} · 第${i}課${t ? ` ${t}` : ""}`, wrong: "わからない単語", saved: "マイ単語帳", again: "もう一度",
       score: (c, n) => (c === n ? "全問正解です！" : `${n}問中 ${c}問正解`), missed: (n) => `見直す単語 ${n}語 · わからない単語に集めました`,
       retry: (n) => `間違えた${n}語をもう一度`, nextLesson: "次の課 →", wordbook: "単語帳で見る", random: "テストだけ解く",
-      next: "次の単語 ", result: "結果を見る ", emptyWrong: "わからない単語はまだありません。間違えた単語がここに集まります。", emptySaved: "マイ単語帳は空です。",
+      next: "次の単語 ", result: "結果を見る ", emptyWrong: "わからない単語はまだありません。間違えた単語と、カードで「まだ」にした単語がここに集まります。", emptySaved: "マイ単語帳は空です。",
       count: (n) => (n ? `${n}問` : "続ける"), test: (lv) => `${lv} テスト`, newTest: "新しいテスト", backUnit: "課の一覧へ",
       flashFlip: "カードをタップすると意味が出ます", flashKnow: "覚えた", flashAgain: "まだ", flashTally: (k, a) => `覚えた ${k} · まだ ${a}`,
       flashRoundEnd: (k, a) => `今回${k}語覚えました。残りは${a}語です。`, flashMore: (a) => `残り${a}枚をもう一度 →`, flashDone: "この課の単語を全部覚えました！",
       flashReview: "最初からもう一度", flashReviewAll: (n) => `全部覚えた課なので、${n}枚をすべてもう一度見ます。`, flashUnchecked: (n, k) => `まだ覚えていない${n}枚だけ出します。覚えた${k}枚は外しました。`, flashKeys: "← まだ · → 覚えた · スペースでめくる · ⌫ 前の単語", flashPrev: "前の単語",
+      flashSwipe: "← スワイプでまだ · スワイプで覚えた →", flashListKnow: (n) => `覚えた ${n}`, flashListAgain: (n) => `まだ ${n} · わからない単語に集めました`,
       nextStep: (s) => `次の段階：${s} →`, redo: "この方式を最初から", round: (n) => `${n}回目`,
       roundNeed: (need, n) => `${n}問中${need}問以上で合格です。まだ正解していない単語から出します。`, roundNext: (n) => `次のラウンド ${n}問 →`, roundLeft: (n) => `この方式でまだ正解していない単語が${n}語あります。次のラウンドで先に出ます。`,
       review: "今日の復習", reviewDue: (n) => `今日の復習 ${n}語`, reviewGo: (n) => `${n}語を復習する →`,
@@ -103,11 +105,12 @@
     en: { lesson: (lv, i, t) => `${lv} · Lesson ${i}${t ? `: ${t}` : ""}`, wrong: "Missed words", saved: "My words", again: "again",
       score: (c, n) => (c === n ? "All correct!" : `You got ${c} of ${n}`), missed: (n) => `${n} to review · added to Missed words`,
       retry: (n) => `Retry ${n} missed`, nextLesson: "Next lesson →", wordbook: "See in word list", random: "Just take a test",
-      next: "Next word ", result: "See results ", emptyWrong: "No missed words yet. Words you get wrong are collected here.", emptySaved: "My words is empty.",
+      next: "Next word ", result: "See results ", emptyWrong: "No missed words yet. Words you get wrong, and cards you mark Still learning, are collected here.", emptySaved: "My words is empty.",
       count: (n) => (n ? `${n} questions` : "Endless"), test: (lv) => `${lv} test`, newTest: "New test", backUnit: "Back to lessons",
       flashFlip: "Tap the card to see the meaning", flashKnow: "Know it", flashAgain: "Still learning", flashTally: (k, a) => `Know ${k} · Learning ${a}`,
       flashRoundEnd: (k, a) => `You learned ${k} this time. ${a} to go.`, flashMore: (a) => `Go through the ${a} left →`, flashDone: "You know every word in this lesson!",
       flashReview: "Start over", flashReviewAll: (n) => `You know them all, so here are all ${n} cards again.`, flashUnchecked: (n, k) => `Showing the ${n} cards you don't know yet. The ${k} you know are set aside.`, flashKeys: "← Still learning · → Know it · Space to flip · ⌫ Previous", flashPrev: "Previous",
+      flashSwipe: "← Swipe: still learning · Swipe: know it →", flashListKnow: (n) => `Know it ${n}`, flashListAgain: (n) => `Still learning ${n} · added to Missed words`,
       nextStep: (s) => `Next step: ${s} →`, redo: "Redo this step", round: (n) => `Round ${n}`,
       roundNeed: (need, n) => `Get ${need} of ${n} right to pass. Words you haven't got yet come first.`, roundNext: (n) => `Next round: ${n} words →`, roundLeft: (n) => `${n} ${n === 1 ? "word" : "words"} left to get right this way. They come first in the next round.`,
       review: "Today's review", reviewDue: (n) => `${n} ${n === 1 ? "word" : "words"} to review today`, reviewGo: (n) => `Review ${n} →`,
@@ -674,7 +677,8 @@
     let flashBusy = false;
     function flyOut(dir, then) {
       const face = document.querySelector("#flash-card .flash-face");
-      if (!face || calm()) { then(); return; }
+      if (face) { face.setAttribute("data-lean", dir > 0 ? "know" : "again"); face.setAttribute("data-side", dir > 0 ? "know" : "again"); face.style.setProperty("--lean", "1"); markButtons(dir > 0 ? "know" : "again"); }
+      if (!face || calm()) { if (face && calm()) { flashBusy = true; setTimeout(() => { flashBusy = false; then(); }, 180); return; } then(); return; }
       flashBusy = true;
       face.style.transition = "transform .26s ease-in, opacity .26s ease-in";
       face.style.transform = `translateX(${dir * 115}%) rotate(${dir * 14}deg)`;
@@ -685,8 +689,9 @@
       if (!flash || flash.done || flashBusy || flash.index >= flash.queue.length) return;
       const w = flash.queue[flash.index];
       flyOut(known ? 1 : -1, () => {
-        flash.history.push({ known, was: cfg.steps.isLearned(w) });   // 이전 단어로 돌아가면 이 기록으로 되돌린다
+        flash.history.push({ known, was: cfg.steps.isLearned(w), wasWrong: inWrong(w) });   // 이전 단어로 돌아가면 이 기록으로 되돌린다
         cfg.steps.learn(w, known);
+        if (!known) setWrong(w, true);   // 아직이에요 → 모르는 단어에도 넣는다 (알아요는 빼지 않는다: 모르는 단어는 퀴즈에서 맞혀야 빠진다)
         if (known) flash.known += 1; else flash.again.push(w);
         flash.index += 1; flash.flipped = false; flash.enter = "next";
         if (flash.index >= flash.queue.length) paintChrome(); else paintFlash(true);   // 한 바퀴 끝: 단계 줄(외우기 ✓)도 새로
@@ -699,9 +704,27 @@
       const h = flash.history.pop();
       flash.index -= 1;
       cfg.steps.learn(flash.queue[flash.index], h.was);
+      if (h.wasWrong !== undefined) setWrong(flash.queue[flash.index], h.wasWrong);
       if (h.known) flash.known -= 1; else flash.again.pop();
       flash.flipped = false; flash.done = false; flash.enter = h.known ? "back-right" : "back-left";
       if (atEnd) paintChrome(); else paintFlash(true);
+    }
+    // 모르는 단어(wrong) 칸: 외우기 카드의 아직이에요도 여기에 모은다
+    function inWrong(w) { return !!(cfg.keys.wrong && readSet("wrong").has(cfg.wordKey(w))); }
+    function setWrong(w, on) {
+      if (!cfg.keys.wrong) return;
+      const set = readSet("wrong"), key = cfg.wordKey(w);
+      if (on === set.has(key)) return;
+      if (on) set.add(key); else set.delete(key);
+      cfg.store.save(cfg.keys.wrong, set);
+      updateLink();
+    }
+    // 끄는 동안·넘기는 동안 고르는 쪽 버튼에 불을 켠다 (어느 쪽으로 기록되는지 보이게)
+    function markButtons(side) {
+      const box = $("flash-card"); if (!box) return;
+      const k = box.querySelector(".flash-know"), a = box.querySelector(".flash-again");
+      if (k) k.classList.toggle("is-lean", side === "know");
+      if (a) a.classList.toggle("is-lean", side === "again");
     }
     function flashFlip() {
       if (!flash || flashBusy || flash.index >= flash.queue.length) return;
@@ -739,6 +762,19 @@
           btn(T.flashReview, false, () => goFlash(f.level, f.lesson, true));
         }
         const back = btn(T.backUnit, false, () => openUnits(f.level, f.lesson));
+        // 이번 바퀴에 매긴 것: 알아요·아직이에요로 나눈 단어 목록 (history[i] 가 queue[i] 의 답)
+        const marks = f.history.map((h, i) => ({ w: f.queue[i], known: h.known }));
+        const list = (known) => {
+          const ws = marks.filter((m) => m.known === known).map((m) => m.w);
+          if (!ws.length) return null;
+          const sec = el("div", { className: "flash-list " + (known ? "is-know" : "is-again") });
+          sec.append(el("p", { className: "flash-list-title" }, known ? T.flashListKnow(ws.length) : T.flashListAgain(ws.length)));
+          const ul = el("ul");
+          ws.forEach((w) => { const r = cardRow(w), li = el("li"); li.append(el("span", { className: "flash-list-head", lang: r.headLang || "" }, r.head)); if (r.meaning) li.append(el("span", { className: "flash-list-meaning" }, r.meaning)); ul.append(li); });
+          sec.append(ul);
+          return sec;
+        };
+        [list(false), list(true)].forEach((sec) => { if (sec) end.append(sec); });
         if (f.history.length) { const pv = el("button", { type: "button", className: "flash-prev flash-prev-end" }, "‹ " + T.flashPrev); pv.addEventListener("click", flashPrev); end.append(pv); }
         end.append(actions);
         box.replaceChildren(end);
@@ -769,9 +805,14 @@
       back.append(backBox);
       front.setAttribute("aria-hidden", String(f.flipped)); back.setAttribute("aria-hidden", String(!f.flipped));
       inner.append(front, back); face.append(inner);
+      // 끄는 쪽 도장: 오른쪽으로 밀면 "알아요", 왼쪽이면 "아직이에요" (뒤집혀도 바로 보이게 .flash-inner 밖에 둔다)
+      const stampKnow = el("span", { className: "flash-stamp flash-stamp-know" }, "✓ " + T.flashKnow);
+      const stampAgain = el("span", { className: "flash-stamp flash-stamp-again" }, "↺ " + T.flashAgain);
+      stampKnow.setAttribute("aria-hidden", "true"); stampAgain.setAttribute("aria-hidden", "true");
+      face.append(stampKnow, stampAgain);
       // 누르면 뒤집기, 끌면 카드가 따라오고 60px 넘게 옆으로 놓으면 알아요(→)·아직이에요(←)
       let sx = null, sy = null, dx = 0, drag = false, swiped = false;
-      const snap = () => { face.style.transition = "transform .2s ease-out"; face.style.transform = ""; face.removeAttribute("data-lean"); };
+      const snap = () => { face.style.transition = "transform .2s ease-out"; face.style.transform = ""; face.removeAttribute("data-lean"); face.removeAttribute("data-side"); face.style.removeProperty("--lean"); markButtons(""); };
       face.addEventListener("pointerdown", (e) => { if (flashBusy) return; sx = e.clientX; sy = e.clientY; dx = 0; drag = false; swiped = false; });
       face.addEventListener("pointermove", (e) => {
         if (sx == null) return;
@@ -779,7 +820,11 @@
         if (!drag && Math.abs(dx) > 8 && Math.abs(dx) > Math.abs(dy)) { drag = true; try { face.setPointerCapture(e.pointerId); } catch (_) {} face.style.transition = "none"; }
         if (!drag) return;
         face.style.transform = `translateX(${dx}px) rotate(${dx / 20}deg)`;
+        // 도장은 밀수록 진해지고 60px(넘어가는 선)에서 다 보인다
+        face.setAttribute("data-side", dx > 0 ? "know" : "again");
+        face.style.setProperty("--lean", String(Math.min(1, Math.abs(dx) / 60)));
         if (Math.abs(dx) > 60) face.setAttribute("data-lean", dx > 0 ? "know" : "again"); else face.removeAttribute("data-lean");
+        markButtons(Math.abs(dx) > 60 ? (dx > 0 ? "know" : "again") : "");
       });
       face.addEventListener("pointerup", (e) => {
         if (sx == null) return;
@@ -791,14 +836,14 @@
       face.addEventListener("pointercancel", () => { sx = null; drag = false; snap(); });
       face.addEventListener("click", () => { if (swiped) { swiped = false; return; } flashFlip(); });
       const actions = el("div", { className: "flash-actions" });
-      const again = el("button", { type: "button", className: "flash-again" }, T.flashAgain);
-      const know = el("button", { type: "button", className: "flash-know" }, T.flashKnow);
+      const again = el("button", { type: "button", className: "flash-again" }, "← " + T.flashAgain);
+      const know = el("button", { type: "button", className: "flash-know" }, T.flashKnow + " →");
       again.addEventListener("click", () => flashAnswer(false));
       know.addEventListener("click", () => flashAnswer(true));
       actions.append(again, know);
       const parts = [meta, bar];
       if (f.note && f.index === 0) parts.push(el("p", { className: "flash-note" }, f.note));
-      parts.push(face, actions, el("p", { className: "flash-keys" }, T.flashKeys));
+      parts.push(face, actions, el("p", { className: "flash-keys" }, T.flashKeys), el("p", { className: "flash-swipe" }, T.flashSwipe));
       box.replaceChildren(...parts);
       if (keepFocus) face.focus({ preventScroll: true });
     }

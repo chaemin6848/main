@@ -128,12 +128,20 @@ if not sys.stdout.isatty() or os.environ.get("NO_COLOR"):
 
 
 class ThinkSplitter:
-    """Splits streamed text into ("think", s) and ("answer", s) pieces."""
+    """Splits streamed text into ("think", s), ("answer", s) and ("call", s) pieces.
+
+    <think>…</think> is reasoning; <tool_call>…</tool_call> is a tool request,
+    collected whole in .calls and never shown as part of the answer.
+    """
+
+    OPEN = {"<think>": "think", "<tool_call>": "call"}
+    CLOSE = {"think": "</think>", "call": "</tool_call>"}
 
     def __init__(self, starts_inside: bool):
-        self.inside = starts_inside
+        self.state = "think" if starts_inside else "answer"
         self.buf = ""
         self.strip_next = False
+        self.calls: list[str] = []
 
     def feed(self, text: str) -> list[tuple[str, str]]:
         out = []
@@ -144,27 +152,41 @@ class ThinkSplitter:
                 if not self.buf:
                     break
                 self.strip_next = False
-            tag = "</think>" if self.inside else "<think>"
-            i = self.buf.find(tag)
-            if i == -1:
+            if self.state == "answer":
+                tags = list(self.OPEN)
+            else:
+                tags = [self.CLOSE[self.state]]
+            hits = [(self.buf.find(t), t) for t in tags if t in self.buf]
+            if not hits:
                 # hold back a possible partial tag at the end
                 keep = 0
-                for k in range(1, len(tag)):
-                    if self.buf.endswith(tag[:k]):
-                        keep = k
+                for t in tags:
+                    for k in range(1, len(t)):
+                        if self.buf.endswith(t[:k]):
+                            keep = max(keep, k)
                 cut = len(self.buf) - keep
                 self._add(out, self.buf[:cut])
                 self.buf = self.buf[cut:]
                 break
+            i, tag = min(hits)
             self._add(out, self.buf[:i])
             self.buf = self.buf[i + len(tag):]
-            self.inside = not self.inside
+            if self.state == "answer":
+                self.state = self.OPEN[tag]
+                if self.state == "call":
+                    self.calls.append("")
+            else:
+                self.state = "answer"
             self.strip_next = True
         return out
 
     def _add(self, out: list, s: str) -> None:
-        if s:
-            out.append(("think" if self.inside else "answer", s))
+        if not s:
+            return
+        if self.state == "call":
+            self.calls[-1] += s
+        else:
+            out.append((self.state, s))
 
     def close(self) -> list[tuple[str, str]]:
         out = []
@@ -193,6 +215,18 @@ class ThinkPrinter:
             sys.stdout.write(s)
         sys.stdout.flush()
 
+    def tool(self, ev: dict) -> None:
+        if self.mode != "answer":
+            sys.stdout.write(RESET + "\n")
+            self.mode = "answer"
+        what = ev["args"].get("query") or ev["args"].get("url") or ""
+        label = {"web_search": "검색", "open_url": "읽기"}.get(ev["name"], ev["name"])
+        if ev["state"] == "start":
+            sys.stdout.write(f"{CYAN}[{label}] {what}{RESET} ")
+        else:
+            sys.stdout.write(f"{DIM}→ {ev.get('summary', '')}{RESET}\n")
+        sys.stdout.flush()
+
     def close(self) -> str:
         sys.stdout.write(RESET)
         return "".join(self.answer)
@@ -202,7 +236,10 @@ class ThinkPrinter:
 
 
 class Engine:
-    def __init__(self, repo: str, prof: Profile, variant: str, log=None):
+    MAX_TOOL_ROUNDS = 4  # search/open steps per question
+    MAX_CALLS_PER_ROUND = 3
+
+    def __init__(self, repo: str, prof: Profile, variant: str, log=None, web_enabled: bool = True):
         import mlx.core as mx
         from mlx_lm import load
 
@@ -211,6 +248,8 @@ class Engine:
         self.prof = prof
         self.variant = variant
         self.repo = repo
+        self.web_enabled = web_enabled  # use the web when the Mac is online
+        self.web_active = False  # tools were offered in this conversation
 
         if hasattr(mx, "set_cache_limit"):
             mx.set_cache_limit(int(prof.cache_limit_gb * 2**30))
@@ -228,6 +267,7 @@ class Engine:
         self.cache = make_prompt_cache(self.model)
         self.tail = ""  # text that closes the previous assistant turn
         self.first_turn = True
+        self.web_active = False
         self.mx.clear_cache()
 
     def used(self) -> int:
@@ -241,24 +281,56 @@ class Engine:
             pass
         self.mx.clear_cache()
 
+    def _template_kwargs(self, think: bool) -> dict:
+        return {"enable_thinking": think} if self.variant == "hybrid" else {}
+
     def _prompt(self, user: str, system: str | None, think: bool) -> str:
+        import datetime
+
+        import web
+
         msgs = []
-        if self.first_turn and system:
-            msgs.append({"role": "system", "content": system})
+        tools = None
+        if self.first_turn:
+            # Tools go in the system block, so they are decided once per conversation.
+            self.web_active = self.web_enabled and web.online()
+            if self.web_active:
+                tools = web.TOOLS
+                guide = web.guidance(datetime.date.today().isoformat())
+                system = f"{guide}\n\n{system}" if system else guide
+            if system:
+                msgs.append({"role": "system", "content": system})
         msgs.append({"role": "user", "content": user})
-        kwargs = {}
-        if self.variant == "hybrid":
-            kwargs["enable_thinking"] = think
+        kwargs = self._template_kwargs(think)
+        if tools:
+            kwargs["tools"] = tools
         text = self.tok.apply_chat_template(
             msgs, add_generation_prompt=True, tokenize=False, **kwargs
         )
         return self.tail + text
 
-    def stream(self, user: str, system: str | None, think: bool):
-        """Yields ("notice"|"think"|"answer", text) and finally ("done", response).
+    def _assistant_prefix(self, think: bool) -> str:
+        """What the chat template puts after a user turn to start the reply."""
+        mark = "⁣Q⁣"
+        text = self.tok.apply_chat_template(
+            [{"role": "user", "content": mark}], add_generation_prompt=True,
+            tokenize=False, **self._template_kwargs(think),
+        )
+        return text.split(mark + "<|im_end|>\n", 1)[-1]
 
+    def _tool_prompt(self, results: list[str], think: bool) -> str:
+        # Qwen3 format: tool results come back in one user turn.
+        body = "".join(f"\n<tool_response>\n{r}\n</tool_response>" for r in results)
+        return f"{self.tail}<|im_start|>user{body}<|im_end|>\n" + self._assistant_prefix(think)
+
+    def stream(self, user: str, system: str | None, think: bool):
+        """Yields ("notice"|"think"|"answer", text), ("tool", dict) and finally ("done", response).
+
+        With the web on, the model may call web_search / open_url; each call is
+        run here and its result fed back until the model answers.
         Closing the generator early (Ctrl+C, Stop button) keeps the chat usable.
         """
+        import web
         from mlx_lm import stream_generate
         from mlx_lm.sample_utils import make_sampler
 
@@ -269,35 +341,58 @@ class Engine:
             self.reset()
             prompt = self._prompt(user, system, think)
             tokens = self.tok.encode(prompt, add_special_tokens=False)
+        self.first_turn = False
 
         thinking = (self.variant == "hybrid" and think) or self.variant == "thinking"
         sampler = make_sampler(**(SAMPLING_THINK if thinking else SAMPLING_FAST))
-        splitter = ThinkSplitter(starts_inside=self.variant == "thinking")
-
         last = None
-        self.first_turn = False
-        # Anything but a clean stop leaves the assistant turn open; close it.
-        self.tail = "<|im_end|>\n"
+        rounds = 0
         try:
-            for r in stream_generate(
-                self.model,
-                self.tok,
-                tokens,
-                max_tokens=self.prof.max_tokens,
-                sampler=sampler,
-                prompt_cache=self.cache,
-                prefill_step_size=self.prof.prefill_step,
-                kv_bits=self.prof.kv_bits,
-                kv_group_size=64,
-                quantized_kv_start=1024,
-            ):
-                last = r
-                yield from splitter.feed(r.text)
-            yield from splitter.close()
-            # The KV cache already holds the whole reply, so the next turn only
-            # sends the new message instead of re-reading the conversation.
-            if last is not None and last.finish_reason == "stop":
-                self.tail = "\n"  # <|im_end|> is already in the cache
+            while True:
+                room = self.prof.context - self.used() - len(tokens)
+                max_tokens = min(self.prof.max_tokens, room)
+                if max_tokens < min(128, self.prof.max_tokens):
+                    yield "notice", "대화 문맥이 꽉 차서 여기서 멈춥니다 — 새 대화를 시작하세요"
+                    break
+                splitter = ThinkSplitter(starts_inside=self.variant == "thinking")
+                # Anything but a clean stop leaves the assistant turn open; close it.
+                self.tail = "<|im_end|>\n"
+                last = None
+                for r in stream_generate(
+                    self.model,
+                    self.tok,
+                    tokens,
+                    max_tokens=max_tokens,
+                    sampler=sampler,
+                    prompt_cache=self.cache,
+                    prefill_step_size=self.prof.prefill_step,
+                    kv_bits=self.prof.kv_bits,
+                    kv_group_size=64,
+                    quantized_kv_start=1024,
+                ):
+                    last = r
+                    yield from splitter.feed(r.text)
+                yield from splitter.close()
+                # The KV cache already holds the whole reply, so the next turn only
+                # sends the new message instead of re-reading the conversation.
+                stopped = last is not None and last.finish_reason == "stop"
+                if stopped:
+                    self.tail = "\n"  # <|im_end|> is already in the cache
+
+                calls = [c for c in map(web.parse_call, splitter.calls) if c]
+                if not (calls and stopped and self.web_active):
+                    break
+                if rounds >= self.MAX_TOOL_ROUNDS:
+                    yield "notice", "검색을 너무 많이 해서 멈춥니다"
+                    break
+                rounds += 1
+                results = []
+                for name, args in calls[: self.MAX_CALLS_PER_ROUND]:
+                    yield "tool", {"name": name, "args": args, "state": "start"}
+                    text, summary = web.run_tool(name, args)
+                    yield "tool", {"name": name, "args": args, "state": "done", "summary": summary}
+                    results.append(text)
+                tokens = self.tok.encode(self._tool_prompt(results, think), add_special_tokens=False)
             yield "done", last
         finally:
             self.mx.clear_cache()
@@ -312,6 +407,8 @@ class Engine:
                     last = val
                 elif kind == "notice":
                     print(f"{YELLOW}[{val}]{RESET}")
+                elif kind == "tool":
+                    printer.tool(val)
                 else:
                     printer.write(kind, val)
         except KeyboardInterrupt:
@@ -338,6 +435,7 @@ HELP = '''명령어
   /think      생각 모드 켜기 (어려운 문제, 느림)      /nothink   끄기 (빠른 답)
   /hide       생각 과정 숨기기                        /show      생각 과정 보이기
   /system 글  시스템 프롬프트 바꾸기(대화 초기화)     /reset     대화 초기화
+  /web        웹 검색 켜기 (인터넷 연결 시)            /noweb     끄기
   /stats      속도·메모리 표시 켜기/끄기              /exit      종료
   여러 줄 입력: """ 한 줄로 시작하고 """ 한 줄로 닫기'''
 
@@ -371,7 +469,7 @@ def warn_env(prof: Profile) -> None:
 def cmd_chat(args) -> None:
     prof, repo = build_config(args)
     warn_env(prof)
-    eng = Engine(repo, prof, args.variant)
+    eng = Engine(repo, prof, args.variant, web_enabled=not args.no_web)
     eng.warmup()
     think = args.think
     show = not args.hide_thinking
@@ -383,7 +481,10 @@ def cmd_chat(args) -> None:
         "instruct": "바로 답",
         "thinking": "항상 생각",
     }
-    print(f"{BOLD}Qwen3 4B 준비 완료{RESET} · {mode[args.variant]} · /help")
+    import web
+
+    net = "꺼짐" if args.no_web else ("켜짐" if web.online() else "오프라인")
+    print(f"{BOLD}Qwen3 4B 준비 완료{RESET} · {mode[args.variant]} · 웹 검색 {net} · /help")
     while True:
         text = read_input()
         if text is None:
@@ -410,6 +511,10 @@ def cmd_chat(args) -> None:
             elif name == "/reset":
                 eng.reset()
                 print("대화 초기화")
+            elif name in ("/web", "/noweb"):
+                eng.web_enabled = name == "/web"
+                eng.reset()
+                print("웹 검색 " + ("켜짐" if eng.web_enabled else "꺼짐") + ", 대화 초기화")
             elif name == "/system":
                 system = rest.strip() or None
                 eng.reset()
@@ -433,7 +538,7 @@ def cmd_ask(args) -> None:
         question = f"{question}\n\n{piped}".strip() if question else piped
     if not question:
         sys.exit('질문을 주세요: python qwen.py ask "질문"')
-    eng = Engine(repo, prof, args.variant)
+    eng = Engine(repo, prof, args.variant, web_enabled=not args.no_web)
     _, r = eng.chat(question, args.system, args.think, not args.hide_thinking)
     print(stats_line(r, eng.used(), prof.context), file=sys.stderr)
 
@@ -443,7 +548,7 @@ def cmd_bench(args) -> None:
 
     prof, repo = build_config(args)
     warn_env(prof)
-    eng = Engine(repo, prof, args.variant)
+    eng = Engine(repo, prof, args.variant, web_enabled=False)
     eng.warmup()
     short = "Explain how a refrigerator works in about 300 words."
     long = ("The quick brown fox jumps over the lazy dog. " * 200) + "Summarize in one sentence."
@@ -540,6 +645,7 @@ def main() -> None:
     common.add_argument("--max-tokens", type=int, help="답변 최대 길이(토큰)")
     common.add_argument("--kv-bits", type=int, choices=[0, 4, 8], help="KV 캐시 양자화 (0=끔)")
     common.add_argument("--ram", type=int, help="메모리 크기를 직접 지정(GB)")
+    common.add_argument("--no-web", action="store_true", help="인터넷이 있어도 웹 검색을 쓰지 않음")
 
     sub = p.add_subparsers(dest="cmd")
     sub.add_parser("chat", parents=[common], help="대화 (기본)")

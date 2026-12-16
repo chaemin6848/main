@@ -23,6 +23,7 @@ from types import SimpleNamespace
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import qwen  # noqa: E402
+import web  # noqa: E402
 
 SUPPORT = Path(os.environ.get("QWEN_APP_HOME", "~/Library/Application Support/Qwen3")).expanduser()
 SETTINGS_FILE = SUPPORT / "settings.json"
@@ -33,6 +34,7 @@ DEFAULTS = {
     "show_thinking": True,
     "system": "",
     "model": "",
+    "web": True,  # browse the web when the Mac is online
 }
 
 
@@ -102,7 +104,8 @@ class Worker:
         prof, repo = config_for(self.settings)
         self.repo, self.profile = repo, f"{prof.name} · {prof.bits}bit"
         try:
-            eng = qwen.Engine(repo, prof, self.settings["variant"], log=self._log)
+            eng = qwen.Engine(repo, prof, self.settings["variant"], log=self._log,
+                              web_enabled=self.settings["web"])
             self._log("준비 중 (Metal 커널 컴파일)")
             eng.warmup()
         except Exception as e:
@@ -120,6 +123,7 @@ class Worker:
     def reset(self) -> None:
         def job():
             if self.engine:
+                self.engine.web_enabled = self.settings["web"]
                 self.engine.reset()
         self.submit(job)
 
@@ -148,6 +152,8 @@ class Worker:
                             "context": self.engine.prof.context,
                             "finish": r.finish_reason if r else None,
                         })
+                    elif kind == "tool":
+                        out.put({"type": "tool", **val})
                     else:
                         out.put({"type": kind, "text": val})
             finally:
@@ -210,6 +216,8 @@ def make_handler(worker: Worker, token: str, port_ref: list):
                     "repo": worker.repo, "profile": worker.profile,
                     "chip": qwen.chip_name(), "ram": qwen.ram_gb(),
                     "low_power": qwen.low_power_mode(),
+                    "online": web.online(),
+                    "web_active": bool(worker.engine and worker.engine.web_active),
                     "settings": worker.settings,
                 })
             self._send(404, b"not found", "text/plain")
@@ -242,7 +250,7 @@ def make_handler(worker: Worker, token: str, port_ref: list):
             if s["variant"] != "hybrid":
                 s["think"] = s["variant"] == "thinking"
             heavy = any(s[k] != worker.settings[k] for k in ("variant", "quality", "model"))
-            system_changed = s["system"] != worker.settings["system"]
+            system_changed = any(s[k] != worker.settings[k] for k in ("system", "web"))
             worker.settings = s
             save_settings(s)
             if heavy:

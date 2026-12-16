@@ -67,6 +67,15 @@
   details.think summary { cursor: pointer; -webkit-user-select: none; user-select: none; }
   details.think div { white-space: pre-wrap; border-left: 2px solid var(--line); padding: 4px 0 4px 10px; margin-top: 6px; }
   .stats { font-size: 11.5px; color: var(--muted); margin-top: 6px; }
+  .tools:empty { display: none; }
+  .tools { margin: 0 0 8px; display: flex; flex-direction: column; gap: 3px; }
+  .tool { font-size: 12.5px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .tool b { color: var(--accent); font-weight: 600; margin-right: 4px; }
+  .tool.run::after { content: " …"; animation: pulse 1s infinite; }
+  .bubble a { color: var(--accent); text-decoration: none; overflow-wrap: anywhere; }
+  .bubble a:hover { text-decoration: underline; }
+  .net { font-size: 12px; color: var(--muted); display: flex; align-items: center; gap: 5px; white-space: nowrap; }
+  .net:empty { display: none; }
   .stats:empty { display: none; }
   .notice { text-align: center; color: var(--warn); font-size: 12.5px; margin: 6px 0 14px; }
   .cursor::after { content: "▍"; animation: pulse 1s infinite; color: var(--accent); }
@@ -113,6 +122,7 @@
   <h1>Qwen3</h1>
   <div class="pill"><span class="dot" id="dot"></span><span id="status">준비 중</span></div>
   <div class="spacer"></div>
+  <span class="net" id="net" title="인터넷이 연결되어 있으면 필요할 때 웹을 검색합니다"></span>
   <label class="toggle" id="thinkWrap" title="어려운 문제는 켜고, 빠른 답은 끄세요"><input type="checkbox" id="think"> 생각 모드</label>
   <button id="newChat" title="새 대화 (⌘N)">새 대화</button>
   <button id="openSettings" title="설정 (⌘,)">설정</button>
@@ -121,11 +131,12 @@
 <main id="main"><div class="wrap" id="log">
   <div class="empty" id="empty">
     <h2>무엇이든 물어보세요</h2>
-    <div>이 맥 안에서만 돌아갑니다. 대화는 인터넷으로 나가지 않아요.</div>
+    <div id="emptySub">모델은 이 맥 안에서 돌아갑니다. 인터넷이 연결되어 있으면 필요할 때 웹을 검색해요.</div>
     <div class="chips">
       <button data-q="TOEFL Write an Email 연습 문제 하나 내줘. 내가 답을 쓰면 채점해줘.">TOEFL 이메일 연습</button>
       <button data-q="TOEFL Academic Discussion 답안 구조를 예시와 함께 알려줘.">Academic Discussion 구조</button>
       <button data-q="다음 영어 문장 문법 고쳐줘: ">문법 고치기</button>
+      <button data-q="오늘 주요 뉴스 3개만 요약해줘.">오늘 뉴스 (웹 검색)</button>
       <button data-q="파이썬으로 폴더 안 파일 이름을 한꺼번에 바꾸는 코드 짜줘.">코드 짜기</button>
     </div>
   </div>
@@ -155,6 +166,7 @@
     <option value="best">품질 우선 — 8bit</option>
   </select>
   <label class="toggle" style="margin-top:14px;color:var(--text)"><input type="checkbox" id="showThinking"> 생각 과정 보이기</label>
+  <label class="toggle" style="margin-top:10px;color:var(--text)"><input type="checkbox" id="web"> 인터넷이 연결되어 있으면 웹 검색 (바꾸면 새 대화)</label>
   <label for="system">시스템 프롬프트 (바꾸면 대화가 새로 시작됩니다)</label>
   <textarea id="system" placeholder="예: 너는 TOEFL 라이팅 코치야. 설명은 한국어로, 예문은 영어로 써."></textarea>
   <label for="model">직접 지정할 MLX 모델 (비우면 위 선택을 따름)</label>
@@ -182,9 +194,19 @@ let status = null, generating = false;
 function esc(s) {
   return s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 }
+function link(url, text) {
+  // target=_blank: the app opens it in the default browser, not in this window
+  return `<a href="${url}" target="_blank" rel="noopener noreferrer">${text}</a>`;
+}
 function inline(s) {
   return s
     .replace(/`([^`\n]+)`/g, "<code>$1</code>")
+    .replace(/\[([^\]\n]+)\]\((https?:\/\/[^)\s]+)\)|https?:\/\/(?:(?!&quot;|&#39;|&lt;|&gt;)[^\s<])+/g, (m, t, u) => {
+      if (u) return link(u, t);
+      let url = m, trail = "";
+      while (/[.,;:!?)\]]$/.test(url)) { trail = url.slice(-1) + trail; url = url.slice(0, -1); }
+      return link(url, url) + trail;
+    })
     .replace(/\*\*([^*\n]+)\*\*/g, "<strong>$1</strong>")
     .replace(/(^|[^*])\*([^*\n]+)\*/g, "$1<em>$2</em>");
 }
@@ -244,12 +266,13 @@ function addBot() {
   const row = document.createElement("div");
   row.className = "msg bot";
   row.innerHTML = '<div class="bubble"><details class="think" hidden><summary>생각 과정</summary><div></div></details>' +
-    '<div class="answer cursor"></div><div class="stats"></div></div>';
+    '<div class="tools"></div><div class="answer cursor"></div><div class="stats"></div></div>';
   log.appendChild(row);
   const b = row.firstChild;
   return {
     row, think: b.querySelector("details"), thinkText: b.querySelector("details div"),
     answer: b.querySelector(".answer"), stats: b.querySelector(".stats"),
+    tools: b.querySelector(".tools"), toolRow: null,
   };
 }
 
@@ -293,6 +316,22 @@ async function send(text) {
             bot.thinkText.textContent = thought;
           } else if (!answer) {
             bot.answer.textContent = "생각 중…";
+          }
+        } else if (ev.type === "tool") {
+          const label = { web_search: "검색", open_url: "읽기" }[ev.name] || ev.name;
+          const what = ev.args.query || ev.args.url || "";
+          if (ev.state === "start") {
+            bot.toolRow = document.createElement("div");
+            bot.toolRow.className = "tool run";
+            bot.toolRow.innerHTML = "<b></b><span></span>";
+            bot.toolRow.firstChild.textContent = label;
+            bot.toolRow.lastChild.textContent = what;
+            bot.toolRow.title = what;
+            bot.tools.appendChild(bot.toolRow);
+            if (!answer) bot.answer.textContent = "";
+          } else if (bot.toolRow) {
+            bot.toolRow.classList.remove("run");
+            bot.toolRow.lastChild.textContent = `${what} — ${ev.summary || ""}`;
           }
         } else if (ev.type === "notice") {
           addNotice(ev.text, bot.row.previousSibling);
@@ -366,6 +405,7 @@ $("openSettings").onclick = () => {
   $("variant").value = s.variant || "hybrid";
   $("quality").value = s.quality || "auto";
   $("showThinking").checked = s.show_thinking !== false;
+  $("web").checked = s.web !== false;
   $("system").value = s.system || "";
   $("model").value = s.model || "";
   $("info").textContent = status ? `${status.chip} · 메모리 ${status.ram}GB · ${status.profile}\n${status.repo}` : "";
@@ -375,13 +415,14 @@ $("cancelSettings").onclick = () => dlg.close();
 $("saveSettings").onclick = async () => {
   const res = await api("/api/settings", {
     variant: $("variant").value, quality: $("quality").value,
-    show_thinking: $("showThinking").checked, system: $("system").value.trim(), model: $("model").value.trim(),
+    show_thinking: $("showThinking").checked, web: $("web").checked,
+    system: $("system").value.trim(), model: $("model").value.trim(),
   });
   const r = await res.json();
   dlg.close();
   if (r.reset) {
     log.innerHTML = "";
-    addNotice(r.reloading ? "모델을 바꾸는 중 — 새 대화" : "시스템 프롬프트 바뀜 — 새 대화");
+    addNotice(r.reloading ? "모델을 바꾸는 중 — 새 대화" : "설정 바뀜 — 새 대화");
   }
   refresh();
 };
@@ -405,12 +446,20 @@ async function refresh() {
   $("dot").className = "dot " + status.state;
   $("status").textContent = status.state === "ready" ? `${status.profile} · 준비 완료` : status.message;
   $("think").checked = status.settings.think;
+  const net = $("net");
+  if (!status.settings.web) net.innerHTML = "";
+  else {
+    net.innerHTML = '<span class="dot"></span><span></span>';
+    net.firstChild.className = "dot " + (status.online ? "ready" : "");
+    net.lastChild.textContent = status.online ? "웹" : "오프라인";
+  }
   $("thinkWrap").classList.toggle("off", status.settings.variant !== "hybrid");
   $("hint").textContent = status.low_power ? "저전력 모드가 켜져 있어 느립니다 — 시스템 설정 › 배터리에서 끄면 빨라져요." : "";
   setSendState();
   if (status.state === "loading") timer = setTimeout(refresh, 800);
 }
 refresh();
+setInterval(() => { if (!generating && !dlg.open) refresh(); }, 30000);  // keeps the online dot current
 input.focus();
 </script>
 </body>

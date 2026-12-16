@@ -137,6 +137,27 @@ function translatedMeaningMatches(translated, meaning) {
   const translatedForms = new Set(meaningForms(translated));
   return meaningCandidates(meaning).some((candidate) => meaningForms(candidate).some((candidateForm) => translatedForms.has(candidateForm)));
 }
+// 사전(JLPT 단어 8천여 개)에 있는 말로 썼으면 번역 서비스 없이 뜻을 비교한다: 뜻이 하나라도 겹치면 정답(思う 자리에 考える 등).
+// 사전에 있는데 뜻이 안 겹치면 오답. 사전에 없을 때만 번역 서비스에 묻는다 → { correct, word } 또는 null(사전에 없음)
+let dictionaryIndex = null;
+function dictionaryMatch(answer, meaning) {
+  if (!dictionaryIndex) {
+    dictionaryIndex = new Map();
+    state.words.filter(hasKoreanMeaning).forEach((word) => {
+      [word.word, word.reading].filter(Boolean).flatMap((value) => answerCandidates(value)).forEach((form) => {
+        const key = foldKana(form), list = dictionaryIndex.get(key) || [];
+        if (!list.includes(word)) list.push(word);
+        dictionaryIndex.set(key, list);
+      });
+    });
+  }
+  const hits = dictionaryIndex.get(foldKana(answer));
+  if (!hits) return null;
+  const forms = (value) => meaningCandidates(value).flatMap((candidate) => [normalise(candidate), ...meaningForms(candidate)]);   // 숲·말처럼 한 글자 뜻도 그대로 비교
+  const target = new Set(forms(meaning));
+  const same = hits.find((word) => forms(word.korean).some((form) => target.has(form)));
+  return { correct: Boolean(same), word: same || hits[0] };
+}
 async function analyseMeaning(answer, meaning) {
   if (!hasJapanese(answer) || /[가-힣]/.test(answer)) return { exists: false, correct: false };
   const response = await fetch(`https://api.mymemory.translated.net/get?q=${encodeURIComponent(answer)}&langpair=ja|ko`);
@@ -264,10 +285,10 @@ function showQuestion() {
   else session.choices(word, (w) => displayMeaning(w.korean), "ko", (correct) => finish(word, correct));
 }
 // 답을 확인한 뒤: 정답 보이기, 기록(모르는 단어·단원 단계), 맞힌 개수, 안내
-function finish(word, correct) {
+function finish(word, correct, note) {
   state.revealed = true; displayAnswer();
   session.record(word, correct);
-  if (correct) { state.score += 1; if (els.score) els.score.textContent = state.score; saveScoreCookie(); els.feedback.textContent = "정답이에요! 잘했어요."; els.feedback.className = "feedback correct"; }
+  if (correct) { state.score += 1; if (els.score) els.score.textContent = state.score; saveScoreCookie(); els.feedback.textContent = note || "정답이에요! 잘했어요."; els.feedback.className = "feedback correct"; }
   else { els.feedback.textContent = "정답을 확인해 보세요. 모르는 단어에 모아 둘게요."; els.feedback.className = "feedback incorrect"; }
   updateSaveButton();
   if (session.mode !== "type") els.next.focus();
@@ -290,8 +311,12 @@ els.form.addEventListener("submit", async (event) => {
   const answer = normalise(els.answer.value);
   if (!answer) return;
   const folded = foldKana(answer), same = (value) => answerCandidates(value).some((c) => foldKana(c) === folded);
-  let correct = same(word.word) || same(word.reading);
-  if (!correct) {
+  let correct = same(word.word) || same(word.reading), note = "";
+  const known = correct ? null : dictionaryMatch(answer, word.korean);
+  if (known) {
+    correct = known.correct;
+    if (correct) note = `정답으로 칠게요. ${known.word.word}도 같은 뜻이에요. 이 문제의 단어는 아래 ${word.word}예요.`;
+  } else if (!correct) {
     // 정답 표기와 다르면 번역 서비스로 같은 뜻의 다른 표현인지 본다. 연결이 안 되거나 모르는 표현이면 다시 쓰거나 정답 보기를 고르게 한다
     const stuck = (text) => { els.feedback.textContent = text; els.feedback.className = "feedback incorrect"; };
     if (hasLatin(answer)) { stuck("로마자를 히라가나로 바꾸지 못했어요. 표기를 다시 확인하거나 '정답 보기'를 눌러 주세요."); return; }
@@ -305,7 +330,7 @@ els.form.addEventListener("submit", async (event) => {
     finally { els.check.disabled = false; }
   }
   if (state.current !== word || state.revealed) return;   // 확인하는 사이 다음 단어로 넘어갔으면 무시
-  finish(word, correct);
+  finish(word, correct, note);
 });
 els.save.addEventListener("click", () => { if (!state.current) return; const saved = savedWords(), key = wordKey(state.current); if (saved.has(key)) saved.delete(key); else saved.add(key); saveSavedWords(saved); updateSaveButton(); });
 // 정답 보기: 모르겠으면 정답을 보고 넘어간다 (틀린 것으로 기록해 모르는 단어에 모은다)

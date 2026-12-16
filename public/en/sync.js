@@ -4,10 +4,10 @@ const JA = (window.WORDCARD || {}).target === "ja";
 const P = JA ? "nihongodic_enja_" : "nihongodic_enko_";
 syncTool(JA ? "wordcardEnJa" : "wordcardEnKo", [
   { name: "saved", type: "set", local: P + "my_words" },
-  { name: "checked", type: "set", local: P + "checked_words" },
+  { name: "checked", type: "set", local: P + "checked_words", pack: true },
   { name: "wrong", type: "set", local: P + "wrong_words" },
-  { name: "steps", type: "set", local: P + "unit_steps" },
-  { name: "review", type: "set", local: P + "review" },
+  { name: "steps", type: "set", local: P + "unit_steps", pack: true },
+  { name: "review", type: "set", local: P + "review", pack: true },
   { name: "score", type: "max", local: P + "correct_answers" },
   { name: "tutorial", type: "flag", local: P + "tutorial_hidden" },
 ]);

@@ -3,10 +3,10 @@
 import { syncTool } from "/shared/sync.js";
 syncTool("wordcard", [
   { name: "saved", type: "set", local: "nihongodic_my_words" },
-  { name: "checked", type: "set", local: "nihongodic_checked_words" },
+  { name: "checked", type: "set", local: "nihongodic_checked_words", pack: true },
   { name: "wrong", type: "set", local: "nihongodic_wrong_words" },   // 모르는 단어 (퀴즈에서 틀린 단어)
-  { name: "steps", type: "set", local: "nihongodic_unit_steps" },   // 단원 학습 테스트 통과 기록 (/shared/unitsteps.js)
-  { name: "review", type: "set", local: "nihongodic_review" },   // 오늘 복습 일정 "단계|날짜|단어" (/shared/unitsteps.js)
+  { name: "steps", type: "set", local: "nihongodic_unit_steps", pack: true },   // 단원 학습 테스트 통과 기록 (/shared/unitsteps.js)
+  { name: "review", type: "set", local: "nihongodic_review", pack: true },   // 오늘 복습 일정 "단계|날짜|단어" (/shared/unitsteps.js)
   { name: "score", type: "max", cookie: "nihongodic_correct_answers" },
   { name: "tutorial", type: "flag", local: "nihongodic_tutorial_hidden" },
 ]);

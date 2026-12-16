@@ -195,6 +195,10 @@ class ThinkSplitter:
         return out
 
 
+TOOL_LABELS = {"web_search": "검색", "open_url": "읽기", "list_files": "폴더",
+               "read_file": "파일", "search_files": "찾기", "edit_file": "수정", "write_file": "쓰기"}
+
+
 class ThinkPrinter:
     """Prints a stream to the terminal, with thinking dimmed (or hidden)."""
 
@@ -219,8 +223,8 @@ class ThinkPrinter:
         if self.mode != "answer":
             sys.stdout.write(RESET + "\n")
             self.mode = "answer"
-        what = ev["args"].get("query") or ev["args"].get("url") or ""
-        label = {"web_search": "검색", "open_url": "읽기"}.get(ev["name"], ev["name"])
+        what = ev["args"].get("query") or ev["args"].get("url") or ev["args"].get("path") or ""
+        label = TOOL_LABELS.get(ev["name"], ev["name"])
         if ev["state"] == "start":
             sys.stdout.write(f"{CYAN}[{label}] {what}{RESET} ")
         else:
@@ -236,10 +240,7 @@ class ThinkPrinter:
 
 
 class Engine:
-    MAX_TOOL_ROUNDS = 4  # search/open steps per question
-    MAX_CALLS_PER_ROUND = 3
-
-    def __init__(self, repo: str, prof: Profile, variant: str, log=None, web_enabled: bool = True):
+    def __init__(self, repo: str, prof: Profile, variant: str, log=None):
         import mlx.core as mx
         from mlx_lm import load
 
@@ -248,8 +249,6 @@ class Engine:
         self.prof = prof
         self.variant = variant
         self.repo = repo
-        self.web_enabled = web_enabled  # use the web when the Mac is online
-        self.web_active = False  # tools were offered in this conversation
 
         if hasattr(mx, "set_cache_limit"):
             mx.set_cache_limit(int(prof.cache_limit_gb * 2**30))
@@ -267,11 +266,14 @@ class Engine:
         self.cache = make_prompt_cache(self.model)
         self.tail = ""  # text that closes the previous assistant turn
         self.first_turn = True
-        self.web_active = False
+        self.tool_names: tuple = ()  # tools offered in this conversation
         self.mx.clear_cache()
 
     def used(self) -> int:
         return self.cache[0].offset if self.cache else 0
+
+    def count(self, text: str) -> int:
+        return len(self.tok.encode(text, add_special_tokens=False))
 
     def warmup(self) -> None:
         """Compiles Metal kernels once so the first real answer starts fast."""
@@ -284,38 +286,37 @@ class Engine:
     def _template_kwargs(self, think: bool) -> dict:
         return {"enable_thinking": think} if self.variant == "hybrid" else {}
 
-    def _prompt(self, user: str, system: str | None, think: bool) -> str:
+    def _render(self, msgs: list, think: bool, schemas: list | None = None) -> str:
+        kwargs = self._template_kwargs(think)
+        if schemas:
+            kwargs["tools"] = schemas
+        return self.tok.apply_chat_template(msgs, add_generation_prompt=True, tokenize=False, **kwargs)
+
+    def _first_prompt(self, user: str, system: str | None, think: bool, history: list | None, tools):
+        """Whole conversation for an empty cache. Drops the oldest messages if it would not fit."""
         import datetime
 
-        import web
-
-        msgs = []
-        tools = None
-        if self.first_turn:
-            # Tools go in the system block, so they are decided once per conversation.
-            self.web_active = self.web_enabled and web.online()
-            if self.web_active:
-                tools = web.TOOLS
-                guide = web.guidance(datetime.date.today().isoformat())
-                system = f"{guide}\n\n{system}" if system else guide
-            if system:
-                msgs.append({"role": "system", "content": system})
-        msgs.append({"role": "user", "content": user})
-        kwargs = self._template_kwargs(think)
-        if tools:
-            kwargs["tools"] = tools
-        text = self.tok.apply_chat_template(
-            msgs, add_generation_prompt=True, tokenize=False, **kwargs
-        )
-        return self.tail + text
+        schemas = tools.schemas if tools else []
+        if schemas:
+            guide = tools.guidance(datetime.date.today().isoformat())
+            system = f"{guide}\n\n{system}" if system else guide
+        head = [{"role": "system", "content": system}] if system else []
+        hist = [m for m in (history or []) if m.get("content")]
+        dropped = 0
+        while True:
+            text = self._render(head + hist + [{"role": "user", "content": user}], think, schemas)
+            n = self.count(text)
+            if n + min(self.prof.max_tokens, 1024) <= self.prof.context or not hist:
+                self.tool_names = tuple(t["function"]["name"] for t in schemas)
+                return text, n, dropped
+            cut = 2 if len(hist) > 1 else 1  # one question and its answer
+            hist = hist[cut:]
+            dropped += cut
 
     def _assistant_prefix(self, think: bool) -> str:
         """What the chat template puts after a user turn to start the reply."""
         mark = "⁣Q⁣"
-        text = self.tok.apply_chat_template(
-            [{"role": "user", "content": mark}], add_generation_prompt=True,
-            tokenize=False, **self._template_kwargs(think),
-        )
+        text = self._render([{"role": "user", "content": mark}], think)
         return text.split(mark + "<|im_end|>\n", 1)[-1]
 
     def _tool_prompt(self, results: list[str], think: bool) -> str:
@@ -323,28 +324,34 @@ class Engine:
         body = "".join(f"\n<tool_response>\n{r}\n</tool_response>" for r in results)
         return f"{self.tail}<|im_start|>user{body}<|im_end|>\n" + self._assistant_prefix(think)
 
-    def stream(self, user: str, system: str | None, think: bool):
+    def stream(self, user: str, system: str | None = None, think: bool = False,
+               history: list | None = None, tools=None):
         """Yields ("notice"|"think"|"answer", text), ("tool", dict) and finally ("done", response).
 
-        With the web on, the model may call web_search / open_url; each call is
-        run here and its result fed back until the model answers.
+        history: earlier [{"role", "content"}] of this chat, used when the cache is
+        empty (first message, after switching chats or after a reset).
+        tools: a tools.Toolset; the model may call them and gets the results back.
         Closing the generator early (Ctrl+C, Stop button) keeps the chat usable.
         """
-        import web
         from mlx_lm import stream_generate
         from mlx_lm.sample_utils import make_sampler
 
-        prompt = self._prompt(user, system, think)
+        if not self.first_turn:
+            prompt = self.tail + self._render([{"role": "user", "content": user}], think)
+            if self.used() + self.count(prompt) + self.prof.max_tokens > self.prof.context:
+                yield "notice", "대화가 길어져 오래된 부분을 정리합니다"
+                self.reset()
+        if self.first_turn:
+            prompt, _, dropped = self._first_prompt(user, system, think, history, tools)
+            if dropped:
+                yield "notice", f"문맥이 넘쳐서 오래된 메시지 {dropped}개는 빼고 이어갑니다"
         tokens = self.tok.encode(prompt, add_special_tokens=False)
-        if self.used() + len(tokens) + self.prof.max_tokens > self.prof.context:
-            yield "notice", "대화가 길어져 기록을 비웁니다 — 메모리 보호"
-            self.reset()
-            prompt = self._prompt(user, system, think)
-            tokens = self.tok.encode(prompt, add_special_tokens=False)
         self.first_turn = False
 
         thinking = (self.variant == "hybrid" and think) or self.variant == "thinking"
         sampler = make_sampler(**(SAMPLING_THINK if thinking else SAMPLING_FAST))
+        can_call = bool(tools and self.tool_names)
+        max_rounds = tools.max_rounds if can_call else 0
         last = None
         rounds = 0
         try:
@@ -352,7 +359,7 @@ class Engine:
                 room = self.prof.context - self.used() - len(tokens)
                 max_tokens = min(self.prof.max_tokens, room)
                 if max_tokens < min(128, self.prof.max_tokens):
-                    yield "notice", "대화 문맥이 꽉 차서 여기서 멈춥니다 — 새 대화를 시작하세요"
+                    yield "notice", "대화 문맥이 꽉 차서 여기서 멈춥니다 — 새 채팅에서 이어가세요"
                     break
                 splitter = ThinkSplitter(starts_inside=self.variant == "thinking")
                 # Anything but a clean stop leaves the assistant turn open; close it.
@@ -379,27 +386,29 @@ class Engine:
                 if stopped:
                     self.tail = "\n"  # <|im_end|> is already in the cache
 
+                import web
+
                 calls = [c for c in map(web.parse_call, splitter.calls) if c]
-                if not (calls and stopped and self.web_active):
+                if not (calls and stopped and can_call):
                     break
-                if rounds >= self.MAX_TOOL_ROUNDS:
-                    yield "notice", "검색을 너무 많이 해서 멈춥니다"
+                if rounds >= max_rounds:
+                    yield "notice", "도구를 너무 많이 써서 여기서 멈춥니다"
                     break
                 rounds += 1
                 results = []
-                for name, args in calls[: self.MAX_CALLS_PER_ROUND]:
+                for name, args in calls[:3]:
                     yield "tool", {"name": name, "args": args, "state": "start"}
-                    text, summary = web.run_tool(name, args)
-                    yield "tool", {"name": name, "args": args, "state": "done", "summary": summary}
+                    text, summary, extra = tools.run(name, args)
+                    yield "tool", {"name": name, "args": args, "state": "done", "summary": summary, **extra}
                     results.append(text)
                 tokens = self.tok.encode(self._tool_prompt(results, think), add_special_tokens=False)
             yield "done", last
         finally:
             self.mx.clear_cache()
 
-    def chat(self, user: str, system: str | None, think: bool, show_thinking: bool):
+    def chat(self, user: str, system: str | None, think: bool, show_thinking: bool, tools=None):
         printer = ThinkPrinter(show_thinking)
-        gen = self.stream(user, system, think)
+        gen = self.stream(user, system, think, tools=tools)
         last = None
         try:
             for kind, val in gen:
@@ -466,11 +475,19 @@ def warn_env(prof: Profile) -> None:
         print(f"{DIM}8GB 모드: 브라우저 탭을 줄이면 더 안정적입니다.{RESET}")
 
 
+def _web_tools(on: bool):
+    import tools
+    import web
+
+    return tools.Toolset(web_on=True) if on and web.online() else None
+
+
 def cmd_chat(args) -> None:
     prof, repo = build_config(args)
     warn_env(prof)
-    eng = Engine(repo, prof, args.variant, web_enabled=not args.no_web)
+    eng = Engine(repo, prof, args.variant)
     eng.warmup()
+    web_on = not args.no_web
     think = args.think
     show = not args.hide_thinking
     show_stats = True
@@ -512,9 +529,9 @@ def cmd_chat(args) -> None:
                 eng.reset()
                 print("대화 초기화")
             elif name in ("/web", "/noweb"):
-                eng.web_enabled = name == "/web"
+                web_on = name == "/web"
                 eng.reset()
-                print("웹 검색 " + ("켜짐" if eng.web_enabled else "꺼짐") + ", 대화 초기화")
+                print("웹 검색 " + ("켜짐" if web_on else "꺼짐") + ", 대화 초기화")
             elif name == "/system":
                 system = rest.strip() or None
                 eng.reset()
@@ -525,7 +542,7 @@ def cmd_chat(args) -> None:
                 print("모르는 명령어입니다. /help")
             continue
         print(f"{BOLD}Qwen ›{RESET} ", end="", flush=True)
-        _, r = eng.chat(text, system, think, show)
+        _, r = eng.chat(text, system, think, show, tools=_web_tools(web_on))
         if show_stats:
             print(stats_line(r, eng.used(), prof.context))
 
@@ -538,8 +555,9 @@ def cmd_ask(args) -> None:
         question = f"{question}\n\n{piped}".strip() if question else piped
     if not question:
         sys.exit('질문을 주세요: python qwen.py ask "질문"')
-    eng = Engine(repo, prof, args.variant, web_enabled=not args.no_web)
-    _, r = eng.chat(question, args.system, args.think, not args.hide_thinking)
+    eng = Engine(repo, prof, args.variant)
+    _, r = eng.chat(question, args.system, args.think, not args.hide_thinking,
+                    tools=_web_tools(not args.no_web))
     print(stats_line(r, eng.used(), prof.context), file=sys.stderr)
 
 
@@ -548,7 +566,7 @@ def cmd_bench(args) -> None:
 
     prof, repo = build_config(args)
     warn_env(prof)
-    eng = Engine(repo, prof, args.variant, web_enabled=False)
+    eng = Engine(repo, prof, args.variant)
     eng.warmup()
     short = "Explain how a refrigerator works in about 300 words."
     long = ("The quick brown fox jumps over the lazy dog. " * 200) + "Summarize in one sentence."

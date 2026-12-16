@@ -63,7 +63,7 @@ BUILD="$SUP/build/$NAME.app"
 echo "2/4 앱 만들기 → $APP"
 rm -rf "$SUP/build"
 mkdir -p "$BUILD/Contents/MacOS" "$BUILD/Contents/Resources"
-cp "$SRC/qwen.py" "$SRC/app.py" "$SRC/web.py" "$BUILD/Contents/Resources/"
+cp "$SRC"/{qwen,app,web,tools,workspace,store,extract}.py "$BUILD/Contents/Resources/"
 cp -R "$SRC/ui" "$BUILD/Contents/Resources/ui"
 
 # icon

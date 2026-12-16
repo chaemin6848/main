@@ -7,55 +7,93 @@
 <title>Qwen3</title>
 <style>
   :root {
-    --bg: #f5f5f7; --panel: #ffffff; --text: #1d1d1f; --muted: #6e6e73; --line: #d9d9de;
-    --accent: #6b4cf6; --accent-ink: #ffffff; --user: #6b4cf6; --user-ink: #ffffff;
+    --bg: #f5f5f7; --panel: #ffffff; --side: #ececf0; --text: #1d1d1f; --muted: #6e6e73; --line: #d9d9de;
+    --accent: #6b4cf6; --accent-ink: #ffffff; --user: #6b4cf6; --user-ink: #ffffff; --hover: rgba(0,0,0,.05);
     --bot: #ffffff; --code: #f0f0f3; --warn: #b25000; --ok: #1f8a3b; --err: #c4281c;
+    --add: rgba(31,138,59,.13); --del: rgba(196,40,28,.12);
   }
   @media (prefers-color-scheme: dark) {
     :root {
-      --bg: #1c1c1e; --panel: #242426; --text: #f2f2f7; --muted: #98989f; --line: #3a3a3c;
-      --accent: #8e75ff; --user: #5a40d8; --bot: #2c2c2e; --code: #1a1a1c; --warn: #ffb340;
-      --ok: #34c759; --err: #ff6961;
+      --bg: #1c1c1e; --panel: #242426; --side: #161618; --text: #f2f2f7; --muted: #98989f; --line: #3a3a3c;
+      --accent: #8e75ff; --user: #5a40d8; --bot: #2c2c2e; --code: #1a1a1c; --warn: #ffb340; --hover: rgba(255,255,255,.06);
+      --ok: #34c759; --err: #ff6961; --add: rgba(52,199,89,.16); --del: rgba(255,105,97,.16);
     }
   }
   * { box-sizing: border-box; }
   html, body { height: 100%; margin: 0; }
   body {
     font: 15px/1.6 -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Helvetica Neue", sans-serif;
-    background: var(--bg); color: var(--text); display: flex; flex-direction: column;
-    -webkit-font-smoothing: antialiased;
+    background: var(--bg); color: var(--text); display: flex; -webkit-font-smoothing: antialiased; overflow: hidden;
   }
-  header {
-    display: flex; align-items: center; gap: 10px; padding: 10px 16px;
-    border-bottom: 1px solid var(--line); background: var(--panel); -webkit-user-select: none; user-select: none;
-  }
-  header h1 { font-size: 15px; margin: 0; font-weight: 650; }
-  .pill { font-size: 12px; color: var(--muted); display: flex; align-items: center; gap: 6px; min-width: 0; }
-  .pill span:last-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--muted); flex: none; }
-  .dot.ready { background: var(--ok); }
-  .dot.loading { background: var(--warn); animation: pulse 1.2s infinite; }
-  .dot.error { background: var(--err); }
-  @keyframes pulse { 50% { opacity: .3; } }
-  .spacer { flex: 1; }
   button {
     font: inherit; font-size: 13px; color: var(--text); background: transparent;
     border: 1px solid var(--line); border-radius: 8px; padding: 5px 10px; cursor: pointer;
   }
   button:hover { border-color: var(--muted); }
   button:disabled { opacity: .45; cursor: default; }
+  button.primary { background: var(--accent); color: var(--accent-ink); border: 0; }
+  button.danger { color: var(--err); }
+  button.ghost { border: 0; padding: 3px 6px; color: var(--muted); }
+  button.ghost:hover { color: var(--text); background: var(--hover); }
+  .muted { color: var(--muted); }
+  .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--muted); flex: none; display: inline-block; }
+  .dot.ready { background: var(--ok); }
+  .dot.loading { background: var(--warn); animation: pulse 1.2s infinite; }
+  .dot.error { background: var(--err); }
+  @keyframes pulse { 50% { opacity: .3; } }
+
+  /* ------------------------------------------------ sidebar */
+  aside {
+    width: 260px; flex: none; background: var(--side); border-right: 1px solid var(--line);
+    display: flex; flex-direction: column; -webkit-user-select: none; user-select: none; min-height: 0;
+  }
+  aside .top { padding: 12px; display: flex; flex-direction: column; gap: 8px; }
+  aside .brand { font-weight: 650; font-size: 15px; display: flex; align-items: center; justify-content: space-between; }
+  aside .newchat { width: 100%; text-align: left; background: var(--panel); }
+  aside .scroll { flex: 1; overflow-y: auto; padding: 0 8px 12px; }
+  .sect { display: flex; align-items: center; justify-content: space-between; font-size: 11.5px; font-weight: 600;
+          color: var(--muted); padding: 12px 6px 4px; text-transform: uppercase; letter-spacing: .03em; }
+  .item {
+    display: flex; align-items: center; gap: 6px; padding: 6px 8px; border-radius: 8px; cursor: pointer;
+    font-size: 13.5px; position: relative;
+  }
+  .item:hover { background: var(--hover); }
+  .item.active { background: var(--panel); box-shadow: 0 0 0 1px var(--line); }
+  .item .name { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .item .sub { font-size: 11px; color: var(--muted); white-space: nowrap; max-width: 70px; overflow: hidden; text-overflow: ellipsis; }
+  .item .acts { display: none; gap: 2px; }
+  .item:hover .acts { display: flex; }
+  .item:hover .sub { display: none; }
+  .pico { width: 18px; height: 18px; border-radius: 5px; background: var(--accent); color: #fff; font-size: 11px;
+          display: grid; place-items: center; flex: none; font-weight: 700; }
+  .empty-list { font-size: 12.5px; color: var(--muted); padding: 4px 8px; }
+
+  /* ------------------------------------------------ main column */
+  .col { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+  header {
+    display: flex; align-items: center; gap: 10px; padding: 9px 16px; min-height: 50px;
+    border-bottom: 1px solid var(--line); background: var(--panel); -webkit-user-select: none; user-select: none;
+  }
+  header .title { font-size: 14.5px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+  .chip { font-size: 12px; border: 1px solid var(--line); border-radius: 999px; padding: 1px 9px; color: var(--muted);
+          cursor: pointer; white-space: nowrap; }
+  .chip:hover { color: var(--text); }
+  .pill { font-size: 12px; color: var(--muted); display: flex; align-items: center; gap: 6px; white-space: nowrap; }
+  .spacer { flex: 1; }
   .toggle { display: flex; align-items: center; gap: 6px; font-size: 13px; cursor: pointer; white-space: nowrap; }
   .toggle input { accent-color: var(--accent); }
   .toggle.off { opacity: .45; pointer-events: none; }
+  #menuBtn, #closeSide { display: none; }
 
   main { flex: 1; overflow-y: auto; padding: 20px 16px 8px; }
-  .wrap { max-width: 760px; margin: 0 auto; }
-  .msg { margin: 0 0 14px; display: flex; }
-  .msg.user { justify-content: flex-end; }
+  .wrap { max-width: 780px; margin: 0 auto; }
+  .msg { margin: 0 0 14px; display: flex; flex-direction: column; align-items: flex-start; }
+  .msg.user { align-items: flex-end; }
   .bubble {
-    max-width: 85%; padding: 10px 14px; border-radius: 14px; background: var(--bot);
-    border: 1px solid var(--line); overflow-wrap: anywhere;
+    max-width: 88%; padding: 10px 14px; border-radius: 14px; background: var(--bot);
+    border: 1px solid var(--line); overflow-wrap: anywhere; min-width: 0;
   }
+  .msg.bot .bubble { width: 100%; max-width: 100%; }
   .msg.user .bubble { background: var(--user); color: var(--user-ink); border-color: transparent; white-space: pre-wrap; }
   .bubble p { margin: 0 0 .6em; } .bubble p:last-child { margin-bottom: 0; }
   .bubble pre { background: var(--code); padding: 10px; border-radius: 8px; overflow-x: auto; font-size: 13px; margin: .4em 0; }
@@ -63,113 +101,172 @@
   .bubble :not(pre) > code { background: var(--code); padding: 1px 5px; border-radius: 5px; }
   .bubble ul, .bubble ol { margin: .2em 0 .6em; padding-left: 1.4em; }
   .bubble h3 { font-size: 1.05em; margin: .6em 0 .3em; }
+  .bubble a { color: var(--accent); text-decoration: none; overflow-wrap: anywhere; }
+  .bubble a:hover { text-decoration: underline; }
+  .atts { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; justify-content: flex-end; }
+  .att { font-size: 12px; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 3px 8px;
+         color: var(--text); display: inline-flex; gap: 6px; align-items: center; max-width: 260px; }
+  .att span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .att.err { color: var(--err); }
+  .att.busy span::after { content: " …"; animation: pulse 1s infinite; }
   details.think { margin: 0 0 8px; color: var(--muted); font-size: 13px; }
   details.think summary { cursor: pointer; -webkit-user-select: none; user-select: none; }
   details.think div { white-space: pre-wrap; border-left: 2px solid var(--line); padding: 4px 0 4px 10px; margin-top: 6px; }
   .stats { font-size: 11.5px; color: var(--muted); margin-top: 6px; }
-  .tools:empty { display: none; }
-  .tools { margin: 0 0 8px; display: flex; flex-direction: column; gap: 3px; }
-  .tool { font-size: 12.5px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .tool b { color: var(--accent); font-weight: 600; margin-right: 4px; }
-  .tool.run::after { content: " …"; animation: pulse 1s infinite; }
-  .bubble a { color: var(--accent); text-decoration: none; overflow-wrap: anywhere; }
-  .bubble a:hover { text-decoration: underline; }
-  .net { font-size: 12px; color: var(--muted); display: flex; align-items: center; gap: 5px; white-space: nowrap; }
-  .net:empty { display: none; }
   .stats:empty { display: none; }
   .notice { text-align: center; color: var(--warn); font-size: 12.5px; margin: 6px 0 14px; }
   .cursor::after { content: "▍"; animation: pulse 1s infinite; color: var(--accent); }
+  .steps:empty { display: none; }
+  .steps { margin: 0 0 8px; display: flex; flex-direction: column; gap: 4px; }
+  .tool { font-size: 12.5px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .tool b { color: var(--accent); font-weight: 600; margin-right: 4px; }
+  .tool.bad b { color: var(--err); }
+  .tool.run::after { content: " …"; animation: pulse 1s infinite; }
 
-  .empty { text-align: center; color: var(--muted); margin-top: 12vh; }
+  .prop { border: 1px solid var(--line); border-radius: 10px; overflow: hidden; margin: 4px 0; background: var(--panel); }
+  .prop .ph { display: flex; align-items: center; gap: 8px; padding: 7px 10px; font-size: 13px; border-bottom: 1px solid var(--line); }
+  .prop .ph .path { font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: 12.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .prop .ph .n { font-size: 12px; color: var(--muted); white-space: nowrap; }
+  .prop .badge { font-size: 11.5px; border-radius: 999px; padding: 1px 8px; white-space: nowrap; }
+  .badge.pending { background: rgba(255,179,64,.18); color: var(--warn); }
+  .badge.applied { background: var(--add); color: var(--ok); }
+  .badge.rejected, .badge.superseded, .badge.reverted { background: var(--hover); color: var(--muted); }
+  .prop pre.diff { margin: 0; border-radius: 0; max-height: 320px; overflow: auto; font-size: 12px; line-height: 1.45; padding: 6px 0; }
+  .diff div { padding: 0 10px; white-space: pre; }
+  .diff .a { background: var(--add); } .diff .d { background: var(--del); } .diff .h { color: var(--muted); }
+  .prop .pa { display: flex; gap: 6px; justify-content: flex-end; padding: 7px 10px; border-top: 1px solid var(--line); }
+  .prop.closed pre.diff, .prop.closed .pa:empty { display: none; }
+
+  .empty { text-align: center; color: var(--muted); margin-top: 11vh; }
   .empty h2 { color: var(--text); font-size: 22px; margin: 0 0 6px; }
   .chips { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-top: 18px; }
   .chips button { border-radius: 999px; background: var(--panel); }
 
-  footer { padding: 10px 16px 14px; }
+  footer { padding: 8px 16px 14px; }
   .composer {
-    max-width: 760px; margin: 0 auto; display: flex; gap: 8px; align-items: flex-end;
-    background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 8px 8px 8px 14px;
+    max-width: 780px; margin: 0 auto; background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 8px;
   }
   .composer:focus-within { border-color: var(--accent); }
+  .composer .row { display: flex; gap: 8px; align-items: flex-end; }
+  .composer .atts { justify-content: flex-start; margin: 0 0 6px; }
+  .composer .atts:empty { display: none; }
   textarea#input {
     flex: 1; border: 0; outline: 0; resize: none; background: transparent; color: var(--text);
-    font: inherit; max-height: 200px; padding: 4px 0;
+    font: inherit; max-height: 220px; padding: 5px 4px;
   }
-  #send { background: var(--accent); color: var(--accent-ink); border: 0; padding: 7px 14px; }
+  #attachBtn { font-size: 16px; padding: 3px 9px; line-height: 1.4; }
+  #send { padding: 7px 14px; }
   #send.stop { background: var(--err); }
-  .hint { max-width: 760px; margin: 6px auto 0; font-size: 11.5px; color: var(--warn); text-align: center; }
+  .hint { max-width: 780px; margin: 6px auto 0; font-size: 11.5px; color: var(--warn); text-align: center; }
   .hint:empty { display: none; }
+  body.dragging main { outline: 2px dashed var(--accent); outline-offset: -10px; }
+
+  /* project page */
+  .proj h2 { margin: 0 0 4px; font-size: 22px; display: flex; align-items: center; gap: 10px; }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; margin: 12px 0; }
+  .card h4 { margin: 0 0 6px; font-size: 13px; color: var(--muted); font-weight: 600; display: flex; justify-content: space-between; align-items: center; }
+  .card .instr { white-space: pre-wrap; font-size: 14px; max-height: 160px; overflow: auto; }
+  .kfile { display: flex; align-items: center; gap: 8px; font-size: 13.5px; padding: 3px 0; }
+  .kfile .name { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .mono { font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: 12.5px; overflow-wrap: anywhere; }
 
   dialog {
     border: 1px solid var(--line); border-radius: 14px; background: var(--panel); color: var(--text);
-    width: min(520px, 92vw); padding: 18px 20px;
+    width: min(540px, 92vw); padding: 18px 20px;
   }
   dialog::backdrop { background: rgba(0,0,0,.35); }
   dialog h2 { margin: 0 0 12px; font-size: 17px; }
-  dialog label { display: block; font-size: 13px; margin: 12px 0 4px; color: var(--muted); }
+  dialog label.f { display: block; font-size: 13px; margin: 12px 0 4px; color: var(--muted); }
   dialog select, dialog textarea, dialog input[type=text] {
     width: 100%; font: inherit; font-size: 14px; color: var(--text); background: var(--bg);
     border: 1px solid var(--line); border-radius: 8px; padding: 6px 8px;
   }
-  dialog textarea { min-height: 70px; resize: vertical; }
-  dialog .row { display: flex; gap: 8px; justify-content: flex-end; margin-top: 16px; }
+  dialog textarea { min-height: 80px; resize: vertical; }
+  dialog .row { display: flex; gap: 8px; justify-content: flex-end; margin-top: 16px; align-items: center; }
   dialog .info { font-size: 12px; color: var(--muted); margin-top: 14px; line-height: 1.5; white-space: pre-wrap; }
-  dialog .primary { background: var(--accent); color: var(--accent-ink); border: 0; }
+  dialog .inline { display: flex; gap: 6px; }
+  dialog .inline input { flex: 1; }
+  dialog .small { font-size: 12px; color: var(--muted); margin-top: 4px; }
+  #toast {
+    position: fixed; bottom: 90px; left: 50%; transform: translateX(-50%); background: var(--text); color: var(--bg);
+    padding: 8px 14px; border-radius: 10px; font-size: 13px; opacity: 0; pointer-events: none; transition: opacity .2s; z-index: 10;
+    max-width: 80vw;
+  }
+  #toast.show { opacity: .92; }
+
+  @media (max-width: 760px) {
+    aside { position: fixed; z-index: 5; height: 100%; left: 0; top: 0; transform: translateX(-100%); transition: transform .2s; }
+    body.side-open aside { transform: none; box-shadow: 0 0 30px rgba(0,0,0,.3); }
+    #menuBtn, #closeSide { display: inline-block; }
+  }
 </style>
 </head>
 <body>
-<header>
-  <h1>Qwen3</h1>
-  <div class="pill"><span class="dot" id="dot"></span><span id="status">준비 중</span></div>
-  <div class="spacer"></div>
-  <span class="net" id="net" title="인터넷이 연결되어 있으면 필요할 때 웹을 검색합니다"></span>
-  <label class="toggle" id="thinkWrap" title="어려운 문제는 켜고, 빠른 답은 끄세요"><input type="checkbox" id="think"> 생각 모드</label>
-  <button id="newChat" title="새 대화 (⌘N)">새 대화</button>
-  <button id="openSettings" title="설정 (⌘,)">설정</button>
-</header>
+<aside id="side">
+  <div class="top">
+    <div class="brand">Qwen3 <button class="ghost" id="closeSide" title="닫기">✕</button></div>
+    <button class="newchat" id="newChat">＋ 새 채팅 <span class="muted" style="float:right;font-size:12px">⌘N</span></button>
+  </div>
+  <div class="scroll">
+    <div class="sect">프로젝트 <button class="ghost" id="newProject" title="새 프로젝트">＋</button></div>
+    <div id="projList"></div>
+    <div class="sect">채팅</div>
+    <div id="chatList"></div>
+  </div>
+</aside>
 
-<main id="main"><div class="wrap" id="log">
-  <div class="empty" id="empty">
-    <h2>무엇이든 물어보세요</h2>
-    <div id="emptySub">모델은 이 맥 안에서 돌아갑니다. 인터넷이 연결되어 있으면 필요할 때 웹을 검색해요.</div>
-    <div class="chips">
-      <button data-q="TOEFL Write an Email 연습 문제 하나 내줘. 내가 답을 쓰면 채점해줘.">TOEFL 이메일 연습</button>
-      <button data-q="TOEFL Academic Discussion 답안 구조를 예시와 함께 알려줘.">Academic Discussion 구조</button>
-      <button data-q="다음 영어 문장 문법 고쳐줘: ">문법 고치기</button>
-      <button data-q="오늘 주요 뉴스 3개만 요약해줘.">오늘 뉴스 (웹 검색)</button>
-      <button data-q="파이썬으로 폴더 안 파일 이름을 한꺼번에 바꾸는 코드 짜줘.">코드 짜기</button>
+<div class="col">
+  <header>
+    <button class="ghost" id="menuBtn" title="목록">☰</button>
+    <span class="title" id="title">새 채팅</span>
+    <span class="chip" id="projChip" hidden></span>
+    <div class="spacer"></div>
+    <div class="pill"><span class="dot" id="dot"></span><span id="status">준비 중</span></div>
+    <span class="pill" id="net"></span>
+    <label class="toggle" id="thinkWrap" title="어려운 문제는 켜고, 빠른 답은 끄세요"><input type="checkbox" id="think"> 생각</label>
+    <button id="openSettings" title="설정 (⌘,)">설정</button>
+  </header>
+
+  <main id="main"><div class="wrap" id="log"></div></main>
+
+  <footer id="footer">
+    <div class="composer">
+      <div class="atts" id="pendingAtts"></div>
+      <div class="row">
+        <button class="ghost" id="attachBtn" title="파일 첨부 (끌어다 놓아도 됩니다)">📎</button>
+        <textarea id="input" rows="1" placeholder="메시지 입력 (Enter 보내기, Shift+Enter 줄바꿈)"></textarea>
+        <button class="primary" id="send">보내기</button>
+      </div>
     </div>
-  </div>
-</div></main>
+    <div class="hint" id="hint"></div>
+  </footer>
+</div>
 
-<footer>
-  <div class="composer">
-    <textarea id="input" rows="1" placeholder="메시지 입력 (Enter 보내기, Shift+Enter 줄바꿈)"></textarea>
-    <button id="send">보내기</button>
-  </div>
-  <div class="hint" id="hint"></div>
-</footer>
+<input type="file" id="fileInput" multiple hidden>
+<input type="file" id="knowInput" multiple hidden>
+<div id="toast"></div>
 
+<!-- settings -->
 <dialog id="settings">
   <h2>설정</h2>
-  <label for="variant">모델</label>
+  <label class="f" for="variant">모델</label>
   <select id="variant">
     <option value="hybrid">Qwen3-4B — 생각 모드 켜고 끄기 (기본)</option>
     <option value="instruct">Qwen3-4B-Instruct-2507 — 바로 답, 대화·글쓰기</option>
     <option value="thinking">Qwen3-4B-Thinking-2507 — 항상 생각, 추론에 강함</option>
   </select>
-  <label for="quality">품질 / 속도</label>
+  <label class="f" for="quality">품질 / 속도</label>
   <select id="quality">
     <option value="auto">자동 (메모리에 맞춤)</option>
     <option value="fast">빠르게 — 4bit</option>
     <option value="balanced">균형 — 6bit</option>
     <option value="best">품질 우선 — 8bit</option>
   </select>
-  <label class="toggle" style="margin-top:14px;color:var(--text)"><input type="checkbox" id="showThinking"> 생각 과정 보이기</label>
-  <label class="toggle" style="margin-top:10px;color:var(--text)"><input type="checkbox" id="web"> 인터넷이 연결되어 있으면 웹 검색 (바꾸면 새 대화)</label>
-  <label for="system">시스템 프롬프트 (바꾸면 대화가 새로 시작됩니다)</label>
+  <label class="toggle" style="margin-top:14px"><input type="checkbox" id="showThinking"> 생각 과정 보이기</label>
+  <label class="toggle" style="margin-top:10px"><input type="checkbox" id="web"> 인터넷이 연결되어 있으면 웹 검색</label>
+  <label class="f" for="system">모든 채팅에 쓰는 시스템 프롬프트</label>
   <textarea id="system" placeholder="예: 너는 TOEFL 라이팅 코치야. 설명은 한국어로, 예문은 영어로 써."></textarea>
-  <label for="model">직접 지정할 MLX 모델 (비우면 위 선택을 따름)</label>
+  <label class="f" for="model">직접 지정할 MLX 모델 (비우면 위 선택을 따름)</label>
   <input type="text" id="model" placeholder="mlx-community/… 또는 폴더 경로" spellcheck="false">
   <div class="info" id="info"></div>
   <div class="row">
@@ -178,17 +275,93 @@
   </div>
 </dialog>
 
+<!-- project editor -->
+<dialog id="projDlg">
+  <h2 id="projDlgTitle">새 프로젝트</h2>
+  <label class="f" for="pName">이름</label>
+  <input type="text" id="pName" placeholder="예: TOEFL 라이팅, 내 블로그 코드">
+  <label class="f" for="pInstr">프로젝트 지침 (이 프로젝트의 모든 채팅에 적용)</label>
+  <textarea id="pInstr" placeholder="예: 내 TOEFL 점수는 라이팅 3.0이야. 답안은 4.5 목표로 고쳐주고, 고친 이유를 한국어로 설명해."></textarea>
+  <label class="f" for="pFolder">연결할 폴더 (선택) — Qwen이 이 폴더의 파일을 읽고 고칠 수 있어요</label>
+  <div class="inline">
+    <input type="text" id="pFolder" placeholder="/Users/나/Projects/my-app" spellcheck="false">
+    <button id="pPick">고르기…</button>
+    <button id="pUnlink" class="ghost" title="연결 해제">✕</button>
+  </div>
+  <label class="toggle" style="margin-top:10px"><input type="checkbox" id="pAuto"> 고친 내용을 확인 없이 바로 저장 (되돌리기는 가능)</label>
+  <div class="small">끄면 수정 내용을 먼저 보여주고, 적용을 눌러야 파일이 바뀝니다.</div>
+  <div class="row">
+    <button class="danger" id="pDelete" style="margin-right:auto">프로젝트 삭제</button>
+    <button id="pCancel">취소</button>
+    <button class="primary" id="pSave">저장</button>
+  </div>
+</dialog>
+
+<!-- generic ask -->
+<dialog id="askDlg">
+  <h2 id="askTitle"></h2>
+  <div id="askText" class="muted" style="font-size:14px"></div>
+  <input type="text" id="askInput" style="margin-top:10px">
+  <div class="row">
+    <button id="askNo">취소</button>
+    <button class="primary" id="askYes">확인</button>
+  </div>
+</dialog>
+
 <script>
 "use strict";
 const TOKEN = "__TOKEN__";
 const $ = (id) => document.getElementById(id);
-const api = (path, body) => fetch(path, {
-  method: body === undefined ? "GET" : "POST",
-  headers: { "X-Token": TOKEN, "Content-Type": "application/json" },
-  body: body === undefined ? undefined : JSON.stringify(body),
-});
+const api = async (path, body) => {
+  const res = await fetch(path, {
+    method: body === undefined ? "GET" : "POST",
+    headers: { "X-Token": TOKEN, "Content-Type": "application/json" },
+    body: body === undefined ? undefined : JSON.stringify(body),
+  });
+  return res;
+};
+const post = async (path, body) => {
+  const res = await api(path, body || {});
+  const j = await res.json().catch(() => ({}));
+  if (!res.ok || j.error) throw new Error(j.error || res.statusText);
+  return j;
+};
 
-let status = null, generating = false;
+const S = {
+  status: null, projects: [], chats: [],
+  view: { kind: "chat", chatId: null, projectId: null },  // or {kind: "project", projectId}
+  chat: null, pending: [], uploading: 0, generating: false, cards: {},
+};
+
+// ---------------------------------------------------------------- small ui helpers
+function el(tag, cls, text) {
+  const e = document.createElement(tag);
+  if (cls) e.className = cls;
+  if (text !== undefined) e.textContent = text;
+  return e;
+}
+let toastTimer;
+function toast(msg) {
+  const t = $("toast"); t.textContent = msg; t.classList.add("show");
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove("show"), 3500);
+}
+function ask(title, { text = "", input = null, ok = "확인", danger = false } = {}) {
+  return new Promise((resolve) => {
+    const d = $("askDlg");
+    $("askTitle").textContent = title; $("askText").textContent = text;
+    $("askInput").hidden = input === null; $("askInput").value = input || "";
+    $("askYes").textContent = ok; $("askYes").className = danger ? "danger" : "primary";
+    const done = (v) => { d.close(); resolve(v); };
+    $("askYes").onclick = () => done(input === null ? true : $("askInput").value.trim());
+    $("askNo").onclick = () => done(null);
+    d.onclose = () => resolve(null);
+    d.showModal();
+    if (input !== null) { $("askInput").focus(); $("askInput").select(); }
+  });
+}
+$("askInput").addEventListener("keydown", (e) => { if (e.key === "Enter" && !e.isComposing) $("askYes").click(); });
+const fmtSize = (n) => n > 9999 ? `${Math.round(n / 1000)}k자` : `${n}자`;
+const projOf = (id) => S.projects.find((p) => p.id === id);
 
 // ---------------------------------------------------------------- markdown (escaped first)
 function esc(s) {
@@ -243,54 +416,417 @@ function md(src) {
   return out.join("");
 }
 
-// ---------------------------------------------------------------- chat log
-const log = $("log"), main = $("main"), input = $("input");
-const nearBottom = () => main.scrollHeight - main.scrollTop - main.clientHeight < 80;
-const toBottom = () => { main.scrollTop = main.scrollHeight; };
+// ---------------------------------------------------------------- sidebar
+async function loadState() {
+  const j = await (await api("/api/state")).json();
+  S.projects = j.projects; S.chats = j.chats;
+  renderSide();
+}
+function renderSide() {
+  const pl = $("projList"); pl.innerHTML = "";
+  if (!S.projects.length) pl.appendChild(el("div", "empty-list", "지침·자료·폴더를 묶어 두는 곳"));
+  for (const p of S.projects) {
+    const it = el("div", "item" + (S.view.kind === "project" && S.view.projectId === p.id ? " active" : ""));
+    it.appendChild(el("span", "pico", (p.name || "?").slice(0, 1)));
+    it.appendChild(el("span", "name", p.name));
+    if (p.folder) it.appendChild(el("span", "sub", "📁"));
+    it.onclick = () => openProject(p.id);
+    pl.appendChild(it);
+  }
+  const cl = $("chatList"); cl.innerHTML = "";
+  if (!S.chats.length) cl.appendChild(el("div", "empty-list", "아직 채팅이 없어요"));
+  for (const c of S.chats) {
+    const it = el("div", "item" + (S.view.kind === "chat" && S.view.chatId === c.id ? " active" : ""));
+    it.appendChild(el("span", "name", c.title));
+    const p = projOf(c.project_id);
+    if (p) it.appendChild(el("span", "sub", p.name));
+    const acts = el("span", "acts");
+    const rn = el("button", "ghost", "✎"); rn.title = "이름 바꾸기";
+    rn.onclick = async (e) => {
+      e.stopPropagation();
+      const t = await ask("채팅 이름 바꾸기", { input: c.title, ok: "바꾸기" });
+      if (t) { await post("/api/chat/rename", { id: c.id, title: t }); if (S.chat?.id === c.id) S.chat.title = t; await loadState(); renderHeader(); }
+    };
+    const rm = el("button", "ghost", "🗑"); rm.title = "삭제";
+    rm.onclick = async (e) => {
+      e.stopPropagation();
+      if (!(await ask("채팅을 삭제할까요?", { text: c.title, ok: "삭제", danger: true }))) return;
+      try { await post("/api/chat/delete", { id: c.id }); } catch (err) { return toast(err.message); }
+      if (S.view.chatId === c.id) newChat(S.view.projectId);
+      await loadState();
+    };
+    acts.append(rn, rm); it.appendChild(acts);
+    it.onclick = () => openChat(c.id);
+    cl.appendChild(it);
+  }
+}
+function closeSideIfNarrow() { document.body.classList.remove("side-open"); }
+$("menuBtn").onclick = () => document.body.classList.toggle("side-open");
+$("closeSide").onclick = closeSideIfNarrow;
 
-function addUser(text) {
-  $("empty")?.remove();
-  const row = document.createElement("div");
-  row.className = "msg user";
-  const b = document.createElement("div");
-  b.className = "bubble"; b.textContent = text;
-  row.appendChild(b); log.appendChild(row);
-  toBottom();
+// ---------------------------------------------------------------- header
+function renderHeader() {
+  const v = S.view;
+  const pid = v.kind === "project" ? v.projectId : (S.chat?.project_id || v.projectId);
+  const p = projOf(pid);
+  $("title").textContent = v.kind === "project" ? (p?.name || "프로젝트") : (S.chat?.title || "새 채팅");
+  const chip = $("projChip");
+  chip.hidden = !(p && v.kind === "chat");
+  if (p) { chip.textContent = "📂 " + p.name; chip.onclick = () => openProject(p.id); }
 }
-function addNotice(text, before) {
-  const n = document.createElement("div");
-  n.className = "notice"; n.textContent = text;
-  log.insertBefore(n, before || null);
+
+// ---------------------------------------------------------------- views
+function guardBusy() {
+  if (S.generating) { toast("답하는 중에는 다른 채팅으로 옮길 수 없어요. 멈춤을 누르거나 기다려 주세요."); return true; }
+  return false;
 }
-function addBot() {
-  const row = document.createElement("div");
-  row.className = "msg bot";
-  row.innerHTML = '<div class="bubble"><details class="think" hidden><summary>생각 과정</summary><div></div></details>' +
-    '<div class="tools"></div><div class="answer cursor"></div><div class="stats"></div></div>';
-  log.appendChild(row);
-  const b = row.firstChild;
+function newChat(projectId = null) {
+  if (guardBusy()) return;
+  S.view = { kind: "chat", chatId: null, projectId };
+  S.chat = null;
+  renderChat(); renderSide(); renderHeader(); closeSideIfNarrow();
+  $("input").focus();
+}
+async function openChat(id) {
+  if (guardBusy()) return;
+  try { S.chat = await post("/api/chat/get", { id }); } catch (e) { toast(e.message); await loadState(); return; }
+  S.view = { kind: "chat", chatId: id, projectId: S.chat.project_id };
+  renderChat(); renderSide(); renderHeader(); closeSideIfNarrow();
+  $("main").scrollTop = $("main").scrollHeight;
+  $("input").focus();
+}
+async function openProject(id) {
+  if (guardBusy()) return;
+  S.view = { kind: "project", projectId: id };
+  S.chat = null;
+  renderSide(); renderHeader(); closeSideIfNarrow();
+  await renderProject();
+}
+
+const SUGGEST = [
+  ["TOEFL 이메일 연습", "TOEFL Write an Email 연습 문제 하나 내줘. 내가 답을 쓰면 채점해줘."],
+  ["Academic Discussion 구조", "TOEFL Academic Discussion 답안 구조를 예시와 함께 알려줘."],
+  ["오늘 뉴스 (웹 검색)", "오늘 주요 뉴스 3개만 요약해줘."],
+  ["문법 고치기", "다음 영어 문장 문법 고쳐줘: "],
+];
+function renderChat() {
+  const log = $("log"); log.innerHTML = ""; S.cards = {};
+  $("footer").hidden = false;
+  if (!S.chat || !S.chat.messages.length) {
+    const p = projOf(S.view.projectId);
+    const e = el("div", "empty");
+    e.appendChild(el("h2", null, p ? `${p.name}에서 새 채팅` : "무엇이든 물어보세요"));
+    e.appendChild(el("div", null, p
+      ? (p.folder ? `연결된 폴더: ${p.folder}` : "프로젝트 지침과 참고 자료를 함께 씁니다.")
+      : "모델은 이 맥 안에서 돌아갑니다. 파일을 끌어다 놓으면 첨부돼요."));
+    if (!p) {
+      const chips = el("div", "chips");
+      for (const [label, q] of SUGGEST) {
+        const b = el("button", null, label);
+        b.onclick = () => { $("input").value = q; autosize(); $("input").focus(); if (!q.endsWith(": ")) $("send").click(); };
+        chips.appendChild(b);
+      }
+      e.appendChild(chips);
+    }
+    log.appendChild(e);
+    return;
+  }
+  for (const m of S.chat.messages) {
+    if (m.role === "user") addUser(m.content, m.attachments);
+    else {
+      const b = addBot();
+      for (const st of m.steps || []) b.step(st);
+      b.setThink(m.think || "");
+      b.setAnswer(m.content || "");
+      b.finish(m.stats);
+    }
+  }
+}
+
+// ---------------------------------------------------------------- messages
+function addUser(text, atts) {
+  $("log").querySelector(".empty")?.remove();
+  const row = el("div", "msg user");
+  if (text) row.appendChild(el("div", "bubble", text));
+  if (atts?.length) {
+    const a = el("div", "atts");
+    for (const x of atts) a.appendChild(attChip(x));
+    row.appendChild(a);
+  }
+  $("log").appendChild(row);
+}
+function attChip(x, onRemove) {
+  const c = el("span", "att" + (x.error ? " err" : "") + (x.busy ? " busy" : ""));
+  c.title = x.error || x.name;
+  c.appendChild(el("span", null, "📄 " + x.name + (x.error ? " — " + x.error : x.chars ? " · " + fmtSize(x.chars) : "")));
+  if (onRemove) { const r = el("button", "ghost", "✕"); r.style.padding = "0 2px"; r.onclick = onRemove; c.appendChild(r); }
+  return c;
+}
+const TOOL_LABEL = { web_search: "검색", open_url: "읽기", list_files: "폴더", read_file: "파일", search_files: "찾기", edit_file: "수정", write_file: "쓰기" };
+function addBot(live) {
+  const row = el("div", "msg bot");
+  const b = el("div", "bubble");
+  const steps = el("div", "steps");
+  const think = el("details", "think"); think.hidden = true;
+  think.appendChild(el("summary", null, "생각 과정"));
+  const thinkText = el("div"); think.appendChild(thinkText);
+  const answer = el("div", "answer" + (live ? " cursor" : ""));
+  const stats = el("div", "stats");
+  b.append(steps, think, answer, stats); row.appendChild(b); $("log").appendChild(row);
+  let lastTool = null;
+  const show = () => S.status?.settings.show_thinking !== false;
   return {
-    row, think: b.querySelector("details"), thinkText: b.querySelector("details div"),
-    answer: b.querySelector(".answer"), stats: b.querySelector(".stats"),
-    tools: b.querySelector(".tools"), toolRow: null,
+    row,
+    step(st) {
+      if (st.proposal) { steps.appendChild(proposalCard(st.proposal)); lastTool = null; return; }
+      const what = st.args?.query || st.args?.url || st.args?.path || "";
+      const r = el("div", "tool" + (st.summary == null ? " run" : "") + (st.error ? " bad" : ""));
+      r.appendChild(el("b", null, TOOL_LABEL[st.name] || st.name));
+      r.appendChild(el("span", null, what + (st.summary != null ? ` — ${st.summary}` : "")));
+      r.title = what;
+      steps.appendChild(r); lastTool = r;
+    },
+    stepDone(ev) {
+      if (lastTool) lastTool.remove();
+      this.step(ev);
+    },
+    setThink(t) {
+      thinkText.textContent = t;
+      think.hidden = !t || !show();
+    },
+    setAnswer(t) { answer.innerHTML = md(t); },
+    openThink(o) { think.open = o; },
+    finish(st) {
+      answer.classList.remove("cursor");
+      if (!st) return;
+      if (st.stopped) stats.textContent = "중단됨";
+      else if (st.tokens !== undefined)
+        stats.textContent = `${st.tokens} tok · ${st.tps} tok/s · 메모리 ${st.peak_gb}GB · 대화 ${st.used}/${st.context}` +
+          (st.finish === "length" ? " · 길이 한도에서 끊김" : "");
+    },
+    error(msg) { stats.textContent = "오류: " + msg; },
   };
 }
 
+// ---------------------------------------------------------------- edit proposals
+const STATUS_TEXT = { pending: "확인 대기", applied: "적용됨", rejected: "거절됨", superseded: "다음 제안으로 대체", reverted: "되돌림" };
+function proposalCard(p) {
+  const card = el("div", "prop");
+  const head = el("div", "ph");
+  head.appendChild(el("span", null, p.new_file ? "새 파일" : "수정"));
+  const path = el("span", "path", p.path); path.title = p.path; head.appendChild(path);
+  head.appendChild(el("span", "n", `+${p.added} −${p.removed}`));
+  head.appendChild(el("span", "spacer"));
+  const badge = el("span", "badge"); head.appendChild(badge);
+  const diff = el("pre", "diff");
+  for (const ln of (p.diff || "").split("\n")) {
+    if (!ln) continue;
+    const cls = ln.startsWith("@@") ? "h" : ln.startsWith("+++") || ln.startsWith("---") ? "h" : ln[0] === "+" ? "a" : ln[0] === "-" ? "d" : "";
+    diff.appendChild(el("div", cls, ln));
+  }
+  const acts = el("div", "pa");
+  card.append(head, diff, acts);
+  head.style.cursor = "pointer";
+  head.onclick = () => card.classList.toggle("closed");
+  const act = async (action) => {
+    if (!S.chat?.id) return;
+    try {
+      const r = await post("/api/proposal", { chat_id: S.chat.id, id: p.id, action });
+      set(r.status);
+      toast({ apply: "파일에 저장했어요", undo: "되돌렸어요", reject: "거절했어요" }[action]);
+    } catch (e) { toast(e.message); }
+  };
+  function set(status) {
+    p.status = status;
+    badge.className = "badge " + status; badge.textContent = STATUS_TEXT[status] || status;
+    acts.innerHTML = "";
+    const btn = (label, a, cls) => { const b = el("button", cls, label); b.onclick = () => act(a); acts.appendChild(b); };
+    if (status === "pending") { btn("거절", "reject"); btn("적용", "apply", "primary"); }
+    else if (status === "applied") btn("되돌리기", "undo");
+    else if (status === "reverted") btn("다시 적용", "apply");
+    card.classList.toggle("closed", status === "superseded" || status === "rejected");
+  }
+  set(p.status);
+  S.cards[p.id] = set;
+  return card;
+}
+
+// ---------------------------------------------------------------- project page
+async function renderProject() {
+  const p = projOf(S.view.projectId);
+  const log = $("log"); log.innerHTML = "";
+  if (!p) { newChat(); return; }
+  const wrap = el("div", "proj");
+  const h = el("h2"); h.appendChild(el("span", "pico", p.name.slice(0, 1))); h.appendChild(el("span", null, p.name));
+  const edit = el("button", null, "편집"); edit.onclick = () => editProject(p); h.appendChild(el("span", "spacer")); h.appendChild(edit);
+  wrap.appendChild(h);
+
+  const start = el("div", "card");
+  const sb = el("button", "primary", "＋ 이 프로젝트에서 새 채팅"); sb.onclick = () => newChat(p.id);
+  start.appendChild(sb);
+  wrap.appendChild(start);
+
+  const ins = el("div", "card"); ins.appendChild(el("h4", null, "지침"));
+  ins.appendChild(el("div", "instr" + (p.instructions ? "" : " muted"), p.instructions || "없음 — 편집에서 이 프로젝트에 늘 적용할 설명을 적어 두세요"));
+  wrap.appendChild(ins);
+
+  const fc = el("div", "card"); fc.appendChild(el("h4", null, "연결된 폴더"));
+  if (p.folder) {
+    fc.appendChild(el("div", "mono", p.folder));
+    fc.appendChild(el("div", "muted", p.auto_apply ? "고친 내용을 바로 저장합니다 (되돌리기 가능)" : "고친 내용은 확인 후 적용합니다"));
+  } else fc.appendChild(el("div", "muted", "없음 — 폴더를 연결하면 Qwen이 파일을 읽고 고칠 수 있어요"));
+  wrap.appendChild(fc);
+
+  const kc = el("div", "card");
+  const kh = el("h4", null, "참고 자료");
+  const kadd = el("button", null, "파일 추가"); kadd.onclick = () => $("knowInput").click(); kh.appendChild(kadd);
+  kc.appendChild(kh);
+  const kl = el("div"); kc.appendChild(kl);
+  kc.appendChild(el("div", "muted", "모든 채팅에서 함께 읽어요. 문맥 크기의 1/4까지만 쓰므로, 긴 자료는 앞부분만 들어갑니다."));
+  wrap.appendChild(kc);
+  try {
+    const files = await post("/api/project/files", { id: p.id });
+    if (!files.length) kl.appendChild(el("div", "muted", "없음"));
+    for (const f of files) {
+      const r = el("div", "kfile");
+      r.appendChild(el("span", "name", "📄 " + f.name));
+      r.appendChild(el("span", "muted", fmtSize(f.chars)));
+      const rm = el("button", "ghost", "✕"); rm.title = "빼기";
+      rm.onclick = async () => { await post("/api/project/file/delete", { id: p.id, file_id: f.id }); renderProject(); };
+      r.appendChild(rm); kl.appendChild(r);
+    }
+  } catch (e) { kl.appendChild(el("div", "muted", e.message)); }
+
+  const cc = el("div", "card"); cc.appendChild(el("h4", null, "채팅"));
+  const mine = S.chats.filter((c) => c.project_id === p.id);
+  if (!mine.length) cc.appendChild(el("div", "muted", "아직 없음"));
+  for (const c of mine) {
+    const it = el("div", "item"); it.appendChild(el("span", "name", c.title));
+    it.onclick = () => openChat(c.id); cc.appendChild(it);
+  }
+  wrap.appendChild(cc);
+  log.appendChild(wrap);
+  $("footer").hidden = true;
+}
+
+$("knowInput").onchange = async (e) => {
+  const p = projOf(S.view.projectId);
+  if (!p) return;
+  for (const f of e.target.files) {
+    try {
+      const j = await post("/api/project/file/add", { id: p.id, name: f.name, data: await b64(f) });
+      if (j.error) toast(`${f.name}: ${j.error}`);
+    } catch (err) { toast(`${f.name}: ${err.message}`); }
+  }
+  e.target.value = "";
+  renderProject();
+};
+
+// ---------------------------------------------------------------- project editor
+let editing = null;
+function editProject(p) {
+  editing = p || null;
+  $("projDlgTitle").textContent = p ? "프로젝트 편집" : "새 프로젝트";
+  $("pName").value = p?.name || "";
+  $("pInstr").value = p?.instructions || "";
+  $("pFolder").value = p?.folder || "";
+  $("pAuto").checked = !!p?.auto_apply;
+  $("pDelete").hidden = !p;
+  $("projDlg").showModal();
+  $("pName").focus();
+}
+$("newProject").onclick = () => editProject(null);
+$("pCancel").onclick = () => $("projDlg").close();
+$("pUnlink").onclick = () => { $("pFolder").value = ""; };
+$("pPick").onclick = async () => {
+  try {
+    const j = await post("/api/pick_folder", {});
+    if (j.path) $("pFolder").value = j.path;
+  } catch (e) { toast(e.message); }
+};
+$("pSave").onclick = async () => {
+  try {
+    const p = await post("/api/project/save", {
+      id: editing?.id, name: $("pName").value.trim() || "새 프로젝트",
+      instructions: $("pInstr").value, folder: $("pFolder").value.trim(), auto_apply: $("pAuto").checked,
+    });
+    $("projDlg").close();
+    await loadState();
+    openProject(p.id);
+  } catch (e) { toast(e.message); }
+};
+$("pDelete").onclick = async () => {
+  if (!editing) return;
+  const n = S.chats.filter((c) => c.project_id === editing.id).length;
+  if (!(await ask("프로젝트를 삭제할까요?", { text: `${editing.name} — 채팅 ${n}개와 참고 자료도 함께 지워집니다. 연결된 폴더의 파일은 그대로예요.`, ok: "삭제", danger: true }))) return;
+  await post("/api/project/delete", { id: editing.id });
+  $("projDlg").close();
+  await loadState();
+  newChat();
+};
+
+// ---------------------------------------------------------------- attachments
+function b64(file) {
+  return new Promise((resolve, reject) => {
+    const r = new FileReader();
+    r.onload = () => resolve(String(r.result).split(",")[1] || "");
+    r.onerror = () => reject(new Error("파일을 읽지 못했어요"));
+    r.readAsDataURL(file);
+  });
+}
+async function attach(files) {
+  if (S.view.kind !== "chat") { toast("채팅 화면에서 첨부할 수 있어요"); return; }
+  for (const f of files) {
+    if (f.size > 25e6) { toast(`${f.name}: 25MB보다 큰 파일은 못 올려요`); continue; }
+    const item = { name: f.name, busy: true };
+    S.pending.push(item); S.uploading++; renderPending();
+    try {
+      const j = await post("/api/upload", { name: f.name, data: await b64(f) });
+      Object.assign(item, j);
+    } catch (e) { item.error = e.message; }
+    item.busy = false; S.uploading--; renderPending();
+  }
+}
+function renderPending() {
+  const box = $("pendingAtts"); box.innerHTML = "";
+  for (const x of S.pending) box.appendChild(attChip(x, () => { S.pending.splice(S.pending.indexOf(x), 1); renderPending(); }));
+  setSendState();
+}
+$("attachBtn").onclick = () => $("fileInput").click();
+$("fileInput").onchange = (e) => { attach([...e.target.files]); e.target.value = ""; };
+let dragDepth = 0;
+window.addEventListener("dragenter", (e) => { if (e.dataTransfer?.types?.includes("Files")) { dragDepth++; document.body.classList.add("dragging"); } });
+window.addEventListener("dragleave", () => { if (--dragDepth <= 0) { dragDepth = 0; document.body.classList.remove("dragging"); } });
+window.addEventListener("dragover", (e) => e.preventDefault());
+window.addEventListener("drop", (e) => {
+  e.preventDefault(); dragDepth = 0; document.body.classList.remove("dragging");
+  if (e.dataTransfer?.files?.length) attach([...e.dataTransfer.files]);
+});
+
 // ---------------------------------------------------------------- send / stop
-async function send(text) {
-  text = text.trim();
-  if (!text || generating || status?.state !== "ready") return;
-  generating = true; setSendState();
-  addUser(text);
-  const bot = addBot();
-  const showThinking = status.settings.show_thinking;
+const main = $("main"), input = $("input");
+const nearBottom = () => main.scrollHeight - main.scrollTop - main.clientHeight < 80;
+const toBottom = () => { main.scrollTop = main.scrollHeight; };
+
+async function send() {
+  const text = input.value.trim();
+  const atts = S.pending.filter((a) => a.text && !a.error);
+  if ((!text && !atts.length) || S.generating || S.uploading || S.status?.state !== "ready") return;
+  if (S.pending.some((a) => a.error)) toast("읽지 못한 파일은 빼고 보냅니다");
+  input.value = ""; autosize();
+  S.pending = []; renderPending();
+  S.generating = true; setSendState();
+  if (!S.chat) $("log").innerHTML = "";
+  addUser(text, atts.map(({ name, chars }) => ({ name, chars })));
+  const bot = addBot(true);
+  toBottom();
   let answer = "", thought = "";
   try {
-    const res = await api("/api/chat", { text });
-    if (!res.ok) {
-      const e = await res.json().catch(() => ({}));
-      throw new Error(e.error || res.statusText);
-    }
+    const res = await api("/api/send", {
+      chat_id: S.chat?.id || null, project_id: S.view.projectId || null, text,
+      attachments: atts.map(({ name, text, truncated }) => ({ name, text, truncated })),
+    });
+    if (!res.ok) { const e = await res.json().catch(() => ({})); throw new Error(e.error || res.statusText); }
     const reader = res.body.getReader();
     const dec = new TextDecoder();
     let buf = "";
@@ -304,162 +840,121 @@ async function send(text) {
         if (!line) continue;
         const ev = JSON.parse(line);
         const stick = nearBottom();
-        if (ev.type === "answer") {
-          answer += ev.text;
-          if (bot.think.open) bot.think.open = false;
-          bot.answer.innerHTML = md(answer);
+        if (ev.type === "chat") {
+          S.chat = { id: ev.id, title: ev.title, project_id: ev.project_id, messages: [] };
+          S.view = { kind: "chat", chatId: ev.id, projectId: ev.project_id };
+          renderHeader(); loadState();
+        } else if (ev.type === "answer") {
+          answer += ev.text; bot.openThink(false); bot.setAnswer(answer);
         } else if (ev.type === "think") {
-          thought += ev.text;
-          if (showThinking) {
-            bot.think.hidden = false;
-            if (!answer) bot.think.open = true;
-            bot.thinkText.textContent = thought;
-          } else if (!answer) {
-            bot.answer.textContent = "생각 중…";
-          }
+          thought += ev.text; bot.setThink(thought);
+          if (!answer) bot.openThink(true);
         } else if (ev.type === "tool") {
-          const label = { web_search: "검색", open_url: "읽기" }[ev.name] || ev.name;
-          const what = ev.args.query || ev.args.url || "";
-          if (ev.state === "start") {
-            bot.toolRow = document.createElement("div");
-            bot.toolRow.className = "tool run";
-            bot.toolRow.innerHTML = "<b></b><span></span>";
-            bot.toolRow.firstChild.textContent = label;
-            bot.toolRow.lastChild.textContent = what;
-            bot.toolRow.title = what;
-            bot.tools.appendChild(bot.toolRow);
-            if (!answer) bot.answer.textContent = "";
-          } else if (bot.toolRow) {
-            bot.toolRow.classList.remove("run");
-            bot.toolRow.lastChild.textContent = `${what} — ${ev.summary || ""}`;
-          }
+          if (ev.state === "start") bot.step({ ...ev, summary: null });
+          else bot.stepDone(ev);
+        } else if (ev.type === "proposal_update") {
+          S.cards[ev.id]?.(ev.status);
         } else if (ev.type === "notice") {
-          addNotice(ev.text, bot.row.previousSibling);
+          const n = el("div", "notice", ev.text); $("log").insertBefore(n, bot.row);
         } else if (ev.type === "stopped") {
-          bot.stats.textContent = "중단됨";
+          bot.finish({ stopped: true });
         } else if (ev.type === "error") {
           throw new Error(ev.text);
         } else if (ev.type === "done") {
-          bot.stats.textContent = `${ev.tokens} tok · ${ev.tps} tok/s · 메모리 ${ev.peak_gb}GB · 대화 ${ev.used}/${ev.context}` +
-            (ev.finish === "length" ? " · 길이 한도에서 끊김" : "");
+          bot.finish(ev);
         }
         if (stick) toBottom();
       }
     }
   } catch (e) {
-    bot.stats.textContent = "오류: " + e.message;
+    bot.error(e.message);
   } finally {
-    if (!answer && bot.answer.textContent === "생각 중…") bot.answer.textContent = "";
-    bot.answer.classList.remove("cursor");
-    generating = false; setSendState();
+    bot.finish(null);
+    S.generating = false; setSendState();
+    loadState();
     input.focus();
   }
 }
 
 function setSendState() {
   const b = $("send");
-  b.textContent = generating ? "멈춤" : "보내기";
-  b.classList.toggle("stop", generating);
-  b.disabled = !generating && status?.state !== "ready";
-  $("newChat").disabled = generating;
+  b.textContent = S.generating ? "멈춤" : "보내기";
+  b.classList.toggle("stop", S.generating);
+  b.disabled = !S.generating && (S.status?.state !== "ready" || S.uploading > 0);
 }
-
-$("send").onclick = () => {
-  if (generating) { api("/api/stop", {}); return; }
-  const t = input.value;
-  if (!t.trim() || status?.state !== "ready") return;
-  input.value = ""; autosize(); send(t);
-};
-function autosize() { input.style.height = "auto"; input.style.height = Math.min(input.scrollHeight, 200) + "px"; }
+$("send").onclick = () => { if (S.generating) api("/api/stop", {}); else send(); };
+function autosize() { input.style.height = "auto"; input.style.height = Math.min(input.scrollHeight, 220) + "px"; }
 input.addEventListener("input", autosize);
 input.addEventListener("keydown", (e) => {
   // 한글 조합 중 Enter(isComposing / keyCode 229)는 글자 확정이지 전송이 아니다
   if (e.key === "Enter" && !e.shiftKey && !e.isComposing && e.keyCode !== 229) {
     e.preventDefault();
-    if (!generating) $("send").click();
+    if (!S.generating) send();
   }
 });
-document.querySelectorAll(".chips button").forEach((b) => b.onclick = () => {
-  input.value = b.dataset.q; autosize(); input.focus();
-  if (!b.dataset.q.endsWith(": ")) $("send").click();
+input.addEventListener("paste", (e) => {
+  const files = [...(e.clipboardData?.files || [])];
+  if (files.length) { e.preventDefault(); attach(files); }
 });
+$("newChat").onclick = () => newChat(S.view.kind === "project" ? S.view.projectId : null);
 
-async function newChat() {
-  if (generating) return;
-  await api("/api/reset", {});
-  log.innerHTML = "";
-  addNotice("새 대화");
-  input.focus();
-}
-$("newChat").onclick = newChat;
-
-$("think").onchange = async (e) => {
-  await api("/api/settings", { think: e.target.checked });
-  refresh();
-};
+$("think").onchange = async (e) => { await post("/api/settings", { think: e.target.checked }); refresh(); };
 
 // ---------------------------------------------------------------- settings
 const dlg = $("settings");
 $("openSettings").onclick = () => {
-  const s = status?.settings || {};
+  const s = S.status?.settings || {};
   $("variant").value = s.variant || "hybrid";
   $("quality").value = s.quality || "auto";
   $("showThinking").checked = s.show_thinking !== false;
   $("web").checked = s.web !== false;
   $("system").value = s.system || "";
   $("model").value = s.model || "";
-  $("info").textContent = status ? `${status.chip} · 메모리 ${status.ram}GB · ${status.profile}\n${status.repo}` : "";
+  const st = S.status;
+  $("info").textContent = st ? `${st.chip} · 메모리 ${st.ram}GB · ${st.profile}\n${st.repo}` : "";
   dlg.showModal();
 };
 $("cancelSettings").onclick = () => dlg.close();
 $("saveSettings").onclick = async () => {
-  const res = await api("/api/settings", {
+  const r = await post("/api/settings", {
     variant: $("variant").value, quality: $("quality").value,
     show_thinking: $("showThinking").checked, web: $("web").checked,
     system: $("system").value.trim(), model: $("model").value.trim(),
   });
-  const r = await res.json();
   dlg.close();
-  if (r.reset) {
-    log.innerHTML = "";
-    addNotice(r.reloading ? "모델을 바꾸는 중 — 새 대화" : "설정 바뀜 — 새 대화");
-  }
+  if (r.reloading) toast("모델을 바꾸는 중이에요");
   refresh();
 };
 
 document.addEventListener("keydown", (e) => {
-  if (e.metaKey && e.key === "n") { e.preventDefault(); newChat(); }
+  if (e.metaKey && e.key === "n") { e.preventDefault(); $("newChat").click(); }
   if (e.metaKey && e.key === ",") { e.preventDefault(); $("openSettings").click(); }
-  if (e.key === "Escape" && generating) api("/api/stop", {});
+  if (e.key === "Escape" && S.generating) api("/api/stop", {});
 });
 
 // ---------------------------------------------------------------- status
 let timer = null;
 async function refresh() {
   clearTimeout(timer);
-  try {
-    status = await (await api("/api/status")).json();
-  } catch {
-    timer = setTimeout(refresh, 1500);
-    return;
+  try { S.status = await (await api("/api/status")).json(); }
+  catch { timer = setTimeout(refresh, 1500); return; }
+  const st = S.status;
+  $("dot").className = "dot " + st.state;
+  $("status").textContent = st.state === "ready" ? st.profile : st.message;
+  $("think").checked = st.settings.think;
+  $("thinkWrap").classList.toggle("off", st.settings.variant !== "hybrid");
+  const net = $("net"); net.innerHTML = "";
+  if (st.settings.web) {
+    net.append(el("span", "dot" + (st.online ? " ready" : "")), el("span", null, st.online ? "웹" : "오프라인"));
+    net.title = st.online ? "필요하면 웹을 검색합니다" : "인터넷에 연결되어 있지 않아요";
   }
-  $("dot").className = "dot " + status.state;
-  $("status").textContent = status.state === "ready" ? `${status.profile} · 준비 완료` : status.message;
-  $("think").checked = status.settings.think;
-  const net = $("net");
-  if (!status.settings.web) net.innerHTML = "";
-  else {
-    net.innerHTML = '<span class="dot"></span><span></span>';
-    net.firstChild.className = "dot " + (status.online ? "ready" : "");
-    net.lastChild.textContent = status.online ? "웹" : "오프라인";
-  }
-  $("thinkWrap").classList.toggle("off", status.settings.variant !== "hybrid");
-  $("hint").textContent = status.low_power ? "저전력 모드가 켜져 있어 느립니다 — 시스템 설정 › 배터리에서 끄면 빨라져요." : "";
+  $("hint").textContent = st.low_power ? "저전력 모드가 켜져 있어 느립니다 — 시스템 설정 › 배터리에서 끄면 빨라져요." : "";
   setSendState();
-  if (status.state === "loading") timer = setTimeout(refresh, 800);
+  if (st.state === "loading") timer = setTimeout(refresh, 800);
 }
 refresh();
-setInterval(() => { if (!generating && !dlg.open) refresh(); }, 30000);  // keeps the online dot current
+setInterval(() => { if (!S.generating && !dlg.open) refresh(); }, 30000);  // keeps the online dot current
+loadState().then(() => { renderChat(); renderHeader(); });
 input.focus();
 </script>
 </body>

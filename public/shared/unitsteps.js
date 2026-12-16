@@ -59,7 +59,20 @@
 
   function create(cfg) {
     const quizzable = cfg.quizzable || (() => true);
-    const read = (k) => cfg.store.read(cfg.keys[k]);
+    // 같은 작업(한 번 그리기) 안에서는 저장된 목록을 한 번만 읽는다. 학습 진도 탭은 단원 473개마다 summary 를 불러
+    // 매번 큰 목록을 JSON 으로 다시 읽으면 기록이 쌓일수록 느려졌다 (2만 4천 개에서 2.8초). 다음 작업에서는 다시 읽는다
+    const memo = new Map();let memoClear = false;
+    const store = {
+      read(key) {
+        if (!memo.has(key)) {
+          memo.set(key, cfg.store.read(key));
+          if (!memoClear) { memoClear = true; Promise.resolve().then(() => { memo.clear(); memoClear = false; }); }
+        }
+        return memo.get(key);
+      },
+      save(key, set) { memo.delete(key); store.save(key, set); },
+    };
+    const read = (k) => store.read(cfg.keys[k]);
     const unitKey = (quiz) => hash(quiz.map(cfg.wordKey).sort().join("\n"));
     const roundMark = (mode, quiz) => "r:" + PREFIX[mode] + unitKey(quiz);
     function record(mode, word, correct) {
@@ -67,11 +80,11 @@
       const key = cfg.wordKey(word), s = read("steps"), item = PREFIX[mode] + key;
       if (correct === s.has(item)) return;
       if (correct) s.add(item); else s.delete(item);
-      cfg.store.save(cfg.keys.steps, s);
+      store.save(cfg.keys.steps, s);
       // 세 방식을 모두 맞힌 단어는 단어장의 "외웠어요"도 켠다 (끄는 것은 사람이 직접)
       if (correct && MODES.every((m) => s.has(PREFIX[m] + key))) {
         const c = read("checked");
-        if (!c.has(key)) { c.add(key); cfg.store.save(cfg.keys.checked, c); schedule(key); }
+        if (!c.has(key)) { c.add(key); store.save(cfg.keys.checked, c); schedule(key); }
       }
     }
     // 외우기 카드: 알아요 → 외웠어요 켬, 아직이에요 → 끔.  isLearned(word): 외웠어요인지
@@ -80,7 +93,7 @@
       const key = cfg.wordKey(word), c = read("checked");
       if (known === c.has(key)) return;
       if (known) c.add(key); else c.delete(key);
-      cfg.store.save(cfg.keys.checked, c);
+      store.save(cfg.keys.checked, c);
       if (known) schedule(key); else unschedule(key);
     }
     /* ---------- 오늘 복습 ---------- */
@@ -88,7 +101,7 @@
     // 저장 칸 → Map(단어 키 → { stage, due }). 기기 사이 합치다 같은 단어가 둘이면 다음 복습 날이 늦은 쪽
     function readReview() {
       const map = new Map();
-      cfg.store.read(reviewKey).forEach((item) => {
+      store.read(reviewKey).forEach((item) => {
         const m = /^(\d)\|(\d{1,6})\|(.+)$/.exec(item);
         if (!m) return;
         const v = { stage: Math.min(Number(m[1]), INTERVALS.length - 1), due: Number(m[2]) }, prev = map.get(m[3]);
@@ -96,7 +109,7 @@
       });
       return map;
     }
-    function saveReview(map) { cfg.store.save(reviewKey, new Set([...map].map(([k, v]) => `${v.stage}|${v.due}|${k}`))); }
+    function saveReview(map) { store.save(reviewKey, new Set([...map].map(([k, v]) => `${v.stage}|${v.due}|${k}`))); }
     function schedule(key) { const map = readReview(); if (map.has(key)) return; map.set(key, { stage: 0, due: today() + INTERVALS[0] }); saveReview(map); }
     function unschedule(key) { const map = readReview(); if (map.delete(key)) saveReview(map); }
     // 외웠어요인 단어와 복습 기록을 맞춘다: 기록 없는 외운 단어는 2주에 나눠 넣고, 외웠어요가 꺼진 단어는 뺀다

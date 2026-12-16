@@ -70,7 +70,7 @@
         }
         return memo.get(key);
       },
-      save(key, set) { memo.delete(key); store.save(key, set); },
+      save(key, set) { memo.delete(key); cfg.store.save(key, set); },
     };
     const read = (k) => store.read(cfg.keys[k]);
     const unitKey = (quiz) => hash(quiz.map(cfg.wordKey).sort().join("\n"));

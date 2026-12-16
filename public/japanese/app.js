@@ -153,9 +153,15 @@ function dictionaryMatch(answer, meaning) {
   }
   const hits = dictionaryIndex.get(foldKana(answer));
   if (!hits) return null;
-  const forms = (value) => meaningCandidates(value).flatMap((candidate) => [normalise(candidate), ...meaningForms(candidate)]);   // 숲·말처럼 한 글자 뜻도 그대로 비교
-  const target = new Set(forms(meaning));
-  const same = hits.find((word) => forms(word.korean).some((form) => target.has(form)));
+  // 뜻 하나하나를 괄호 설명과 본뜻으로 나눈다. 문제 뜻에 괄호 설명이 있으면 그 설명까지 같아야 한다(ご主人 "(남의) 남편"에 夫 "(자신의) 남편", 参る "(겸양어) 가다"에 行く는 오답).
+  // 숲·말처럼 한 글자 뜻도 그대로 비교한다
+  const parts = (value) => value.split(/[,，、/;；]/).map(normalise).filter(Boolean).map((candidate) => {
+    const note = (candidate.match(/\(([^)]*)\)/) || [])[1] || "", base = candidate.replace(/\([^)]*\)/g, "").replace(/[~～]/g, "");
+    return { note, forms: [base, ...meaningForms(base)] };
+  });
+  const target = parts(meaning);
+  const fits = (part) => target.some((t) => (!t.note || t.note === part.note) && part.forms.some((form) => t.forms.includes(form)));
+  const same = hits.find((word) => parts(word.korean).some(fits));
   return { correct: Boolean(same), word: same || hits[0] };
 }
 async function analyseMeaning(answer, meaning) {

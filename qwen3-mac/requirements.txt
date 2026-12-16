@@ -1,1 +1,2 @@
 mlx-lm>=0.32,<0.40
+pywebview>=5,<7; sys_platform == "darwin"

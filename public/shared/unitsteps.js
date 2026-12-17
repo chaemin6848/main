@@ -25,12 +25,55 @@
    S.reviewDays(words) → { 날 번호: 단어 수 } (앱 알림용)   NDSteps.today() → 오늘 날 번호
    S.last() → { level, lesson } | null    S.setLast(level, lesson)
    NDSteps.text(lang, target) → 단계 이름·설명 */
+/* 단어 한 장 안드로이드 앱의 플러스 구독 (window.NDPlus). 앱이 window.JDAndroid.plus 를 열 때만 무언가를 잠근다.
+   사이트·다른 앱(JDAndroid.plus 가 없으면)에서는 아무것도 잠그지 않고 설정도 기본값 그대로다.
+   - N3~N1 단원 학습(외우기·단원 테스트)은 플러스.  NDPlus.locked(level) → 잠겼는지
+   - 오늘 복습은 하루 FREE_REVIEW(20)개까지 무료. 푼(또는 넘긴) 수를 이 기기에 날마다 센다(nd_review_free = "날|개수")
+     NDPlus.reviewBatch(기본) → 이번에 풀 수 있는 수(0이면 잠김)   NDPlus.usedReview() → 한 개 셈
+   - 복습 설정(플러스만, nd_review_prefs): 한 번에 풀 수(batch 10·20·30·50)와 간격(pace normal·short·long)
+   - 잠긴 것을 누르면 NDPlus.ask(이유) → "nd:plus" 이벤트. 앱 스크립트(tango.js)가 구독 창을 띄운다.
+     tango.js 가 아직 안 돌았으면 NDPlus.pending 에 남겨 두었다가 띄운다 */
+(function () {
+  const LEVELS = ["N3", "N2", "N1"], FREE_REVIEW = 20, COUNT_KEY = "nd_review_free", PREFS_KEY = "nd_review_prefs";
+  const PACES = { normal: [1, 3, 7, 14, 30, 60], short: [1, 2, 4, 7, 14, 30], long: [2, 5, 10, 21, 45, 90] };
+  const BATCHES = [10, 20, 30, 50];
+  const day = () => { const t = Date.now(); return Math.floor((t - new Date(t).getTimezoneOffset() * 60000) / 86400000); };
+  const app = () => !!(window.JDAndroid && typeof window.JDAndroid.plus === "function");
+  const on = () => { try { return app() && !!window.JDAndroid.plus(); } catch (e) { return false; } };
+  const free = () => app() && !on();
+  function used() {
+    try { const m = /^(\d+)\|(\d+)$/.exec(localStorage.getItem(COUNT_KEY) || ""); return m && Number(m[1]) === day() ? Number(m[2]) : 0; } catch (e) { return 0; }
+  }
+  function prefs() {
+    const d = { batch: 20, pace: "normal" };
+    if (!on()) return d;
+    try {
+      const p = JSON.parse(localStorage.getItem(PREFS_KEY) || "{}");
+      return { batch: BATCHES.includes(p.batch) ? p.batch : d.batch, pace: PACES[p.pace] ? p.pace : d.pace };
+    } catch (e) { return d; }
+  }
+  window.NDPlus = {
+    LEVELS, FREE_REVIEW, PACES, BATCHES, app, on, free, prefs,
+    setPrefs(p) { try { localStorage.setItem(PREFS_KEY, JSON.stringify(Object.assign(prefs(), p || {}))); } catch (e) {} },
+    locked: (level) => free() && LEVELS.includes(level),
+    reviewLeft: () => (free() ? Math.max(0, FREE_REVIEW - used()) : Infinity),
+    reviewBatch(base) { const n = on() ? prefs().batch : base; return free() ? Math.min(n, Math.max(0, FREE_REVIEW - used())) : n; },
+    usedReview() { if (!free()) return; try { localStorage.setItem(COUNT_KEY, `${day()}|${used() + 1}`); } catch (e) {} },
+    intervals: (base) => (on() ? PACES[prefs().pace] : base),
+    pending: "",
+    ask(reason) {
+      window.NDPlus.pending = reason || "plus";
+      try { window.dispatchEvent(new CustomEvent("nd:plus", { detail: { reason: reason || "plus" } })); } catch (e) {}
+    }
+  };
+})();
 (function () {
   const MODES = ["pick", "meaning", "type"];
   const ROUND = 10, PASS = 9;   // 라운드 문제 수와 통과 기준 (10문제 중 9개). 기준을 바꾸려면 PASS만 고치면 된다
   const STEPS = ["study", ...MODES];
   const PREFIX = { type: "t:", pick: "p:", meaning: "m:" };
-  const INTERVALS = [1, 3, 7, 14, 30, 60];   // 오늘 복습 간격(일). 단계 0부터
+  const INTERVALS = [1, 3, 7, 14, 30, 60];   // 오늘 복습 간격(일). 단계 0부터 (앱 플러스의 복습 설정이면 NDPlus.intervals 가 바꾼다)
+  const gap = (stage) => window.NDPlus.intervals(INTERVALS)[stage];
   const SPREAD = 14;                         // 예전에 외운 단어를 처음 복습에 넣을 때 나누는 날 수
   const today = () => { const t = Date.now(); return Math.floor((t - new Date(t).getTimezoneOffset() * 60000) / 86400000); };
 
@@ -110,7 +153,7 @@
       return map;
     }
     function saveReview(map) { store.save(reviewKey, new Set([...map].map(([k, v]) => `${v.stage}|${v.due}|${k}`))); }
-    function schedule(key) { const map = readReview(); if (map.has(key)) return; map.set(key, { stage: 0, due: today() + INTERVALS[0] }); saveReview(map); }
+    function schedule(key) { const map = readReview(); if (map.has(key)) return; map.set(key, { stage: 0, due: today() + gap(0) }); saveReview(map); }
     function unschedule(key) { const map = readReview(); if (map.delete(key)) saveReview(map); }
     // 외웠어요인 단어와 복습 기록을 맞춘다: 기록 없는 외운 단어는 2주에 나눠 넣고, 외웠어요가 꺼진 단어는 뺀다
     function reviewMap(words) {
@@ -147,10 +190,10 @@
       if (correct) {
         if (v.due > now) return;
         const stage = Math.min(v.stage + 1, INTERVALS.length - 1);
-        map.set(key, { stage, due: now + INTERVALS[stage] });
+        map.set(key, { stage, due: now + gap(stage) });
       } else {
-        if (v.stage === 0 && v.due === now + INTERVALS[0]) return;
-        map.set(key, { stage: 0, due: now + INTERVALS[0] });
+        if (v.stage === 0 && v.due === now + gap(0)) return;
+        map.set(key, { stage: 0, due: now + gap(0) });
       }
       saveReview(map);
     }

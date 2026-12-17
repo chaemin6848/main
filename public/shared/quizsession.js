@@ -53,6 +53,7 @@
       flashSwipe: "← 밀면 아직이에요 · 밀면 알아요 →", flashListKnow: (n) => `알아요 ${n}`, flashListAgain: (n) => `아직이에요 ${n} · 모르는 단어에 모아 뒀어요`,
       nextStep: (s) => `다음 단계: ${s} →`, redo: "이 방식 처음부터 다시", round: (n) => `${n}라운드`,
       roundNeed: (need, n) => `${n}문제 중 ${need}개 이상 맞히면 통과예요. 아직 못 맞힌 단어부터 다시 내요.`, roundNext: (n) => `다음 라운드 ${n}문제 →`, roundLeft: (n) => `이 방식으로 아직 못 맞힌 단어가 ${n}개 남았어요. 다음 라운드에 먼저 나와요.`,
+      plusLock: "플러스", reviewFreeDone: "오늘 무료 복습 20개를 다 했어요. 남은 단어는 내일 이어서 하거나 플러스로 더 복습할 수 있어요.", reviewMore: "플러스로 더 복습하기 →",
       review: "오늘 복습", reviewDue: (n) => `오늘 복습할 단어 ${n}개`, reviewGo: (n) => `${n}개 복습하기 →`,
       reviewLead: "외운 단어를 1·3·7·14·30일 간격으로 다시 확인해요. 맞히면 다음 복습이 멀어지고, 틀리면 내일 다시 나와요.",
       reviewNone: (n) => `오늘 복습은 끝났어요. 외운 단어 ${n}개가 다음 복습을 기다려요.`, reviewEmpty: "오늘 복습할 단어가 없어요. 외운 단어가 날짜에 맞춰 여기에 나와요.",
@@ -83,6 +84,7 @@
       flashSwipe: "← スワイプでまだ · スワイプで覚えた →", flashListKnow: (n) => `覚えた ${n}`, flashListAgain: (n) => `まだ ${n} · わからない単語に集めました`,
       nextStep: (s) => `次の段階：${s} →`, redo: "この方式を最初から", round: (n) => `${n}回目`,
       roundNeed: (need, n) => `${n}問中${need}問以上で合格です。まだ正解していない単語から出します。`, roundNext: (n) => `次のラウンド ${n}問 →`, roundLeft: (n) => `この方式でまだ正解していない単語が${n}語あります。次のラウンドで先に出ます。`,
+      plusLock: "プラス", reviewFreeDone: "今日の無料の復習20語が終わりました。残りは明日続けるか、プラスでもっと復習できます。", reviewMore: "プラスでもっと復習する →",
       review: "今日の復習", reviewDue: (n) => `今日の復習 ${n}語`, reviewGo: (n) => `${n}語を復習する →`,
       reviewLead: "覚えた単語を1・3・7・14・30日おきにもう一度確かめます。正解すると次の復習が先になり、間違えると明日また出ます。",
       reviewNone: (n) => `今日の復習は終わりました。覚えた${n}語が次の復習を待っています。`, reviewEmpty: "今日復習する単語はありません。覚えた単語が日にちに合わせてここに出ます。",
@@ -113,6 +115,7 @@
       flashSwipe: "← Swipe: still learning · Swipe: know it →", flashListKnow: (n) => `Know it ${n}`, flashListAgain: (n) => `Still learning ${n} · added to Missed words`,
       nextStep: (s) => `Next step: ${s} →`, redo: "Redo this step", round: (n) => `Round ${n}`,
       roundNeed: (need, n) => `Get ${need} of ${n} right to pass. Words you haven't got yet come first.`, roundNext: (n) => `Next round: ${n} words →`, roundLeft: (n) => `${n} ${n === 1 ? "word" : "words"} left to get right this way. They come first in the next round.`,
+      plusLock: "Plus", reviewFreeDone: "You've done today's 20 free reviews. Continue tomorrow, or review more with Plus.", reviewMore: "Review more with Plus →",
       review: "Today's review", reviewDue: (n) => `${n} ${n === 1 ? "word" : "words"} to review today`, reviewGo: (n) => `Review ${n} →`,
       reviewLead: "Words you've learned come back after 1, 3, 7, 14 and 30 days. Get one right and the next review is further off; miss it and it's back tomorrow.",
       reviewNone: (n) => `You're done for today. ${n} learned ${n === 1 ? "word is" : "words are"} waiting for the next review.`, reviewEmpty: "Nothing to review today. Words you've learned show up here when they're due.",
@@ -136,6 +139,10 @@
   const LEVELS = ["N5", "N4", "N3", "N2", "N1"];
   const MODES = ["pick", "meaning", "type"], COUNTS = [10, 20, 50, 0];
   const BATCH = 20;   // 모르는 단어·오늘 복습을 한 번에 푸는 수
+  // 앱 플러스 구독 (/shared/unitsteps.js 의 window.NDPlus): N3~N1 단원 학습과 하루 20개를 넘는 오늘 복습은 플러스. 사이트에서는 늘 열려 있다
+  const PLUS = () => window.NDPlus;
+  const lockedLevel = (level) => { if (!PLUS() || !PLUS().locked(level)) return false; PLUS().ask("level"); return true; };
+  const reviewBatch = () => (PLUS() ? PLUS().reviewBatch(BATCH) : BATCH);
   const $ = (id) => document.getElementById(id);
   const el = (tag, props = {}, text = "") => { const n = document.createElement(tag); Object.assign(n, props); if (text) n.textContent = text; return n; };
   function shuffle(list) { const a = [...list]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
@@ -230,7 +237,7 @@
     // 단원 학습은 라운드로 낸다 (/shared/unitsteps.js): 10문제씩, 그 방식으로 아직 못 맞힌 단어부터. 주소에 방식이 없으면 첫 테스트(사지선다)
     function startLesson(level, i, m, roundNo) {
       const L = lessonOf(level, i);
-      if (!L) return false;
+      if (!L || lockedLevel(level)) return false;
       const unit = !!cfg.steps, md = MODES.includes(m) ? m : unit ? NDSteps.MODES[0] : "type", no = roundNo || 1;
       if (!unit) return start({ kind: "lesson", unit, mode: md, level, lesson: i, title: lessonTitle(level, i), words: L.words });
       cfg.steps.setLast(level, i);
@@ -243,7 +250,7 @@
         else history.replaceState(history.state, "", url);
       } catch (e) {}
     }
-    function goLesson(level, i, m, roundNo) { go(lessonHref(level, i, m)); return startLesson(level, i, m, roundNo); }
+    function goLesson(level, i, m, roundNo) { if (lockedLevel(level)) return false; go(lessonHref(level, i, m)); return startLesson(level, i, m, roundNo); }
     // 따로 테스트: 그 급수에서 문제 수만큼 뽑는다. 문제 수가 "계속"(0)이면 false → 페이지가 끝없이 랜덤으로 낸다
     function startTest(level) {
       view = "test";
@@ -270,6 +277,8 @@
       const p = new URLSearchParams(location.search);
       const level = LEVELS.includes(p.get("level")) ? p.get("level") : "";
       const lesson = p.get("lesson") || "", kind = p.get("mode");
+      // 잠긴 급수의 단원 주소(앱 플러스)면 구독 창을 띄우고 학습 진도 탭으로
+      if (level && /^\d{1,3}$/.test(lesson) && lockedLevel(level)) { history.replaceState(history.state, "", location.pathname); view = "home"; paintChrome(); return false; }
       if (level && /^\d{1,3}$/.test(lesson) && p.get("quiz") === "study" && cfg.steps && startFlash(level, Number(lesson))) return true;
       if (level && /^\d{1,3}$/.test(lesson) && startLesson(level, Number(lesson), p.get("quiz"))) return true;
       if (kind === "wrong" && startWrong()) return true;
@@ -292,7 +301,9 @@
     function startWrong() { return start({ kind: "wrong", mode, title: T.wrong, words: shuffle(byKeys(readSet("wrong"))).slice(0, BATCH) }); }
     function startReview() {
       if (!cfg.steps || !cfg.steps.reviewDue) return false;
-      return start({ kind: "review", mode, title: T.review, words: cfg.steps.reviewDue(cfg.words).slice(0, BATCH) });
+      const n = reviewBatch();
+      if (n <= 0) { if (PLUS()) PLUS().ask("review"); return false; }
+      return start({ kind: "review", mode, title: T.review, words: cfg.steps.reviewDue(cfg.words).slice(0, n) });
     }
     const reviewLeft = () => (cfg.steps && cfg.steps.reviewDue ? cfg.steps.reviewDue(cfg.words).length : 0);
     const urlLevel = () => { const lv = new URLSearchParams(location.search).get("level"); return LEVELS.includes(lv) ? lv : ""; };
@@ -373,6 +384,7 @@
       if (session) {
         if (correct) session.correct += 1; else if (!session.missed.includes(word)) session.missed.push(word);
         if (session.unit) cfg.steps.record(session.mode, word, correct);
+        if (session.kind === "review" && PLUS()) PLUS().usedReview();
       }
       if (cfg.steps && cfg.steps.reviewAnswer) cfg.steps.reviewAnswer(word, correct);
       updateLink();
@@ -382,7 +394,7 @@
       if (!session || !word) return;
       if (!session.missed.includes(word)) session.missed.push(word);
       if (session.unit) cfg.steps.record(session.mode, word, false);
-      if (session.kind === "review") cfg.steps.reviewAnswer(word, false);   // 오늘 복습에서 넘긴 단어는 내일 다시
+      if (session.kind === "review") { cfg.steps.reviewAnswer(word, false); if (PLUS()) PLUS().usedReview(); }   // 오늘 복습에서 넘긴 단어는 내일 다시
     }
     function updateLink() {
       const link = $("wrong-link"); if (!link) return;
@@ -519,6 +531,8 @@
     }
     // 뒤로 가기로 주소가 비면 학습 홈으로 (시작 버튼이 기록을 하나 쌓는다)
     // 앞으로 가기로 단원·외우기 주소에 오면 그 화면을 다시 연다
+    // 앱 플러스 구독이 시작되거나 끝나면 학습 진도 탭의 🔒·오늘 복습 카드를 다시 그린다 (app/tango.js 가 알린다)
+    window.addEventListener("nd:plus-changed", () => { if (view === "home" && !session && !flash) paintChrome(); });
     window.addEventListener("popstate", () => {
       if (backTo) { const b = backTo; backTo = null; showTab(b.tab, { then: b.then, pop: true }); return; }
       const p = new URLSearchParams(location.search);
@@ -607,7 +621,7 @@
         const track = el("span", { className: "lesson-bar" }), fill = el("i");
         fill.style.width = `${Math.round((part / ls.length) * 100)}%`; track.append(fill);
         const text = el("span", { className: "level-row-text" });
-        text.append(el("strong", {}, cfg.levelName(level)), el("span", { className: "level-row-meta" }, T.progressRow(perfect, ls.length) + (nextNo && perfect ? ` · ${T.progressNext(nextNo)}` : "")));
+        text.append(el("strong", {}, cfg.levelName(level)), el("span", { className: "level-row-meta" }, T.progressRow(perfect, ls.length) + (nextNo && perfect ? ` · ${T.progressNext(nextNo)}` : "") + (PLUS() && PLUS().locked(level) ? ` · 🔒 ${T.plusLock}` : "")));
         const mark = el("span", { className: "topic-mark" }, open ? "−" : "+"); mark.setAttribute("aria-hidden", "true");
         row.append(text, mark, track);
         row.addEventListener("click", () => {
@@ -659,7 +673,7 @@
     const cardRow = (w) => { if (!rowOf) rowOf = cfg.wordList ? cfg.wordList().row : (x) => ({ head: x.word || "", sub: x.reading || "" }); return rowOf(w); };
     function startFlash(level, i, full) {
       const words = unitWords(level, i);
-      if (!words.length) return false;
+      if (!words.length || lockedLevel(level)) return false;
       cfg.steps.setLast(level, i);
       session = null; showResult(false);
       const open = full ? [] : words.filter((w) => !cfg.steps.isLearned(w));
@@ -670,7 +684,7 @@
       paintChrome();
       return true;
     }
-    function goFlash(level, i, full) { go(studyHref(level, i)); const ok = startFlash(level, i, full); window.scrollTo({ top: 0 }); return ok; }
+    function goFlash(level, i, full) { if (lockedLevel(level)) return false; go(studyHref(level, i)); const ok = startFlash(level, i, full); window.scrollTo({ top: 0 }); return ok; }
     /* 움직임: 뒤집기는 카드 속(.flash-inner)이 Y축으로 돈다. 넘기기는 카드가 고른 쪽(알아요 → 오른쪽, 아직이에요 → 왼쪽)으로 날아가고
        다음 카드가 뒤에서 올라온다. 손가락으로 끌면 카드가 따라온다. 동작 줄이기 설정이면 움직임 없이 바로 바뀐다 */
     const calm = () => !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
@@ -909,8 +923,15 @@
       const head = el("div", { className: "path-head" });
       head.append(el("h2", {}, T.review));
       if (!c.due) { box.replaceChildren(head, el("p", { className: "path-lead" }, T.reviewNone(c.total))); return true; }
-      const row = el("div", { className: "path-row" });
-      const go = el("a", { className: "path-go", href: "?mode=review" }, T.reviewGo(Math.min(c.due, BATCH)));
+      const row = el("div", { className: "path-row" }), n = reviewBatch();
+      if (n <= 0) {
+        const more = el("a", { className: "path-go", href: "?mode=review" }, T.reviewMore);
+        more.addEventListener("click", (e) => { e.preventDefault(); PLUS().ask("review"); });
+        row.append(el("strong", { className: "path-title" }, T.reviewDue(c.due)), more);
+        box.replaceChildren(head, el("p", { className: "path-lead" }, T.reviewFreeDone), row);
+        return true;
+      }
+      const go = el("a", { className: "path-go", href: "?mode=review" }, T.reviewGo(Math.min(c.due, n)));
       go.addEventListener("click", (e) => {
         e.preventDefault(); note("");
         try { history.pushState({ ndTest: true }, "", "?mode=review"); } catch (err) {}

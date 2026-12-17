@@ -1714,3 +1714,11 @@ Google Play 결제를 열지 못했습니다. 잠시 뒤 다시 시도해 주세
 광고 제거 구매를 복원했습니다.	広告削除の購入を復元しました。	Ad removal restored.
 이 Google 계정에는 광고 제거 구매 기록이 없습니다.	このGoogleアカウントには広告削除の購入記録がありません。	No ad-removal purchase found for this Google account.
 Google Play에서 구매 기록을 확인하는 중입니다.	Google Playで購入記録を確認しています。	Checking your purchases on Google Play.
+이번 분기 긴급 후원을 받았습니다. 다음 분기에 다시 받을 수 있습니다.	今四半期の緊急献金は受け取りました。次の四半期にまた受け取れます。	You've received this quarter's emergency donation. You can get another next quarter.
+긴급 후원 광고를 불러오는 중입니다.	緊急献金の広告を読み込んでいます。	Loading the emergency donation ad.
+긴급 후원 받기 +{0}	緊急献金を受け取る +{0}	Get emergency donation +{0}
+광고 보고 긴급 후원 +{0}	広告を見て緊急献金 +{0}	Watch an ad: emergency donation +{0}
+분기마다 한 번	四半期に1回	Once per quarter
+긴급 후원으로 자금 {0}을 받았습니다.	緊急献金で資金{0}を受け取りました。	You received {0} in emergency donations.
+긴급 후원을 반영하지 못했습니다.	緊急献金を反映できませんでした。	Couldn't add the emergency donation.
+광고를 끝까지 보면 긴급 후원을 받을 수 있습니다.	広告を最後まで見ると緊急献金を受け取れます。	Watch the ad to the end to get the emergency donation.

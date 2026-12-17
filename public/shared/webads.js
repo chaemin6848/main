@@ -9,7 +9,7 @@
    - 도중에 플러스가 되면("nd:plus-changed") 이미 붙은 광고(칸·자동 광고)를 걷어 낸다. */
 (function () {
   const CLIENT = "ca-pub-4141948233538670";
-  const SLOTS = { result: "", wordbook: "" };
+  const SLOTS = { result: "8959334366", wordbook: "6545244816" };
   let loaded = false;
   const show = () => !!(window.NDPlus && window.NDPlus.tier() === "web");
   function load() {

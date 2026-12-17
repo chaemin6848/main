@@ -4,7 +4,11 @@
      /japanese/kanji/kNN.json (NN = 코드포인트 % 32)에 { "日": [획1 path d, 획2 …] } 로 넣어 둔다. 앱은 이 폴더를 앱 안에 담아 오프라인에서도 된다
    - 따라 쓰기: 흐린 글자 위에 쓴다(다음 획의 시작점에 점). 안 보고 쓰기: 빈칸에 쓴다. 두 번 틀린 획은 그려 보여 준다
    - 채점: 쓴 선과 그 획을 32점으로 다시 뽑아 평균 거리·시작점·끝점·길이를 본다(좌표는 109×109). 방향이 반대거나 뒤 획을 먼저 쓰면 그렇게 알려 준다
-   - 획순 보기: 획을 순서대로 그려 보인다(움직임 줄이기 설정이면 번호와 함께 한 번에) */
+   - 획순 보기: 획을 순서대로 그려 보인다(움직임 줄이기 설정이면 번호와 함께 한 번에)
+   - 한자 쓰기 탭(퀴즈 첫 화면 ?tab=write, /shared/quizsession.js 가 연다): NDKanjiWrite.paintTab(칸, { lang, words, levels, levelName })
+     단어에 나오는 한자를 처음 나오는 (가장 쉬운) 급수에 모아, 많은 단어에 나오는 글자부터 늘어놓는다. 글자를 누르면 그 한자 하나를 쓰고
+     (그 한자가 나오는 단어 3개를 함께 보인다), "다음 한자"로 그 급수의 아직 안 쓴 한자로 넘어간다.
+     다 쓴 한자는 이 기기에 모아 둔다(localStorage nd_kanji_written, 외우기 카드·단어장에서 쓴 것도 포함). 고른 급수는 nd_kanji_tab_level */
 (function () {
   if (window.NDKanjiWrite) return;
   const TEXT = {
@@ -14,25 +18,36 @@
       reverse: "방향이 반대예요. 시작점(빨간 점)에서 써 보세요.", order: (k) => `순서가 달라요. 그 획은 ${k}번째예요.`, hint: "이 획이에요. 따라 써 보세요.",
       done: (ok, n) => ok === n ? `다 썼어요! ${n}획을 모두 한 번에 맞혔어요.` : `다 썼어요! ${n}획 중 ${ok}획을 한 번에 맞혔어요.`,
       demoing: "획순을 보여 드릴게요…", loading: "획순 자료를 불러오는 중…", fail: "획순 자료를 불러오지 못했어요. 인터넷 연결을 확인하고 다시 열어 주세요.",
-      credit: "획순 자료", board: (c) => `${c} 쓰는 칸` },
+      credit: "획순 자료", board: (c) => `${c} 쓰는 칸`,
+      tabTitle: "한자 쓰기", tabLead: "단어에 나오는 한자를 급수별로 모았어요. 글자를 누르면 획순대로 써 볼 수 있어요.",
+      tabCount: (d, n) => `${n}자 중 ${d}자를 써 봤어요`, tabGo: "안 써 본 한자부터 쓰기 →", tabAgain: "처음부터 다시 쓰기 →", tabAll: "이 급수 한자를 다 써 봤어요!",
+      nextKanji: "다음 한자 →", levels: "급수", charLabel: (c, done) => `${c}${done ? " (써 봤어요)" : ""}` },
     ja: { title: "漢字を書いてみる", button: "✍ 漢字を書いてみる", rowLabel: (w) => `${w}の漢字を書いてみる`, close: "閉じる", trace: "なぞり書き", blind: "見ないで書く",
       demo: "書き順を見る", redo: "書き直す", next: "次の字 →", finish: "おわり", strokes: (n) => `${n}画`,
       first: (n) => `${n}画です。一画目から書いてみましょう。`, at: (i, n) => `${i} / ${n}画`, good: "いいですね！", again: "もう一度書いてみましょう。",
       reverse: "向きが逆です。赤い点から書き始めましょう。", order: (k) => `書き順が違います。その画は${k}画目です。`, hint: "この画です。なぞってみましょう。",
       done: (ok, n) => ok === n ? `書けました！${n}画すべて一回で書けました。` : `書けました！${n}画中${ok}画を一回で書けました。`,
       demoing: "書き順を見せます…", loading: "書き順データを読み込み中…", fail: "書き順データを読み込めませんでした。接続を確認してもう一度開いてください。",
-      credit: "書き順データ", board: (c) => `${c}を書く欄` },
+      credit: "書き順データ", board: (c) => `${c}を書く欄`,
+      tabTitle: "漢字を書く", tabLead: "単語に出てくる漢字を級ごとに集めました。字を押すと書き順どおりに書けます。",
+      tabCount: (d, n) => `${n}字のうち${d}字を書きました`, tabGo: "まだ書いていない字から →", tabAgain: "最初からもう一度 →", tabAll: "この級の漢字をすべて書きました！",
+      nextKanji: "次の漢字 →", levels: "級", charLabel: (c, done) => `${c}${done ? "（書いた）" : ""}` },
     en: { title: "Write the kanji", button: "✍ Write the kanji", rowLabel: (w) => `Write the kanji in ${w}`, close: "Close", trace: "Trace", blind: "From memory",
       demo: "Stroke order", redo: "Start over", next: "Next →", finish: "Done", strokes: (n) => `${n} stroke${n === 1 ? "" : "s"}`,
       first: (n) => `${n} stroke${n === 1 ? "" : "s"}. Start with the first one.`, at: (i, n) => `Stroke ${i} / ${n}`, good: "Nice!", again: "Try that stroke again.",
       reverse: "That stroke goes the other way. Start at the red dot.", order: (k) => `Wrong order. That's stroke ${k}.`, hint: "This is the stroke. Trace it.",
       done: (ok, n) => ok === n ? `Done! You got all ${n} strokes on the first try.` : `Done! You got ${ok} of ${n} strokes on the first try.`,
       demoing: "Showing the stroke order…", loading: "Loading stroke data…", fail: "Couldn't load the stroke data. Check your connection and open it again.",
-      credit: "Stroke data", board: (c) => `Writing area for ${c}` }
+      credit: "Stroke data", board: (c) => `Writing area for ${c}`,
+      tabTitle: "Write kanji", tabLead: "Every kanji from the word list, sorted by JLPT level. Tap one to write it stroke by stroke.",
+      tabCount: (d, n) => `You've written ${d} of ${n} kanji`, tabGo: "Start with ones you haven't written →", tabAgain: "Start over from the first →", tabAll: "You've written every kanji at this level!",
+      nextKanji: "Next kanji →", levels: "Level", charLabel: (c, done) => `${c}${done ? " (written)" : ""}` }
   };
   const KANJI = /[\u3005\u3400-\u4dbf\u4e00-\u9fff\uf900-\ufaff]/;
   const CHUNKS = 32, BASE = "/japanese/kanji/", N = 32, SVGNS = "http://www.w3.org/2000/svg";
-  const MODE_KEY = "nd_kanji_write_mode";
+  const MODE_KEY = "nd_kanji_write_mode", DONE_KEY = "nd_kanji_written", LEVEL_KEY = "nd_kanji_tab_level";
+  const readDone = () => { try { const a = JSON.parse(localStorage.getItem(DONE_KEY) || "[]"); return new Set(Array.isArray(a) ? a : []); } catch (e) { return new Set(); } };
+  const markDone = (c) => { const d = readDone(); if (d.has(c)) return; d.add(c); try { localStorage.setItem(DONE_KEY, JSON.stringify([...d])); } catch (e) {} };
   const kanjiOf = (word) => [...new Set([...(word || "")].filter((c) => KANJI.test(c)))];
   const calm = () => window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   const el = (tag, props = {}, text = "") => { const n = document.createElement(tag); Object.assign(n, props); if (text) n.textContent = text; return n; };
@@ -111,6 +126,19 @@
 .kw-status.is-good{color:var(--ok,#2d6a39)}.kw-status.is-bad{color:var(--red,#ad4237)}
 .kw-actions{display:grid;grid-template-columns:1fr 1fr 1.2fr;gap:7px}.kw-actions button{min-height:46px;padding:6px 8px;border:1px solid var(--line,#e4dfea);border-radius:8px;background:var(--card,#fff);color:var(--ink,#2a2c35);font:inherit;font-size:14px;font-weight:700;cursor:pointer;word-break:keep-all}
 .kw-actions .kw-next{border:0;background:var(--ink,#2a2c35);color:var(--on-ink,#fff)}
+.kw-ex[hidden]{display:none}.kw-ex{list-style:none;margin:-4px 0 0;padding:0;display:flex;flex-direction:column;gap:2px;font-size:13px;color:var(--muted,#5f6470)}
+.kw-ex li{display:flex;flex-wrap:wrap;gap:0 8px;align-items:baseline}.kw-ex b{color:var(--ink,#2a2c35);font-family:"Noto Sans JP",sans-serif;font-size:15px;font-weight:600}.kw-ex span[lang]{font-family:"Noto Sans JP",sans-serif}
+.kwt-head h2{margin:0 0 4px;font-size:18px}.kwt-head p{margin:0 0 12px;color:var(--muted,#5f6470);font-size:14px;line-height:1.5;word-break:keep-all}
+.kwt-levels{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);padding:3px;margin:0 0 12px;border:1px solid var(--line,#e4dfea);border-radius:10px;background:var(--cream,#f0ebf7)}
+.kwt-levels button{min-height:38px;border:0;border-radius:8px;background:transparent;color:var(--muted,#5f6470);font:inherit;font-size:14px;font-weight:700;cursor:pointer}
+.kwt-levels button[aria-pressed="true"]{background:var(--card,#fff);color:var(--ink,#2a2c35);box-shadow:0 0 0 1px var(--line,#e4dfea),0 1px 3px rgba(0,0,0,.12)}
+.kwt-count{margin:0 0 10px;font-size:14px}.kwt-count b{font-weight:700}.kwt-count span{display:block;margin-top:2px;color:var(--ok,#2d6a39);font-weight:700}
+.kwt-go{margin:0 0 14px}
+.kwt-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(46px,1fr));gap:6px}
+.kwt-grid button{position:relative;aspect-ratio:1;min-height:46px;padding:0;border:1px solid var(--line,#e4dfea);border-radius:8px;background:var(--card,#fff);color:var(--ink,#2a2c35);font-family:"Noto Sans JP",sans-serif;font-size:22px;cursor:pointer}
+.kwt-grid button:hover{border-color:var(--ink,#2a2c35)}
+.kwt-grid button.is-done{border-color:var(--ok,#2d6a39);background:color-mix(in srgb,var(--ok,#2d6a39) 10%,var(--card,#fff))}
+.kwt-grid button.is-done::after{content:"✓";position:absolute;top:1px;right:3px;color:var(--ok,#2d6a39);font:700 10px sans-serif}
 .kw-credit{margin:0;color:var(--muted,#5f6470);font-size:11px;text-align:center}.kw-credit a{color:inherit}
 .flash-write{display:block;width:100%;min-height:46px;margin-top:10px;border:1px dashed var(--ink,#2a2c35);border-radius:8px;background:var(--card,#fff);color:var(--ink,#2a2c35);font:inherit;font-size:15px;font-weight:700;cursor:pointer}
 .write-toggle{flex:none;margin-left:auto;min-width:36px;min-height:36px;padding:0;border:1px solid transparent;border-radius:8px;background:transparent;color:var(--muted,#5f6470);font-size:17px;line-height:1;cursor:pointer}.write-toggle:hover{background:var(--cream,#f0ebf7);color:var(--ink,#2a2c35)}
@@ -137,6 +165,16 @@
     word.append(el("strong", { lang: "ja" }, opts.word));
     if (opts.reading && opts.reading !== opts.word) word.append(el("span", { className: "kw-read", lang: "ja" }, opts.reading));
     if (opts.meaning) word.append(el("span", {}, opts.meaning));
+    // 한 글자만 쓸 때(한자 쓰기 탭): 그 한자가 나오는 단어
+    const ex = el("ul", { className: "kw-ex" });
+    (opts.examples || []).forEach((w) => {
+      const li = el("li");
+      li.append(el("b", { lang: "ja" }, w.word));
+      if (w.reading && w.reading !== w.word) li.append(el("span", { lang: "ja" }, w.reading));
+      if (w.meaning) li.append(el("span", {}, w.meaning));
+      ex.append(li);
+    });
+    ex.hidden = !ex.childElementCount;
     const tabs = el("div", { className: "kw-chars" });
     tabs.hidden = chars.length < 2;
     const modes = el("div", { className: "kw-modes" });
@@ -147,11 +185,11 @@
     const status = el("p", { className: "kw-status" });
     status.setAttribute("aria-live", "polite");
     const actions = el("div", { className: "kw-actions" });
-    const bDemo = el("button", { type: "button" }, T.demo), bRedo = el("button", { type: "button" }, T.redo), bNext = el("button", { type: "button", className: "kw-next" }, chars.length > 1 ? T.next : T.finish);
+    const bDemo = el("button", { type: "button" }, T.demo), bRedo = el("button", { type: "button" }, T.redo), bNext = el("button", { type: "button", className: "kw-next" }, chars.length > 1 ? T.next : opts.onNext ? T.nextKanji : T.finish);
     actions.append(bDemo, bRedo, bNext);
     const credit = el("p", { className: "kw-credit" });
     credit.append(document.createTextNode(T.credit + ": "), el("a", { href: "https://kanjivg.tagaini.net", target: "_blank", rel: "noopener" }, "KanjiVG"), document.createTextNode(" (Ulrich Apel, CC BY-SA 3.0)"));
-    wrap.append(top, word, tabs, modes, board, status, actions, credit);
+    wrap.append(top, word, ex, tabs, modes, board, status, actions, credit);
     me.append(wrap);
     document.body.append(me);
 
@@ -175,7 +213,7 @@
     // 한 글자 연습판을 새로 깐다
     function start() {
       stopTimers(); paintTabs(); paintModes();
-      bNext.textContent = at < chars.length - 1 ? T.next : T.finish;
+      bNext.textContent = at < chars.length - 1 ? T.next : opts.onNext ? T.nextKanji : T.finish;
       const ch = chars[at], ds = data && data[at];
       board.replaceChildren(); board.className = "kw-board"; cur = null;
       if (!ds) { say(T.fail, "bad"); return; }
@@ -268,6 +306,7 @@
     function finish() {
       cur.extra.replaceChildren();
       finished[at] = true; paintTabs();
+      markDone(cur.ch); if (opts.onDone) opts.onDone(cur.ch);
       board.classList.add("is-good");
       say(T.done(cur.okFirst, cur.strokes.length), "good", head());
       bNext.focus({ preventScroll: true });
@@ -306,7 +345,7 @@
     mBlind.addEventListener("click", () => setMode("blind"));
     bDemo.addEventListener("click", demo);
     bRedo.addEventListener("click", () => { if (data) start(); });
-    bNext.addEventListener("click", () => { if (data && at < chars.length - 1) { at += 1; start(); } else me.close(); });
+    bNext.addEventListener("click", () => { if (data && at < chars.length - 1) { at += 1; start(); } else if (opts.onNext) opts.onNext(); else me.close(); });
     x.addEventListener("click", () => me.close());
     me.addEventListener("click", (e) => { if (e.target === me) me.close(); });   // 창 밖(배경)을 누르면 닫기
     me.addEventListener("close", () => {
@@ -323,7 +362,88 @@
     return true;
   }
 
+  /* ---------- 한자 쓰기 탭 ---------- */
+  // 한자 → { level: 처음 나오는 급수, words: 그 한자가 나오는 단어 }  (급수는 levels 순서가 쉬운 것부터)
+  let index = null;
+  function buildIndex(words, levels) {
+    const rank = (lv) => { const i = levels.indexOf(lv); return i < 0 ? levels.length : i; };
+    const map = new Map();
+    // 々 같은 반복 부호는 한자 목록에서 뺌
+    words.forEach((w) => kanjiOf(w.word).filter((c) => !"々〆ヶ".includes(c)).forEach((c) => {
+      let e = map.get(c);
+      if (!e) map.set(c, (e = { ch: c, level: w.level, words: [] }));
+      if (rank(w.level) < rank(e.level)) e.level = w.level;
+      e.words.push(w);
+    }));
+    const byLevel = new Map(levels.map((lv) => [lv, []]));
+    map.forEach((e) => {
+      // 보여 줄 단어: 쉬운 급수·짧은 단어부터
+      e.words.sort((a, b) => rank(a.level) - rank(b.level) || a.word.length - b.word.length);
+      if (byLevel.has(e.level)) byLevel.get(e.level).push(e);
+    });
+    byLevel.forEach((list) => list.sort((a, b) => b.words.length - a.words.length || a.ch.codePointAt(0) - b.ch.codePointAt(0)));
+    return byLevel;
+  }
+  function paintTab(box, o) {
+    const T = TEXT[o.lang] || TEXT.ko;
+    addStyle();
+    if (!index || index.words !== o.words) index = { words: o.words, byLevel: buildIndex(o.words, o.levels) };
+    const levels = o.levels.filter((lv) => index.byLevel.get(lv).length);
+    let level = (() => { try { return localStorage.getItem(LEVEL_KEY); } catch (e) { return null; } })();
+    if (!levels.includes(level)) level = levels[0];
+    const meaning = (w) => (o.lang === "en" ? w.english : w.korean || w.english) || "";
+    const head = el("div", { className: "kwt-head" });
+    head.append(el("h2", {}, T.tabTitle), el("p", {}, T.tabLead));
+    const chips = el("div", { className: "kwt-levels" });
+    chips.setAttribute("role", "group"); chips.setAttribute("aria-label", T.levels);
+    const count = el("p", { className: "kwt-count" }), go = el("button", { type: "button", className: "path-go kwt-go" });
+    const grid = el("div", { className: "kwt-grid" });
+    box.replaceChildren(head, chips, count, go, grid);
+    levels.forEach((lv) => {
+      const b = el("button", { type: "button" }, o.levelName ? o.levelName(lv) : lv);
+      b.dataset.level = lv;
+      b.addEventListener("click", () => { level = lv; try { localStorage.setItem(LEVEL_KEY, lv); } catch (e) {} paint(); });
+      chips.append(b);
+    });
+    function paint() {
+      const list = index.byLevel.get(level), done = readDone();
+      chips.querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.level === level)));
+      const n = list.filter((e) => done.has(e.ch)).length;
+      count.replaceChildren(el("b", {}, T.tabCount(n, list.length)));
+      if (n === list.length) count.append(el("span", {}, T.tabAll));
+      go.textContent = n === list.length ? T.tabAgain : T.tabGo;
+      grid.replaceChildren(...list.map((e, i) => {
+        const b = el("button", { type: "button", className: done.has(e.ch) ? "is-done" : "" }, e.ch);
+        b.lang = "ja"; b.setAttribute("aria-label", T.charLabel(e.ch, done.has(e.ch)));
+        b.addEventListener("click", () => write(i, b));
+        return b;
+      }));
+    }
+    // i번째 한자를 쓴다. "다음 한자"는 그 뒤로 아직 안 쓴 한자(없으면 그 다음 글자)
+    function write(i, from) {
+      const list = index.byLevel.get(level), e = list[i];
+      open({
+        word: e.ch, lang: o.lang, returnFocus: from,
+        examples: e.words.slice(0, 3).map((w) => ({ word: w.word, reading: w.reading, meaning: meaning(w) })),
+        onDone: () => paint(),
+        onNext: () => {
+          const done = readDone();
+          let j = list.findIndex((x, k) => k > i && !done.has(x.ch));
+          if (j < 0) j = (i + 1) % list.length;
+          write(j, grid.children[j] || from);
+        }
+      });
+    }
+    go.addEventListener("click", () => {
+      const list = index.byLevel.get(level), done = readDone();
+      const i = list.findIndex((x) => !done.has(x.ch));
+      write(i < 0 ? 0 : i, go);
+    });
+    paint();
+  }
+
   window.NDKanjiWrite = {
+    paintTab,
     has: (word) => kanjiOf(word).length > 0,
     text: (lang) => TEXT[lang] || TEXT.ko,
     open,

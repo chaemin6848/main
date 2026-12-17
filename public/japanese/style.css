@@ -389,7 +389,7 @@ button.level-row { width:100%; margin:0; border:0; border-bottom:1px solid var(-
 .test-start-row { margin-top:6px; }
 @media (max-width:560px) { .test-start-row { margin-top:16px; } .test-start { width:100%; justify-content:center; } #test-controls .session-links { margin-top:12px; } .test-bar, .unit-bar { margin-top:16px; } }
 /* 화면 탭(학습 진도·따로 테스트·레벨 테스트)과 레벨 테스트 (12월 12일) */
-.home-tabs { display:grid; grid-template-columns:repeat(4, minmax(0,1fr)); gap:0; margin:0 0 16px; border:1px solid var(--ink); border-radius:6px; overflow:hidden; background:var(--card); }
+.home-tabs { display:grid; grid-auto-flow:column; grid-auto-columns:minmax(0,1fr); gap:0; margin:0 0 16px; border:1px solid var(--ink); border-radius:6px; overflow:hidden; background:var(--card); }
 .home-tabs[hidden] { display:none; }
 .home-tab { display:flex; align-items:center; justify-content:center; min-height:44px; padding:0 6px; border-left:1px solid var(--line); color:var(--muted); font-size:14px; font-weight:700; text-align:center; text-decoration:none; word-break:keep-all; overflow-wrap:anywhere; line-height:1.25; }
 .home-tab:first-child { border-left:0; }

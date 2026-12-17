@@ -167,6 +167,8 @@
     let view = "home";   // home | words | quiz | level | unit | test | flash(외우기 카드) (위 설명)
     // 한자 쓰기 탭은 단어에 한자가 있고 /shared/kanjiwrite.js 를 부른 페이지(일본어 단어장)에만
     const KW = window.NDKanjiWrite && cfg.words.some((w) => w && window.NDKanjiWrite.has(w.word)) ? window.NDKanjiWrite : null;
+    // 단원 학습이 있는 묶음: 기본은 급수(N5~N1). 일본어 단어장은 히라가나·가타카나(HIRA·KATA)를 앞에 더한다 (cfg.unitLevels)
+    const UNIT_LEVELS = cfg.unitLevels || LEVELS;
     const TABS = { home: "", words: "?tab=words", quiz: "?tab=quiz", level: "?tab=level", ...(KW ? { write: "?tab=write" } : {}) };
     const isTab = (v) => Object.prototype.hasOwnProperty.call(TABS, v);
     const urlTab = () => { const t = new URLSearchParams(location.search).get("tab"); return t && t !== "home" && isTab(t) ? t : ""; };
@@ -290,7 +292,7 @@
     // 주소로 시작. 시작했으면 true. ?mode=wrong 인데 비어 있으면 안내만 남기고 false
     function fromUrl() {
       const p = new URLSearchParams(location.search);
-      const level = LEVELS.includes(p.get("level")) ? p.get("level") : "";
+      const level = UNIT_LEVELS.includes(p.get("level")) ? p.get("level") : "";
       const lesson = p.get("lesson") || "", kind = p.get("mode");
       // 잠긴 급수의 단원 주소(앱 플러스)면 구독 창을 띄우고 학습 진도 탭으로
       if (level && /^\d{1,3}$/.test(lesson) && lockedLevel(level, Number(lesson))) { history.replaceState(history.state, "", location.pathname); view = "home"; paintChrome(); return false; }
@@ -435,7 +437,8 @@
       const box = $("choices"), right = label(word), used = new Set([right]), wrong = [];
       const take = (w) => { const t = w && w !== word ? label(w) : ""; if (t && !used.has(t)) { used.add(t); wrong.push(w); } };
       // 급수 안에서 무작위로 몇 번 뽑아 보고, 모자라면 섞어서 끝까지 훑는다 (급수 → 전체)
-      for (const pool of [wordsOf(word.level), cfg.words]) {
+      // cfg.similar(word): 먼저 볼 보기 후보 (가나는 같은 단원 글자)
+      for (const pool of [...(cfg.similar ? [cfg.similar(word) || []] : []), wordsOf(word.level), cfg.words]) {
         for (let k = 0; k < 60 && wrong.length < 3 && pool.length; k++) take(pool[Math.floor(Math.random() * pool.length)]);
         if (wrong.length < 3) for (const w of shuffle(pool)) { if (wrong.length >= 3) break; take(w); }
         if (wrong.length >= 3) break;
@@ -565,7 +568,7 @@
       if (backTo) { const b = backTo; backTo = null; showTab(b.tab, { then: b.then, pop: true }); return; }
       const p = new URLSearchParams(location.search);
       const lv = p.get("level"), no = Number(p.get("lesson")), q = p.get("quiz");
-      if (cfg.steps && LEVELS.includes(lv) && no && lessonOf(lv, no)) {
+      if (cfg.steps && UNIT_LEVELS.includes(lv) && no && lessonOf(lv, no)) {
         if (q === "study") { if (!(flash && flash.level === lv && flash.lesson === no)) startFlash(lv, no); }
         else if (!(session && session.unit && session.level === lv && session.lesson === no && session.mode === q)) startLesson(lv, no, q);
         window.scrollTo({ top: 0 });
@@ -638,7 +641,7 @@
       const box = $("level-progress");
       const list = el("div", { className: "level-rows" });
       const last = cfg.steps.last();
-      LEVELS.forEach((level) => {
+      UNIT_LEVELS.forEach((level) => {
         const ls = cfg.lessons(level) || [];
         if (!ls.length) return;
         let perfect = 0, part = 0, nextNo = 0;
@@ -687,7 +690,7 @@
     }
     // 단원 목록 (이어서 하기의 "단원 목록", 단원 학습의 "단원 목록으로"): 학습 진도 탭에서 그 급수를 펼치고 그 단원으로 내려간다
     function openUnits(level, lesson) {
-      openLevel = LEVELS.includes(level) ? level : "";
+      openLevel = UNIT_LEVELS.includes(level) ? level : "";
       const reveal = () => {
         const row = lesson && document.querySelector(`#level-progress #level-units-${openLevel} [data-unit="${lesson}"]`);
         const target = row || document.querySelector(`#level-progress .level-row[data-level="${openLevel}"]`);
@@ -892,10 +895,10 @@
       parts.push(face, actions);
       // 한자가 있는 일본어 단어는 "한자 써 보기" (/shared/kanjiwrite.js 가 있는 페이지만)
       const KW = window.NDKanjiWrite;
-      if (KW && r.headLang === "ja" && KW.has(r.head)) {
+      if (KW && r.headLang === "ja" && (KW.has(r.head) || r.kana)) {
         KW.addStyle();
-        const write = el("button", { type: "button", className: "flash-write" }, KW.text(cfg.lang).button);
-        write.addEventListener("click", () => KW.open({ word: r.head, reading: r.sub, meaning: r.meaning, lang: cfg.lang, returnFocus: write }));
+        const write = el("button", { type: "button", className: "flash-write" }, KW.text(cfg.lang)[r.kana ? "kanaButton" : "button"]);
+        write.addEventListener("click", () => KW.open({ word: r.head, reading: r.sub, meaning: r.meaning, lang: cfg.lang, kana: r.kana, returnFocus: write }));
         parts.push(write);
       }
       parts.push(el("p", { className: "flash-keys" }, T.flashKeys), el("p", { className: "flash-swipe" }, T.flashSwipe));
@@ -917,7 +920,7 @@
       const a = e.target && e.target.closest && e.target.closest('a[href*="quiz=study"]');
       if (!a || e.defaultPrevented || e.button || e.ctrlKey || e.metaKey || e.shiftKey || !cfg.steps) return;
       const q = new URLSearchParams(a.getAttribute("href").split("?")[1] || ""), lv = q.get("level"), no = Number(q.get("lesson"));
-      if (!LEVELS.includes(lv) || !lessonOf(lv, no)) return;
+      if (!UNIT_LEVELS.includes(lv) || !lessonOf(lv, no)) return;
       e.preventDefault(); goFlash(lv, no);
     });
     /* ---------- 단어장 탭: 예전 단어장 페이지(/wordbook·/tangocho·/en/wordbook/…)를 여기로 합쳤다 ----------

@@ -11,7 +11,7 @@ if (!src || !fs.existsSync(src)) { console.error("사용법: node tools/kanji/ka
 const root = path.join(__dirname, "..", "..");
 const short = (d) => d.replace(/(\d+\.\d{2})\d+/g, "$1").replace(/\s+/g, " ").trim();
 const out = {}, missing = [];
-const ranges = [[0x3041, 0x3094], [0x30a1, 0x30f4]];
+const ranges = [[0x3041, 0x3094], [0x30a1, 0x30f4], [0x30fc, 0x30fc]];   // ー(장음)도 (12/18 가나 단어 쓰기)
 ranges.forEach(([a, b]) => {
   for (let cp = a; cp <= b; cp++) {
     const ch = String.fromCodePoint(cp), file = path.join(src, cp.toString(16).padStart(5, "0") + ".svg");

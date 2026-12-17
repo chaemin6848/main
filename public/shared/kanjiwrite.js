@@ -29,7 +29,9 @@
       freeCount: (u, n) => `${n}획인데 ${u}획을 썼어요. 흐린 초록색이 바른 글자예요.`, freeSome: (k, n) => `${n}획 중 ${k}획이 맞아요. 빨간 획의 순서·방향·자리를 확인해 보세요.`,
       inputLabel: "입력 방법", keys: "⌨ 키보드", write: "✍ 한자 쓰기", noKanji: "이 단어는 한자가 없어서 키보드로 입력해요.",
       quizFirst: (n) => (n > 1 ? `뜻에 맞는 한자를 쓰고 확인을 누르세요. 한자 ${n}자를 차례로 써요.` : "뜻에 맞는 한자를 쓰고 확인을 누르세요."),
-      quizAt: (i, n) => `${i} / ${n}자`, quizGood: "맞았어요!", readHint: (r) => `읽기: ${r}`, quizFail: "획순 자료를 불러오지 못해 키보드로 입력해요.", box: (i) => `${i}번째 한자` },
+      quizAt: (i, n) => `${i} / ${n}자`, quizGood: "맞았어요!", readHint: (r) => `읽기: ${r}`, quizFail: "획순 자료를 불러오지 못해 키보드로 입력해요.", box: (i) => `${i}번째 한자`,
+      kanaAsk: "가나로 쓰세요", kanaFirst: (n) => (n > 1 ? `뜻에 맞는 단어를 가나로 쓰고 확인을 누르세요. ${n}글자를 차례로 써요.` : "뜻에 맞는 단어를 가나로 쓰고 확인을 누르세요."),
+      kanaAt: (i, n) => `${i} / ${n}글자`, kanaBox: (i) => `${i}번째 가나` },
     ja: { title: "漢字を書いてみる", button: "✍ 漢字を書いてみる", rowLabel: (w) => `${w}の漢字を書いてみる`, close: "閉じる", trace: "なぞり書き", blind: "見ないで書く",
       demo: "書き順を見る", redo: "書き直す", next: "次の字 →", finish: "おわり", strokes: (n) => `${n}画`,
       first: (n) => `${n}画です。一画目から書いてみましょう。`, at: (i, n) => `${i} / ${n}画`, good: "いいですね！", again: "もう一度書いてみましょう。",
@@ -46,7 +48,9 @@
       freeCount: (u, n) => `${n}画ですが、${u}画書きました。薄い緑が正しい字です。`, freeSome: (k, n) => `${n}画中${k}画が合っています。赤い画の書き順・向き・位置を確かめましょう。`,
       inputLabel: "答え方", keys: "⌨ キーボード", write: "✍ 漢字を書く", noKanji: "この単語は漢字がないので、キーボードで答えます。",
       quizFirst: (n) => (n > 1 ? `意味に合う漢字を書いて確認を押してください。漢字${n}字を順に書きます。` : "意味に合う漢字を書いて確認を押してください。"),
-      quizAt: (i, n) => `${i} / ${n}字`, quizGood: "正解！", readHint: (r) => `読み：${r}`, quizFail: "書き順データを読み込めないので、キーボードで答えます。", box: (i) => `${i}字目の漢字` },
+      quizAt: (i, n) => `${i} / ${n}字`, quizGood: "正解！", readHint: (r) => `読み：${r}`, quizFail: "書き順データを読み込めないので、キーボードで答えます。", box: (i) => `${i}字目の漢字`,
+      kanaAsk: "かなで書いてください", kanaFirst: (n) => (n > 1 ? `意味に合う単語をかなで書いて確認を押してください。${n}字を順に書きます。` : "意味に合う単語をかなで書いて確認を押してください。"),
+      kanaAt: (i, n) => `${i} / ${n}字`, kanaBox: (i) => `${i}字目のかな` },
     en: { title: "Write the kanji", button: "✍ Write the kanji", rowLabel: (w) => `Write the kanji in ${w}`, close: "Close", trace: "Trace", blind: "From memory",
       demo: "Stroke order", redo: "Start over", next: "Next →", finish: "Done", strokes: (n) => `${n} stroke${n === 1 ? "" : "s"}`,
       first: (n) => `${n} stroke${n === 1 ? "" : "s"}. Start with the first one.`, at: (i, n) => `Stroke ${i} / ${n}`, good: "Nice!", again: "Try that stroke again.",
@@ -63,11 +67,13 @@
       freeCount: (u, n) => `It has ${n} strokes, and you wrote ${u}. The faint green is the right kanji.`, freeSome: (k, n) => `${k} of ${n} strokes are right. Check the order, direction and position of the red ones.`,
       inputLabel: "How to answer", keys: "⌨ Keyboard", write: "✍ Write kanji", noKanji: "This word has no kanji, so type it with the keyboard.",
       quizFirst: (n) => (n > 1 ? `Write the kanji for this meaning, then tap Check. There are ${n} to write.` : "Write the kanji for this meaning, then tap Check."),
-      quizAt: (i, n) => `Kanji ${i} / ${n}`, quizGood: "Correct!", readHint: (r) => `Reading: ${r}`, quizFail: "Couldn't load the stroke data, so type your answer instead.", box: (i) => `Kanji ${i}` }
+      quizAt: (i, n) => `Kanji ${i} / ${n}`, quizGood: "Correct!", readHint: (r) => `Reading: ${r}`, quizFail: "Couldn't load the stroke data, so type your answer instead.", box: (i) => `Kanji ${i}`,
+      kanaAsk: "Write it in kana", kanaFirst: (n) => (n > 1 ? `Write this word in kana, then tap Check. There are ${n} characters to write.` : "Write this word in kana, then tap Check."),
+      kanaAt: (i, n) => `Character ${i} / ${n}`, kanaBox: (i) => `Kana ${i}` }
   };
   const KANJI = /[\u3005\u3400-\u4dbf\u4e00-\u9fff\uf900-\ufaff]/;
   // 가나 단원(히라가나·가타카나, /japanese/kana.js)의 글자 쓰기: 획 자료는 /japanese/kanji/kana.json (tools/kanji/kana.js 로 만듦)
-  const KANA = /[\u3041-\u3096\u30a1-\u30fa]/;
+  const KANA = /[\u3041-\u3096\u30a1-\u30fa\u30fc]/;   // ー(장음)도 쓴다
   const KANA_TEXT = {
     ko: { title: "글자 써 보기", kanaButton: "✍ 글자 써 보기", write: "✍ 글자 쓰기", nextKanji: "다음 글자 →", box: (i) => `${i}번째 글자`,
       quizFirst: (n) => (n > 1 ? `소리에 맞는 글자를 쓰고 확인을 누르세요. ${n}자를 차례로 써요.` : "소리에 맞는 글자를 쓰고 확인을 누르세요.") },
@@ -113,19 +119,23 @@
   }
   const meanGap = (a, b) => a.reduce((s, p, i) => s + dist(p, b[i]), 0) / a.length;
   // 쓴 선(user: 다시 뽑은 점, ulen: 길이)이 획(g: { pts, len })과 맞는가. loose: 가이드 없이 쓴 글자를 한꺼번에 볼 때 (더 너그럽게)
-  function fits(user, ulen, g, loose) {
-    const short = g.len < 16, k = loose ? 1.4 : 1, tol = (short ? 15 : 13) * k, ends = (short ? 22 : 20) * (loose ? 1.5 : 1);
+  // tight: 가나처럼 끝 모양으로 갈리는 글자(る/ろ, ね/れ, ぬ/め)는 덜 너그럽게 본다
+  function fits(user, ulen, g, loose, tight) {
+    const short = g.len < 16, k = loose ? (tight ? 1.2 : 1.4) : 1, tol = (short ? 15 : 13) * k, ends = (short ? 22 : 20) * (loose && !tight ? 1.5 : 1);
     const ratio = ulen / Math.max(g.len, 1), sized = short ? ratio < (loose ? 5 : 4) : loose ? ratio > 0.35 && ratio < 2.4 : ratio > 0.45 && ratio < 1.9;
-    const gap = meanGap(user, g.pts), s0 = g.pts[0], s1 = g.pts[g.pts.length - 1], u0 = user[0], u1 = user[user.length - 1];
-    // 시작점은 획의 끝보다 시작에 가까워야 한다 (짧은 획을 거꾸로 그은 것을 걸러 낸다). 처음과 끝이 만나는 획(반탁음 ゜ 동그라미)은 빼고
-    const way = g.len < 8 || dist(s0, s1) < 6 || dist(u0, s0) + dist(u1, s1) < dist(u0, s1) + dist(u1, s0);
+    const s0 = g.pts[0], s1 = g.pts[g.pts.length - 1], u0 = user[0], u1 = user[user.length - 1];
+    // 처음과 끝이 만나는 획(반탁음 ゜ 동그라미)은 어느 쪽으로 돌려도 맞게 본다
+    const ring = dist(s0, s1) < 6;
+    const gap = ring ? Math.min(meanGap(user, g.pts), meanGap(user, [...g.pts].reverse())) : meanGap(user, g.pts);
+    // 시작점은 획의 끝보다 시작에 가까워야 한다 (짧은 획을 거꾸로 그은 것을 걸러 낸다)
+    const way = g.len < 8 || ring || dist(u0, s0) + dist(u1, s1) < dist(u0, s1) + dist(u1, s0);
     const ok = sized && way && gap < tol && dist(u0, s0) < ends && dist(u1, s1) < ends;
     const back = !ok && sized && meanGap(user, [...g.pts].reverse()) < tol;
     return { ok, back, gap };
   }
   // 가이드 없이 쓴 글자 채점: 쓴 획 전부(raws: 획마다 점 목록)를 바른 글자 크기·자리에 맞춰 옮긴 뒤 순서대로 획마다 본다.
   // 획 수가 같고 모든 획이 (너그러운 기준으로) 맞아야 정답. per[i] = i번째 획이 맞았는지
-  function judgeAll(raws, strokes) {
+  function judgeAll(raws, strokes, tight) {
     const n = strokes.length, count = raws.length;
     const box = (ps) => {
       const xs = ps.map((p) => p[0]), ys = ps.map((p) => p[1]);
@@ -139,7 +149,7 @@
     const per = strokes.map((g, i) => {
       if (!raws[i]) return false;
       const m = raws[i].map(move);
-      return fits(resample(m, N), lengthOf(m), g, true).ok;
+      return fits(resample(m, N), lengthOf(m), g, true, tight).ok;
     });
     const good = per.filter(Boolean).length;
     return { ok: count === n && good === n, good, n, count, per };
@@ -253,6 +263,7 @@
 .kwt-grid button.is-done::after{content:"✓";position:absolute;top:1px;right:3px;color:var(--ok,#2d6a39);font:700 10px sans-serif}
 .kw-type[hidden],.kwq[hidden],.kwq-note[hidden]{display:none}.kw-type{display:flex;flex-direction:column;gap:10px;margin:0 0 10px}
 .kwq{display:flex;flex-direction:column;gap:8px}
+.kwq-kana{margin:0;text-align:center;font-size:16px;font-weight:700;color:var(--ink,#2a2c35)}
 .kwq-note{margin:0;color:var(--muted,#5f6470);font-size:13px;text-align:center}
 .kwq-word{display:flex;justify-content:center;align-items:center;flex-wrap:wrap;gap:4px;min-height:44px;font-family:"Noto Sans JP",sans-serif;font-size:26px;font-weight:600}
 .kwq-word i{display:inline-grid;place-items:center;width:40px;height:40px;border:1.5px dashed var(--muted,#5f6470);border-radius:8px;font-style:normal;color:var(--ink,#2a2c35)}
@@ -495,15 +506,19 @@
   /* ---------- 퀴즈 입력 문제: 키보드 대신 한자 쓰기 ---------- */
   // 사용자 요청 12/17 "일본어 입력은 한자쓰기랑 선택할 수 있게 해, 그대신 퀴즈에서 한자 쓰기는 가이드 없애".
   // 단어의 가나는 그대로 보이고 한자 자리만 빈칸(□べる). 흐린 글자·시작점·획 수·힌트 획 없이 빈칸에 쓰고 확인 → 한 글자씩 judgeAll 로 채점.
-  // 한자를 다 쓰면 onDone(모두 맞았는지). 획 자료가 없는 글자(々 등)는 처음부터 보여 준다
+  // 12/18 "가나 단어는 가나로 쓸 수 있게 하고 가나로 쓰세요라고 띄워줘": 한자가 없는 단어(o.kanaWord)는 가나 글자마다 빈칸, 맨 위에 "가나로 쓰세요".
+  // 빈칸은 글자 자리마다(같은 글자가 두 번 나오면 두 번 쓴다). 다 쓰면 onDone(모두 맞았는지). 획 자료가 없는 글자(々·～ 등)는 처음부터 보여 준다
+  const kanaWord = (word) => !kanjiOf(word).length && kanaOf(word).length > 0;
   function quiz(host, o) {
-    const T = o.T, chars = o.kana ? kanaOf(o.word) : kanjiOf(o.word), WRITE = o.kana ? KANA : KANJI;   // o.kana: 가나 단원은 글자 전부를 쓴다
+    const T = o.T, kana = !!(o.kana || o.kanaWord), WRITE = kana ? KANA : KANJI;   // o.kana: 가나 단원은 글자 전부를 쓴다
+    if (o.kanaWord) host.append(el("p", { className: "kwq-kana" }, T.kanaAsk));
     const line = el("div", { className: "kwq-word" }); line.lang = "ja";
-    const boxes = new Map();
+    const slots = [];
     [...o.word].forEach((c) => {
-      if (WRITE.test(c)) { const i = el("i"); boxes.set(c, boxes.get(c) || []); boxes.get(c).push(i); line.append(i); }
+      if (WRITE.test(c)) { const i = el("i"); slots.push({ c, box: i }); line.append(i); }
       else line.append(el("span", {}, c));
     });
+    const chars = [...new Set(slots.map((x) => x.c))];
     const board = el("div", { className: "kw-board" }), status = el("p", { className: "kw-status" });
     status.setAttribute("aria-live", "polite");
     const actions = el("div", { className: "kw-actions" });
@@ -513,33 +528,34 @@
     let data = null, todo = [], at = 0, cur = null, locked = false, timer = 0;
     const results = [];
     function say(text, kind, sub) { status.replaceChildren(); if (sub) status.append(el("b", {}, sub)); status.append(document.createTextNode(text)); status.className = "kw-status" + (kind ? " is-" + kind : ""); }
-    const mark = (c, cls) => (boxes.get(c) || []).forEach((i) => { i.className = cls; if (cls === "is-ok" || cls === "is-bad" || cls === "is-given") i.textContent = c; });
-    const sub = () => T.quizAt(at + 1, todo.length);
+    const mark = (x, cls) => { x.box.className = cls; if (cls === "is-ok" || cls === "is-bad" || cls === "is-given") x.box.textContent = x.c; };
+    const sub = () => (o.kanaWord ? T.kanaAt : T.quizAt)(at + 1, todo.length);
+    const first = () => (o.kanaWord ? T.kanaFirst : T.quizFirst)(todo.length);
     function start() {
-      const c = todo[at], ds = data[chars.indexOf(c)];
-      mark(c, "is-now");
+      const x = todo[at], ds = data[chars.indexOf(x.c)];
+      mark(x, "is-now");
       board.replaceChildren(); board.className = "kw-board";
       const svg = sv("svg", { viewBox: "0 0 109 109", role: "img" });
-      svg.setAttribute("aria-label", T.box(at + 1));
+      svg.setAttribute("aria-label", (o.kanaWord ? T.kanaBox : T.box)(at + 1));
       const ref = sv("g"), under = sv("g"), layer = sv("g");
       ref.style.visibility = "hidden";
       svg.append(ref, under, layer); board.append(svg);
       const strokes = measure(ds, ref); ref.remove();
-      const me = { c, strokes, under, layer, free: [], checked: false };
+      const me = { x, strokes, under, layer, free: [], checked: false };
       cur = me;
       ink(svg, () => me.layer, () => cur === me && !me.checked && !locked, (raw, ln) => {
         if (lengthOf(raw) < 1.5) { ln.remove(); return; }
         me.free.push({ raw, line: ln });
       });
-      say(T.quizFirst(todo.length), "", todo.length > 1 ? sub() : "");
+      say(first(), "", todo.length > 1 ? sub() : "");
     }
     function check() {
       if (!cur || cur.checked || locked) return;
       if (!cur.free.length) { say(T.freeEmpty, "bad", todo.length > 1 ? sub() : ""); return; }
-      const res = judgeAll(cur.free.map((f) => f.raw), cur.strokes);
+      const res = judgeAll(cur.free.map((f) => f.raw), cur.strokes, kana);
       cur.checked = true; results.push(res.ok);
       showResult(cur.under, cur.strokes, cur.free.map((f) => f.line), res);
-      mark(cur.c, res.ok ? "is-ok" : "is-bad");
+      mark(cur.x, res.ok ? "is-ok" : "is-bad");
       board.classList.add(res.ok ? "is-good" : "is-wrong");
       say(res.ok ? T.quizGood : res.count !== res.n ? T.freeCount(res.count, res.n) : T.freeSome(res.good, res.n), res.ok ? "good" : "bad", todo.length > 1 ? sub() : "");
       if (at < todo.length - 1) { at += 1; timer = setTimeout(() => { if (!locked) start(); }, res.ok ? 700 : 1600); return; }
@@ -554,13 +570,13 @@
     strokesOf(chars).then((d) => {
       if (locked) return;
       data = d;
-      chars.forEach((c, i) => { if (!d[i]) mark(c, "is-given"); });
-      todo = chars.filter((c, i) => d[i]);
+      slots.forEach((x) => { if (!d[chars.indexOf(x.c)]) mark(x, "is-given"); });
+      todo = slots.filter((x) => d[chars.indexOf(x.c)]);
       if (!todo.length) { lock(); o.onFail(); return; }
       start();
     }).catch(() => { if (!locked) { lock(); o.onFail(); } });
     return {
-      lock() { lock(); if (cur && !cur.checked) chars.forEach((c) => { const b = boxes.get(c) || []; if (b[0] && !b[0].textContent) mark(c, "is-given"); }); },
+      lock() { lock(); slots.forEach((x) => { if (!x.box.textContent) mark(x, "is-given"); }); },
       hint(r) { if (!locked) say(T.readHint(r), "", todo.length > 1 ? sub() : ""); }
     };
   }
@@ -588,13 +604,14 @@
       host.replaceChildren(); paint();
       const TK = word && word.kana ? T.kana : T;
       bWrite.textContent = TK.write;
-      const can = pref === "write" && word && (word.kana ? kanaOf(word.word) : kanjiOf(word.word)).length > 0;
+      const kw = !!word && !word.kana && kanaWord(word.word);   // 한자 없는 보통 단어: 가나로 쓴다
+      const can = pref === "write" && word && (kw || (word.kana ? kanaOf(word.word) : kanjiOf(word.word)).length > 0);
       host.hidden = pref !== "write";
       o.form.hidden = !!can;
       if (pref === "write" && !can) host.append(el("p", { className: "kwq-note" }, T.noKanji));
       if (can) {
         const w = word;
-        q = quiz(host, { word: w.word, T: TK, kana: !!w.kana, onDone: (ok) => { if (word === w) o.onAnswer(ok); },
+        q = quiz(host, { word: w.word, T: TK, kana: !!w.kana, kanaWord: kw, onDone: (ok) => { if (word === w) o.onAnswer(ok); },
           onFail: () => { if (word !== w) return; o.form.hidden = false; host.replaceChildren(el("p", { className: "kwq-note" }, T.quizFail)); q = null; if (o.focus) o.focus(); } });
       } else if (o.focus) o.focus();
     }

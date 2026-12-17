@@ -45,8 +45,8 @@
 (function () {
   const ALL = ["N5", "N4", "N3", "N2", "N1"];
   const TIERS = {
-    web: { lessons: ["N5"], units: 2, kana: 3, review: 10, kanji: ["N5"], test: ["N5", "N4"] },
-    app: { lessons: ["N5", "N4"], units: 5, kana: 6, review: 20, kanji: ["N5", "N4"], test: ALL },
+    web: { lessons: ["N5"], units: 1, kana: 3, review: 10, kanji: ["N5"], test: ["N5", "N4"] },
+    app: { lessons: ["N5", "N4"], units: 1, kana: 6, review: 20, kanji: ["N5", "N4"], test: ALL },
   };
   // 히라가나·가타카나 단원(/japanese/kana.js)은 모든 단계에서 열려 있고, 하루 새 단원 수만 따로 센다(단어 단원 몫을 깎지 않음)
   const KANA = ["HIRA", "KATA"];

@@ -37,8 +37,9 @@
    - 오늘 복습은 하루 TIERS[단계].review 개까지. 푼(또는 넘긴) 수를 이 기기에 날마다 센다(nd_review_free = "날|개수")
      NDPlus.reviewBatch(기본) → 이번에 풀 수 있는 수(0이면 잠김)   NDPlus.usedReview() → 한 개 셈
    - 복습 설정(플러스만, nd_review_prefs): 한 번에 풀 수(batch 10·20·30·50)와 간격(pace normal·short·long)
-   - 보상형 광고(앱 무료 단계만): 하루 REWARD_MAX(3)번까지, 한 번 보면 새 단원 +1 또는 복습 +10 (nd_bonus = "날|단원|복습|본 수")
+   - 보상형 광고(앱 무료·웹 무료 단계): 하루 REWARD_MAX(3)번까지, 한 번 보면 새 단원 +1 또는 복습 +10 (nd_bonus = "날|단원|복습|본 수")
      NDPlus.canReward() → 광고 보고 더 하기를 보여 줄지   NDPlus.reward("units"|"review") → 오늘 덤을 더함
+     앱은 tango.js(AdMob), 웹은 아래 안내 창이 /shared/webreward.js(Ad Manager)로 버튼을 붙인다(광고 단위가 비면 버튼 없음)
    - 광고: 플러스에서는 앱 광고(배너·전면·네이티브·보상형)와 웹 광고(광고 칸·자동 광고) 모두 나오지 않는다 (/shared/webads.js, tango.js)
    - 잠긴 것을 누르면 NDPlus.ask(이유) → "nd:plus" 이벤트. 앱에서는 tango.js 가 구독 창을, 사이트에서는 아래 웹 안내 창을 띄운다.
      tango.js 가 아직 안 돌았으면 NDPlus.pending 에 남겨 두었다가 띄운다 */
@@ -74,7 +75,7 @@
   function unitsToday(key = UNIT_KEY) {
     try { const m = /^(\d+)\|(.*)$/.exec(localStorage.getItem(key) || ""); return m && Number(m[1]) === day() && m[2] ? m[2].split(",") : []; } catch (e) { return []; }
   }
-  // 보상형 광고로 받은 오늘 덤: "날짜|새 단원|복습|광고 본 수" (앱 무료 단계만, 하루 광고 3번까지)
+  // 보상형 광고로 받은 오늘 덤: "날짜|새 단원|복습|광고 본 수" (앱·웹 무료 단계, 하루 광고 3번까지)
   const REWARD_MAX = 3, REWARD = { units: 1, review: 10 };
   function bonus() {
     try { const m = /^(\d+)\|(\d+)\|(\d+)\|(\d+)$/.exec(localStorage.getItem(BONUS_KEY) || ""); if (m && Number(m[1]) === day()) return { units: +m[2], review: +m[3], seen: +m[4] }; } catch (e) {}
@@ -105,11 +106,12 @@
     useUnit(id) { if (!rule()) return; const u = unitsToday(unitKey(id)); if (u.includes(id)) return; u.push(id); try { localStorage.setItem(unitKey(id), `${day()}|${u.join(",")}`); } catch (e) {} },
     // 남은 새 단원 수. kana 를 주면 가나 단원 몫
     unitsLeft: (kana) => { const id = kana ? "HIRA:0" : "N5:0"; return rule() ? Math.max(0, unitMax(id) - unitsToday(unitKey(id)).length) : Infinity; },
-    // 보상형 광고 (앱 무료 단계): canReward() 면 tango.js 가 "광고 보고 더 하기"를 보여 주고, 다 보면 reward(kind) 로 오늘 덤을 준다
+    // 보상형 광고 (앱·웹 무료 단계): canReward() 면 앱은 tango.js, 웹은 webreward.js 가 "광고 보고 더 하기"를 보여 주고, 다 보면 reward(kind) 로 오늘 덤을 준다
     REWARD, REWARD_MAX,
-    canReward: () => tier() === "app" && bonus().seen < REWARD_MAX,
+    canReward: () => (tier() === "app" || tier() === "web") && bonus().seen < REWARD_MAX,
+    rewardSeen: () => bonus().seen,
     reward(kind) {
-      if (tier() !== "app" || !REWARD[kind]) return false;
+      if (!(tier() === "app" || tier() === "web") || !REWARD[kind]) return false;
       const b = bonus(); if (b.seen >= REWARD_MAX) return false;
       b[kind] += REWARD[kind]; b.seen += 1;
       try { localStorage.setItem(BONUS_KEY, `${day()}|${b.units}|${b.review}|${b.seen}`); } catch (e) {}
@@ -172,6 +174,7 @@
     const pay = window.NDPay;   // /shared/payconfig.js (토스페이먼츠 키를 넣으면 가입 버튼이 열린다)
     const why = typeof WHY[reason] === "function" ? WHY[reason]() : WHY[reason] || "앱을 받거나 플러스로 더 많은 기능을 쓸 수 있어요.";
     box.innerHTML = `<div class="s"><h2 id="nd-tier-h">더 공부하려면</h2><p>${why}</p>
+<div data-reward></div>
 <table><thead><tr><th></th><th>웹</th><th>앱 (무료)</th><th>플러스</th></tr></thead><tbody>${rows}</tbody></table>
 <a class="b p" href="${PLAY}" target="_blank" rel="noopener">앱 받기 (무료)</a>
 ${pay && pay.ready() ? `<a class="b" href="/japanese/plus/">웹 멤버십 ${pay.plans.monthly.price}/월부터 (앱에서도 사용)</a>` : `<button type="button" class="b" disabled>웹 멤버십 (준비 중)</button>`}
@@ -180,6 +183,10 @@ ${pay && pay.ready() ? `<a class="b" href="/japanese/plus/">웹 멤버십 ${pay.
     box.addEventListener("click", (e) => { if (e.target === box || e.target.hasAttribute("data-close")) close(); });
     document.addEventListener("keydown", function esc(e) { if (e.key === "Escape") { close(); document.removeEventListener("keydown", esc); } });
     document.body.append(box);
+    // 웹 보상형 광고 버튼 (/shared/webreward.js): 하루 새 단원·오늘 복습 한도일 때만, 광고 단위가 있을 때만
+    const rk = reason === "daily" ? "units" : reason === "review" ? "review" : "";
+    const slotEl = box.querySelector("[data-reward]");
+    if (!(rk && window.NDWebReward && window.NDWebReward.button(slotEl, rk, close))) slotEl.remove();
     box.querySelector("[data-close]").focus();
   }
   window.addEventListener("nd:plus", (e) => { if (tier() === "web") webSheet(e.detail && e.detail.reason); });

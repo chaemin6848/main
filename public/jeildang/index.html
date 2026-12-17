@@ -454,7 +454,7 @@ if(window.JDAndroid){
 // 광고 개인정보 설정(유럽 등 UMP): 필요한 곳에서만 첫 화면 아래에 보인다. 앱이 동의 정보를 받은 뒤 __jdPrivacy 를 부른다
 const adPrivacyOn=()=>{try{return!!(window.JDAndroid&&JDAndroid.privacyOptionsRequired&&JDAndroid.privacyOptionsRequired())}catch(e){return false}};
 window.__jdPrivacy=()=>{const el=$('#ad-privacy');if(el)el.hidden=!adPrivacyOn()};
-// 광고 제거(앱의 Google Play 일회성 결제 remove_ads). 앱이면 산 사람이 아닌 한 첫 화면에 항상 '광고 없이 하기' 칸이 보인다.
+// 광고 제거(앱의 Google Play 일회성 결제 no_ads). 앱이면 산 사람이 아닌 한 첫 화면에 항상 '광고 없이 하기' 칸이 보인다.
 // 가격은 Play 가 알려 준 값(지역 통화)을 쓰고, 아직 못 받았으면 가격 없이 버튼만 둔다. 누르면 앱이 다시 받아 와서 결제 창을 연다.
 // 산 사람은 앱이 광고를 띄우지 않는다. 결제·환불 결과는 앱이 __jdAdFree(이벤트)로 알린다.
 const adFreeState=()=>{try{return window.JDAndroid&&JDAndroid.adFreeState?JSON.parse(JDAndroid.adFreeState()):null}catch(e){return null}};

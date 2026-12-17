@@ -84,7 +84,7 @@ import java.util.concurrent.atomic.AtomicBoolean;
  *   유럽 등은 Google UMP 동의 창을 먼저 띄우고, 첫 화면 아래 '광고 개인정보 설정'으로 언제든 다시 고를 수 있다.
  * - 전면 광고: 페이지가 분기 전환 때 부르면, 앱을 연 뒤·지난 전면/보상형 광고 뒤 INTERSTITIAL_GAP 이 지났을 때만 띄운다.
  * - 보상형 광고: 사용자가 직접 눌렀을 때만 띄우고, 끝까지 봐서 보상을 받았는지 페이지에 알린다(보상 내용은 페이지가 정한다).
- * - 광고 제거: Play 일회성 상품 remove_ads(1회 결제, 소모 안 함). 산 사람은 배너·전면·보상형 광고를 띄우지 않는다
+ * - 광고 제거: Play 일회성 상품 no_ads(1회 결제, 소모 안 함). 산 사람은 배너·전면·보상형 광고를 띄우지 않는다
  *   (보상형은 광고 없이 바로 보상을 받은 것으로 알린다).
  *   페이지는 산 사람이 아니면 언제나 구매 버튼을 보인다. 가격을 아직 못 받았으면(Play 에 상품이 없거나 결제 연결 실패)
  *   price 가 비고 issue 에 까닭이 들어간다. 버튼을 누르면 결제 연결·상품 조회를 다시 하고, 되면 바로 결제 창을 연다.
@@ -115,7 +115,7 @@ public class MainActivity extends Activity {
     private long lastFullScreen = SystemClock.elapsedRealtime();   // 앱을 열자마자 전면 광고가 나오지 않게
 
     // 광고 제거 결제
-    static final String AD_FREE_ID = "remove_ads";
+    static final String AD_FREE_ID = "no_ads";   // Play Console 에 만든 상품 ID(바꿀 수 없다)
     private SharedPreferences prefs;
     private BillingClient billing;
     private ProductDetails adFreeProduct;

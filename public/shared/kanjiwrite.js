@@ -5,9 +5,10 @@
    - 따라 쓰기: 흐린 글자 위에 쓴다(다음 획의 시작점에 점). 안 보고 쓰기: 빈칸에 쓴다. 두 번 틀린 획은 그려 보여 준다
    - 채점: 쓴 선과 그 획을 32점으로 다시 뽑아 평균 거리·시작점·끝점·길이를 본다(좌표는 109×109). 방향이 반대거나 뒤 획을 먼저 쓰면 그렇게 알려 준다
    - 획순 보기: 획을 순서대로 그려 보인다(움직임 줄이기 설정이면 번호와 함께 한 번에)
-   - 한자 쓰기 탭(퀴즈 첫 화면 ?tab=write, /shared/quizsession.js 가 연다): NDKanjiWrite.paintTab(칸, { lang, words, levels, levelName })
-     단어에 나오는 한자를 처음 나오는 (가장 쉬운) 급수에 모아, 많은 단어에 나오는 글자부터 늘어놓는다. 글자를 누르면 그 한자 하나를 쓰고
-     (그 한자가 나오는 단어 3개를 함께 보인다), "다음 한자"로 그 급수의 아직 안 쓴 한자로 넘어간다.
+   - 한자 쓰기 탭(퀴즈 첫 화면 ?tab=write, /shared/quizsession.js 가 연다): NDKanjiWrite.paintTab(칸, { lang, words, levels, levelName, lessons })
+     단어에 나오는 한자를 처음 나오는 (가장 쉬운) 급수에 모으고, 그 급수 안에서는 단원 정의(lessons(급수) = NDLessons.build 결과)를 따라
+     유형(단원의 topic)별 접이식 묶음 → 단원 순서로 나눈다(사용자 요청 12/17 "유형, 단원별로 구분"). 한자는 그 급수에서 처음 나오는 단원에.
+     글자를 누르면 그 한자 하나를 쓰고 (그 한자가 나오는 단어 3개를 함께 보인다), "다음 한자"로 그 급수의 아직 안 쓴 한자로 넘어간다.
      다 쓴 한자는 이 기기에 모아 둔다(localStorage nd_kanji_written, 외우기 카드·단어장에서 쓴 것도 포함). 고른 급수는 nd_kanji_tab_level */
 (function () {
   if (window.NDKanjiWrite) return;
@@ -19,9 +20,10 @@
       done: (ok, n) => ok === n ? `다 썼어요! ${n}획을 모두 한 번에 맞혔어요.` : `다 썼어요! ${n}획 중 ${ok}획을 한 번에 맞혔어요.`,
       demoing: "획순을 보여 드릴게요…", loading: "획순 자료를 불러오는 중…", fail: "획순 자료를 불러오지 못했어요. 인터넷 연결을 확인하고 다시 열어 주세요.",
       credit: "획순 자료", board: (c) => `${c} 쓰는 칸`,
-      tabTitle: "한자 쓰기", tabLead: "단어에 나오는 한자를 급수별로 모았어요. 글자를 누르면 획순대로 써 볼 수 있어요.",
+      tabTitle: "한자 쓰기", tabLead: "단어에 나오는 한자를 급수 안에서 유형(주제)별로, 단원 순서대로 모았어요. 글자를 누르면 획순대로 써 볼 수 있어요.",
       tabCount: (d, n) => `${n}자 중 ${d}자를 써 봤어요`, tabGo: "안 써 본 한자부터 쓰기 →", tabAgain: "처음부터 다시 쓰기 →", tabAll: "이 급수 한자를 다 써 봤어요!",
-      nextKanji: "다음 한자 →", levels: "급수", charLabel: (c, done) => `${c}${done ? " (써 봤어요)" : ""}` },
+      nextKanji: "다음 한자 →", levels: "급수", charLabel: (c, done) => `${c}${done ? " (써 봤어요)" : ""}`,
+      unit: (i) => `${i}단원`, units: (a, b) => `${a}~${b}단원`, unitCount: (n) => `단원 ${n}개`, other: "기타", groupCount: (d, n) => `${d}/${n}` },
     ja: { title: "漢字を書いてみる", button: "✍ 漢字を書いてみる", rowLabel: (w) => `${w}の漢字を書いてみる`, close: "閉じる", trace: "なぞり書き", blind: "見ないで書く",
       demo: "書き順を見る", redo: "書き直す", next: "次の字 →", finish: "おわり", strokes: (n) => `${n}画`,
       first: (n) => `${n}画です。一画目から書いてみましょう。`, at: (i, n) => `${i} / ${n}画`, good: "いいですね！", again: "もう一度書いてみましょう。",
@@ -29,9 +31,10 @@
       done: (ok, n) => ok === n ? `書けました！${n}画すべて一回で書けました。` : `書けました！${n}画中${ok}画を一回で書けました。`,
       demoing: "書き順を見せます…", loading: "書き順データを読み込み中…", fail: "書き順データを読み込めませんでした。接続を確認してもう一度開いてください。",
       credit: "書き順データ", board: (c) => `${c}を書く欄`,
-      tabTitle: "漢字を書く", tabLead: "単語に出てくる漢字を級ごとに集めました。字を押すと書き順どおりに書けます。",
+      tabTitle: "漢字を書く", tabLead: "単語に出てくる漢字を、級の中でテーマ別・課の順に集めました。字を押すと書き順どおりに書けます。",
       tabCount: (d, n) => `${n}字のうち${d}字を書きました`, tabGo: "まだ書いていない字から →", tabAgain: "最初からもう一度 →", tabAll: "この級の漢字をすべて書きました！",
-      nextKanji: "次の漢字 →", levels: "級", charLabel: (c, done) => `${c}${done ? "（書いた）" : ""}` },
+      nextKanji: "次の漢字 →", levels: "級", charLabel: (c, done) => `${c}${done ? "（書いた）" : ""}`,
+      unit: (i) => `第${i}課`, units: (a, b) => `第${a}〜${b}課`, unitCount: (n) => `${n}課`, other: "その他", groupCount: (d, n) => `${d}/${n}` },
     en: { title: "Write the kanji", button: "✍ Write the kanji", rowLabel: (w) => `Write the kanji in ${w}`, close: "Close", trace: "Trace", blind: "From memory",
       demo: "Stroke order", redo: "Start over", next: "Next →", finish: "Done", strokes: (n) => `${n} stroke${n === 1 ? "" : "s"}`,
       first: (n) => `${n} stroke${n === 1 ? "" : "s"}. Start with the first one.`, at: (i, n) => `Stroke ${i} / ${n}`, good: "Nice!", again: "Try that stroke again.",
@@ -39,9 +42,10 @@
       done: (ok, n) => ok === n ? `Done! You got all ${n} strokes on the first try.` : `Done! You got ${ok} of ${n} strokes on the first try.`,
       demoing: "Showing the stroke order…", loading: "Loading stroke data…", fail: "Couldn't load the stroke data. Check your connection and open it again.",
       credit: "Stroke data", board: (c) => `Writing area for ${c}`,
-      tabTitle: "Write kanji", tabLead: "Every kanji from the word list, sorted by JLPT level. Tap one to write it stroke by stroke.",
+      tabTitle: "Write kanji", tabLead: "Every kanji from the word list, grouped by level, then by topic in lesson order. Tap one to write it stroke by stroke.",
       tabCount: (d, n) => `You've written ${d} of ${n} kanji`, tabGo: "Start with ones you haven't written →", tabAgain: "Start over from the first →", tabAll: "You've written every kanji at this level!",
-      nextKanji: "Next kanji →", levels: "Level", charLabel: (c, done) => `${c}${done ? " (written)" : ""}` }
+      nextKanji: "Next kanji →", levels: "Level", charLabel: (c, done) => `${c}${done ? " (written)" : ""}`,
+      unit: (i) => `Lesson ${i}`, units: (a, b) => `Lessons ${a}–${b}`, unitCount: (n) => `${n} lessons`, other: "Other", groupCount: (d, n) => `${d}/${n}` }
   };
   const KANJI = /[\u3005\u3400-\u4dbf\u4e00-\u9fff\uf900-\ufaff]/;
   const CHUNKS = 32, BASE = "/japanese/kanji/", N = 32, SVGNS = "http://www.w3.org/2000/svg";
@@ -134,6 +138,17 @@
 .kwt-levels button[aria-pressed="true"]{background:var(--card,#fff);color:var(--ink,#2a2c35);box-shadow:0 0 0 1px var(--line,#e4dfea),0 1px 3px rgba(0,0,0,.12)}
 .kwt-count{margin:0 0 10px;font-size:14px}.kwt-count b{font-weight:700}.kwt-count span{display:block;margin-top:2px;color:var(--ok,#2d6a39);font-weight:700}
 .kwt-go{margin:0 0 14px}
+.kwt-topics{display:flex;flex-direction:column;gap:8px}
+.kwt-topic{border:1px solid var(--line,#e4dfea);border-radius:12px;background:var(--card,#fff)}
+.kwt-topic>summary{display:flex;align-items:center;gap:8px;min-height:48px;padding:6px 12px;list-style:none;cursor:pointer;font-weight:700;font-size:15px}
+.kwt-topic>summary::-webkit-details-marker{display:none}
+.kwt-topic>summary::before{content:"";flex:none;width:7px;height:7px;border-right:2px solid var(--muted,#5f6470);border-bottom:2px solid var(--muted,#5f6470);transform:rotate(-45deg);transition:transform .15s;margin-right:2px}
+.kwt-topic[open]>summary::before{transform:rotate(45deg)}
+.kwt-topic>summary small{color:var(--muted,#5f6470);font-weight:500;font-size:12px}
+.kwt-topic>summary b{margin-left:auto;font:500 12px "DM Mono",monospace;color:var(--muted,#5f6470)}
+.kwt-topic.is-done>summary b{color:var(--ok,#2d6a39);font-weight:700}
+.kwt-body{padding:0 12px 12px}
+.kwt-unit{margin:10px 0 6px;color:var(--muted,#5f6470);font-size:12px;font-weight:700}.kwt-unit:first-child{margin-top:2px}
 .kwt-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(46px,1fr));gap:6px}
 .kwt-grid button{position:relative;aspect-ratio:1;min-height:46px;padding:0;border:1px solid var(--line,#e4dfea);border-radius:8px;background:var(--card,#fff);color:var(--ink,#2a2c35);font-family:"Noto Sans JP",sans-serif;font-size:22px;cursor:pointer}
 .kwt-grid button:hover{border-color:var(--ink,#2a2c35)}
@@ -397,31 +412,97 @@
     const chips = el("div", { className: "kwt-levels" });
     chips.setAttribute("role", "group"); chips.setAttribute("aria-label", T.levels);
     const count = el("p", { className: "kwt-count" }), go = el("button", { type: "button", className: "path-go kwt-go" });
-    const grid = el("div", { className: "kwt-grid" });
-    box.replaceChildren(head, chips, count, go, grid);
+    const groupsBox = el("div", { className: "kwt-topics" });
+    box.replaceChildren(head, chips, count, go, groupsBox);
     levels.forEach((lv) => {
       const b = el("button", { type: "button" }, o.levelName ? o.levelName(lv) : lv);
       b.dataset.level = lv;
-      b.addEventListener("click", () => { level = lv; try { localStorage.setItem(LEVEL_KEY, lv); } catch (e) {} paint(); });
+      b.addEventListener("click", () => { level = lv; opened = null; try { localStorage.setItem(LEVEL_KEY, lv); } catch (e) {} paint(); });
       chips.append(b);
     });
+    let opened = null;   // 펼친 유형 (급수를 바꾸면 다시 정함)
+    const groupsCache = new Map();
+    // 급수 안 한자를 유형(단원의 주제)별로 묶는다: [{ topic, units: [{ n, list }] }].
+    // 한자는 그 한자를 대표하는 단어가 있는 단원에: 한자 수가 가장 적은(그 글자 하나뿐인) 단어 → 짧은 단어 → 앞 단원 순.
+    // 그래서 一은 "숫자", 朝는 (朝ご飯이 아니라 朝가 있는) "때·날짜"에 들어간다. 단원 안에서는 단어에 나오는 순서로. 단원에 없는 한자는 "기타"
+    function groupsOf(lv) {
+      if (groupsCache.has(lv)) return groupsCache.get(lv);
+      const entries = index.byLevel.get(lv), left = new Map(entries.map((e) => [e.ch, e]));
+      const lessons = (o.lessons && o.lessons(lv)) || [];
+      const best = new Map();   // 한자 → { score, unit, pos }
+      const less = (a, b) => { for (let k = 0; k < a.length; k++) if (a[k] !== b[k]) return a[k] < b[k]; return false; };
+      lessons.forEach((L, i) => (L.all || L.words || []).forEach((w, wi) => {
+        const ks = kanjiOf(w.word), len = w.word.replace(/[～~]/g, "").length;
+        ks.forEach((c) => {
+          if (!left.has(c)) return;
+          const score = [ks.length, len, i, wi], b = best.get(c);
+          if (!b || less(score, b.score)) best.set(c, { score, unit: i, pos: wi });
+        });
+      }));
+      const topics = [], byTopic = new Map();
+      lessons.forEach((L, i) => {
+        const list = [...best].filter(([, b]) => b.unit === i).sort((a, b) => a[1].pos - b[1].pos).map(([c]) => left.get(c));
+        list.forEach((e) => left.delete(e.ch));
+        if (!list.length) return;
+        const name = L.topic || L.title || T.other;
+        let g = byTopic.get(name);
+        if (!g) { g = { topic: name, units: [] }; byTopic.set(name, g); topics.push(g); }
+        g.units.push({ n: i + 1, list });
+      });
+      if (left.size) topics.push({ topic: lessons.length ? T.other : "", units: [{ n: 0, list: entries.filter((e) => left.has(e.ch)) }] });
+      const flat = [];
+      topics.forEach((g) => g.units.forEach((u) => flat.push(...u.list)));
+      const out = { topics, flat };
+      groupsCache.set(lv, out);
+      return out;
+    }
+    let buttons = [];
     function paint() {
-      const list = index.byLevel.get(level), done = readDone();
+      const { topics, flat } = groupsOf(level), done = readDone();
       chips.querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.level === level)));
-      const n = list.filter((e) => done.has(e.ch)).length;
-      count.replaceChildren(el("b", {}, T.tabCount(n, list.length)));
-      if (n === list.length) count.append(el("span", {}, T.tabAll));
-      go.textContent = n === list.length ? T.tabAgain : T.tabGo;
-      grid.replaceChildren(...list.map((e, i) => {
+      const n = flat.filter((e) => done.has(e.ch)).length;
+      count.replaceChildren(el("b", {}, T.tabCount(n, flat.length)));
+      if (n === flat.length) count.append(el("span", {}, T.tabAll));
+      go.textContent = n === flat.length ? T.tabAgain : T.tabGo;
+      // 처음엔 아직 안 쓴 한자가 있는 첫 유형만 펼친다
+      if (!opened) {
+        const first = topics.find((g) => g.units.some((u) => u.list.some((e) => !done.has(e.ch)))) || topics[0];
+        opened = new Set(first ? [first.topic] : []);
+      }
+      buttons = [];
+      const charButton = (e) => {
+        const i = flat.indexOf(e);
         const b = el("button", { type: "button", className: done.has(e.ch) ? "is-done" : "" }, e.ch);
         b.lang = "ja"; b.setAttribute("aria-label", T.charLabel(e.ch, done.has(e.ch)));
         b.addEventListener("click", () => write(i, b));
+        buttons[i] = b;
         return b;
+      };
+      const gridOf = (list) => { const g = el("div", { className: "kwt-grid" }); g.append(...list.map(charButton)); return g; };
+      // 유형이 하나뿐이고 이름이 없으면(단원 정의가 없는 급수) 묶지 않고 그대로
+      if (topics.length === 1 && !topics[0].topic) { groupsBox.replaceChildren(gridOf(flat)); return; }
+      groupsBox.replaceChildren(...topics.map((g) => {
+        const all = g.units.flatMap((u) => u.list), d = all.filter((e) => done.has(e.ch)).length;
+        const nums = g.units.map((u) => u.n).filter(Boolean);
+        const det = el("details", { className: "kwt-topic" + (d === all.length ? " is-done" : "") });
+        det.open = opened.has(g.topic);
+        det.addEventListener("toggle", () => { if (det.open) opened.add(g.topic); else opened.delete(g.topic); });
+        const sum = el("summary", {});
+        sum.append(el("span", {}, g.topic));
+        // 이어진 단원이면 "6~8단원", 떨어져 있으면 "단원 6개"(안에서 단원별로 보인다)
+        const run = nums.length > 1 && nums[nums.length - 1] - nums[0] === nums.length - 1;
+        if (nums.length) sum.append(el("small", {}, nums.length === 1 ? T.unit(nums[0]) : run ? T.units(nums[0], nums[nums.length - 1]) : T.unitCount(nums.length)));
+        sum.append(el("b", {}, T.groupCount(d, all.length)));
+        const body = el("div", { className: "kwt-body" });
+        if (g.units.length > 1) g.units.forEach((u) => body.append(el("p", { className: "kwt-unit" }, u.n ? T.unit(u.n) : T.other), gridOf(u.list)));
+        else body.append(gridOf(all));
+        det.append(sum, body);
+        return det;
       }));
     }
-    // i번째 한자를 쓴다. "다음 한자"는 그 뒤로 아직 안 쓴 한자(없으면 그 다음 글자)
+    // i번째 한자(유형·단원 순서)를 쓴다. "다음 한자"는 그 뒤로 아직 안 쓴 한자(없으면 그 다음 글자)
     function write(i, from) {
-      const list = index.byLevel.get(level), e = list[i];
+      const list = groupsOf(level).flat, e = list[i];
       open({
         word: e.ch, lang: o.lang, returnFocus: from,
         examples: e.words.slice(0, 3).map((w) => ({ word: w.word, reading: w.reading, meaning: meaning(w) })),
@@ -430,14 +511,20 @@
           const done = readDone();
           let j = list.findIndex((x, k) => k > i && !done.has(x.ch));
           if (j < 0) j = (i + 1) % list.length;
-          write(j, grid.children[j] || from);
+          // 다음 한자가 접힌 유형에 있으면 펼쳐 둔다 (창을 닫았을 때 그 자리가 보이게)
+          const g = groupsOf(level).topics.find((t) => t.units.some((u) => u.list.includes(list[j])));
+          if (g && opened && !opened.has(g.topic)) { opened.add(g.topic); paint(); }
+          write(j, buttons[j] || from);
         }
       });
     }
     go.addEventListener("click", () => {
-      const list = index.byLevel.get(level), done = readDone();
+      const list = groupsOf(level).flat, done = readDone();
       const i = list.findIndex((x) => !done.has(x.ch));
-      write(i < 0 ? 0 : i, go);
+      const j = i < 0 ? 0 : i;
+      const g = groupsOf(level).topics.find((t) => t.units.some((u) => u.list.includes(list[j])));
+      if (g && opened && !opened.has(g.topic)) { opened.add(g.topic); paint(); }
+      write(j, buttons[j] || go);
     });
     paint();
   }

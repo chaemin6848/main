@@ -576,7 +576,7 @@
       paintFlash();
       if (pc) { pc.hidden = !testTab; if (!pc.hidden) paintPlace(); }
       if (wc) { wc.hidden = view !== "words"; if (!wc.hidden) paintWords(); }
-      if (kc) { kc.hidden = view !== "write"; if (!kc.hidden) KW.paintTab(kc, { lang: cfg.lang, words: cfg.words, levels: LEVELS, levelName: cfg.levelName }); }
+      if (kc) { kc.hidden = view !== "write"; if (!kc.hidden) KW.paintTab(kc, { lang: cfg.lang, words: cfg.words, levels: LEVELS, levelName: cfg.levelName, lessons: cfg.lessons }); }
       const rc = $("review-card");
       if (rc) { rc.hidden = !atHome || !paintReview(); }
       if (path) { path.hidden = !atHome || !cfg.steps; if (!path.hidden) paintPath(); }

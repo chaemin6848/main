@@ -82,7 +82,7 @@ function paint(me, user) {
       const x = P.plans[k];
       return `<button type="button" class="plan${i === 0 ? " best" : ""}" data-plan="${k}" ${ready ? "" : "disabled"}><b>${x.label} ${x.price}</b><span>${x.every} 자동 결제${x.note ? " · " + x.note : ""}</span></button>`;
     }).join("");
-    html += `<label class="agree"><input type="checkbox" id="agree"> <span>고른 주기마다 자동으로 결제되는 것과 해지 방법(이 화면에서 언제든)을 확인했어요.</span></label>`;
+    html += `<label class="agree"><input type="checkbox" id="agree"> <span>고른 주기마다 자동으로 결제되는 것과 해지 방법(이 화면에서 언제든), <a href="/refund" target="_blank" rel="noopener">환불 정책</a>을 확인했어요.</span></label>`;
     box.innerHTML = html;
   }
   box.querySelectorAll("[data-plan]").forEach((b) => b.addEventListener("click", () => {

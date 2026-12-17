@@ -22,6 +22,13 @@
     s.src = `https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${CLIENT}`;
     document.head.append(s);
   }
+  // 광고가 안 채워지면(승인 전·재고 없음) AdSense 가 ins 에 data-ad-status="unfilled" 를 단다 → 흰 빈칸 대신 칸을 통째로 숨김
+  function watch(ins, done) {
+    const check = () => { const st = ins.getAttribute("data-ad-status"); if (st) { obs.disconnect(); done(st === "filled"); } };
+    const obs = new MutationObserver(check);
+    obs.observe(ins, { attributes: true, attributeFilter: ["data-ad-status"] });
+    check();
+  }
   function slot(parent, name) {
     if (!parent || !show() || !SLOTS[name]) return null;
     load();
@@ -32,6 +39,7 @@
     ins.setAttribute("data-ad-client", CLIENT); ins.setAttribute("data-ad-slot", SLOTS[name]);
     ins.setAttribute("data-ad-format", "auto"); ins.setAttribute("data-full-width-responsive", "true");
     box.append(label, ins); parent.append(box);
+    watch(ins, (ok) => { if (!ok) box.remove(); });
     try { (window.adsbygoogle = window.adsbygoogle || []).push({}); } catch (e) {}
     return box;
   }
@@ -46,7 +54,11 @@
     ins.className = "adsbygoogle";
     ins.setAttribute("data-ad-client", CLIENT); ins.setAttribute("data-ad-slot", SLOTS.sticky);
     bar.append(top, ins); document.body.append(bar);
-    document.documentElement.classList.add("nd-has-sticky");
+    // 채워질 때까지 안 보이게(자리는 잡아 둬야 광고 요청이 감), 채워지면 보이고 아래 여백, 안 채워지면 걷어 냄
+    watch(ins, (ok) => {
+      if (ok) { bar.classList.add("on"); document.documentElement.classList.add("nd-has-sticky"); }
+      else bar.remove();
+    });
     try { (window.adsbygoogle = window.adsbygoogle || []).push({}); } catch (e) {}
     return bar;
   }
@@ -59,7 +71,8 @@
   if (!document.getElementById("nd-ad-style")) {
     const st = document.createElement("style"); st.id = "nd-ad-style";
     st.textContent = ".nd-ad{margin:18px 0 4px;min-height:60px}.nd-ad-label{margin:0 0 4px;font-size:11px;color:var(--muted,#888);text-align:center}"
-      + ".nd-sticky{position:fixed;left:0;right:0;bottom:0;z-index:900;display:flex;flex-direction:column;align-items:center;padding:0 0 calc(4px + env(safe-area-inset-bottom));background:var(--bar,var(--bg,#fff));border-top:1px solid var(--line,#ddd)}"
+      + ".nd-sticky{position:fixed;left:0;right:0;bottom:0;z-index:900;visibility:hidden;pointer-events:none;display:flex;flex-direction:column;align-items:center;padding:0 0 calc(4px + env(safe-area-inset-bottom));background:var(--bar,var(--bg,#fff));border-top:1px solid var(--line,#ddd)}"
+      + ".nd-sticky.on{visibility:visible;pointer-events:auto}"
       + ".nd-sticky-top{width:100%;max-width:728px;height:16px;display:flex;justify-content:flex-start;align-items:center;padding:0 6px;box-sizing:border-box;font-size:10px;color:var(--muted,#888)}"
       + ".nd-sticky ins.adsbygoogle{display:inline-block;width:320px;height:50px}"
       + "html.nd-has-sticky body{padding-bottom:calc(74px + env(safe-area-inset-bottom))}"

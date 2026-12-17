@@ -306,6 +306,7 @@ function finish(word, correct, note) {
 }
 // 급수를 고르면 따로 테스트를 새로 시작한다. 문제 수가 "계속"이면 끝없이 랜덤
 function selectLevel(level, keepUrl) {
+  if (window.NDPlus && NDPlus.testLocked(level)) { NDPlus.ask("test"); return; }   // 웹 무료 단계에서 잠긴 급수
   if (session.active || (!keepUrl && location.search)) session.leave();
   state.level = level; state.seen.clear(); els.buttons.forEach((button) => button.classList.toggle("active", button.dataset.level === level));
   if (!session.startTest(level)) pickWord();

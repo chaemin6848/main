@@ -31,6 +31,7 @@ h1 em { background:linear-gradient(transparent 58%, var(--hl) 58%); font-style:n
 .level-btn { min-height:36px; padding:6px 12px; background:var(--card); border:1px solid var(--line); color:var(--muted); border-radius:8px; font-family:"DM Mono",monospace; font-size:13px; }
 .level-btn:hover { border-color:var(--ink); color:var(--ink); }
 .level-btn.active { background:var(--lime); border-color:var(--on-accent); color:var(--on-accent); font-weight:500; }
+.level-btn.is-locked::after { content:" 🔒"; font-size:11px; }
 .level-btn[data-level="saved"].active { background:var(--yellow); }
 .level-btn[data-level="wrong"].active { background:var(--peach); }
 .only-useful { flex:none; padding:8px 0; color:var(--muted); font-size:12px; cursor:pointer; white-space:nowrap; }

@@ -25,25 +25,44 @@
    S.reviewDays(words) → { 날 번호: 단어 수 } (앱 알림용)   NDSteps.today() → 오늘 날 번호
    S.last() → { level, lesson } | null    S.setLast(level, lesson)
    NDSteps.text(lang, target) → 단계 이름·설명 */
-/* 단어 한 장 안드로이드 앱의 플러스 구독 (window.NDPlus). 앱이 window.JDAndroid.plus 를 열 때만 무언가를 잠근다.
-   사이트·다른 앱(JDAndroid.plus 가 없으면)에서는 아무것도 잠그지 않고 설정도 기본값 그대로다.
-   - N3~N1 단원 학습(외우기·단원 테스트)은 플러스.  NDPlus.locked(level) → 잠겼는지
-   - 오늘 복습은 하루 FREE_REVIEW(20)개까지 무료. 푼(또는 넘긴) 수를 이 기기에 날마다 센다(nd_review_free = "날|개수")
+/* 단어 한 장 이용 단계와 플러스 (window.NDPlus). 세 단계: 웹 무료 < 앱 무료 < 플러스(웹 구매 = 앱 구독)
+   - 앱(window.JDAndroid.plus 가 있으면): 구독 중이면 플러스, 아니면 "앱".
+   - 사이트: 단어 한 장(/japanese/)만 "웹" 단계로 잠근다. 웹 구매(nd_plus_web, 계정에서 받아 둠)가 있으면 플러스.
+     다른 단어장(単語一枚·Wordcard)은 아무것도 잠그지 않는다("none").
+   - 단계별로 열리는 것은 TIERS. 플러스·none 은 모두 열림.
+     NDPlus.locked(급수) 단원 학습(외우기·단원 테스트)   NDPlus.kanjiLocked(급수) 한자 쓰기   NDPlus.testLocked(급수) 따로 테스트
+   - 오늘 복습은 하루 TIERS[단계].review 개까지. 푼(또는 넘긴) 수를 이 기기에 날마다 센다(nd_review_free = "날|개수")
      NDPlus.reviewBatch(기본) → 이번에 풀 수 있는 수(0이면 잠김)   NDPlus.usedReview() → 한 개 셈
    - 복습 설정(플러스만, nd_review_prefs): 한 번에 풀 수(batch 10·20·30·50)와 간격(pace normal·short·long)
-   - 잠긴 것을 누르면 NDPlus.ask(이유) → "nd:plus" 이벤트. 앱 스크립트(tango.js)가 구독 창을 띄운다.
+   - 잠긴 것을 누르면 NDPlus.ask(이유) → "nd:plus" 이벤트. 앱에서는 tango.js 가 구독 창을, 사이트에서는 아래 웹 안내 창을 띄운다.
      tango.js 가 아직 안 돌았으면 NDPlus.pending 에 남겨 두었다가 띄운다 */
 (function () {
-  const LEVELS = ["N3", "N2", "N1"], FREE_REVIEW = 20, COUNT_KEY = "nd_review_free", PREFS_KEY = "nd_review_prefs";
+  const ALL = ["N5", "N4", "N3", "N2", "N1"];
+  const TIERS = {
+    web: { lessons: ["N5"], review: 10, kanji: ["N5"], test: ["N5", "N4"] },
+    app: { lessons: ["N5", "N4"], review: 20, kanji: ["N5", "N4"], test: ALL },
+  };
+  const COUNT_KEY = "nd_review_free", PREFS_KEY = "nd_review_prefs", WEB_KEY = "nd_plus_web";
   const PACES = { normal: [1, 3, 7, 14, 30, 60], short: [1, 2, 4, 7, 14, 30], long: [2, 5, 10, 21, 45, 90] };
   const BATCHES = [10, 20, 30, 50];
   const day = () => { const t = Date.now(); return Math.floor((t - new Date(t).getTimezoneOffset() * 60000) / 86400000); };
   const app = () => !!(window.JDAndroid && typeof window.JDAndroid.plus === "function");
-  const on = () => { try { return app() && !!window.JDAndroid.plus(); } catch (e) { return false; } };
-  const free = () => app() && !on();
+  const site = () => !app() && /^\/japanese(\/|$)/.test(location.pathname);
+  // 웹 구매: 계정에서 확인한 결과를 이 기기에 받아 둔 것 (결제를 붙일 때 sync 가 채운다)
+  const webPaid = () => { try { return localStorage.getItem(WEB_KEY) === "1"; } catch (e) { return false; } };
+  function tier() {
+    if (app()) { try { return window.JDAndroid.plus() ? "plus" : "app"; } catch (e) { return "app"; } }
+    if (site()) return webPaid() ? "plus" : "web";
+    return "none";
+  }
+  const rule = () => TIERS[tier()];
+  const on = () => tier() === "plus";
+  const free = () => !!rule();
+  const shut = (part) => (level) => { const r = rule(); return !!r && !r[part].includes(level); };
   function used() {
     try { const m = /^(\d+)\|(\d+)$/.exec(localStorage.getItem(COUNT_KEY) || ""); return m && Number(m[1]) === day() ? Number(m[2]) : 0; } catch (e) { return 0; }
   }
+  const limit = () => (rule() ? rule().review : Infinity);
   function prefs() {
     const d = { batch: 20, pace: "normal" };
     if (!on()) return d;
@@ -53,11 +72,14 @@
     } catch (e) { return d; }
   }
   window.NDPlus = {
-    LEVELS, FREE_REVIEW, PACES, BATCHES, app, on, free, prefs,
+    ALL, TIERS, PACES, BATCHES, app, site, tier, on, free, prefs,
+    get FREE_REVIEW() { return limit(); },
     setPrefs(p) { try { localStorage.setItem(PREFS_KEY, JSON.stringify(Object.assign(prefs(), p || {}))); } catch (e) {} },
-    locked: (level) => free() && LEVELS.includes(level),
-    reviewLeft: () => (free() ? Math.max(0, FREE_REVIEW - used()) : Infinity),
-    reviewBatch(base) { const n = on() ? prefs().batch : base; return free() ? Math.min(n, Math.max(0, FREE_REVIEW - used())) : n; },
+    locked: shut("lessons"),
+    kanjiLocked: shut("kanji"),
+    testLocked: shut("test"),
+    reviewLeft: () => (free() ? Math.max(0, limit() - used()) : Infinity),
+    reviewBatch(base) { const n = on() ? prefs().batch : base; return free() ? Math.min(n, Math.max(0, limit() - used())) : n; },
     usedReview() { if (!free()) return; try { localStorage.setItem(COUNT_KEY, `${day()}|${used() + 1}`); } catch (e) {} },
     intervals: (base) => (on() ? PACES[prefs().pace] : base),
     pending: "",
@@ -66,6 +88,57 @@
       try { window.dispatchEvent(new CustomEvent("nd:plus", { detail: { reason: reason || "plus" } })); } catch (e) {}
     }
   };
+
+  // 사이트(웹 무료 단계)의 안내 창: 무엇이 잠겼는지, 세 단계 비교, 앱 받기·웹 구매. 앱에서는 tango.js 가 띄운다
+  const PLAY = "https://play.google.com/store/apps/details?id=com.nihongodic.tango";
+  const span = (list) => (list.length === ALL.length ? "전부" : list.length === 1 ? list[0] : `${list[0]}~${list[list.length - 1]}`);
+  const WHY = {
+    level: "이 급수의 단원 학습은 앱이나 플러스에서 열려요.",
+    review: () => `웹에서는 오늘 복습을 하루 ${TIERS.web.review}개까지 할 수 있어요.`,
+    kanji: "이 급수의 한자 쓰기는 앱이나 플러스에서 열려요.",
+    test: "이 급수의 따로 테스트는 앱이나 플러스에서 열려요.",
+  };
+  function webSheet(reason) {
+    if (document.getElementById("nd-tier-sheet")) return;
+    if (!document.getElementById("nd-tier-style")) {
+      const st = document.createElement("style"); st.id = "nd-tier-style";
+      st.textContent = `#nd-tier-sheet{position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.45);display:flex;align-items:flex-end;justify-content:center}
+#nd-tier-sheet .s{background:var(--card,#fff);color:var(--ink,#222);width:100%;max-width:440px;border-radius:16px 16px 0 0;padding:20px 18px 22px;box-shadow:0 -4px 24px rgba(0,0,0,.2);max-height:90vh;overflow:auto}
+@media(min-width:600px){#nd-tier-sheet{align-items:center}#nd-tier-sheet .s{border-radius:16px}}
+#nd-tier-sheet h2{margin:0 0 6px;font-size:19px}#nd-tier-sheet p{margin:0 0 12px;line-height:1.5}
+#nd-tier-sheet table{width:100%;border-collapse:collapse;font-size:13px;margin:4px 0 14px}
+#nd-tier-sheet th,#nd-tier-sheet td{border-bottom:1px solid var(--line,#ddd);padding:6px 4px;text-align:center}
+#nd-tier-sheet th:first-child,#nd-tier-sheet td:first-child{text-align:left;color:var(--muted,#666)}
+#nd-tier-sheet .b{display:block;width:100%;margin:8px 0 0;padding:12px;border-radius:10px;border:1px solid var(--line,#ccc);background:var(--card,#fff);color:inherit;font-size:15px;text-align:center;text-decoration:none;box-sizing:border-box}
+#nd-tier-sheet .b.p{background:var(--lime,#d8f06a);border-color:var(--on-accent,#222);font-weight:600}
+#nd-tier-sheet .b[disabled]{opacity:.55}`;
+      document.head.append(st);
+    }
+    const w = TIERS.web, a = TIERS.app, cell = (t) => `<td>${t}</td>`;
+    const rows = [
+      ["단원 학습", span(w.lessons), span(a.lessons), "전부"],
+      ["오늘 복습", `하루 ${w.review}개`, `하루 ${a.review}개`, "제한 없음"],
+      ["한자 쓰기", span(w.kanji), span(a.kanji), "전부"],
+      ["따로 테스트", span(w.test), span(a.test), "전부"],
+      ["단어장·레벨 테스트", "전부", "전부", "전부"],
+      ["광고", "있음", "있음", "없음"],
+      ["학습 통계·내보내기", "—", "—", "있음"],
+    ].map((r) => `<tr><td>${r[0]}</td>${r.slice(1).map(cell).join("")}</tr>`).join("");
+    const box = document.createElement("div"); box.id = "nd-tier-sheet";
+    box.setAttribute("role", "dialog"); box.setAttribute("aria-modal", "true"); box.setAttribute("aria-labelledby", "nd-tier-h");
+    const why = typeof WHY[reason] === "function" ? WHY[reason]() : WHY[reason] || "앱을 받거나 플러스로 더 많은 기능을 쓸 수 있어요.";
+    box.innerHTML = `<div class="s"><h2 id="nd-tier-h">더 공부하려면</h2><p>${why}</p>
+<table><thead><tr><th></th><th>웹</th><th>앱 (무료)</th><th>플러스</th></tr></thead><tbody>${rows}</tbody></table>
+<a class="b p" href="${PLAY}" target="_blank" rel="noopener">앱 받기 (무료)</a>
+<button type="button" class="b" disabled>웹에서 플러스 구매 (준비 중)</button>
+<button type="button" class="b" data-close>닫기</button></div>`;
+    const close = () => { box.remove(); window.NDPlus.pending = ""; };
+    box.addEventListener("click", (e) => { if (e.target === box || e.target.hasAttribute("data-close")) close(); });
+    document.addEventListener("keydown", function esc(e) { if (e.key === "Escape") { close(); document.removeEventListener("keydown", esc); } });
+    document.body.append(box);
+    box.querySelector("[data-close]").focus();
+  }
+  window.addEventListener("nd:plus", (e) => { if (tier() === "web") webSheet(e.detail && e.detail.reason); });
 })();
 (function () {
   const MODES = ["pick", "meaning", "type"];

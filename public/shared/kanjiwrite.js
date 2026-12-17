@@ -624,8 +624,10 @@
     addStyle();
     if (!index || index.words !== o.words) index = { words: o.words, byLevel: buildIndex(o.words, o.levels) };
     const levels = o.levels.filter((lv) => index.byLevel.get(lv).length);
+    // 이용 단계(웹 무료·앱 무료)에서 잠긴 급수는 🔒 로 두고, 누르면 안내 창 (unitsteps.js 의 NDPlus)
+    const shut = (lv) => !!(window.NDPlus && window.NDPlus.kanjiLocked(lv));
     let level = (() => { try { return localStorage.getItem(LEVEL_KEY); } catch (e) { return null; } })();
-    if (!levels.includes(level)) level = levels[0];
+    if (!levels.includes(level) || shut(level)) level = levels.find((lv) => !shut(lv)) || levels[0];
     const meaning = (w) => (o.lang === "en" ? w.english : w.korean || w.english) || "";
     const head = el("div", { className: "kwt-head" });
     head.append(el("h2", {}, T.tabTitle), el("p", {}, T.tabLead));
@@ -635,9 +637,9 @@
     const groupsBox = el("div", { className: "kwt-topics" });
     box.replaceChildren(head, chips, count, go, groupsBox);
     levels.forEach((lv) => {
-      const b = el("button", { type: "button" }, o.levelName ? o.levelName(lv) : lv);
+      const b = el("button", { type: "button" }, (o.levelName ? o.levelName(lv) : lv) + (shut(lv) ? " 🔒" : ""));
       b.dataset.level = lv;
-      b.addEventListener("click", () => { level = lv; opened = null; try { localStorage.setItem(LEVEL_KEY, lv); } catch (e) {} paint(); });
+      b.addEventListener("click", () => { if (shut(lv)) { window.NDPlus.ask("kanji"); return; } level = lv; opened = null; try { localStorage.setItem(LEVEL_KEY, lv); } catch (e) {} paint(); });
       chips.append(b);
     });
     let opened = null;   // 펼친 유형 (급수를 바꾸면 다시 정함)

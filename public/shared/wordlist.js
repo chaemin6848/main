@@ -135,7 +135,7 @@
         KW.addStyle();
         const write = el("button", { type: "button", className: "write-toggle", title: KW.text(cfg.lang).rowLabel(p.head) }, "✍");
         write.setAttribute("aria-label", KW.text(cfg.lang).rowLabel(p.head));
-        write.addEventListener("click", () => KW.open({ word: p.head, reading: p.sub, meaning: p.meaning, lang: cfg.lang, returnFocus: write }));
+        write.addEventListener("click", () => window.NDPlus && window.NDPlus.kanjiLocked(w.level) ? window.NDPlus.ask("kanji") : KW.open({ word: p.head, reading: p.sub, meaning: p.meaning, lang: cfg.lang, returnFocus: write }));
         actions.append(write);
       }
       actions.append(star);

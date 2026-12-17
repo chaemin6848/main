@@ -71,7 +71,8 @@ Actions 탭 → **Jeildang app build** → Run workflow. 업로드 키가 단어
 2. 앱 콘텐츠 → **데이터 보안**: 기기 또는 기타 ID(광고 ID)·대략적 위치(IP)를 '광고 또는 마케팅'·'분석' 목적으로 수집, 제3자(Google AdMob)와 공유. 로그인 이메일·이름, 게임 기록(Firebase)은 기존대로
 3. 개인정보처리방침: https://nihongodic.com/privacy.html (AdMob 항목 있음)
 4. 새 개인 계정은 테스터 12명 이상이 14일 동안 비공개 테스트를 해야 프로덕션 출시를 신청할 수 있다
-5. 스토어 이미지: `store/play-icon-512.png`, `store/feature-1024x500.png`
+5. 스토어 이미지: `store/play-icon-512.png`, 피처 그래픽 `store/feature-1024x500.png`(한국어)·`-ja.png`·`-en.png`
+6. 스토어 등록 문구(앱 이름·간단한 설명·자세한 설명): `store/listing/{ko,ja,en}.txt`. 글자 수 한도 30·80·4,000자 안에 맞춰 두었다
 
 ## 스토어 스크린샷
 
@@ -83,7 +84,7 @@ Actions 탭 → **Jeildang app build** → Run workflow. 업로드 키가 단어
 
 `node tools/jeildang/app/icons.js` → 스토어용은 `android/store/`. 앱 아이콘(mipmap)은 1.0.x 때 만든 것을 그대로 쓴다.
 
-## 지금 상태 (2026-11-26)
+## 지금 상태 (2026-12-17)
 
 - 1.1.0(versionCode 12): 앱 안에 게임을 넣은 첫 버전(AdMob 시험용 ID)
 - 1.1.1(versionCode 13): 실제 AdMob 앱 ID·배너 단위. Google 로그인은 아직 꺼짐(이메일만)
@@ -96,7 +97,8 @@ Actions 탭 → **Jeildang app build** → Run workflow. 업로드 키가 단어
 - 1.1.11(versionCode 23): 투표용지·개표 상황표 디자인, 폰·컴퓨터 설정을 따르는 다크 모드(앱 테마 밝게/어둡게 분리), 폰에서 고른 칸 글씨가 안 보이던 문제와 화면이 양옆으로 흔들리던 문제
 - 1.1.12(versionCode 24): 첫 화면 아래 '광고 개인정보 설정'(동의가 필요한 지역만), 멀티 이용 규칙 동의·신고·대화 숨기기·방장 내보내기, 폰 뒤로 가기로 방에서 첫 화면으로, 상태 표시줄·시작 화면 색을 밝은 테마·다크 모드에 맞춤, 광고와 탭 사이 간격, 글 쓰는 동안 광고 숨김
 - 1.1.13(versionCode 25): 광고 제거 결제(Play 일회성 상품 `remove_ads`, Play Billing 8.1). 첫 화면 아래 '광고 제거 (가격)' 버튼과 '구매 복원'. Play에 상품이 없거나 결제를 못 쓰면 버튼이 안 보인다. 산 기록은 앱을 열 때마다 Play에 다시 묻고(환불되면 광고가 돌아옴), 기기에는 빨리 열기 위한 표시만 둔다
-- 1.1.14(versionCode 26): 1.1.13과 같은 내용, 버전만 올려 다시 빌드
+- 1.1.14(versionCode 26): 1.1.13과 같은 내용, 버전만 올려 다시 빌드. **2026-12-17 Play 스토어 출시**
+- 1.1.15(versionCode 27): 휴대폰 언어에 맞춘 앱 이름(한국어 제1당, 일본어 第一党, 그 밖 First Party). 게임 내용은 1.1.14와 같다
 - 웹(`/jeildang/`)은 체험판, 1.0.x(TWA)용 앱 화면 `/jeildang/play/`는 업데이트하지 않은 테스터를 위해 당분간 둔다
 
 

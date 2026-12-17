@@ -1,0 +1,34 @@
+# 질문 챗봇 모델 비교: claude/ask-eval 가지에 올리면 Haiku 5.5 와 Solar Mini 에 같은 질문을 묻고
+# 결과를 tools/ask-eval/results/ 에 커밋한다. 키는 저장소 비밀 값 ANTHROPIC_API_KEY · UPSTAGE_API_KEY.
+name: Ask model eval
+on:
+  push:
+    branches: [claude/ask-eval]
+    paths: ["tools/ask-eval/eval.mjs", "tools/ask-eval/questions.json", "tools/ask-eval/run.txt", ".github/workflows/ask-eval.yml"]
+permissions:
+  contents: write
+concurrency:
+  group: ask-eval
+  cancel-in-progress: false
+jobs:
+  eval:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Compare models
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          UPSTAGE_API_KEY: ${{ secrets.UPSTAGE_API_KEY }}
+        run: node tools/ask-eval/eval.mjs
+      - name: Commit results
+        run: |
+          if [ -z "$(git status --porcelain tools/ask-eval/results)" ]; then echo "결과 없음"; exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
+          git add tools/ask-eval/results
+          git commit -m "질문 챗봇 모델 비교 결과"
+          git push

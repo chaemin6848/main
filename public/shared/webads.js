@@ -5,7 +5,7 @@
    - 광고 칸: SLOTS 에 AdSense 에서 만든 디스플레이 광고 단위 번호(data-ad-slot)를 넣으면 그 자리에 나온다. 비어 있으면 칸을 만들지 않는다.
        result   단원·테스트 결과 화면 아래 (quizsession.js showResult)
        wordbook 단어장 탭 목록 아래 (wordlist.js)
-       sticky   화면 맨 아래 고정 배너(페이지마다 하나). 폰 320×50, 넓은 화면 728×90, × 로 닫으면 이 탭(세션)에서는 다시 안 띄움.
+       sticky   화면 맨 아래 고정 배너(페이지마다 하나). 폰 320×50, 넓은 화면 728×90. 닫기 버튼 없음(사용자 요청 "상시").
                 구글 고정 광고 규칙: 한 화면에 하나, 화면 높이 30% 넘지 않기, 콘텐츠 가리지 않기(body 아래 여백을 그만큼 둠).
      NDAds.slot(부모 요소, 이름) → 부모 끝에 칸을 붙인다.
    - 도중에 플러스가 되면("nd:plus-changed") 이미 붙은 광고(칸·자동 광고)를 걷어 낸다. */
@@ -35,20 +35,13 @@
     try { (window.adsbygoogle = window.adsbygoogle || []).push({}); } catch (e) {}
     return box;
   }
-  const STICKY_OFF = "nd_sticky_closed";
   function sticky() {
     if (!show() || !SLOTS.sticky || !document.body || document.getElementById("nd-sticky")) return null;
-    try { if (sessionStorage.getItem(STICKY_OFF)) return null; } catch (e) {}
     load();
     const bar = document.createElement("div"); bar.id = "nd-sticky"; bar.className = "nd-sticky";
     const top = document.createElement("div"); top.className = "nd-sticky-top";
     const label = document.createElement("span"); label.textContent = "광고";
-    const x = document.createElement("button"); x.type = "button"; x.className = "nd-sticky-x"; x.textContent = "×"; x.setAttribute("aria-label", "광고 닫기");
-    x.addEventListener("click", () => {
-      try { sessionStorage.setItem(STICKY_OFF, "1"); } catch (e) {}
-      bar.remove(); document.documentElement.classList.remove("nd-has-sticky");
-    });
-    top.append(label, x);
+    top.append(label);
     const ins = document.createElement("ins");
     ins.className = "adsbygoogle";
     ins.setAttribute("data-ad-client", CLIENT); ins.setAttribute("data-ad-slot", SLOTS.sticky);
@@ -67,8 +60,7 @@
     const st = document.createElement("style"); st.id = "nd-ad-style";
     st.textContent = ".nd-ad{margin:18px 0 4px;min-height:60px}.nd-ad-label{margin:0 0 4px;font-size:11px;color:var(--muted,#888);text-align:center}"
       + ".nd-sticky{position:fixed;left:0;right:0;bottom:0;z-index:900;display:flex;flex-direction:column;align-items:center;padding:0 0 calc(4px + env(safe-area-inset-bottom));background:var(--bar,var(--bg,#fff));border-top:1px solid var(--line,#ddd)}"
-      + ".nd-sticky-top{width:100%;max-width:728px;height:18px;display:flex;justify-content:space-between;align-items:center;padding:0 6px;box-sizing:border-box;font-size:10px;color:var(--muted,#888)}"
-      + ".nd-sticky-x{border:0;background:none;color:inherit;font-size:16px;line-height:18px;padding:0 4px;cursor:pointer}"
+      + ".nd-sticky-top{width:100%;max-width:728px;height:16px;display:flex;justify-content:flex-start;align-items:center;padding:0 6px;box-sizing:border-box;font-size:10px;color:var(--muted,#888)}"
       + ".nd-sticky ins.adsbygoogle{display:inline-block;width:320px;height:50px}"
       + "html.nd-has-sticky body{padding-bottom:calc(74px + env(safe-area-inset-bottom))}"
       + "html.nd-has-sticky .nd-reward-toast{bottom:calc(84px + env(safe-area-inset-bottom))}"

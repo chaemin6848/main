@@ -26,7 +26,7 @@
       unit: (i) => `${i}단원`, units: (a, b) => `${a}~${b}단원`, unitCount: (n) => `단원 ${n}개`, other: "기타", groupCount: (d, n) => `${d}/${n}`,
       free: "가이드 없이", undo: "한 획 지우기", check: "확인", freeFirst: "가이드 없이 써 보세요. 다 쓰면 확인을 누르세요.",
       freeAt: (u) => `${u}획 썼어요. 다 쓰면 확인을 누르세요.`, freeEmpty: "먼저 글자를 써 주세요.", freeOk: (n) => `맞았어요! ${n}획을 모두 바르게 썼어요.`,
-      freeCount: (u, n) => `${n}획인데 ${u}획을 썼어요. 흐린 초록색이 바른 글자예요.`, freeSome: (k, n) => `${n}획 중 ${k}획이 맞아요. 빨간 획의 순서·방향·자리를 확인해 보세요.`,
+      freeCount: (u, n) => `${n}획인데 ${u}획을 썼어요. 흐린 초록색이 바른 글자예요.`, freeSome: (k, n) => `${n}획 중 ${k}획이 맞아요. 빨간 획의 순서·방향·자리를 확인해 보세요.`, freeLike: "비슷한 다른 글자에 더 가까워 보여요. 흐린 초록색이 바른 글자예요.",
       inputLabel: "입력 방법", keys: "⌨ 키보드", write: "✍ 한자 쓰기", noKanji: "이 단어는 한자가 없어서 키보드로 입력해요.",
       quizFirst: (n) => (n > 1 ? `뜻에 맞는 한자를 쓰고 확인을 누르세요. 한자 ${n}자를 차례로 써요.` : "뜻에 맞는 한자를 쓰고 확인을 누르세요."),
       quizAt: (i, n) => `${i} / ${n}자`, quizGood: "맞았어요!", readHint: (r) => `읽기: ${r}`, quizFail: "획순 자료를 불러오지 못해 키보드로 입력해요.", box: (i) => `${i}번째 한자`,
@@ -45,7 +45,7 @@
       unit: (i) => `第${i}課`, units: (a, b) => `第${a}〜${b}課`, unitCount: (n) => `${n}課`, other: "その他", groupCount: (d, n) => `${d}/${n}`,
       free: "ガイドなし", undo: "一画消す", check: "確認", freeFirst: "ガイドなしで書いてみましょう。書けたら確認を押してください。",
       freeAt: (u) => `${u}画書きました。書けたら確認を押してください。`, freeEmpty: "先に字を書いてください。", freeOk: (n) => `正解！${n}画すべて正しく書けました。`,
-      freeCount: (u, n) => `${n}画ですが、${u}画書きました。薄い緑が正しい字です。`, freeSome: (k, n) => `${n}画中${k}画が合っています。赤い画の書き順・向き・位置を確かめましょう。`,
+      freeCount: (u, n) => `${n}画ですが、${u}画書きました。薄い緑が正しい字です。`, freeSome: (k, n) => `${n}画中${k}画が合っています。赤い画の書き順・向き・位置を確かめましょう。`, freeLike: "形の似た別の字に近く見えます。薄い緑が正しい字です。",
       inputLabel: "答え方", keys: "⌨ キーボード", write: "✍ 漢字を書く", noKanji: "この単語は漢字がないので、キーボードで答えます。",
       quizFirst: (n) => (n > 1 ? `意味に合う漢字を書いて確認を押してください。漢字${n}字を順に書きます。` : "意味に合う漢字を書いて確認を押してください。"),
       quizAt: (i, n) => `${i} / ${n}字`, quizGood: "正解！", readHint: (r) => `読み：${r}`, quizFail: "書き順データを読み込めないので、キーボードで答えます。", box: (i) => `${i}字目の漢字`,
@@ -64,7 +64,7 @@
       unit: (i) => `Lesson ${i}`, units: (a, b) => `Lessons ${a}–${b}`, unitCount: (n) => `${n} lessons`, other: "Other", groupCount: (d, n) => `${d}/${n}`,
       free: "No guide", undo: "Undo stroke", check: "Check", freeFirst: "Write it with no guide, then tap Check.",
       freeAt: (u) => `${u} stroke${u === 1 ? "" : "s"} so far. Tap Check when you're done.`, freeEmpty: "Write the kanji first.", freeOk: (n) => `Correct! All ${n} strokes are right.`,
-      freeCount: (u, n) => `It has ${n} strokes, and you wrote ${u}. The faint green is the right kanji.`, freeSome: (k, n) => `${k} of ${n} strokes are right. Check the order, direction and position of the red ones.`,
+      freeCount: (u, n) => `It has ${n} strokes, and you wrote ${u}. The faint green is the right kanji.`, freeSome: (k, n) => `${k} of ${n} strokes are right. Check the order, direction and position of the red ones.`, freeLike: "It looks closer to a similar character. The faint green is the right one.",
       inputLabel: "How to answer", keys: "⌨ Keyboard", write: "✍ Write kanji", noKanji: "This word has no kanji, so type it with the keyboard.",
       quizFirst: (n) => (n > 1 ? `Write the kanji for this meaning, then tap Check. There are ${n} to write.` : "Write the kanji for this meaning, then tap Check."),
       quizAt: (i, n) => `Kanji ${i} / ${n}`, quizGood: "Correct!", readHint: (r) => `Reading: ${r}`, quizFail: "Couldn't load the stroke data, so type your answer instead.", box: (i) => `Kanji ${i}`,
@@ -309,12 +309,18 @@
     });
     svg.addEventListener("pointercancel", (e) => { if (pts && e.pointerId === id) { line.remove(); pts = null; line = null; } });
   }
-  // 채점 결과 그리기: 바른 글자를 흐린 초록으로 깔고, 쓴 획은 맞은 것 검정·틀린 것 빨강
+  // 틀렸을 때 문구: 획 수가 다름 / 획은 다 맞는데 비슷한 다른 글자로 판정 / 일부 획이 틀림
+  const missText = (T, res) => (res.count !== res.n ? T.freeCount(res.count, res.n) : res.per.every(Boolean) ? T.freeLike : T.freeSome(res.good, res.n));
+  // 채점 결과 그리기: 글자가 맞으면 손글씨를 지우고 기본 글자(KanjiVG 획)로 바꾼다.
+  // 틀리면 바른 글자를 흐린 초록으로 깔고, 맞은 획은 기본 획으로 바꾸고 틀린 획은 빨강으로 남긴다 (12/18 사용자 "가나든 한자든 퀴즈에서도 획이 맞으면 기본글자로 바꿔").
+  // 획은 다 맞았는데 비슷한 다른 글자(る/ろ)로 판정되어 틀렸을 때는 손글씨를 그대로 둔다(바른 글자처럼 보이면 안 되므로)
   function showResult(under, strokes, lines, res) {
-    const g = sv("g", { class: "kw-answer" });
-    strokes.forEach((s) => g.append(sv("path", { d: s.d })));
-    under.replaceChildren(g);
-    lines.forEach((ln, i) => ln.setAttribute("class", "kw-ink " + (res.per[i] ? "is-ok" : "is-miss")));
+    const answer = sv("g", { class: "kw-answer" }), clean = sv("g", { class: "kw-done" });
+    strokes.forEach((s) => answer.append(sv("path", { d: s.d })));
+    const swap = res.ok || !res.per.every(Boolean);
+    lines.forEach((ln, i) => { if (swap && (res.ok || res.per[i])) ln.remove(); else ln.setAttribute("class", "kw-ink " + (res.per[i] ? "is-ok" : "is-miss")); });
+    if (swap) strokes.forEach((s, i) => { if (res.ok || res.per[i]) clean.append(sv("path", { d: s.d, class: "is-new" })); });
+    under.replaceChildren(...(res.ok ? [] : [answer]), clean);
   }
 
   /* ---------- 스타일 (두 일본어 단어장이 같은 style.css 색 변수를 쓴다) ---------- */
@@ -514,7 +520,7 @@
         say(T.freeOk(res.n), "good", head());
       } else {
         void board.offsetWidth; board.classList.add("is-wrong");
-        say(res.count !== res.n ? T.freeCount(res.count, res.n) : T.freeSome(res.good, res.n), "bad", head());
+        say(missText(T, res), "bad", head());
       }
       paintButtons();
       bNext.focus({ preventScroll: true });
@@ -677,7 +683,7 @@
       showResult(cur.under, cur.strokes, cur.free.map((f) => f.line), res);
       mark(cur.x, res.ok ? "is-ok" : "is-bad");
       board.classList.add(res.ok ? "is-good" : "is-wrong");
-      say(res.ok ? T.quizGood : res.count !== res.n ? T.freeCount(res.count, res.n) : T.freeSome(res.good, res.n), res.ok ? "good" : "bad", todo.length > 1 ? sub() : "");
+      say(res.ok ? T.quizGood : missText(T, res), res.ok ? "good" : "bad", todo.length > 1 ? sub() : "");
       if (at < todo.length - 1) { at += 1; timer = setTimeout(() => { if (!locked) start(); }, res.ok ? 700 : 1600); return; }
       lock();
       o.onDone(results.every(Boolean));

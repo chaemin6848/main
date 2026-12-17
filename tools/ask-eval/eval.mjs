@@ -22,11 +22,22 @@ if (!m) throw new Error("ASK_SYSTEM 을 찾지 못함");
 const SYSTEM = m[1];
 const questions = JSON.parse(readFileSync(join(here, "questions.json"), "utf8"));
 
-const { ANTHROPIC_API_KEY, UPSTAGE_API_KEY } = process.env;
+// 비밀 값에 줄바꿈·설명 글이 같이 들어가도 키 부분만 쓴다 (값은 어디에도 찍지 않음)
+const pickKey = (raw, re) => {
+  if (!raw) return "";
+  const hit = String(raw).match(re);
+  if (hit) return hit[0];
+  const lines = String(raw).split(/\s+/).filter(Boolean);
+  return lines.length === 1 ? lines[0] : "";
+};
+const ANTHROPIC_API_KEY = pickKey(process.env.ANTHROPIC_API_KEY, /sk-ant-[A-Za-z0-9_-]{20,}/);
+const UPSTAGE_API_KEY = pickKey(process.env.UPSTAGE_API_KEY, /up_[A-Za-z0-9_-]{16,}/);
+if (process.env.ANTHROPIC_API_KEY && process.env.ANTHROPIC_API_KEY.trim().split(/\s+/).length > 1)
+  console.log(`ANTHROPIC_API_KEY 비밀 값에 줄이 여러 개 있음 → ${ANTHROPIC_API_KEY ? "sk-ant- 로 시작하는 부분만 씀" : "키 모양을 찾지 못함"}`);
 const missing = [!ANTHROPIC_API_KEY && "ANTHROPIC_API_KEY", !UPSTAGE_API_KEY && "UPSTAGE_API_KEY"].filter(Boolean);
 if (missing.length) {
-  console.log(`비밀 값이 없어 건너뜀: ${missing.join(", ")}`);
-  process.exit(0);
+  console.log(`비밀 값이 없거나 키 모양이 아님: ${missing.join(", ")}`);
+  process.exit(process.env.ANTHROPIC_API_KEY || process.env.UPSTAGE_API_KEY ? 1 : 0);
 }
 
 async function haiku(q) {

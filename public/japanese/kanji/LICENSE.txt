@@ -1,0 +1,12 @@
+이 폴더의 획순 자료(k00.json ~ k31.json)는 KanjiVG에서 가져왔습니다.
+The stroke data in this folder (k00.json - k31.json) is derived from KanjiVG.
+
+KanjiVG
+Copyright (C) 2009-2025 Ulrich Apel
+https://kanjivg.tagaini.net
+Licensed under the Creative Commons Attribution-Share Alike 3.0 License
+https://creativecommons.org/licenses/by-sa/3.0/
+
+변경: 단어 한 장 단어에 나오는 한자만 골라 획 경로(path)를 순서대로 JSON에 담고 숫자를 소수 둘째 자리로 줄였습니다 (tools/kanji/build.js).
+Changes: only kanji used in the vocabulary, stroke paths in order, numbers rounded to 2 decimals.
+이 폴더의 자료는 같은 CC BY-SA 3.0 조건으로 배포합니다. / This derived data is shared under the same CC BY-SA 3.0 terms.

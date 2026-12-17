@@ -1,0 +1,334 @@
+/* 한자 써 보기: 단어의 한자를 화면에 손가락·마우스로 한 획씩 써 본다.
+   일본어 단어장(/japanese, /en/japanese)의 외우기 카드와 단어장 탭 행에서 NDKanjiWrite.open({ word, reading, meaning, lang })로 연다.
+   - 획순 자료: KanjiVG (https://kanjivg.tagaini.net, Ulrich Apel, CC BY-SA 3.0). tools/kanji/build.js 가 단어에 나오는 한자만 골라
+     /japanese/kanji/kNN.json (NN = 코드포인트 % 32)에 { "日": [획1 path d, 획2 …] } 로 넣어 둔다. 앱은 이 폴더를 앱 안에 담아 오프라인에서도 된다
+   - 따라 쓰기: 흐린 글자 위에 쓴다(다음 획의 시작점에 점). 안 보고 쓰기: 빈칸에 쓴다. 두 번 틀린 획은 그려 보여 준다
+   - 채점: 쓴 선과 그 획을 32점으로 다시 뽑아 평균 거리·시작점·끝점·길이를 본다(좌표는 109×109). 방향이 반대거나 뒤 획을 먼저 쓰면 그렇게 알려 준다
+   - 획순 보기: 획을 순서대로 그려 보인다(움직임 줄이기 설정이면 번호와 함께 한 번에) */
+(function () {
+  if (window.NDKanjiWrite) return;
+  const TEXT = {
+    ko: { title: "한자 써 보기", button: "✍ 한자 써 보기", rowLabel: (w) => `${w} 한자 써 보기`, close: "닫기", trace: "따라 쓰기", blind: "안 보고 쓰기",
+      demo: "획순 보기", redo: "다시 쓰기", next: "다음 글자 →", finish: "다 했어요", strokes: (n) => `${n}획`,
+      first: (n) => `${n}획이에요. 첫 획부터 써 보세요.`, at: (i, n) => `${i} / ${n}획`, good: "좋아요!", again: "다시 써 보세요.",
+      reverse: "방향이 반대예요. 시작점(빨간 점)에서 써 보세요.", order: (k) => `순서가 달라요. 그 획은 ${k}번째예요.`, hint: "이 획이에요. 따라 써 보세요.",
+      done: (ok, n) => ok === n ? `다 썼어요! ${n}획을 모두 한 번에 맞혔어요.` : `다 썼어요! ${n}획 중 ${ok}획을 한 번에 맞혔어요.`,
+      demoing: "획순을 보여 드릴게요…", loading: "획순 자료를 불러오는 중…", fail: "획순 자료를 불러오지 못했어요. 인터넷 연결을 확인하고 다시 열어 주세요.",
+      credit: "획순 자료", board: (c) => `${c} 쓰는 칸` },
+    ja: { title: "漢字を書いてみる", button: "✍ 漢字を書いてみる", rowLabel: (w) => `${w}の漢字を書いてみる`, close: "閉じる", trace: "なぞり書き", blind: "見ないで書く",
+      demo: "書き順を見る", redo: "書き直す", next: "次の字 →", finish: "おわり", strokes: (n) => `${n}画`,
+      first: (n) => `${n}画です。一画目から書いてみましょう。`, at: (i, n) => `${i} / ${n}画`, good: "いいですね！", again: "もう一度書いてみましょう。",
+      reverse: "向きが逆です。赤い点から書き始めましょう。", order: (k) => `書き順が違います。その画は${k}画目です。`, hint: "この画です。なぞってみましょう。",
+      done: (ok, n) => ok === n ? `書けました！${n}画すべて一回で書けました。` : `書けました！${n}画中${ok}画を一回で書けました。`,
+      demoing: "書き順を見せます…", loading: "書き順データを読み込み中…", fail: "書き順データを読み込めませんでした。接続を確認してもう一度開いてください。",
+      credit: "書き順データ", board: (c) => `${c}を書く欄` },
+    en: { title: "Write the kanji", button: "✍ Write the kanji", rowLabel: (w) => `Write the kanji in ${w}`, close: "Close", trace: "Trace", blind: "From memory",
+      demo: "Stroke order", redo: "Start over", next: "Next →", finish: "Done", strokes: (n) => `${n} stroke${n === 1 ? "" : "s"}`,
+      first: (n) => `${n} stroke${n === 1 ? "" : "s"}. Start with the first one.`, at: (i, n) => `Stroke ${i} / ${n}`, good: "Nice!", again: "Try that stroke again.",
+      reverse: "That stroke goes the other way. Start at the red dot.", order: (k) => `Wrong order. That's stroke ${k}.`, hint: "This is the stroke. Trace it.",
+      done: (ok, n) => ok === n ? `Done! You got all ${n} strokes on the first try.` : `Done! You got ${ok} of ${n} strokes on the first try.`,
+      demoing: "Showing the stroke order…", loading: "Loading stroke data…", fail: "Couldn't load the stroke data. Check your connection and open it again.",
+      credit: "Stroke data", board: (c) => `Writing area for ${c}` }
+  };
+  const KANJI = /[\u3005\u3400-\u4dbf\u4e00-\u9fff\uf900-\ufaff]/;
+  const CHUNKS = 32, BASE = "/japanese/kanji/", N = 32, SVGNS = "http://www.w3.org/2000/svg";
+  const MODE_KEY = "nd_kanji_write_mode";
+  const kanjiOf = (word) => [...new Set([...(word || "")].filter((c) => KANJI.test(c)))];
+  const calm = () => window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const el = (tag, props = {}, text = "") => { const n = document.createElement(tag); Object.assign(n, props); if (text) n.textContent = text; return n; };
+  const sv = (tag, attrs = {}) => { const n = document.createElementNS(SVGNS, tag); Object.entries(attrs).forEach(([k, v]) => n.setAttribute(k, v)); return n; };
+
+  /* ---------- 자료 ---------- */
+  const chunks = new Map();
+  function loadChunk(i) {
+    if (!chunks.has(i)) chunks.set(i, fetch(`${BASE}k${String(i).padStart(2, "0")}.json`).then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); }).catch((e) => { chunks.delete(i); throw e; }));
+    return chunks.get(i);
+  }
+  function strokesOf(chars) { return Promise.all(chars.map((c) => loadChunk(c.codePointAt(0) % CHUNKS).then((d) => d[c] || null))); }
+
+  /* ---------- 선 다루기 (좌표는 109×109) ---------- */
+  const dist = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
+  const lengthOf = (pts) => pts.reduce((s, p, i) => (i ? s + dist(pts[i - 1], p) : 0), 0);
+  function resample(pts, n) {
+    if (pts.length < 2) return Array.from({ length: n }, () => pts[0] || [0, 0]);
+    const total = lengthOf(pts), step = total / (n - 1), out = [pts[0]];
+    if (!total) return Array.from({ length: n }, () => pts[0]);
+    let need = step, i = 1, prev = pts[0];
+    while (out.length < n - 1 && i < pts.length) {
+      const d = dist(prev, pts[i]);
+      if (d >= need && d > 0) { const t = need / d; prev = [prev[0] + (pts[i][0] - prev[0]) * t, prev[1] + (pts[i][1] - prev[1]) * t]; out.push(prev); need = step; }
+      else { need -= d; prev = pts[i]; i += 1; }
+    }
+    while (out.length < n) out.push(pts[pts.length - 1]);
+    return out;
+  }
+  const meanGap = (a, b) => a.reduce((s, p, i) => s + dist(p, b[i]), 0) / a.length;
+  // 쓴 선(user: 다시 뽑은 점, ulen: 길이)이 획(g: { pts, len })과 맞는가
+  function fits(user, ulen, g) {
+    const short = g.len < 16, tol = short ? 15 : 13, ends = short ? 22 : 20;
+    const ratio = ulen / Math.max(g.len, 1), sized = short ? ratio < 4 : ratio > 0.45 && ratio < 1.9;
+    const gap = meanGap(user, g.pts), s0 = g.pts[0], s1 = g.pts[g.pts.length - 1], u0 = user[0], u1 = user[user.length - 1];
+    // 시작점은 획의 끝보다 시작에 가까워야 한다 (짧은 획을 거꾸로 그은 것을 걸러 낸다)
+    const way = g.len < 8 || dist(u0, s0) + dist(u1, s1) < dist(u0, s1) + dist(u1, s0);
+    const ok = sized && way && gap < tol && dist(u0, s0) < ends && dist(u1, s1) < ends;
+    const back = !ok && sized && meanGap(user, [...g.pts].reverse()) < tol;
+    return { ok, back, gap };
+  }
+
+  /* ---------- 스타일 (두 일본어 단어장이 같은 style.css 색 변수를 쓴다) ---------- */
+  function addStyle() {
+    if (document.getElementById("kw-style")) return;
+    const s = el("style", { id: "kw-style" });
+    s.textContent = `
+.kw-dialog{width:min(100% - 24px,420px);max-height:calc(100% - 24px);padding:0;border:1px solid var(--ink,#2a2c35);border-radius:18px;color:var(--ink,#2a2c35);background:var(--paper,#fbf8f4);box-shadow:7px 8px 0 var(--lime,#d4efb0);overflow:auto}
+.kw-dialog::backdrop{background:var(--overlay,rgba(42,44,53,.45))}
+.kw-wrap{display:flex;flex-direction:column;gap:11px;padding:14px 16px 14px}
+.kw-top{display:flex;align-items:center;gap:8px}.kw-top h2{margin:0;font-size:15px;font-weight:800}
+.kw-x{margin-left:auto;width:40px;height:40px;border:1px solid var(--line,#e4dfea);border-radius:50%;background:var(--card,#fff);color:var(--ink,#2a2c35);font-size:20px;line-height:1;cursor:pointer}
+.kw-word{display:flex;align-items:baseline;flex-wrap:wrap;gap:2px 10px}.kw-word strong{font-family:"Noto Sans JP",sans-serif;font-size:26px;font-weight:600;letter-spacing:-.03em}
+.kw-word span{color:var(--muted,#5f6470);font-size:13px}.kw-word .kw-read{font-family:"Noto Sans JP",sans-serif}
+.kw-chars[hidden]{display:none}.kw-chars{display:flex;flex-wrap:wrap;gap:6px}.kw-chars button{min-width:46px;height:46px;padding:0 8px;border:1px solid var(--line,#e4dfea);border-radius:10px;background:var(--card,#fff);color:var(--ink,#2a2c35);font-family:"Noto Sans JP",sans-serif;font-size:22px;cursor:pointer;position:relative}
+.kw-chars button[aria-current="true"]{border:2px solid var(--ink,#2a2c35);background:var(--lime,#d4efb0);color:var(--on-accent,#2a2c35)}
+.kw-chars button.is-done::after{content:"✓";position:absolute;top:-6px;right:-6px;width:18px;height:18px;border-radius:50%;background:var(--ok,#2d6a39);color:var(--card,#fff);font:700 11px/18px sans-serif;text-align:center}
+.kw-modes{display:grid;grid-template-columns:1fr 1fr;padding:3px;border:1px solid var(--line,#e4dfea);border-radius:10px;background:var(--cream,#f0ebf7)}
+.kw-modes button{min-height:38px;border:0;border-radius:8px;background:transparent;color:var(--muted,#5f6470);font:inherit;font-size:14px;font-weight:700;cursor:pointer}
+.kw-modes button[aria-pressed="true"]{background:var(--card,#fff);color:var(--ink,#2a2c35);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.kw-board{position:relative;width:min(100%,330px);aspect-ratio:1;margin:0 auto;border:2px solid var(--ink,#2a2c35);border-radius:12px;background:var(--card,#fff);overflow:hidden}
+.kw-board svg{display:block;width:100%;height:100%;touch-action:none;user-select:none;-webkit-user-select:none;cursor:crosshair}
+.kw-board.is-wrong{animation:kw-shake .32s}.kw-board.is-good{box-shadow:0 0 0 4px color-mix(in srgb,var(--ok,#2d6a39) 35%,transparent)}
+@keyframes kw-shake{25%{transform:translateX(-5px)}50%{transform:translateX(4px)}75%{transform:translateX(-2px)}}
+@media (prefers-reduced-motion:reduce){.kw-board.is-wrong{animation:none}}
+.kw-grid{stroke:var(--line,#e4dfea);stroke-width:.6;stroke-dasharray:2 2;fill:none}
+.kw-ghost path{stroke:var(--line,#e4dfea);stroke-width:4.4;fill:none;stroke-linecap:round;stroke-linejoin:round}
+@media (prefers-color-scheme:dark){.kw-ghost path{stroke:#4a4757}}
+.kw-done path,.kw-demo path{stroke:var(--ink,#2a2c35);stroke-width:4.4;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.kw-done path.is-new{animation:kw-ink .4s ease-out}@keyframes kw-ink{from{stroke:var(--ok,#2d6a39)}}
+.kw-ink{stroke:var(--ink,#2a2c35);stroke-width:4;fill:none;stroke-linecap:round;stroke-linejoin:round;opacity:.75}
+.kw-ink.is-bad{stroke:var(--red,#ad4237);transition:opacity .45s;opacity:0}
+.kw-hint{stroke:var(--red,#ad4237);stroke-width:4.4;fill:none;stroke-linecap:round;stroke-linejoin:round;opacity:.7}
+.kw-start{fill:var(--red,#ad4237)}.kw-num{fill:var(--red,#ad4237);font:600 6.5px sans-serif}
+.kw-status{min-height:42px;margin:0;font-size:14px;line-height:1.45;text-align:center;word-break:keep-all}.kw-status b{display:block;color:var(--muted,#5f6470);font:500 11px "DM Mono",monospace;margin-bottom:2px}
+.kw-status.is-good{color:var(--ok,#2d6a39)}.kw-status.is-bad{color:var(--red,#ad4237)}
+.kw-actions{display:grid;grid-template-columns:1fr 1fr 1.2fr;gap:7px}.kw-actions button{min-height:46px;padding:6px 8px;border:1px solid var(--line,#e4dfea);border-radius:8px;background:var(--card,#fff);color:var(--ink,#2a2c35);font:inherit;font-size:14px;font-weight:700;cursor:pointer;word-break:keep-all}
+.kw-actions .kw-next{border:0;background:var(--ink,#2a2c35);color:var(--on-ink,#fff)}
+.kw-credit{margin:0;color:var(--muted,#5f6470);font-size:11px;text-align:center}.kw-credit a{color:inherit}
+.flash-write{display:block;width:100%;min-height:46px;margin-top:10px;border:1px dashed var(--ink,#2a2c35);border-radius:8px;background:var(--card,#fff);color:var(--ink,#2a2c35);font:inherit;font-size:15px;font-weight:700;cursor:pointer}
+.write-toggle{flex:none;margin-left:auto;min-width:36px;min-height:36px;padding:0;border:1px solid transparent;border-radius:8px;background:transparent;color:var(--muted,#5f6470);font-size:17px;line-height:1;cursor:pointer}.write-toggle:hover{background:var(--cream,#f0ebf7);color:var(--ink,#2a2c35)}
+`;
+    document.head.append(s);
+  }
+
+  /* ---------- 창 ---------- */
+  let dlg = null;
+  function open(opts) {
+    const chars = kanjiOf(opts.word);
+    if (!chars.length) return false;
+    const T = TEXT[opts.lang] || TEXT[(document.documentElement.lang || "ko").slice(0, 2)] || TEXT.ko;
+    addStyle();
+    if (dlg) { const old = dlg; dlg = null; old.close(); old.remove(); }
+    const me = el("dialog", { className: "kw-dialog" });
+    dlg = me;
+    me.setAttribute("aria-label", T.title);
+    const wrap = el("div", { className: "kw-wrap" });
+    const top = el("div", { className: "kw-top" }), x = el("button", { type: "button", className: "kw-x" }, "×");
+    x.setAttribute("aria-label", T.close);
+    top.append(el("h2", {}, T.title), x);
+    const word = el("div", { className: "kw-word" });
+    word.append(el("strong", { lang: "ja" }, opts.word));
+    if (opts.reading && opts.reading !== opts.word) word.append(el("span", { className: "kw-read", lang: "ja" }, opts.reading));
+    if (opts.meaning) word.append(el("span", {}, opts.meaning));
+    const tabs = el("div", { className: "kw-chars" });
+    tabs.hidden = chars.length < 2;
+    const modes = el("div", { className: "kw-modes" });
+    modes.setAttribute("role", "group");
+    const mTrace = el("button", { type: "button" }, T.trace), mBlind = el("button", { type: "button" }, T.blind);
+    modes.append(mTrace, mBlind);
+    const board = el("div", { className: "kw-board" });
+    const status = el("p", { className: "kw-status" });
+    status.setAttribute("aria-live", "polite");
+    const actions = el("div", { className: "kw-actions" });
+    const bDemo = el("button", { type: "button" }, T.demo), bRedo = el("button", { type: "button" }, T.redo), bNext = el("button", { type: "button", className: "kw-next" }, chars.length > 1 ? T.next : T.finish);
+    actions.append(bDemo, bRedo, bNext);
+    const credit = el("p", { className: "kw-credit" });
+    credit.append(document.createTextNode(T.credit + ": "), el("a", { href: "https://kanjivg.tagaini.net", target: "_blank", rel: "noopener" }, "KanjiVG"), document.createTextNode(" (Ulrich Apel, CC BY-SA 3.0)"));
+    wrap.append(top, word, tabs, modes, board, status, actions, credit);
+    me.append(wrap);
+    document.body.append(me);
+
+    let mode = (() => { try { return localStorage.getItem(MODE_KEY) === "blind" ? "blind" : "trace"; } catch (e) { return "trace"; } })();
+    let data = null, at = 0, timers = [], cur = null;   // cur: { ch, strokes:[{ d, pts, len }], k(다음 획), okFirst, miss, svg, ghost, done, extra, inkLayer, demo }
+    const finished = chars.map(() => false);
+    const wait = (ms, fn) => timers.push(setTimeout(fn, ms));
+    const stopTimers = () => { timers.forEach(clearTimeout); timers = []; };
+    function say(text, kind, sub) { status.replaceChildren(); if (sub) status.append(el("b", {}, sub)); status.append(document.createTextNode(text)); status.className = "kw-status" + (kind ? " is-" + kind : ""); }
+    const head = () => cur.ch + " · " + T.strokes(cur.strokes.length);
+
+    function paintTabs() {
+      tabs.replaceChildren(...chars.map((c, i) => {
+        const b = el("button", { type: "button", className: finished[i] ? "is-done" : "" }, c);
+        b.lang = "ja"; b.setAttribute("aria-current", String(i === at));
+        b.addEventListener("click", () => { if (i !== at && data) { at = i; start(); } });
+        return b;
+      }));
+    }
+    function paintModes() { mTrace.setAttribute("aria-pressed", String(mode === "trace")); mBlind.setAttribute("aria-pressed", String(mode === "blind")); }
+    // 한 글자 연습판을 새로 깐다
+    function start() {
+      stopTimers(); paintTabs(); paintModes();
+      bNext.textContent = at < chars.length - 1 ? T.next : T.finish;
+      const ch = chars[at], ds = data && data[at];
+      board.replaceChildren(); board.className = "kw-board"; cur = null;
+      if (!ds) { say(T.fail, "bad"); return; }
+      const svg = sv("svg", { viewBox: "0 0 109 109", role: "img" });
+      svg.setAttribute("aria-label", T.board(ch));
+      const grid = sv("g", { class: "kw-grid" });
+      grid.append(sv("line", { x1: 54.5, y1: 2, x2: 54.5, y2: 107 }), sv("line", { x1: 2, y1: 54.5, x2: 107, y2: 54.5 }));
+      const ghost = sv("g", { class: "kw-ghost" }), done = sv("g", { class: "kw-done" }), extra = sv("g"), inkLayer = sv("g");
+      svg.append(grid, ghost, done, extra, inkLayer);
+      board.append(svg);
+      // 획 점 뽑기: 실제 path 길이로 (svg가 문서에 붙은 뒤에야 getTotalLength 가 된다)
+      const strokes = ds.map((d) => {
+        const p = sv("path", { d }); ghost.append(p);
+        const len = p.getTotalLength(), pts = [];
+        for (let i = 0; i < N; i++) { const q = p.getPointAtLength((len * i) / (N - 1)); pts.push([q.x, q.y]); }
+        return { d, pts, len };
+      });
+      ghost.style.display = mode === "trace" ? "" : "none";
+      cur = { ch, strokes, k: 0, okFirst: 0, miss: 0, svg, ghost, done, extra, inkLayer, demo: false };
+      finished[at] = false;
+      startDot();
+      say(T.first(strokes.length), "", head());
+      attach(svg);
+    }
+    function startDot() {
+      cur.extra.replaceChildren();
+      if (mode !== "trace" || cur.k >= cur.strokes.length) return;
+      const p = cur.strokes[cur.k].pts[0];
+      cur.extra.append(sv("circle", { cx: p[0], cy: p[1], r: 2.6, class: "kw-start" }));
+    }
+    function hint() {
+      const g = cur.strokes[cur.k], h = sv("path", { d: g.d, class: "kw-hint" });
+      cur.extra.append(h);
+      if (calm()) return;
+      h.style.strokeDasharray = g.len; h.style.strokeDashoffset = g.len; h.getBoundingClientRect();
+      h.style.transition = "stroke-dashoffset .6s ease-in-out"; h.style.strokeDashoffset = 0;
+    }
+    function toPoint(svg, e) {
+      const r = svg.getBoundingClientRect();
+      return [((e.clientX - r.left) / r.width) * 109, ((e.clientY - r.top) / r.height) * 109];
+    }
+    function attach(svg) {
+      let pts = null, line = null, id = null;
+      svg.addEventListener("pointerdown", (e) => {
+        if (!cur || cur.svg !== svg || cur.k >= cur.strokes.length || cur.demo || pts) return;
+        e.preventDefault(); id = e.pointerId; try { svg.setPointerCapture(id); } catch (_) {}
+        pts = [toPoint(svg, e)];
+        line = sv("path", { class: "kw-ink", d: `M${pts[0][0]},${pts[0][1]}` });
+        cur.inkLayer.append(line);
+      });
+      svg.addEventListener("pointermove", (e) => {
+        if (!pts || e.pointerId !== id) return;
+        const evs = e.getCoalescedEvents ? e.getCoalescedEvents() : [];
+        (evs.length ? evs : [e]).forEach((ev) => { const p = toPoint(svg, ev); if (dist(p, pts[pts.length - 1]) > 0.6) pts.push(p); });
+        line.setAttribute("d", "M" + pts.map((p) => p[0].toFixed(1) + "," + p[1].toFixed(1)).join("L"));
+      });
+      svg.addEventListener("pointerup", (e) => {
+        if (!pts || e.pointerId !== id) return;
+        const p = toPoint(svg, e); if (dist(p, pts[pts.length - 1]) > 0.6) pts.push(p);
+        const got = pts, ln = line; pts = null; line = null;
+        judge(got, ln);
+      });
+      svg.addEventListener("pointercancel", (e) => { if (pts && e.pointerId === id) { line.remove(); pts = null; line = null; } });
+    }
+    function judge(raw, line) {
+      const g = cur.strokes[cur.k], ulen = lengthOf(raw);
+      if (ulen < 1.5 && g.len > 8) { line.remove(); return; }   // 콕 찍기는 무시 (점 획은 짧게 그어도 된다)
+      const user = resample(raw, N), r = fits(user, ulen, g);
+      if (r.ok) {
+        line.remove();
+        cur.done.append(sv("path", { d: g.d, class: "is-new" }));
+        if (!cur.miss) cur.okFirst += 1;
+        cur.k += 1; cur.miss = 0;
+        board.classList.remove("is-wrong");
+        if (cur.k >= cur.strokes.length) { finish(); return; }
+        startDot();
+        say(T.good, "good", T.at(cur.k + 1, cur.strokes.length));
+        return;
+      }
+      // 틀림: 뒤 획을 먼저 썼는지도 본다
+      let order = 0;
+      if (!r.back) for (let j = cur.k + 1; j < cur.strokes.length; j++) { if (fits(user, ulen, cur.strokes[j]).ok) { order = j + 1; break; } }
+      line.classList.add("is-bad"); setTimeout(() => line.remove(), 500);
+      board.classList.remove("is-wrong"); void board.offsetWidth; board.classList.add("is-wrong");
+      cur.miss += 1;
+      const sub = T.at(cur.k + 1, cur.strokes.length);
+      if (cur.miss >= 2) { startDot(); hint(); say(T.hint, "bad", sub); }
+      else say(r.back ? T.reverse : order ? T.order(order) : T.again, "bad", sub);
+    }
+    function finish() {
+      cur.extra.replaceChildren();
+      finished[at] = true; paintTabs();
+      board.classList.add("is-good");
+      say(T.done(cur.okFirst, cur.strokes.length), "good", head());
+      bNext.focus({ preventScroll: true });
+    }
+    function demo() {
+      if (!cur) return;
+      stopTimers();
+      cur.demo = true; cur.k = 0; cur.miss = 0; cur.okFirst = 0;
+      cur.done.replaceChildren(); cur.extra.replaceChildren(); cur.inkLayer.replaceChildren();
+      board.classList.remove("is-good", "is-wrong");
+      const layer = sv("g", { class: "kw-demo" }); cur.extra.append(layer);
+      say(T.demoing, "", head());
+      const num = (s, i) => { const p = s.pts[0], t = sv("text", { x: Math.min(103, Math.max(1, p[0] - 6)), y: Math.min(107, Math.max(6, p[1] - 1.5)), class: "kw-num" }); t.textContent = String(i + 1); return t; };
+      const after = () => { if (me.open) start(); };
+      if (calm()) { cur.strokes.forEach((s, i) => layer.append(sv("path", { d: s.d }), num(s, i))); wait(3000, after); return; }
+      let t = 0;
+      cur.strokes.forEach((s, i) => {
+        const dur = Math.max(260, Math.min(700, s.len * 9));
+        wait(t, () => {
+          const p = sv("path", { d: s.d }); p.style.strokeDasharray = s.len; p.style.strokeDashoffset = s.len;
+          layer.append(p, num(s, i)); p.getBoundingClientRect();
+          p.style.transition = `stroke-dashoffset ${dur}ms ease-in-out`; p.style.strokeDashoffset = 0;
+        });
+        t += dur + 120;
+      });
+      wait(t + 900, after);
+    }
+    function setMode(m) {
+      mode = m; try { localStorage.setItem(MODE_KEY, m); } catch (e) {}
+      paintModes();
+      if (!cur) return;
+      cur.ghost.style.display = m === "trace" ? "" : "none";
+      if (!cur.demo && cur.k < cur.strokes.length) startDot();
+    }
+    mTrace.addEventListener("click", () => setMode("trace"));
+    mBlind.addEventListener("click", () => setMode("blind"));
+    bDemo.addEventListener("click", demo);
+    bRedo.addEventListener("click", () => { if (data) start(); });
+    bNext.addEventListener("click", () => { if (data && at < chars.length - 1) { at += 1; start(); } else me.close(); });
+    x.addEventListener("click", () => me.close());
+    me.addEventListener("click", (e) => { if (e.target === me) me.close(); });   // 창 밖(배경)을 누르면 닫기
+    me.addEventListener("close", () => {
+      stopTimers();
+      if (dlg === me) dlg = null;
+      setTimeout(() => me.remove(), 0);
+      if (opts.returnFocus && opts.returnFocus.isConnected) opts.returnFocus.focus({ preventScroll: true });
+    });
+
+    paintTabs(); paintModes();
+    say(T.loading);
+    me.showModal();
+    strokesOf(chars).then((d) => { if (!me.open) return; data = d; start(); }).catch(() => { if (me.open) say(T.fail, "bad"); });
+    return true;
+  }
+
+  window.NDKanjiWrite = {
+    has: (word) => kanjiOf(word).length > 0,
+    text: (lang) => TEXT[lang] || TEXT.ko,
+    open,
+    isOpen: () => !!(dlg && dlg.open),
+    addStyle,
+    _fits: fits, _resample: resample   // 점검용
+  };
+})();

@@ -843,13 +843,23 @@
       actions.append(again, know);
       const parts = [meta, bar];
       if (f.note && f.index === 0) parts.push(el("p", { className: "flash-note" }, f.note));
-      parts.push(face, actions, el("p", { className: "flash-keys" }, T.flashKeys), el("p", { className: "flash-swipe" }, T.flashSwipe));
+      parts.push(face, actions);
+      // 한자가 있는 일본어 단어는 "한자 써 보기" (/shared/kanjiwrite.js 가 있는 페이지만)
+      const KW = window.NDKanjiWrite;
+      if (KW && r.headLang === "ja" && KW.has(r.head)) {
+        KW.addStyle();
+        const write = el("button", { type: "button", className: "flash-write" }, KW.text(cfg.lang).button);
+        write.addEventListener("click", () => KW.open({ word: r.head, reading: r.sub, meaning: r.meaning, lang: cfg.lang, returnFocus: write }));
+        parts.push(write);
+      }
+      parts.push(el("p", { className: "flash-keys" }, T.flashKeys), el("p", { className: "flash-swipe" }, T.flashSwipe));
       box.replaceChildren(...parts);
       if (keepFocus) face.focus({ preventScroll: true });
     }
     // 키보드: ← 아직이에요, → 알아요, ⌫ 이전 단어 (스페이스·엔터는 카드 버튼이 뒤집는다)
     document.addEventListener("keydown", (e) => {
       if (!flash || view !== "flash" || e.altKey || e.ctrlKey || e.metaKey) return;
+      if (window.NDKanjiWrite && window.NDKanjiWrite.isOpen()) return;   // 한자 써 보기 창이 떠 있는 동안은 카드를 넘기지 않는다
       if (/^(INPUT|TEXTAREA|SELECT)$/.test((e.target && e.target.tagName) || "")) return;
       if (e.key === "Backspace") { e.preventDefault(); flashPrev(); return; }
       if (flash.index >= flash.queue.length) return;

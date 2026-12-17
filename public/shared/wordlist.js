@@ -128,7 +128,17 @@
       // 내 단어장 화면에서 빼도 행은 바로 지우지 않는다 (잘못 눌렀으면 다시 눌러 되돌릴 수 있게). 다음에 그릴 때 빠진다
       star.addEventListener("click", () => { toggle("saved", key, !sets.saved.has(key)); paint(); });
       paint();
-      actions.append(learned, star);
+      actions.append(learned);
+      // 한자가 있는 일본어 단어는 ✍ 한자 써 보기 (/shared/kanjiwrite.js 가 있는 페이지만)
+      const KW = window.NDKanjiWrite;
+      if (KW && p.headLang === "ja" && KW.has(p.head)) {
+        KW.addStyle();
+        const write = el("button", { type: "button", className: "write-toggle", title: KW.text(cfg.lang).rowLabel(p.head) }, "✍");
+        write.setAttribute("aria-label", KW.text(cfg.lang).rowLabel(p.head));
+        write.addEventListener("click", () => KW.open({ word: p.head, reading: p.sub, meaning: p.meaning, lang: cfg.lang, returnFocus: write }));
+        actions.append(write);
+      }
+      actions.append(star);
       const block = el("div", { className: "list-word-block" }), text = el("div");
       text.append(el("strong", { className: "list-word", lang: p.headLang || "" }, p.head));
       text.append(el("span", { className: "list-reading", lang: p.subLang || "" }, p.sub || "—"));

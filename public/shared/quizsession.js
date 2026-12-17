@@ -1095,7 +1095,9 @@
         again.addEventListener("click", startPlacement);
         const toHome = el("button", { type: "button", className: "result-button" }, T.placeToHome);
         toHome.addEventListener("click", () => showTab("home"));
-        actions.append(go, again, toHome); box.append(actions); go.focus();
+        actions.append(go, again, toHome); box.append(actions);         // 교재 추천(쿠팡 파트너스, 웹 무료 단계만): 시작 추천 급수의 교재 (/shared/books.js)
+        if (window.NDBooks) window.NDBooks.slot(box, r.start);
+        go.focus();
         return;
       }
       box.replaceChildren(el("p", { className: "reveal-label" }, s.title), el("h2", {}, T.score(s.correct, total)));
@@ -1162,6 +1164,8 @@
       box.append(actions);
       // 광고: 웹 무료 단계면 결과 아래 광고 칸(/shared/webads.js). 앱은 결과가 나올 때 전면 광고를 셀 수 있게 알린다(tango.js)
       if (window.NDAds) window.NDAds.slot(box, "result");
+      // 교재 추천(쿠팡 파트너스, 웹 무료 단계만): 이 결과의 급수 교재 (/shared/books.js)
+      if (window.NDBooks) window.NDBooks.slot(box, s.level || prefs.level);
       try { window.dispatchEvent(new CustomEvent("nd:session-done", { detail: { kind: s.kind, unit: !!s.unit, passed: ok } })); } catch (e) {}
       first.focus();
     }

@@ -397,3 +397,16 @@ $("tutorial-close")?.addEventListener("click", closeTutorial);
 openTutorial();
 // 로그인한 계정에서 더 새 기록을 받으면(/shared/sync.js) 맞힌 개수·저장 버튼·모르는 단어 수를 다시 그린다
 window.addEventListener("nd:synced", () => { state.score = Math.max(state.score, readScoreCookie()); if (els.score) els.score.textContent = state.score; if (state.current && state.revealed) updateSaveButton(); session.updateLink(); session.paintChrome(); });
+
+// 안드로이드 앱 출시 예정 안내: 사이트에서만, 닫으면 다시 안 띄운다 (앱 안에서는 CSS로도 숨김)
+(() => {
+  const box = $("app-soon");
+  if (!box || window.JDAndroid) return;
+  const KEY = "nd_app_soon_closed";
+  try { if (localStorage.getItem(KEY)) return; } catch (e) {}
+  box.hidden = false;
+  $("app-soon-close")?.addEventListener("click", () => {
+    box.hidden = true;
+    try { localStorage.setItem(KEY, "1"); } catch (e) {}
+  });
+})();

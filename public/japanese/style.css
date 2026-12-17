@@ -25,7 +25,7 @@ img.brand-mark { width:auto; height:46px; display:block; border:0; border-radius
 .eyebrow,.control-label,.prompt-label,.reveal-label { color:var(--muted); font-family:"DM Mono", monospace; font-size:11px; letter-spacing:.11em; margin:0; }
 h1 { margin:12px 0 14px; font-size:clamp(38px, 8vw, 60px); line-height:1.16; letter-spacing:-.02em; }
 h1 em { background:linear-gradient(transparent 58%, var(--hl) 58%); font-style:normal; }
-.hero > p:last-child { color:var(--muted); font-size:15px; margin:0; }
+.hero > p:last-of-type { color:var(--muted); font-size:15px; margin:0; }
 .controls { display:flex; gap:20px; justify-content:space-between; align-items:end; margin-bottom:18px; }
 .level-buttons { display:flex; flex-wrap:wrap; gap:5px; margin-top:8px; }
 .level-btn { min-height:36px; padding:6px 12px; background:var(--card); border:1px solid var(--line); color:var(--muted); border-radius:8px; font-family:"DM Mono",monospace; font-size:13px; }
@@ -193,7 +193,7 @@ p.tutorial-dismiss { cursor:default; }
 @media (max-width:560px) {
   .hero { padding:14px 0 12px; }
   .hero h1 { margin:6px 0 0; font-size:26px; }
-  .hero > p:last-child { display:none; }
+  .hero > p:last-of-type { display:none; }
   .hero ~ .controls .level-buttons { max-width:none; }
   .prompt-area { padding:22px 0 18px; }
   .list-hero { padding:28px 0 18px; }
@@ -486,3 +486,16 @@ button.level-row { width:100%; margin:0; border:0; border-bottom:1px solid var(-
 .flash-list-head { flex:none; font-family:var(--serif); font-weight:700; font-size:16px; }
 .flash-list-meaning { min-width:0; color:var(--muted); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
 @media (prefers-reduced-motion: reduce) { .flash-stamp, .flash-actions button { transition:none; } .flash-know.is-lean, .flash-again.is-lean { transform:none; } }
+/* 안드로이드 앱 출시 예정 안내 (12월 18일). 소개 글(.hero) 안에 있어 앱 안(html.nd-app .hero 숨김)과 단원·테스트 화면에서는 함께 숨는다.
+   ×로 닫으면 localStorage nd_app_soon_closed 에 남겨 다시 띄우지 않는다(app.js) */
+.app-soon { position:relative; margin:20px 0 0; padding:14px 44px 14px 16px; border:1px solid var(--ink); border-radius:8px; background:var(--card); box-shadow:3px 3px 0 var(--sky); text-align:left; }
+.app-soon[hidden] { display:none; }
+.app-soon-badge { display:inline-block; padding:2px 8px; border-radius:999px; background:var(--lime); color:var(--on-accent); font-size:11px; font-weight:800; letter-spacing:.02em; }
+.app-soon-title { margin:6px 0 2px; font-size:15px; font-weight:600; color:var(--ink); }
+.app-soon-title b { font-weight:800; }
+.app-soon-text { margin:0; font-size:13px; line-height:1.55; color:var(--muted); }
+.app-soon-close { position:absolute; top:8px; right:8px; width:32px; height:32px; padding:0; border:0; border-radius:999px; background:transparent; color:var(--muted); font-size:20px; line-height:1; }
+.app-soon-close:hover { background:var(--cream); color:var(--ink); }
+@media (prefers-color-scheme:dark) { .app-soon { box-shadow:3px 3px 0 #3a4a63; } }
+@media (max-width:560px) { .app-soon { margin-top:12px; padding:12px 42px 12px 14px; } .app-soon-title { font-size:14px; } .app-soon-text { font-size:12px; } }
+html.nd-app .app-soon { display:none; }

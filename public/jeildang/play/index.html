@@ -436,7 +436,7 @@ if(DESKTOP)document.documentElement.classList.add('desktop');
 // 웹 체험판: 사이트(브라우저)에서는 가상 해람 공화국으로 혼자, 첫 총선 결과까지. 앱(nav.js data-app → html.nd-app)과 데스크톱판은 전부 된다.
 // TRIAL_ON 을 false 로 하면 웹판도 전부 된다. Play 스토어 정식 출시 뒤 PLAY_LIVE 를 true 로 바꾸면 'Google Play에서 받기' 링크가 열린다(그 전에는 '출시 예정')
 const TRIAL_ON=true;
-const PLAY_LIVE=false;
+const PLAY_LIVE=true;
 const PLAY_URL='https://play.google.com/store/apps/details?id=com.nihongodic.jeildang';
 const TRIAL=!DESKTOP&&!document.documentElement.classList.contains('nd-app')&&(TRIAL_ON||/[?&]trial=1(&|$)/.test(location.search));
 if(TRIAL)document.documentElement.classList.add('trial');

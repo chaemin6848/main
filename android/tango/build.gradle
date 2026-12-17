@@ -6,6 +6,7 @@
 // - 기록은 페이지가 쓰던 대로 이 기기(localStorage)에 저장되고, 로그인하면 사이트와 같은 계정 칸으로 동기화된다.
 // - 광고는 AdMob 하단 배너. 동의 창은 Google UMP. 페이지 안의 AdSense 는 앱에서 막는다
 // - 광고 없애기는 Google Play 결제 일회성 상품 remove_ads (Billing.java). Play Console 에 같은 ID로 상품을 만들어야 구매 버튼이 동작한다
+// - 플러스는 구독 tango_plus, 기본 요금제 monthly·yearly (무료 체험은 각 요금제의 혜택). 역시 Play Console 에 같은 ID로 만들어야 한다
 apply plugin: 'com.android.application'
 
 // ── 운영자가 채우는 값 ────────────────────────────────────────────
@@ -32,8 +33,8 @@ android {
         applicationId 'com.nihongodic.tango'
         minSdk 24
         targetSdk 36
-        versionCode 9
-        versionName '1.0.8'
+        versionCode 10
+        versionName '1.0.9'
         manifestPlaceholders = [admobAppId: ADMOB_APP_ID]
         buildConfigField 'String', 'ADMOB_BANNER_ID', "\"${ADMOB_BANNER_ID}\""
         buildConfigField 'String', 'GOOGLE_WEB_CLIENT_ID', "\"${GOOGLE_WEB_CLIENT_ID}\""

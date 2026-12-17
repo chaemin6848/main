@@ -67,6 +67,9 @@ import java.util.concurrent.atomic.AtomicBoolean;
  * - 광고: AdMob 하단 배너. 페이지에 들어 있는 AdSense 스크립트는 앱에서 막는다(WebView 안 AdSense 는 정책상 안 된다).
  * - 광고 없애기: Play 결제로 한 번 사면 배너·광고 동의 창을 띄우지 않는다(Billing.java).
  *   페이지에는 adFree(), adFreePrice(), adFreePending(), buyAdFree(uid), restoreAdFree() 를 연다. 상태가 바뀌면 window.__tgAdFree() 를 부른다
+ * - 플러스 구독(Billing.PLUS, 월·연): 광고 없음 + 학습 통계·단어 내보내기·복습 설정, 그리고 오늘 복습 하루 20개 초과·N3~N1 단원 학습.
+ *   페이지에는 plus(), plusPending(), plusPrices()(JSON), buyPlus(uid, plan), manageSubscription(), adFreeBought(), saveFile(이름, 형식, 글) 를 연다.
+ *   adFree() 는 광고 없애기를 샀거나 플러스 구독 중이면 참. 구독 상태가 바뀔 때도 window.__tgAdFree() 를 부른다
  */
 public class MainActivity extends Activity {
     static final String HOST = "appassets.androidplatform.net";
@@ -437,6 +440,46 @@ public class MainActivity extends Activity {
         @JavascriptInterface public boolean adFreePending() { return billing != null && billing.pending(); }
         @JavascriptInterface public void buyAdFree(String uid) { runOnUiThread(() -> { if (billing != null) billing.buy(MainActivity.this, uid); }); }
         @JavascriptInterface public void restoreAdFree() { runOnUiThread(() -> { if (billing != null) billing.restore(); }); }
+        @JavascriptInterface public boolean adFreeBought() { return billing != null && billing.boughtAdFree(); }
+        @JavascriptInterface public boolean plus() { return billing != null && billing.plus(); }
+        @JavascriptInterface public boolean plusPending() { return billing != null && billing.plusPending(); }
+        @JavascriptInterface public String plusPrices() { return billing == null ? "{}" : billing.plusPrices(); }
+        @JavascriptInterface public void buyPlus(String uid, String plan) { runOnUiThread(() -> { if (billing != null) billing.buyPlus(MainActivity.this, uid, plan); }); }
+        @JavascriptInterface public void manageSubscription() {
+            runOnUiThread(() -> {
+                Uri u = Uri.parse("https://play.google.com/store/account/subscriptions?sku=" + Billing.PLUS + "&package=" + getPackageName());
+                try { startActivity(new Intent(Intent.ACTION_VIEW, u)); } catch (Exception ignored) {}
+            });
+        }
+        /** 글을 파일로 저장(플러스: 단어 내보내기). 안드로이드 파일 저장 창에서 사용자가 위치를 고른다 */
+        @JavascriptInterface public void saveFile(String name, String mime, String text) { runOnUiThread(() -> MainActivity.this.saveFile(name, mime, text)); }
+    }
+
+    // ── 파일 저장 (단어 내보내기) ─────────────────────────
+    private static final int SAVE_FILE = 41;
+    private String pendingFile;
+
+    private void saveFile(String name, String mime, String text) {
+        pendingFile = text;
+        Intent i = new Intent(Intent.ACTION_CREATE_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE)
+                .setType(mime == null || mime.isEmpty() ? "text/plain" : mime).putExtra(Intent.EXTRA_TITLE, name);
+        try { startActivityForResult(i, SAVE_FILE); }
+        catch (Exception e) { pendingFile = null; Toast.makeText(this, "파일을 저장할 수 없어요.", Toast.LENGTH_LONG).show(); }
+    }
+
+    @Override
+    protected void onActivityResult(int req, int res, Intent data) {
+        super.onActivityResult(req, res, data);
+        if (req != SAVE_FILE) return;
+        String text = pendingFile;
+        pendingFile = null;
+        if (res != RESULT_OK || data == null || data.getData() == null || text == null) return;
+        try (java.io.OutputStream out = getContentResolver().openOutputStream(data.getData())) {
+            out.write(text.getBytes(java.nio.charset.StandardCharsets.UTF_8));
+            Toast.makeText(this, "저장했어요.", Toast.LENGTH_SHORT).show();
+        } catch (Exception e) {
+            Toast.makeText(this, "저장하지 못했어요.", Toast.LENGTH_LONG).show();
+        }
     }
 
     /** 광고 동의를 다시 고를 수 있어야 하는 곳(EU 등)이면 화면 아래 '광고 개인정보 설정' 버튼을 보이게 한다 */

@@ -7,5 +7,5 @@
   // 단어 한 장 웹 멤버십 정기 결제: 매일 01:00 UTC (한국 오전 10시)
   "triggers": { "crons": ["0 1 * * *"] }
   // 비밀 값(대시보드 → 설정 → 변수와 비밀): TOSS_SECRET_KEY, GOOGLE_SA, CUSTOMER_SALT. 없으면 /api/pay/* 는 503 "준비 중"
-  // 질문 챗봇(/api/ask): ANTHROPIC_API_KEY + GOOGLE_SA. 선택 변수 ASK_MODEL, ASK_FREE_MAX, ASK_PLUS_MAX, ASK_DAILY_MAX (worker/index.js 맨 위 설명)
+  // 질문 챗봇(/api/ask): ANTHROPIC_API_KEY + GOOGLE_SA. 선택 변수 UPSTAGE_API_KEY(있으면 무료 쉬운 질문은 Solar Mini), SOLAR_MODEL, ASK_SPLIT=off, ASK_MODEL, ASK_FREE_MAX, ASK_PLUS_MAX, ASK_DAILY_MAX (worker/index.js 맨 위 설명)
 }

@@ -149,7 +149,7 @@
       if (P.locked(level)) { P.ask("level"); return true; }
       if (i == null || !P.unitOk) return false;
       const id = `${level}:${i}`;
-      if (!P.unitOk(id)) { P.ask("daily"); return true; }
+      if (!P.unitOk(id)) { P.ask(P.isKana && P.isKana(id) ? "kana" : "daily"); return true; }
       P.useUnit(id);
       return false;
     };

@@ -32,6 +32,7 @@
    - 단계별로 열리는 것은 TIERS. 플러스·none 은 모두 열림.
      NDPlus.locked(급수) 단원 학습(외우기·단원 테스트)   NDPlus.kanjiLocked(급수) 한자 쓰기   NDPlus.testLocked(급수) 따로 테스트
    - 단원 학습은 하루 TIERS[단계].units 개 단원까지 새로 연다(오늘 연 단원은 몇 번이든 다시). nd_units_today = "날|급수:번호,..."
+     히라가나·가타카나(HIRA·KATA)는 급수 잠금 없이 하루 TIERS[단계].kana 개를 따로 센다. nd_kana_today = "날|HIRA:번호,..."
      NDPlus.unitOk(id) → 열 수 있는지   NDPlus.useUnit(id) → 오늘 연 단원에 넣음   NDPlus.unitsLeft()
    - 오늘 복습은 하루 TIERS[단계].review 개까지. 푼(또는 넘긴) 수를 이 기기에 날마다 센다(nd_review_free = "날|개수")
      NDPlus.reviewBatch(기본) → 이번에 풀 수 있는 수(0이면 잠김)   NDPlus.usedReview() → 한 개 셈
@@ -44,10 +45,13 @@
 (function () {
   const ALL = ["N5", "N4", "N3", "N2", "N1"];
   const TIERS = {
-    web: { lessons: ["N5"], units: 2, review: 10, kanji: ["N5"], test: ["N5", "N4"] },
-    app: { lessons: ["N5", "N4"], units: 5, review: 20, kanji: ["N5", "N4"], test: ALL },
+    web: { lessons: ["N5"], units: 2, kana: 3, review: 10, kanji: ["N5"], test: ["N5", "N4"] },
+    app: { lessons: ["N5", "N4"], units: 5, kana: 6, review: 20, kanji: ["N5", "N4"], test: ALL },
   };
-  const UNIT_KEY = "nd_units_today", COUNT_KEY = "nd_review_free", PREFS_KEY = "nd_review_prefs", WEB_KEY = "nd_plus_web", BONUS_KEY = "nd_bonus";
+  // 히라가나·가타카나 단원(/japanese/kana.js)은 모든 단계에서 열려 있고, 하루 새 단원 수만 따로 센다(단어 단원 몫을 깎지 않음)
+  const KANA = ["HIRA", "KATA"];
+  const isKana = (id) => KANA.includes(String(id).split(":")[0]);
+  const UNIT_KEY = "nd_units_today", KANA_KEY = "nd_kana_today", COUNT_KEY = "nd_review_free", PREFS_KEY = "nd_review_prefs", WEB_KEY = "nd_plus_web", BONUS_KEY = "nd_bonus";
   const PACES = { normal: [1, 3, 7, 14, 30, 60], short: [1, 2, 4, 7, 14, 30], long: [2, 5, 10, 21, 45, 90] };
   const BATCHES = [10, 20, 30, 50];
   const day = () => { const t = Date.now(); return Math.floor((t - new Date(t).getTimezoneOffset() * 60000) / 86400000); };
@@ -67,8 +71,8 @@
   function used() {
     try { const m = /^(\d+)\|(\d+)$/.exec(localStorage.getItem(COUNT_KEY) || ""); return m && Number(m[1]) === day() ? Number(m[2]) : 0; } catch (e) { return 0; }
   }
-  function unitsToday() {
-    try { const m = /^(\d+)\|(.*)$/.exec(localStorage.getItem(UNIT_KEY) || ""); return m && Number(m[1]) === day() && m[2] ? m[2].split(",") : []; } catch (e) { return []; }
+  function unitsToday(key = UNIT_KEY) {
+    try { const m = /^(\d+)\|(.*)$/.exec(localStorage.getItem(key) || ""); return m && Number(m[1]) === day() && m[2] ? m[2].split(",") : []; } catch (e) { return []; }
   }
   // 보상형 광고로 받은 오늘 덤: "날짜|새 단원|복습|광고 본 수" (앱 무료 단계만, 하루 광고 3번까지)
   const REWARD_MAX = 3, REWARD = { units: 1, review: 10 };
@@ -78,6 +82,9 @@
   }
   const unitCap = () => (rule() ? rule().units + bonus().units : Infinity);
   const limit = () => (rule() ? rule().review + bonus().review : Infinity);
+  // 가나 단원은 따로 센다 (광고 덤은 단어 단원에만)
+  const unitKey = (id) => (isKana(id) ? KANA_KEY : UNIT_KEY);
+  const unitMax = (id) => (isKana(id) ? (rule() ? rule().kana : Infinity) : unitCap());
   function prefs() {
     const d = { batch: 20, pace: "normal" };
     if (!on()) return d;
@@ -90,12 +97,14 @@
     ALL, TIERS, PACES, BATCHES, app, site, tier, on, free, prefs,
     get FREE_REVIEW() { return limit(); },
     setPrefs(p) { try { localStorage.setItem(PREFS_KEY, JSON.stringify(Object.assign(prefs(), p || {}))); } catch (e) {} },
-    locked: shut("lessons"),
+    locked: (level) => !KANA.includes(level) && shut("lessons")(level),
+    isKana,
     kanjiLocked: shut("kanji"),
     testLocked: shut("test"),
-    unitOk: (id) => { const r = rule(); if (!r) return true; const u = unitsToday(); return u.includes(id) || u.length < unitCap(); },
-    useUnit(id) { if (!rule()) return; const u = unitsToday(); if (u.includes(id)) return; u.push(id); try { localStorage.setItem(UNIT_KEY, `${day()}|${u.join(",")}`); } catch (e) {} },
-    unitsLeft: () => (rule() ? Math.max(0, unitCap() - unitsToday().length) : Infinity),
+    unitOk: (id) => { const r = rule(); if (!r) return true; const u = unitsToday(unitKey(id)); return u.includes(id) || u.length < unitMax(id); },
+    useUnit(id) { if (!rule()) return; const u = unitsToday(unitKey(id)); if (u.includes(id)) return; u.push(id); try { localStorage.setItem(unitKey(id), `${day()}|${u.join(",")}`); } catch (e) {} },
+    // 남은 새 단원 수. kana 를 주면 가나 단원 몫
+    unitsLeft: (kana) => { const id = kana ? "HIRA:0" : "N5:0"; return rule() ? Math.max(0, unitMax(id) - unitsToday(unitKey(id)).length) : Infinity; },
     // 보상형 광고 (앱 무료 단계): canReward() 면 tango.js 가 "광고 보고 더 하기"를 보여 주고, 다 보면 reward(kind) 로 오늘 덤을 준다
     REWARD, REWARD_MAX,
     canReward: () => tier() === "app" && bonus().seen < REWARD_MAX,
@@ -124,6 +133,7 @@
   const WHY = {
     level: "이 급수의 단원 학습은 앱이나 플러스에서 열려요.",
     daily: () => `웹에서는 하루에 새 단원을 ${TIERS.web.units}개까지 열 수 있어요. 오늘 연 단원은 계속 공부할 수 있고, 내일 다시 열려요.`,
+    kana: () => `히라가나·가타카나는 무료예요. 웹에서는 하루에 새 가나 단원을 ${TIERS.web.kana}개까지 열 수 있어요. 오늘 연 단원은 계속 공부할 수 있고, 내일 다시 열려요.`,
     review: () => `웹에서는 오늘 복습을 하루 ${TIERS.web.review}개까지 할 수 있어요.`,
     kanji: "이 급수의 한자 쓰기는 앱이나 플러스에서 열려요.",
     test: "이 급수의 따로 테스트는 앱이나 플러스에서 열려요.",
@@ -148,6 +158,7 @@
     const rows = [
       ["단원 학습", span(w.lessons), span(a.lessons), "전부"],
       ["하루 새 단원", `${w.units}개`, `${a.units}개`, "제한 없음"],
+      ["하루 새 가나 단원", `${w.kana}개`, `${a.kana}개`, "제한 없음"],
       ["오늘 복습", `하루 ${w.review}개`, `하루 ${a.review}개`, "제한 없음"],
       ["한자 쓰기", span(w.kanji), span(a.kanji), "전부"],
       ["따로 테스트", span(w.test), span(a.test), "전부"],

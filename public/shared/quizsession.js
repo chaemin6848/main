@@ -1157,6 +1157,9 @@
         if (s.kind !== "test") button(T.random, false, () => { const level = s.level || urlLevel() || "N5"; leave(); cfg.random(level); });
       }
       box.append(actions);
+      // 광고: 웹 무료 단계면 결과 아래 광고 칸(/shared/webads.js). 앱은 결과가 나올 때 전면 광고를 셀 수 있게 알린다(tango.js)
+      if (window.NDAds) window.NDAds.slot(box, "result");
+      try { window.dispatchEvent(new CustomEvent("nd:session-done", { detail: { kind: s.kind, unit: !!s.unit, passed: ok } })); } catch (e) {}
       first.focus();
     }
     setupLayout();

@@ -81,7 +81,24 @@ class Billing implements PurchasesUpdatedListener {
     }
 
     /** 광고를 띄우지 않을지: 광고 없애기를 샀거나 플러스 구독 중. Play 에 물어보기 전에도 바로 쓸 수 있다 */
-    boolean adFree() { return boughtAdFree() || plus(); }
+    boolean adFree() { return boughtAdFree() || plus() || webPlus(); }
+
+    /** 계정에 기록된 플러스(웹 멤버십)가 끝나는 시각. 페이지(/shared/plusweb.js)가 로그인한 계정에서 읽어 setWebPlus 로 알려 준다 */
+    boolean webPlus() { return prefs.getLong("webPlusUntil", 0) > System.currentTimeMillis(); }
+
+    void setWebPlus(long until) {
+        boolean before = adFree();
+        if (until != prefs.getLong("webPlusUntil", 0)) prefs.edit().putLong("webPlusUntil", Math.max(0, until)).apply();
+        if (before != adFree()) listener.onAdFreeChanged(adFree());
+    }
+
+    /** 마지막으로 본 플러스 구독의 Play 구매 토큰. 로그인하면 페이지가 서버(/api/pay/play)로 보내 계정에 플러스를 기록한다(웹에서도 쓰게) */
+    String plusToken() { return prefs.getString("plusToken", ""); }
+
+    private void savePlusToken(Purchase p) {
+        String t = p.getPurchaseToken();
+        if (t != null && !t.equals(plusToken())) prefs.edit().putString("plusToken", t).apply();
+    }
 
     /** 광고 없애기(평생)를 산 기록 */
     boolean boughtAdFree() { return prefs.getBoolean("adFree", false); }
@@ -135,7 +152,7 @@ class Billing implements PurchasesUpdatedListener {
                 boolean active = false, wait = false;
                 for (Purchase p : subs) {
                     if (!p.getProducts().contains(PLUS)) continue;
-                    if (p.getPurchaseState() == Purchase.PurchaseState.PURCHASED) { active = true; acknowledge(p); }
+                    if (p.getPurchaseState() == Purchase.PurchaseState.PURCHASED) { active = true; acknowledge(p); savePlusToken(p); }
                     else if (p.getPurchaseState() == Purchase.PurchaseState.PENDING) wait = true;
                 }
                 plusPending = wait && !active;
@@ -208,6 +225,7 @@ class Billing implements PurchasesUpdatedListener {
             if (p.getProducts().contains(PLUS)) {
                 if (p.getPurchaseState() == Purchase.PurchaseState.PURCHASED) {
                     acknowledge(p);
+                    savePlusToken(p);
                     plusPending = false;
                     setPlus(true);
                     listener.onMessage("플러스를 시작했어요. 고마워요!");

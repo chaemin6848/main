@@ -36,6 +36,9 @@
    - 오늘 복습은 하루 TIERS[단계].review 개까지. 푼(또는 넘긴) 수를 이 기기에 날마다 센다(nd_review_free = "날|개수")
      NDPlus.reviewBatch(기본) → 이번에 풀 수 있는 수(0이면 잠김)   NDPlus.usedReview() → 한 개 셈
    - 복습 설정(플러스만, nd_review_prefs): 한 번에 풀 수(batch 10·20·30·50)와 간격(pace normal·short·long)
+   - 보상형 광고(앱 무료 단계만): 하루 REWARD_MAX(3)번까지, 한 번 보면 새 단원 +1 또는 복습 +10 (nd_bonus = "날|단원|복습|본 수")
+     NDPlus.canReward() → 광고 보고 더 하기를 보여 줄지   NDPlus.reward("units"|"review") → 오늘 덤을 더함
+   - 광고: 플러스에서는 앱 광고(배너·전면·네이티브·보상형)와 웹 광고(광고 칸·자동 광고) 모두 나오지 않는다 (/shared/webads.js, tango.js)
    - 잠긴 것을 누르면 NDPlus.ask(이유) → "nd:plus" 이벤트. 앱에서는 tango.js 가 구독 창을, 사이트에서는 아래 웹 안내 창을 띄운다.
      tango.js 가 아직 안 돌았으면 NDPlus.pending 에 남겨 두었다가 띄운다 */
 (function () {
@@ -44,16 +47,16 @@
     web: { lessons: ["N5"], units: 2, review: 10, kanji: ["N5"], test: ["N5", "N4"] },
     app: { lessons: ["N5", "N4"], units: 5, review: 20, kanji: ["N5", "N4"], test: ALL },
   };
-  const UNIT_KEY = "nd_units_today", COUNT_KEY = "nd_review_free", PREFS_KEY = "nd_review_prefs", WEB_KEY = "nd_plus_web";
+  const UNIT_KEY = "nd_units_today", COUNT_KEY = "nd_review_free", PREFS_KEY = "nd_review_prefs", WEB_KEY = "nd_plus_web", BONUS_KEY = "nd_bonus";
   const PACES = { normal: [1, 3, 7, 14, 30, 60], short: [1, 2, 4, 7, 14, 30], long: [2, 5, 10, 21, 45, 90] };
   const BATCHES = [10, 20, 30, 50];
   const day = () => { const t = Date.now(); return Math.floor((t - new Date(t).getTimezoneOffset() * 60000) / 86400000); };
   const app = () => !!(window.JDAndroid && typeof window.JDAndroid.plus === "function");
   const site = () => !app() && /^\/japanese(\/|$)/.test(location.pathname);
-  // 웹 구매: 계정에서 확인한 결과를 이 기기에 받아 둔 것 (결제를 붙일 때 sync 가 채운다)
-  const webPaid = () => { try { return localStorage.getItem(WEB_KEY) === "1"; } catch (e) { return false; } };
+  // 웹 구매(또는 계정에 기록된 플러스): /shared/plusweb.js 가 계정의 entitlements/{uid}.plusUntil 을 받아 끝나는 시각(ms)을 적어 둔다
+  const webPaid = () => { try { return Number(localStorage.getItem(WEB_KEY) || 0) > Date.now(); } catch (e) { return false; } };
   function tier() {
-    if (app()) { try { return window.JDAndroid.plus() ? "plus" : "app"; } catch (e) { return "app"; } }
+    if (app()) { try { return window.JDAndroid.plus() || webPaid() ? "plus" : "app"; } catch (e) { return "app"; } }
     if (site()) return webPaid() ? "plus" : "web";
     return "none";
   }
@@ -67,7 +70,14 @@
   function unitsToday() {
     try { const m = /^(\d+)\|(.*)$/.exec(localStorage.getItem(UNIT_KEY) || ""); return m && Number(m[1]) === day() && m[2] ? m[2].split(",") : []; } catch (e) { return []; }
   }
-  const limit = () => (rule() ? rule().review : Infinity);
+  // 보상형 광고로 받은 오늘 덤: "날짜|새 단원|복습|광고 본 수" (앱 무료 단계만, 하루 광고 3번까지)
+  const REWARD_MAX = 3, REWARD = { units: 1, review: 10 };
+  function bonus() {
+    try { const m = /^(\d+)\|(\d+)\|(\d+)\|(\d+)$/.exec(localStorage.getItem(BONUS_KEY) || ""); if (m && Number(m[1]) === day()) return { units: +m[2], review: +m[3], seen: +m[4] }; } catch (e) {}
+    return { units: 0, review: 0, seen: 0 };
+  }
+  const unitCap = () => (rule() ? rule().units + bonus().units : Infinity);
+  const limit = () => (rule() ? rule().review + bonus().review : Infinity);
   function prefs() {
     const d = { batch: 20, pace: "normal" };
     if (!on()) return d;
@@ -83,9 +93,20 @@
     locked: shut("lessons"),
     kanjiLocked: shut("kanji"),
     testLocked: shut("test"),
-    unitOk: (id) => { const r = rule(); if (!r) return true; const u = unitsToday(); return u.includes(id) || u.length < r.units; },
+    unitOk: (id) => { const r = rule(); if (!r) return true; const u = unitsToday(); return u.includes(id) || u.length < unitCap(); },
     useUnit(id) { if (!rule()) return; const u = unitsToday(); if (u.includes(id)) return; u.push(id); try { localStorage.setItem(UNIT_KEY, `${day()}|${u.join(",")}`); } catch (e) {} },
-    unitsLeft: () => { const r = rule(); return r ? Math.max(0, r.units - unitsToday().length) : Infinity; },
+    unitsLeft: () => (rule() ? Math.max(0, unitCap() - unitsToday().length) : Infinity),
+    // 보상형 광고 (앱 무료 단계): canReward() 면 tango.js 가 "광고 보고 더 하기"를 보여 주고, 다 보면 reward(kind) 로 오늘 덤을 준다
+    REWARD, REWARD_MAX,
+    canReward: () => tier() === "app" && bonus().seen < REWARD_MAX,
+    reward(kind) {
+      if (tier() !== "app" || !REWARD[kind]) return false;
+      const b = bonus(); if (b.seen >= REWARD_MAX) return false;
+      b[kind] += REWARD[kind]; b.seen += 1;
+      try { localStorage.setItem(BONUS_KEY, `${day()}|${b.units}|${b.review}|${b.seen}`); } catch (e) {}
+      try { window.dispatchEvent(new CustomEvent("nd:plus-changed")); } catch (e) {}
+      return true;
+    },
     reviewLeft: () => (free() ? Math.max(0, limit() - used()) : Infinity),
     reviewBatch(base) { const n = on() ? prefs().batch : base; return free() ? Math.min(n, Math.max(0, limit() - used())) : n; },
     usedReview() { if (!free()) return; try { localStorage.setItem(COUNT_KEY, `${day()}|${used() + 1}`); } catch (e) {} },

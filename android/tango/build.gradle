@@ -4,7 +4,7 @@
 // - 앱에만 있는 기능은 src/main/assets/site/app/tango.js(페이지에 끼워 넣는 스크립트)와 자바 코드에 있다:
 //   일본어 읽어주기(안드로이드 TTS), 매일 복습 알림. 사이트 파일은 고치지 않는다.
 // - 기록은 페이지가 쓰던 대로 이 기기(localStorage)에 저장되고, 로그인하면 사이트와 같은 계정 칸으로 동기화된다.
-// - 광고는 AdMob 하단 배너. 동의 창은 Google UMP. 페이지 안의 AdSense 는 앱에서 막는다
+// - 광고는 AdMob 하단 배너 + 전면·보상형·네이티브(Ads.java, 단위 ID 는 아래). 동의 창은 Google UMP. 페이지 안의 AdSense 는 앱에서 막는다
 // - 광고 없애기는 Google Play 결제 일회성 상품 remove_ads (Billing.java). Play Console 에 같은 ID로 상품을 만들어야 구매 버튼이 동작한다
 // - 플러스는 구독 tango_plus, 기본 요금제 monthly·yearly (무료 체험은 각 요금제의 혜택). 역시 Play Console 에 같은 ID로 만들어야 한다
 apply plugin: 'com.android.application'
@@ -13,6 +13,11 @@ apply plugin: 'com.android.application'
 // AdMob 앱 ID 와 배너 광고 단위 ID (AdMob 에 등록한 com.nihongodic.tango 앱의 실제 ID)
 def ADMOB_APP_ID = 'ca-app-pub-5925323367833464~1052806648'
 def ADMOB_BANNER_ID = 'ca-app-pub-5925323367833464/1075636184'
+// 전면·보상형·네이티브 광고 단위 ID (AdMob → 앱 → 광고 단위 → 추가 에서 만든 뒤 붙여 넣기). 비어 있으면 출시 빌드에서는 그 광고를 쓰지 않는다.
+// 디버그 빌드는 아래 값과 관계없이 Google 시험 광고 ID 를 쓴다
+def ADMOB_INTERSTITIAL_ID = ''
+def ADMOB_REWARDED_ID = ''
+def ADMOB_NATIVE_ID = ''
 // Firebase 콘솔 → Authentication → 로그인 방법 → Google → 웹 SDK 구성의 '웹 클라이언트 ID'. 비어 있으면 앱에서는 이메일 로그인만 보인다
 def GOOGLE_WEB_CLIENT_ID = '838233679135-hp9gi9f2865pe3cka1oqqqs50uarudp2.apps.googleusercontent.com'
 // ────────────────────────────────────────────────────────────
@@ -42,7 +47,15 @@ android {
     buildFeatures { buildConfig true }
     sourceSets { main { assets.srcDirs += siteDir } }
     buildTypes {
+        debug {
+            buildConfigField 'String', 'ADMOB_INTERSTITIAL_ID', '"ca-app-pub-3940256099942544/1033173712"'
+            buildConfigField 'String', 'ADMOB_REWARDED_ID', '"ca-app-pub-3940256099942544/5224354917"'
+            buildConfigField 'String', 'ADMOB_NATIVE_ID', '"ca-app-pub-3940256099942544/2247696110"'
+        }
         release {
+            buildConfigField 'String', 'ADMOB_INTERSTITIAL_ID', "\"${ADMOB_INTERSTITIAL_ID}\""
+            buildConfigField 'String', 'ADMOB_REWARDED_ID', "\"${ADMOB_REWARDED_ID}\""
+            buildConfigField 'String', 'ADMOB_NATIVE_ID', "\"${ADMOB_NATIVE_ID}\""
             // 코드 축소는 쓰지 않는다 (WebView 의 @JavascriptInterface 가 지워지면 페이지가 앱 기능을 못 부른다)
             minifyEnabled false
         }

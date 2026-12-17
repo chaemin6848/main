@@ -11,7 +11,10 @@
      JDAndroid.buyAdFree(로그인했으면 uid, 앱이 해시로 바꿔 Play 에 넘김)·restoreAdFree. 상태가 바뀌면 앱이 window.__tgAdFree() 를 부른다
    - 플러스 구독(월·연, Play 결제): 광고 없음 + 학습 통계·단어 내보내기·복습 설정, N3~N1 단원 학습, 하루 5개를 넘는 새 단원, 하루 20개를 넘는 오늘 복습.
      잠그는 일은 /shared/unitsteps.js 의 window.NDPlus 가 하고(앱에서만), 잠긴 것을 누르면 "nd:plus" 이벤트 → 여기서 구독 창.
-     ⚙ 설정 '앱' 칸: 단어 한 장 플러스·학습 통계·단어 내보내기·복습 설정 → JDAndroid.plus·plusPrices·buyPlus·manageSubscription·saveFile */
+     ⚙ 설정 '앱' 칸: 단어 한 장 플러스·학습 통계·단어 내보내기·복습 설정 → JDAndroid.plus·plusPrices·buyPlus·manageSubscription·saveFile
+   - 웹 멤버십(계정의 플러스, /shared/plusweb.js 가 받아 둠)도 플러스로 본다(NDPlus.on). 관리는 웹 멤버십 화면으로.
+   - 광고(12월 18일, 무료 단계만): 보상형(하루 한도에 닿으면 "광고 보고 더 하기" → JDAndroid.showRewarded → window.__tgReward),
+     전면(결과 화면 "nd:session-done" 세 번에 한 번 → JDAndroid.interstitial), 네이티브(단어장 탭에서 → JDAndroid.showNative) */
 (function () {
   var A = window.JDAndroid;
   if (!A || !A.speak) return;
@@ -182,7 +185,9 @@
   /* ---- 광고 없애기 ---- */
   function adFree() { try { return !!A.adFree(); } catch (e) { return false; } }
   function bought() { try { return A.adFreeBought ? !!A.adFreeBought() : adFree(); } catch (e) { return false; } }
-  function plusOn() { try { return !!(A.plus && A.plus()); } catch (e) { return false; } }
+  function playPlus() { try { return !!(A.plus && A.plus()); } catch (e) { return false; } }
+  // 플러스: Play 구독이거나, 로그인한 계정에 웹 멤버십이 있으면(/shared/plusweb.js 가 받아 둠, NDPlus.on)
+  function plusOn() { if (playPlus()) return true; try { return !!(window.NDPlus && window.NDPlus.on()); } catch (e) { return false; } }
   function buyAdFree() {
     var uid = "";
     try { var u = window.ND && ND.account && ND.account.currentUser && ND.account.currentUser(); uid = (u && u.uid) || ""; } catch (e) {}
@@ -280,11 +285,28 @@
         "학습 통계: 급수별 외운 단어와 복습 일정", "단어 내보내기: 외운 단어·모르는 단어를 CSV·Anki 파일로",
         "복습 설정: 한 번에 풀 수와 복습 간격"].forEach(function (t) { ul.appendChild(node("li", "", t)); });
       box.appendChild(ul);
+      if (on && !playPlus()) {
+        box.appendChild(node("p", "fine", "웹(nihongodic.com)에서 가입한 멤버십이에요. 결제 관리와 해지는 웹의 멤버십 화면에서 할 수 있어요."));
+        var wl = document.createElement("a"); wl.className = "link"; wl.href = "https://nihongodic.com/japanese/plus/"; wl.textContent = "웹 멤버십 관리";
+        closeRow(box, [wl]);
+        return;
+      }
       if (on) {
         var m = node("button", "link", "정기 결제 관리"); m.type = "button";
         m.addEventListener("click", function () { A.manageSubscription(); });
         closeRow(box, [m]);
         return;
+      }
+      // 보상형 광고: 하루 새 단원·오늘 복습 한도에 닿았으면 "광고 보고 더 하기" (NDPlus.canReward, 하루 3번까지)
+      var rk = reason === "daily" ? "units" : reason === "review" ? "review" : "";
+      if (rk && A.showRewarded && window.NDPlus && window.NDPlus.canReward && window.NDPlus.canReward()) {
+        var ready = false; try { ready = !!A.rewardedReady(); } catch (e) {}
+        var rb = node("button", "plan"); rb.type = "button";
+        rb.appendChild(node("b", "", rk === "units" ? "광고 보고 새 단원 1개 더 열기" : "광고 보고 복습 " + window.NDPlus.REWARD.review + "개 더 하기"));
+        rb.appendChild(node("span", "", ready ? "짧은 광고를 끝까지 보면 오늘만 열려요" : "광고를 불러오는 중이에요. 잠시 뒤에 다시 열어 주세요"));
+        rb.disabled = !ready;
+        rb.addEventListener("click", function () { plusBox.close(); A.showRewarded(rk); });
+        box.appendChild(rb);
       }
       var pending = false; try { pending = !!A.plusPending(); } catch (e) {}
       var pr = prices(), any = false;
@@ -474,6 +496,43 @@
     }
   };
   window.__tgAdFree();
+
+  /* ---- 보상형 광고 결과: 앱(Ads.java)이 광고를 닫은 뒤 부른다. 끝까지 봤으면 오늘 덤을 준다 ---- */
+  window.__tgRewardReady = function () { if (plusBox && plusBox.open && plusBox.__paint) plusBox.__paint(); };
+  window.__tgReward = function (kind, earned) {
+    if (!earned || !window.NDPlus || !window.NDPlus.reward(kind)) return;
+    if (!A.buyPlus) return;
+    sheet(function (box) {
+      box.appendChild(node("h2", "", "고마워요!"));
+      box.appendChild(node("p", "lead", kind === "units" ? "오늘 새 단원을 하나 더 열 수 있어요. 열려던 단원을 다시 눌러 주세요."
+        : "오늘 복습을 " + window.NDPlus.REWARD.review + "개 더 할 수 있어요."));
+      closeRow(box);
+    });
+  };
+
+  /* ---- 전면 광고: 단원·테스트 결과가 나올 때 세 번에 한 번 (무료 단계만, 앱이 2분 안에는 다시 띄우지 않는다) ---- */
+  if (A.interstitial) {
+    window.addEventListener("nd:session-done", function () {
+      if (adFree() || plusOn()) return;
+      var n = 0; try { n = (parseInt(localStorage.getItem("tg_inter_n") || "0", 10) || 0) + 1; localStorage.setItem("tg_inter_n", String(n)); } catch (e) {}
+      if (n % 3 === 0) setTimeout(function () { try { A.interstitial(); } catch (e) {} }, 600);
+    });
+  }
+
+  /* ---- 네이티브 광고: 단어장 탭(?tab=words)에 있는 동안 하단 배너 자리에 광고 카드 ---- */
+  if (A.showNative) {
+    var nativeOn = null;
+    var checkTab = function () {
+      var on = /(^|[?&])tab=words(&|$)/.test(location.search) || /^\/wordbook(\/|$)/.test(location.pathname);
+      if (on !== nativeOn) { nativeOn = on; try { A.showNative(on); } catch (e) {} }
+    };
+    ["pushState", "replaceState"].forEach(function (k) {
+      var f = history[k];
+      history[k] = function () { var r = f.apply(this, arguments); setTimeout(checkTab, 0); return r; };
+    });
+    window.addEventListener("popstate", function () { setTimeout(checkTab, 0); });
+    checkTab();
+  }
 
   /* ---- 키보드가 뜨면 광고 배너 숨기기: 글자 입력칸에 포커스가 있는 동안 ---- */
   if (A.showBanner) {

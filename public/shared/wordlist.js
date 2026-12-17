@@ -170,6 +170,8 @@
       else if (isCollection(state.level)) renderCollection(state.level, list);
       else renderLessons(list);
       writeHash();
+      // 웹 무료 단계 광고 칸: 목록 아래에 한 번만 만든다(다시 그릴 때마다 새로 부르지 않게) (/shared/webads.js)
+      if (window.NDAds && !document.getElementById("wb-ad")) { const ad = window.NDAds.slot(listEl.parentNode, "wordbook"); if (ad) ad.id = "wb-ad"; }
       lastAddress = `${state.level}|${state.lesson}|${state.query.trim()}|${state.savedLevel}`;
       restoreFocus();
     }

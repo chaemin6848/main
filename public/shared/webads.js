@@ -8,7 +8,7 @@
      NDAds.slot(부모 요소, 이름) → 부모 끝에 칸을 붙인다.
    - 도중에 플러스가 되면("nd:plus-changed") 이미 붙은 광고(칸·자동 광고)를 걷어 낸다. */
 (function () {
-  const CLIENT = "ca-pub-5925323367833464";
+  const CLIENT = "ca-pub-4141948233538670";
   const SLOTS = { result: "", wordbook: "" };
   let loaded = false;
   const show = () => !!(window.NDPlus && window.NDPlus.tier() === "web");

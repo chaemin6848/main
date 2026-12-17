@@ -23,7 +23,13 @@
       tabTitle: "한자 쓰기", tabLead: "단어에 나오는 한자를 급수 안에서 유형(주제)별로, 단원 순서대로 모았어요. 글자를 누르면 획순대로 써 볼 수 있어요.",
       tabCount: (d, n) => `${n}자 중 ${d}자를 써 봤어요`, tabGo: "안 써 본 한자부터 쓰기 →", tabAgain: "처음부터 다시 쓰기 →", tabAll: "이 급수 한자를 다 써 봤어요!",
       nextKanji: "다음 한자 →", levels: "급수", charLabel: (c, done) => `${c}${done ? " (써 봤어요)" : ""}`,
-      unit: (i) => `${i}단원`, units: (a, b) => `${a}~${b}단원`, unitCount: (n) => `단원 ${n}개`, other: "기타", groupCount: (d, n) => `${d}/${n}` },
+      unit: (i) => `${i}단원`, units: (a, b) => `${a}~${b}단원`, unitCount: (n) => `단원 ${n}개`, other: "기타", groupCount: (d, n) => `${d}/${n}`,
+      free: "가이드 없이", undo: "한 획 지우기", check: "확인", freeFirst: "가이드 없이 써 보세요. 다 쓰면 확인을 누르세요.",
+      freeAt: (u) => `${u}획 썼어요. 다 쓰면 확인을 누르세요.`, freeEmpty: "먼저 글자를 써 주세요.", freeOk: (n) => `맞았어요! ${n}획을 모두 바르게 썼어요.`,
+      freeCount: (u, n) => `${n}획인데 ${u}획을 썼어요. 흐린 초록색이 바른 글자예요.`, freeSome: (k, n) => `${n}획 중 ${k}획이 맞아요. 빨간 획의 순서·방향·자리를 확인해 보세요.`,
+      inputLabel: "입력 방법", keys: "⌨ 키보드", write: "✍ 한자 쓰기", noKanji: "이 단어는 한자가 없어서 키보드로 입력해요.",
+      quizFirst: (n) => (n > 1 ? `뜻에 맞는 한자를 쓰고 확인을 누르세요. 한자 ${n}자를 차례로 써요.` : "뜻에 맞는 한자를 쓰고 확인을 누르세요."),
+      quizAt: (i, n) => `${i} / ${n}자`, quizGood: "맞았어요!", readHint: (r) => `읽기: ${r}`, quizFail: "획순 자료를 불러오지 못해 키보드로 입력해요.", box: (i) => `${i}번째 한자` },
     ja: { title: "漢字を書いてみる", button: "✍ 漢字を書いてみる", rowLabel: (w) => `${w}の漢字を書いてみる`, close: "閉じる", trace: "なぞり書き", blind: "見ないで書く",
       demo: "書き順を見る", redo: "書き直す", next: "次の字 →", finish: "おわり", strokes: (n) => `${n}画`,
       first: (n) => `${n}画です。一画目から書いてみましょう。`, at: (i, n) => `${i} / ${n}画`, good: "いいですね！", again: "もう一度書いてみましょう。",
@@ -34,7 +40,13 @@
       tabTitle: "漢字を書く", tabLead: "単語に出てくる漢字を、級の中でテーマ別・課の順に集めました。字を押すと書き順どおりに書けます。",
       tabCount: (d, n) => `${n}字のうち${d}字を書きました`, tabGo: "まだ書いていない字から →", tabAgain: "最初からもう一度 →", tabAll: "この級の漢字をすべて書きました！",
       nextKanji: "次の漢字 →", levels: "級", charLabel: (c, done) => `${c}${done ? "（書いた）" : ""}`,
-      unit: (i) => `第${i}課`, units: (a, b) => `第${a}〜${b}課`, unitCount: (n) => `${n}課`, other: "その他", groupCount: (d, n) => `${d}/${n}` },
+      unit: (i) => `第${i}課`, units: (a, b) => `第${a}〜${b}課`, unitCount: (n) => `${n}課`, other: "その他", groupCount: (d, n) => `${d}/${n}`,
+      free: "ガイドなし", undo: "一画消す", check: "確認", freeFirst: "ガイドなしで書いてみましょう。書けたら確認を押してください。",
+      freeAt: (u) => `${u}画書きました。書けたら確認を押してください。`, freeEmpty: "先に字を書いてください。", freeOk: (n) => `正解！${n}画すべて正しく書けました。`,
+      freeCount: (u, n) => `${n}画ですが、${u}画書きました。薄い緑が正しい字です。`, freeSome: (k, n) => `${n}画中${k}画が合っています。赤い画の書き順・向き・位置を確かめましょう。`,
+      inputLabel: "答え方", keys: "⌨ キーボード", write: "✍ 漢字を書く", noKanji: "この単語は漢字がないので、キーボードで答えます。",
+      quizFirst: (n) => (n > 1 ? `意味に合う漢字を書いて確認を押してください。漢字${n}字を順に書きます。` : "意味に合う漢字を書いて確認を押してください。"),
+      quizAt: (i, n) => `${i} / ${n}字`, quizGood: "正解！", readHint: (r) => `読み：${r}`, quizFail: "書き順データを読み込めないので、キーボードで答えます。", box: (i) => `${i}字目の漢字` },
     en: { title: "Write the kanji", button: "✍ Write the kanji", rowLabel: (w) => `Write the kanji in ${w}`, close: "Close", trace: "Trace", blind: "From memory",
       demo: "Stroke order", redo: "Start over", next: "Next →", finish: "Done", strokes: (n) => `${n} stroke${n === 1 ? "" : "s"}`,
       first: (n) => `${n} stroke${n === 1 ? "" : "s"}. Start with the first one.`, at: (i, n) => `Stroke ${i} / ${n}`, good: "Nice!", again: "Try that stroke again.",
@@ -45,11 +57,17 @@
       tabTitle: "Write kanji", tabLead: "Every kanji from the word list, grouped by level, then by topic in lesson order. Tap one to write it stroke by stroke.",
       tabCount: (d, n) => `You've written ${d} of ${n} kanji`, tabGo: "Start with ones you haven't written →", tabAgain: "Start over from the first →", tabAll: "You've written every kanji at this level!",
       nextKanji: "Next kanji →", levels: "Level", charLabel: (c, done) => `${c}${done ? " (written)" : ""}`,
-      unit: (i) => `Lesson ${i}`, units: (a, b) => `Lessons ${a}–${b}`, unitCount: (n) => `${n} lessons`, other: "Other", groupCount: (d, n) => `${d}/${n}` }
+      unit: (i) => `Lesson ${i}`, units: (a, b) => `Lessons ${a}–${b}`, unitCount: (n) => `${n} lessons`, other: "Other", groupCount: (d, n) => `${d}/${n}`,
+      free: "No guide", undo: "Undo stroke", check: "Check", freeFirst: "Write it with no guide, then tap Check.",
+      freeAt: (u) => `${u} stroke${u === 1 ? "" : "s"} so far. Tap Check when you're done.`, freeEmpty: "Write the kanji first.", freeOk: (n) => `Correct! All ${n} strokes are right.`,
+      freeCount: (u, n) => `It has ${n} strokes, and you wrote ${u}. The faint green is the right kanji.`, freeSome: (k, n) => `${k} of ${n} strokes are right. Check the order, direction and position of the red ones.`,
+      inputLabel: "How to answer", keys: "⌨ Keyboard", write: "✍ Write kanji", noKanji: "This word has no kanji, so type it with the keyboard.",
+      quizFirst: (n) => (n > 1 ? `Write the kanji for this meaning, then tap Check. There are ${n} to write.` : "Write the kanji for this meaning, then tap Check."),
+      quizAt: (i, n) => `Kanji ${i} / ${n}`, quizGood: "Correct!", readHint: (r) => `Reading: ${r}`, quizFail: "Couldn't load the stroke data, so type your answer instead.", box: (i) => `Kanji ${i}` }
   };
   const KANJI = /[\u3005\u3400-\u4dbf\u4e00-\u9fff\uf900-\ufaff]/;
   const CHUNKS = 32, BASE = "/japanese/kanji/", N = 32, SVGNS = "http://www.w3.org/2000/svg";
-  const MODE_KEY = "nd_kanji_write_mode", DONE_KEY = "nd_kanji_written", LEVEL_KEY = "nd_kanji_tab_level";
+  const MODE_KEY = "nd_kanji_write_mode", INPUT_KEY = "nd_type_input", DONE_KEY = "nd_kanji_written", LEVEL_KEY = "nd_kanji_tab_level";
   const readDone = () => { try { const a = JSON.parse(localStorage.getItem(DONE_KEY) || "[]"); return new Set(Array.isArray(a) ? a : []); } catch (e) { return new Set(); } };
   const markDone = (c) => { const d = readDone(); if (d.has(c)) return; d.add(c); try { localStorage.setItem(DONE_KEY, JSON.stringify([...d])); } catch (e) {} };
   const kanjiOf = (word) => [...new Set([...(word || "")].filter((c) => KANJI.test(c)))];
@@ -82,16 +100,81 @@
     return out;
   }
   const meanGap = (a, b) => a.reduce((s, p, i) => s + dist(p, b[i]), 0) / a.length;
-  // 쓴 선(user: 다시 뽑은 점, ulen: 길이)이 획(g: { pts, len })과 맞는가
-  function fits(user, ulen, g) {
-    const short = g.len < 16, tol = short ? 15 : 13, ends = short ? 22 : 20;
-    const ratio = ulen / Math.max(g.len, 1), sized = short ? ratio < 4 : ratio > 0.45 && ratio < 1.9;
+  // 쓴 선(user: 다시 뽑은 점, ulen: 길이)이 획(g: { pts, len })과 맞는가. loose: 가이드 없이 쓴 글자를 한꺼번에 볼 때 (더 너그럽게)
+  function fits(user, ulen, g, loose) {
+    const short = g.len < 16, k = loose ? 1.4 : 1, tol = (short ? 15 : 13) * k, ends = (short ? 22 : 20) * (loose ? 1.5 : 1);
+    const ratio = ulen / Math.max(g.len, 1), sized = short ? ratio < (loose ? 5 : 4) : loose ? ratio > 0.35 && ratio < 2.4 : ratio > 0.45 && ratio < 1.9;
     const gap = meanGap(user, g.pts), s0 = g.pts[0], s1 = g.pts[g.pts.length - 1], u0 = user[0], u1 = user[user.length - 1];
     // 시작점은 획의 끝보다 시작에 가까워야 한다 (짧은 획을 거꾸로 그은 것을 걸러 낸다)
     const way = g.len < 8 || dist(u0, s0) + dist(u1, s1) < dist(u0, s1) + dist(u1, s0);
     const ok = sized && way && gap < tol && dist(u0, s0) < ends && dist(u1, s1) < ends;
     const back = !ok && sized && meanGap(user, [...g.pts].reverse()) < tol;
     return { ok, back, gap };
+  }
+  // 가이드 없이 쓴 글자 채점: 쓴 획 전부(raws: 획마다 점 목록)를 바른 글자 크기·자리에 맞춰 옮긴 뒤 순서대로 획마다 본다.
+  // 획 수가 같고 모든 획이 (너그러운 기준으로) 맞아야 정답. per[i] = i번째 획이 맞았는지
+  function judgeAll(raws, strokes) {
+    const n = strokes.length, count = raws.length;
+    const box = (ps) => {
+      const xs = ps.map((p) => p[0]), ys = ps.map((p) => p[1]);
+      const x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
+      return { cx: (x0 + x1) / 2, cy: (y0 + y1) / 2, size: Math.max(x1 - x0, y1 - y0, 1) };
+    };
+    if (!count) return { ok: false, good: 0, n, count, per: strokes.map(() => false) };
+    const ub = box(raws.flat()), rb = box(strokes.flatMap((g) => g.pts));
+    const scale = Math.min(3, Math.max(0.4, rb.size / ub.size));
+    const move = (p) => [rb.cx + (p[0] - ub.cx) * scale, rb.cy + (p[1] - ub.cy) * scale];
+    const per = strokes.map((g, i) => {
+      if (!raws[i]) return false;
+      const m = raws[i].map(move);
+      return fits(resample(m, N), lengthOf(m), g, true).ok;
+    });
+    const good = per.filter(Boolean).length;
+    return { ok: count === n && good === n, good, n, count, per };
+  }
+  // 획 path 를 layer 에 넣고 점을 뽑는다 (layer 가 문서에 붙어 있어야 getTotalLength 가 된다)
+  function measure(ds, layer) {
+    return ds.map((d) => {
+      const p = sv("path", { d }); layer.append(p);
+      const len = p.getTotalLength(), pts = [];
+      for (let i = 0; i < N; i++) { const q = p.getPointAtLength((len * i) / (N - 1)); pts.push([q.x, q.y]); }
+      return { d, pts, len };
+    });
+  }
+  function toPoint(svg, e) {
+    const r = svg.getBoundingClientRect();
+    return [((e.clientX - r.left) / r.width) * 109, ((e.clientY - r.top) / r.height) * 109];
+  }
+  // 손가락·마우스로 한 획 긋기. can() 이 참일 때만 받고, 다 그으면 done(점 목록, 그린 path)
+  function ink(svg, layer, can, done) {
+    let pts = null, line = null, id = null;
+    svg.addEventListener("pointerdown", (e) => {
+      if (pts || !can()) return;
+      e.preventDefault(); id = e.pointerId; try { svg.setPointerCapture(id); } catch (_) {}
+      pts = [toPoint(svg, e)];
+      line = sv("path", { class: "kw-ink", d: `M${pts[0][0]},${pts[0][1]}` });
+      layer().append(line);
+    });
+    svg.addEventListener("pointermove", (e) => {
+      if (!pts || e.pointerId !== id) return;
+      const evs = e.getCoalescedEvents ? e.getCoalescedEvents() : [];
+      (evs.length ? evs : [e]).forEach((ev) => { const p = toPoint(svg, ev); if (dist(p, pts[pts.length - 1]) > 0.6) pts.push(p); });
+      line.setAttribute("d", "M" + pts.map((p) => p[0].toFixed(1) + "," + p[1].toFixed(1)).join("L"));
+    });
+    svg.addEventListener("pointerup", (e) => {
+      if (!pts || e.pointerId !== id) return;
+      const p = toPoint(svg, e); if (dist(p, pts[pts.length - 1]) > 0.6) pts.push(p);
+      const got = pts, ln = line; pts = null; line = null;
+      done(got, ln);
+    });
+    svg.addEventListener("pointercancel", (e) => { if (pts && e.pointerId === id) { line.remove(); pts = null; line = null; } });
+  }
+  // 채점 결과 그리기: 바른 글자를 흐린 초록으로 깔고, 쓴 획은 맞은 것 검정·틀린 것 빨강
+  function showResult(under, strokes, lines, res) {
+    const g = sv("g", { class: "kw-answer" });
+    strokes.forEach((s) => g.append(sv("path", { d: s.d })));
+    under.replaceChildren(g);
+    lines.forEach((ln, i) => ln.setAttribute("class", "kw-ink " + (res.per[i] ? "is-ok" : "is-miss")));
   }
 
   /* ---------- 스타일 (두 일본어 단어장이 같은 style.css 색 변수를 쓴다) ---------- */
@@ -109,8 +192,8 @@
 .kw-chars[hidden]{display:none}.kw-chars{display:flex;flex-wrap:wrap;gap:6px}.kw-chars button{min-width:46px;height:46px;padding:0 8px;border:1px solid var(--line,#e4dfea);border-radius:10px;background:var(--card,#fff);color:var(--ink,#2a2c35);font-family:"Noto Sans JP",sans-serif;font-size:22px;cursor:pointer;position:relative}
 .kw-chars button[aria-current="true"]{border:2px solid var(--ink,#2a2c35);background:var(--lime,#d4efb0);color:var(--on-accent,#2a2c35)}
 .kw-chars button.is-done::after{content:"✓";position:absolute;top:-6px;right:-6px;width:18px;height:18px;border-radius:50%;background:var(--ok,#2d6a39);color:var(--card,#fff);font:700 11px/18px sans-serif;text-align:center}
-.kw-modes{display:grid;grid-template-columns:1fr 1fr;padding:3px;border:1px solid var(--line,#e4dfea);border-radius:10px;background:var(--cream,#f0ebf7)}
-.kw-modes button{min-height:38px;border:0;border-radius:8px;background:transparent;color:var(--muted,#5f6470);font:inherit;font-size:14px;font-weight:700;cursor:pointer}
+.kw-modes{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);padding:3px;border:1px solid var(--line,#e4dfea);border-radius:10px;background:var(--cream,#f0ebf7)}
+.kw-modes button{min-height:38px;padding:2px 4px;border:0;border-radius:8px;background:transparent;color:var(--muted,#5f6470);font:inherit;font-size:14px;font-weight:700;cursor:pointer;word-break:keep-all}
 .kw-modes button[aria-pressed="true"]{background:var(--card,#fff);color:var(--ink,#2a2c35);box-shadow:0 1px 3px rgba(0,0,0,.12)}
 .kw-board{position:relative;width:min(100%,330px);aspect-ratio:1;margin:0 auto;border:2px solid var(--ink,#2a2c35);border-radius:12px;background:var(--card,#fff);overflow:hidden}
 .kw-board svg{display:block;width:100%;height:100%;touch-action:none;user-select:none;-webkit-user-select:none;cursor:crosshair}
@@ -124,6 +207,8 @@
 .kw-done path.is-new{animation:kw-ink .4s ease-out}@keyframes kw-ink{from{stroke:var(--ok,#2d6a39)}}
 .kw-ink{stroke:var(--ink,#2a2c35);stroke-width:4;fill:none;stroke-linecap:round;stroke-linejoin:round;opacity:.75}
 .kw-ink.is-bad{stroke:var(--red,#ad4237);transition:opacity .45s;opacity:0}
+.kw-ink.is-ok{stroke:var(--ink,#2a2c35);opacity:.9}.kw-ink.is-miss{stroke:var(--red,#ad4237);opacity:.9}
+.kw-answer path{stroke:var(--ok,#2d6a39);stroke-width:6;fill:none;stroke-linecap:round;stroke-linejoin:round;opacity:.28}
 .kw-hint{stroke:var(--red,#ad4237);stroke-width:4.4;fill:none;stroke-linecap:round;stroke-linejoin:round;opacity:.7}
 .kw-start{fill:var(--red,#ad4237)}.kw-num{fill:var(--red,#ad4237);font:600 6.5px sans-serif}
 .kw-status{min-height:42px;margin:0;font-size:14px;line-height:1.45;text-align:center;word-break:keep-all}.kw-status b{display:block;color:var(--muted,#5f6470);font:500 11px "DM Mono",monospace;margin-bottom:2px}
@@ -154,6 +239,15 @@
 .kwt-grid button:hover{border-color:var(--ink,#2a2c35)}
 .kwt-grid button.is-done{border-color:var(--ok,#2d6a39);background:color-mix(in srgb,var(--ok,#2d6a39) 10%,var(--card,#fff))}
 .kwt-grid button.is-done::after{content:"✓";position:absolute;top:1px;right:3px;color:var(--ok,#2d6a39);font:700 10px sans-serif}
+.kw-type[hidden],.kwq[hidden],.kwq-note[hidden]{display:none}.kw-type{display:flex;flex-direction:column;gap:10px;margin:0 0 10px}
+.kwq{display:flex;flex-direction:column;gap:8px}
+.kwq-note{margin:0;color:var(--muted,#5f6470);font-size:13px;text-align:center}
+.kwq-word{display:flex;justify-content:center;align-items:center;flex-wrap:wrap;gap:4px;min-height:44px;font-family:"Noto Sans JP",sans-serif;font-size:26px;font-weight:600}
+.kwq-word i{display:inline-grid;place-items:center;width:40px;height:40px;border:1.5px dashed var(--muted,#5f6470);border-radius:8px;font-style:normal;color:var(--ink,#2a2c35)}
+.kwq-word i.is-now{border:2px solid var(--ink,#2a2c35);background:var(--lime,#d4efb0)}
+.kwq-word i.is-ok{border:2px solid var(--ok,#2d6a39);color:var(--ok,#2d6a39)}.kwq-word i.is-bad{border:2px solid var(--red,#ad4237);color:var(--red,#ad4237)}
+.kwq .kw-board{width:min(100%,280px)}
+.kwq .kw-actions button:disabled{opacity:.45;cursor:default}
 .kw-credit{margin:0;color:var(--muted,#5f6470);font-size:11px;text-align:center}.kw-credit a{color:inherit}
 .flash-write{display:block;width:100%;min-height:46px;margin-top:10px;border:1px dashed var(--ink,#2a2c35);border-radius:8px;background:var(--card,#fff);color:var(--ink,#2a2c35);font:inherit;font-size:15px;font-weight:700;cursor:pointer}
 .write-toggle{flex:none;margin-left:auto;min-width:36px;min-height:36px;padding:0;border:1px solid transparent;border-radius:8px;background:transparent;color:var(--muted,#5f6470);font-size:17px;line-height:1;cursor:pointer}.write-toggle:hover{background:var(--cream,#f0ebf7);color:var(--ink,#2a2c35)}
@@ -194,8 +288,8 @@
     tabs.hidden = chars.length < 2;
     const modes = el("div", { className: "kw-modes" });
     modes.setAttribute("role", "group");
-    const mTrace = el("button", { type: "button" }, T.trace), mBlind = el("button", { type: "button" }, T.blind);
-    modes.append(mTrace, mBlind);
+    const mTrace = el("button", { type: "button" }, T.trace), mBlind = el("button", { type: "button" }, T.blind), mFree = el("button", { type: "button" }, T.free);
+    modes.append(mTrace, mBlind, mFree);
     const board = el("div", { className: "kw-board" });
     const status = el("p", { className: "kw-status" });
     status.setAttribute("aria-live", "polite");
@@ -208,13 +302,18 @@
     me.append(wrap);
     document.body.append(me);
 
-    let mode = (() => { try { return localStorage.getItem(MODE_KEY) === "blind" ? "blind" : "trace"; } catch (e) { return "trace"; } })();
-    let data = null, at = 0, timers = [], cur = null;   // cur: { ch, strokes:[{ d, pts, len }], k(다음 획), okFirst, miss, svg, ghost, done, extra, inkLayer, demo }
+    // 방식: trace 따라 쓰기(흐린 글자·시작점), blind 안 보고 쓰기(획마다 채점, 두 번 틀리면 그 획을 보여 줌),
+    // free 가이드 없이(빈칸에 다 쓰고 확인을 누르면 한꺼번에 채점. 사용자 요청 12/17 "일반 한자 쓰기도 가이드 없앨 수 있게")
+    let mode = (() => { try { const m = localStorage.getItem(MODE_KEY); return m === "blind" || m === "free" ? m : "trace"; } catch (e) { return "trace"; } })();
+    let data = null, at = 0, timers = [], cur = null;   // cur: { ch, strokes:[{ d, pts, len }], k(다음 획), okFirst, miss, svg, grid, ghost, done, extra, inkLayer, demo, free:[{ raw, line }], checked }
     const finished = chars.map(() => false);
     const wait = (ms, fn) => timers.push(setTimeout(fn, ms));
     const stopTimers = () => { timers.forEach(clearTimeout); timers = []; };
     function say(text, kind, sub) { status.replaceChildren(); if (sub) status.append(el("b", {}, sub)); status.append(document.createTextNode(text)); status.className = "kw-status" + (kind ? " is-" + kind : ""); }
-    const head = () => cur.ch + " · " + T.strokes(cur.strokes.length);
+    const head = () => (mode === "free" ? cur.ch : cur.ch + " · " + T.strokes(cur.strokes.length));
+    const nextText = () => (at < chars.length - 1 ? T.next : opts.onNext ? T.nextKanji : T.finish);
+    const freeOpen = () => mode === "free" && cur && !cur.checked && !cur.demo;
+    function paintButtons() { bDemo.textContent = freeOpen() ? T.undo : T.demo; bNext.textContent = freeOpen() ? T.check : nextText(); }
 
     function paintTabs() {
       tabs.replaceChildren(...chars.map((c, i) => {
@@ -224,13 +323,12 @@
         return b;
       }));
     }
-    function paintModes() { mTrace.setAttribute("aria-pressed", String(mode === "trace")); mBlind.setAttribute("aria-pressed", String(mode === "blind")); }
+    function paintModes() { [[mTrace, "trace"], [mBlind, "blind"], [mFree, "free"]].forEach(([b, m]) => b.setAttribute("aria-pressed", String(mode === m))); }
     // 한 글자 연습판을 새로 깐다
     function start() {
       stopTimers(); paintTabs(); paintModes();
-      bNext.textContent = at < chars.length - 1 ? T.next : opts.onNext ? T.nextKanji : T.finish;
       const ch = chars[at], ds = data && data[at];
-      board.replaceChildren(); board.className = "kw-board"; cur = null;
+      board.replaceChildren(); board.className = "kw-board"; cur = null; paintButtons();
       if (!ds) { say(T.fail, "bad"); return; }
       const svg = sv("svg", { viewBox: "0 0 109 109", role: "img" });
       svg.setAttribute("aria-label", T.board(ch));
@@ -240,18 +338,44 @@
       svg.append(grid, ghost, done, extra, inkLayer);
       board.append(svg);
       // 획 점 뽑기: 실제 path 길이로 (svg가 문서에 붙은 뒤에야 getTotalLength 가 된다)
-      const strokes = ds.map((d) => {
-        const p = sv("path", { d }); ghost.append(p);
-        const len = p.getTotalLength(), pts = [];
-        for (let i = 0; i < N; i++) { const q = p.getPointAtLength((len * i) / (N - 1)); pts.push([q.x, q.y]); }
-        return { d, pts, len };
-      });
+      const strokes = measure(ds, ghost);
       ghost.style.display = mode === "trace" ? "" : "none";
-      cur = { ch, strokes, k: 0, okFirst: 0, miss: 0, svg, ghost, done, extra, inkLayer, demo: false };
+      grid.style.display = mode === "free" ? "none" : "";
+      cur = { ch, strokes, k: 0, okFirst: 0, miss: 0, svg, grid, ghost, done, extra, inkLayer, demo: false, free: [], checked: false };
       finished[at] = false;
-      startDot();
-      say(T.first(strokes.length), "", head());
-      attach(svg);
+      startDot(); paintButtons();
+      say(mode === "free" ? T.freeFirst : T.first(strokes.length), "", head());
+      const me2 = cur;
+      ink(svg, () => me2.inkLayer, () => cur === me2 && !me2.demo && (mode === "free" ? !me2.checked : me2.k < me2.strokes.length),
+        (raw, line) => (mode === "free" ? addFree(raw, line) : judge(raw, line)));
+    }
+    // 가이드 없이: 획을 모아 두었다가 확인에서 한꺼번에 본다
+    function addFree(raw, line) {
+      if (lengthOf(raw) < 1.5) { line.remove(); return; }   // 콕 찍기는 무시
+      cur.free.push({ raw, line });
+      say(T.freeAt(cur.free.length), "", head());
+    }
+    function undo() {
+      const last = cur.free.pop(); if (last) last.line.remove();
+      say(cur.free.length ? T.freeAt(cur.free.length) : T.freeFirst, "", head());
+    }
+    function check() {
+      if (!cur.free.length) { say(T.freeEmpty, "bad", head()); return; }
+      const res = judgeAll(cur.free.map((f) => f.raw), cur.strokes);
+      cur.checked = true;
+      showResult(cur.done, cur.strokes, cur.free.map((f) => f.line), res);
+      board.classList.remove("is-wrong");
+      if (res.ok) {
+        finished[at] = true; paintTabs();
+        markDone(cur.ch); if (opts.onDone) opts.onDone(cur.ch);
+        board.classList.add("is-good");
+        say(T.freeOk(res.n), "good", head());
+      } else {
+        void board.offsetWidth; board.classList.add("is-wrong");
+        say(res.count !== res.n ? T.freeCount(res.count, res.n) : T.freeSome(res.good, res.n), "bad", head());
+      }
+      paintButtons();
+      bNext.focus({ preventScroll: true });
     }
     function startDot() {
       cur.extra.replaceChildren();
@@ -265,33 +389,6 @@
       if (calm()) return;
       h.style.strokeDasharray = g.len; h.style.strokeDashoffset = g.len; h.getBoundingClientRect();
       h.style.transition = "stroke-dashoffset .6s ease-in-out"; h.style.strokeDashoffset = 0;
-    }
-    function toPoint(svg, e) {
-      const r = svg.getBoundingClientRect();
-      return [((e.clientX - r.left) / r.width) * 109, ((e.clientY - r.top) / r.height) * 109];
-    }
-    function attach(svg) {
-      let pts = null, line = null, id = null;
-      svg.addEventListener("pointerdown", (e) => {
-        if (!cur || cur.svg !== svg || cur.k >= cur.strokes.length || cur.demo || pts) return;
-        e.preventDefault(); id = e.pointerId; try { svg.setPointerCapture(id); } catch (_) {}
-        pts = [toPoint(svg, e)];
-        line = sv("path", { class: "kw-ink", d: `M${pts[0][0]},${pts[0][1]}` });
-        cur.inkLayer.append(line);
-      });
-      svg.addEventListener("pointermove", (e) => {
-        if (!pts || e.pointerId !== id) return;
-        const evs = e.getCoalescedEvents ? e.getCoalescedEvents() : [];
-        (evs.length ? evs : [e]).forEach((ev) => { const p = toPoint(svg, ev); if (dist(p, pts[pts.length - 1]) > 0.6) pts.push(p); });
-        line.setAttribute("d", "M" + pts.map((p) => p[0].toFixed(1) + "," + p[1].toFixed(1)).join("L"));
-      });
-      svg.addEventListener("pointerup", (e) => {
-        if (!pts || e.pointerId !== id) return;
-        const p = toPoint(svg, e); if (dist(p, pts[pts.length - 1]) > 0.6) pts.push(p);
-        const got = pts, ln = line; pts = null; line = null;
-        judge(got, ln);
-      });
-      svg.addEventListener("pointercancel", (e) => { if (pts && e.pointerId === id) { line.remove(); pts = null; line = null; } });
     }
     function judge(raw, line) {
       const g = cur.strokes[cur.k], ulen = lengthOf(raw);
@@ -329,7 +426,7 @@
     function demo() {
       if (!cur) return;
       stopTimers();
-      cur.demo = true; cur.k = 0; cur.miss = 0; cur.okFirst = 0;
+      cur.demo = true; cur.k = 0; cur.miss = 0; cur.okFirst = 0; paintButtons();
       cur.done.replaceChildren(); cur.extra.replaceChildren(); cur.inkLayer.replaceChildren();
       board.classList.remove("is-good", "is-wrong");
       const layer = sv("g", { class: "kw-demo" }); cur.extra.append(layer);
@@ -350,17 +447,23 @@
       wait(t + 900, after);
     }
     function setMode(m) {
+      const was = mode;
       mode = m; try { localStorage.setItem(MODE_KEY, m); } catch (e) {}
       paintModes();
       if (!cur) return;
+      if (was === "free" || m === "free") { if (!cur.demo) start(); return; }   // 가이드 없이는 판을 새로 깐다
       cur.ghost.style.display = m === "trace" ? "" : "none";
       if (!cur.demo && cur.k < cur.strokes.length) startDot();
     }
     mTrace.addEventListener("click", () => setMode("trace"));
     mBlind.addEventListener("click", () => setMode("blind"));
-    bDemo.addEventListener("click", demo);
+    mFree.addEventListener("click", () => setMode("free"));
+    bDemo.addEventListener("click", () => (freeOpen() ? undo() : demo()));
     bRedo.addEventListener("click", () => { if (data) start(); });
-    bNext.addEventListener("click", () => { if (data && at < chars.length - 1) { at += 1; start(); } else if (opts.onNext) opts.onNext(); else me.close(); });
+    bNext.addEventListener("click", () => {
+      if (freeOpen()) { check(); return; }
+      if (data && at < chars.length - 1) { at += 1; start(); } else if (opts.onNext) opts.onNext(); else me.close();
+    });
     x.addEventListener("click", () => me.close());
     me.addEventListener("click", (e) => { if (e.target === me) me.close(); });   // 창 밖(배경)을 누르면 닫기
     me.addEventListener("close", () => {
@@ -375,6 +478,123 @@
     me.showModal();
     strokesOf(chars).then((d) => { if (!me.open) return; data = d; start(); }).catch(() => { if (me.open) say(T.fail, "bad"); });
     return true;
+  }
+
+  /* ---------- 퀴즈 입력 문제: 키보드 대신 한자 쓰기 ---------- */
+  // 사용자 요청 12/17 "일본어 입력은 한자쓰기랑 선택할 수 있게 해, 그대신 퀴즈에서 한자 쓰기는 가이드 없애".
+  // 단어의 가나는 그대로 보이고 한자 자리만 빈칸(□べる). 흐린 글자·시작점·획 수·힌트 획 없이 빈칸에 쓰고 확인 → 한 글자씩 judgeAll 로 채점.
+  // 한자를 다 쓰면 onDone(모두 맞았는지). 획 자료가 없는 글자(々 등)는 처음부터 보여 준다
+  function quiz(host, o) {
+    const T = o.T, chars = kanjiOf(o.word);
+    const line = el("div", { className: "kwq-word" }); line.lang = "ja";
+    const boxes = new Map();
+    [...o.word].forEach((c) => {
+      if (KANJI.test(c)) { const i = el("i"); boxes.set(c, boxes.get(c) || []); boxes.get(c).push(i); line.append(i); }
+      else line.append(el("span", {}, c));
+    });
+    const board = el("div", { className: "kw-board" }), status = el("p", { className: "kw-status" });
+    status.setAttribute("aria-live", "polite");
+    const actions = el("div", { className: "kw-actions" });
+    const bUndo = el("button", { type: "button" }, T.undo), bRedo = el("button", { type: "button" }, T.redo), bCheck = el("button", { type: "button", className: "kw-next" }, T.check);
+    actions.append(bUndo, bRedo, bCheck);
+    host.append(line, board, status, actions);
+    let data = null, todo = [], at = 0, cur = null, locked = false, timer = 0;
+    const results = [];
+    function say(text, kind, sub) { status.replaceChildren(); if (sub) status.append(el("b", {}, sub)); status.append(document.createTextNode(text)); status.className = "kw-status" + (kind ? " is-" + kind : ""); }
+    const mark = (c, cls) => (boxes.get(c) || []).forEach((i) => { i.className = cls; if (cls === "is-ok" || cls === "is-bad" || cls === "is-given") i.textContent = c; });
+    const sub = () => T.quizAt(at + 1, todo.length);
+    function start() {
+      const c = todo[at], ds = data[chars.indexOf(c)];
+      mark(c, "is-now");
+      board.replaceChildren(); board.className = "kw-board";
+      const svg = sv("svg", { viewBox: "0 0 109 109", role: "img" });
+      svg.setAttribute("aria-label", T.box(at + 1));
+      const ref = sv("g"), under = sv("g"), layer = sv("g");
+      ref.style.visibility = "hidden";
+      svg.append(ref, under, layer); board.append(svg);
+      const strokes = measure(ds, ref); ref.remove();
+      const me = { c, strokes, under, layer, free: [], checked: false };
+      cur = me;
+      ink(svg, () => me.layer, () => cur === me && !me.checked && !locked, (raw, ln) => {
+        if (lengthOf(raw) < 1.5) { ln.remove(); return; }
+        me.free.push({ raw, line: ln });
+      });
+      say(T.quizFirst(todo.length), "", todo.length > 1 ? sub() : "");
+    }
+    function check() {
+      if (!cur || cur.checked || locked) return;
+      if (!cur.free.length) { say(T.freeEmpty, "bad", todo.length > 1 ? sub() : ""); return; }
+      const res = judgeAll(cur.free.map((f) => f.raw), cur.strokes);
+      cur.checked = true; results.push(res.ok);
+      showResult(cur.under, cur.strokes, cur.free.map((f) => f.line), res);
+      mark(cur.c, res.ok ? "is-ok" : "is-bad");
+      board.classList.add(res.ok ? "is-good" : "is-wrong");
+      say(res.ok ? T.quizGood : res.count !== res.n ? T.freeCount(res.count, res.n) : T.freeSome(res.good, res.n), res.ok ? "good" : "bad", todo.length > 1 ? sub() : "");
+      if (at < todo.length - 1) { at += 1; timer = setTimeout(() => { if (!locked) start(); }, res.ok ? 700 : 1600); return; }
+      lock();
+      o.onDone(results.every(Boolean));
+    }
+    function lock() { locked = true; clearTimeout(timer); [bUndo, bRedo, bCheck].forEach((b) => { b.disabled = true; }); }
+    bUndo.addEventListener("click", () => { if (cur && !cur.checked) { const f = cur.free.pop(); if (f) f.line.remove(); } });
+    bRedo.addEventListener("click", () => { if (cur && !cur.checked) { cur.free.forEach((f) => f.line.remove()); cur.free = []; } });
+    bCheck.addEventListener("click", check);
+    say(T.loading);
+    strokesOf(chars).then((d) => {
+      if (locked) return;
+      data = d;
+      chars.forEach((c, i) => { if (!d[i]) mark(c, "is-given"); });
+      todo = chars.filter((c, i) => d[i]);
+      if (!todo.length) { lock(); o.onFail(); return; }
+      start();
+    }).catch(() => { if (!locked) { lock(); o.onFail(); } });
+    return {
+      lock() { lock(); if (cur && !cur.checked) chars.forEach((c) => { const b = boxes.get(c) || []; if (b[0] && !b[0].textContent) mark(c, "is-given"); }); },
+      hint(r) { if (!locked) say(T.readHint(r), "", todo.length > 1 ? sub() : ""); }
+    };
+  }
+  // 퀴즈 카드에 "입력 방법" 고르기를 붙인다: ⌨ 키보드(원래 입력칸) / ✍ 한자 쓰기(quiz). 고른 것은 이 기기에 기억(nd_type_input)
+  // o: { lang, form(입력칸 form), onAnswer(맞았는지), canSwitch() → 아직 답하기 전인지, focus() → 입력칸에 커서 }
+  function typeSwitch(o) {
+    addStyle();
+    const T = TEXT[o.lang] || TEXT.ko;
+    const box = el("div", { className: "kw-type" });
+    const sw = el("div", { className: "kw-modes" });
+    sw.setAttribute("role", "group"); sw.setAttribute("aria-label", T.inputLabel);
+    const bKeys = el("button", { type: "button" }, T.keys), bWrite = el("button", { type: "button" }, T.write);
+    sw.append(bKeys, bWrite);
+    const host = el("div", { className: "kwq" });
+    box.append(sw, host); box.hidden = true;
+    o.form.before(box);
+    let pref = (() => { try { return localStorage.getItem(INPUT_KEY) === "write" ? "write" : "keys"; } catch (e) { return "keys"; } })();
+    let word = null, q = null;
+    const paint = () => { bKeys.setAttribute("aria-pressed", String(pref === "keys")); bWrite.setAttribute("aria-pressed", String(pref === "write")); };
+    function render() {
+      if (q) { q.lock(); q = null; }
+      host.replaceChildren(); paint();
+      const can = pref === "write" && word && kanjiOf(word.word).length > 0;
+      host.hidden = pref !== "write";
+      o.form.hidden = !!can;
+      if (pref === "write" && !can) host.append(el("p", { className: "kwq-note" }, T.noKanji));
+      if (can) {
+        const w = word;
+        q = quiz(host, { word: w.word, T, onDone: (ok) => { if (word === w) o.onAnswer(ok); },
+          onFail: () => { if (word !== w) return; o.form.hidden = false; host.replaceChildren(el("p", { className: "kwq-note" }, T.quizFail)); q = null; if (o.focus) o.focus(); } });
+      } else if (o.focus) o.focus();
+    }
+    function choose(m) {
+      if (pref === m) return;
+      pref = m; try { localStorage.setItem(INPUT_KEY, m); } catch (e) {}
+      if (word && (!o.canSwitch || o.canSwitch())) render(); else paint();
+    }
+    bKeys.addEventListener("click", () => choose("keys"));
+    bWrite.addEventListener("click", () => choose("write"));
+    return {
+      show(w) { word = w; box.hidden = false; render(); return !!q; },
+      hide() { word = null; if (q) { q.lock(); q = null; } host.replaceChildren(); box.hidden = true; },
+      lock() { if (q) q.lock(); },
+      hint(reading) { if (!q) return false; q.hint(reading); return true; },
+      writing: () => !!q
+    };
   }
 
   /* ---------- 한자 쓰기 탭 ---------- */
@@ -529,7 +749,7 @@
     paint();
   }
 
-  window.NDKanjiWrite = {
+  window.NDKanjiWrite = { typeSwitch, _judgeAll: judgeAll,
     paintTab,
     has: (word) => kanjiOf(word).length > 0,
     text: (lang) => TEXT[lang] || TEXT.ko,

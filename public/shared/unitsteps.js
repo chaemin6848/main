@@ -4,9 +4,9 @@
      pick    사지선다    뜻을 보고 배우는 말 4개 중 고르기
      meaning 뜻 맞추기   배우는 말을 보고 뜻 4개 중 고르기
      type    입력        뜻을 보고 배우는 말로 직접 쓰기
-   테스트는 라운드로 낸다: 한 라운드 ROUND(10)문제, 그 방식으로 아직 못 맞힌 단어부터. 단원의 모든 단어를 그 방식으로
-   한 번씩 맞혀야 그 단계 통과다 (12월 13일부터. 단원은 대부분 13~25단어라 10문제 한 라운드로는 다 나오지 않는다).
-   못 맞힌 단어가 남아 있으면 다음 라운드가 그 단어부터 낸다. PASS(9/10)는 이제 라운드 점수 안내에만 쓴다.
+   테스트는 단원 단어를 한 번에 다 낸다 (12월 17일부터. 그전에는 10문제씩 라운드로 냈다).
+   단원의 모든 단어를 그 방식으로 맞혀야 그 단계 통과다 (12월 13일부터, 그대로). 단어마다 "마지막에 맞혔는지"를 남기므로
+   한 번 풀고 못 맞힌 단어가 남으면 그 단어만 다시 풀어(S.words(mode, words, true)) 다 맞히면 통과한다.
    기록 (steps 저장 키, 동기화된다):
      단어마다 "그 방식으로 마지막에 맞혔는지"   "t:"·"p:"·"m:" + 단어 키
      (예전 기록) 단원마다 "그 방식 라운드를 통과했는지"  "r:" + "t:"·"p:"·"m:" + 단원 키. 12월 13일 전에 남은 것은 그대로 통과로 친다
@@ -19,7 +19,7 @@
 
    const S = NDSteps.create({ lang, target, keys: { steps, checked, last }, store: { read(key) → Set, save(key, Set) }, wordKey, quizzable?(word) });
    S.record(mode, word, correct)      S.learn(word, known) → 외우기 카드의 알아요(켬)·아직이에요(끔)   S.isLearned(word)
-   S.round(mode, words) → 이번 라운드 단어(최대 ROUND개)     S.need(n) → n문제 라운드의 통과 기준     S.passRound(mode, words)
+   S.words(mode, words, left?) → 단원 테스트에 낼 단어(섞어서). left 면 그 방식으로 아직 못 맞힌 단어만
    S.summary(words) → { total, learned, passed: {pick,meaning,type}, done: {study,pick,meaning,type}, count, perfect, next, ratio }
    S.reviewDue(words) → 오늘 복습할 단어(오래 밀린 것부터)   S.reviewCount(words) → { due, total }   S.reviewAnswer(word, correct)
    S.reviewDays(words) → { 날 번호: 단어 수 } (앱 알림용)   NDSteps.today() → 오늘 날 번호
@@ -69,7 +69,6 @@
 })();
 (function () {
   const MODES = ["pick", "meaning", "type"];
-  const ROUND = 10, PASS = 9;   // 라운드 문제 수와 통과 기준 (10문제 중 9개). 기준을 바꾸려면 PASS만 고치면 된다
   const STEPS = ["study", ...MODES];
   const PREFIX = { type: "t:", pick: "p:", meaning: "m:" };
   const INTERVALS = [1, 3, 7, 14, 30, 60];   // 오늘 복습 간격(일). 단계 0부터 (앱 플러스의 복습 설정이면 NDPlus.intervals 가 바꾼다)
@@ -95,7 +94,6 @@
   };
   const text = (lang, target) => (TEXT[lang] && (TEXT[lang][target] || Object.values(TEXT[lang])[0])) || TEXT.en.ja;
 
-  const need = (n) => Math.max(1, Math.min(n, Math.round((n * PASS) / ROUND)));
   function shuffle(list) { const a = [...list]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
   // 단원 키: 그 단원 퀴즈 단어 키를 정렬해 만든 짧은 해시 (단어장·퀴즈가 같은 단원이면 같은 키)
   function hash(text) { let h = 2166136261; for (let i = 0; i < text.length; i++) { h ^= text.charCodeAt(i); h = Math.imul(h, 16777619); } return (h >>> 0).toString(36); }
@@ -197,14 +195,12 @@
       }
       saveReview(map);
     }
-    // 이번 라운드: 그 방식으로 아직 못 맞힌 단어를 먼저(섞어서), 모자라면 맞힌 단어로 채운다
-    function round(mode, words) {
-      const s = read("steps"), quiz = words.filter(quizzable);
+    // 단원 테스트에 낼 단어: 단원 단어 전부(섞어서). left 면 그 방식으로 아직 못 맞힌 단어만
+    function words(mode, list, left) {
+      const s = read("steps"), quiz = list.filter(quizzable);
       const has = (w) => s.has(PREFIX[mode] + cfg.wordKey(w));
-      return [...shuffle(quiz.filter((w) => !has(w))), ...shuffle(quiz.filter(has))].slice(0, ROUND);
+      return shuffle(left ? quiz.filter((w) => !has(w)) : quiz);
     }
-    // 예전에는 라운드를 통과하면 단계 통과 표시를 남겼다. 이제는 단원 단어를 다 맞혀야 통과라 아무것도 남기지 않는다 (예전 표시는 summary 가 그대로 읽는다)
-    function passRound() {}
     function summary(words) {
       const s = read("steps"), c = read("checked");
       const quiz = words.filter(quizzable), total = quiz.length;
@@ -232,8 +228,8 @@
       } catch (e) { return null; }
     }
     function setLast(level, lesson) { try { localStorage.setItem(cfg.keys.last, `${level}:${lesson}`); } catch (e) {} }
-    return { record, learn, isLearned, round, need, passRound, summary, last, setLast, reviewDue, reviewCount, reviewDays, reviewAnswer, text: text(cfg.lang, cfg.target) };
+    return { record, learn, isLearned, words, summary, last, setLast, reviewDue, reviewCount, reviewDays, reviewAnswer, text: text(cfg.lang, cfg.target) };
   }
 
-  window.NDSteps = { create, text, today, MODES, STEPS, ROUND, PASS, INTERVALS };
+  window.NDSteps = { create, text, today, MODES, STEPS, INTERVALS };
 })();

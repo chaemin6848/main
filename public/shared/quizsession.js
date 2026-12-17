@@ -1,13 +1,13 @@
 /* 퀴즈 공통 (단어 한 장 /japanese, 単語一枚 /korean, Wordcard /en/japanese·/en/korean).
    1) 단원 학습:  ?level=N5&lesson=3&quiz=type|pick|meaning   (외우기: quiz=study → 플래시카드 #flash-card, 알아요·아직이에요)
-      단원(짝 단어장과 같은 정의 /japanese/lessons.js)의 단어를 그 방식으로 10문제 라운드씩 낸다(기준을 넘을 때까지). 결과에 따라 다음 단계(사지선다 → 뜻 맞추기 → 입력)로 이끌고,
+      단원(짝 단어장과 같은 정의 /japanese/lessons.js)의 단어를 그 방식으로 한 번에 다 낸다(못 맞힌 단어가 남으면 그 단어만 다시). 결과에 따라 다음 단계(사지선다 → 뜻 맞추기 → 입력)로 이끌고,
       세 방식을 다 통과하면 단원이 완벽(済)해진다. 기록은 /shared/unitsteps.js (cfg.steps). quiz 가 없는 예전 주소는 첫 테스트(사지선다).
    2) 따로 테스트: 급수·방식·문제 수(10·20·50·계속)를 골라 푼다. 단원 진도에는 넣지 않는다. "계속"이면 끝없이 랜덤(페이지가 낸다).
    3) 모아서 풀기: ?mode=wrong (모르는 단어: 틀리면 넣고 맞히면 뺀다), ?mode=saved (내 단어장). 고른 방식으로 푼다.
       모르는 단어는 한 번에 BATCH(20)개까지, 결과에서 "남은 N개 이어서"로 계속한다.
       ?mode=review 오늘 복습: 외운 단어 중 복습 날이 된 것 (/shared/unitsteps.js 간격 반복), 한 번에 20개. 학습 진도 탭 맨 위 #review-card 에서 시작
    뒤로 가기: 탭 화면에서 단원·외우기로 들어가면 기록을 하나 쌓는다(안드로이드 앱의 뒤로 버튼이 앱을 닫지 않고 그 탭으로 온다).
-      학습 진도가 아닌 탭으로 옮길 때도 하나 쌓아서, 뒤로 가면 학습 진도로 온다. 단원 안에서 단계·라운드를 옮길 때는 바꿔 쓴다.
+      학습 진도가 아닌 탭으로 옮길 때도 하나 쌓아서, 뒤로 가면 학습 진도로 온다. 단원 안에서 단계를 옮길 때는 바꿔 쓴다.
    정해진 단어를 섞어 한 번씩 내고, 다 풀면 결과(맞힌 수·다시 볼 단어)와 다음 행동 버튼을 보여 준다.
 
    const S = NDQuizSession.create({
@@ -52,8 +52,8 @@
       flashRoundEnd: (k, a) => `이번에 ${k}개를 외웠어요. ${a}개가 남았어요.`, flashMore: (a) => `남은 ${a}장 다시 →`, flashDone: "이 단원 단어를 다 외웠어요!",
       flashReview: "처음부터 다시 보기", flashReviewAll: (n) => `다 외운 단원이라 ${n}장을 모두 다시 봐요.`, flashUnchecked: (n, k) => `아직 안 외운 ${n}장만 나와요. 외운 ${k}장은 빼 두었어요.`, flashKeys: "← 아직이에요 · → 알아요 · 스페이스로 뒤집기 · ⌫ 이전 단어", flashPrev: "이전 단어",
       flashSwipe: "← 밀면 아직이에요 · 밀면 알아요 →", flashListKnow: (n) => `알아요 ${n}`, flashListAgain: (n) => `아직이에요 ${n} · 모르는 단어에 모아 뒀어요`,
-      nextStep: (s) => `다음 단계: ${s} →`, redo: "이 방식 처음부터 다시", round: (n) => `${n}라운드`,
-      roundNeed: (need, n) => `${n}문제 중 ${need}개 이상 맞히면 통과예요. 아직 못 맞힌 단어부터 다시 내요.`, roundNext: (n) => `다음 라운드 ${n}문제 →`, roundLeft: (n) => `이 방식으로 아직 못 맞힌 단어가 ${n}개 남았어요. 다음 라운드에 먼저 나와요.`,
+      nextStep: (s) => `다음 단계: ${s} →`, redo: "이 방식 처음부터 다시",
+      leftNext: (n) => `못 맞힌 ${n}개 다시 풀기 →`, left: (n) => `이 방식으로 아직 못 맞힌 단어가 ${n}개 남았어요. 그 단어만 다시 풀어 다 맞히면 통과예요.`,
       plusLock: "플러스", reviewFreeDone: "오늘 무료 복습 20개를 다 했어요. 남은 단어는 내일 이어서 하거나 플러스로 더 복습할 수 있어요.", reviewMore: "플러스로 더 복습하기 →",
       review: "오늘 복습", reviewDue: (n) => `오늘 복습할 단어 ${n}개`, reviewGo: (n) => `${n}개 복습하기 →`,
       reviewLead: "외운 단어를 1·3·7·14·30일 간격으로 다시 확인해요. 맞히면 다음 복습이 멀어지고, 틀리면 내일 다시 나와요.",
@@ -83,8 +83,8 @@
       flashRoundEnd: (k, a) => `今回${k}語覚えました。残りは${a}語です。`, flashMore: (a) => `残り${a}枚をもう一度 →`, flashDone: "この課の単語を全部覚えました！",
       flashReview: "最初からもう一度", flashReviewAll: (n) => `全部覚えた課なので、${n}枚をすべてもう一度見ます。`, flashUnchecked: (n, k) => `まだ覚えていない${n}枚だけ出します。覚えた${k}枚は外しました。`, flashKeys: "← まだ · → 覚えた · スペースでめくる · ⌫ 前の単語", flashPrev: "前の単語",
       flashSwipe: "← スワイプでまだ · スワイプで覚えた →", flashListKnow: (n) => `覚えた ${n}`, flashListAgain: (n) => `まだ ${n} · わからない単語に集めました`,
-      nextStep: (s) => `次の段階：${s} →`, redo: "この方式を最初から", round: (n) => `${n}回目`,
-      roundNeed: (need, n) => `${n}問中${need}問以上で合格です。まだ正解していない単語から出します。`, roundNext: (n) => `次のラウンド ${n}問 →`, roundLeft: (n) => `この方式でまだ正解していない単語が${n}語あります。次のラウンドで先に出ます。`,
+      nextStep: (s) => `次の段階：${s} →`, redo: "この方式を最初から",
+      leftNext: (n) => `まだの${n}語をもう一度 →`, left: (n) => `この方式でまだ正解していない単語が${n}語あります。その単語だけもう一度解いて全部正解すれば合格です。`,
       plusLock: "プラス", reviewFreeDone: "今日の無料の復習20語が終わりました。残りは明日続けるか、プラスでもっと復習できます。", reviewMore: "プラスでもっと復習する →",
       review: "今日の復習", reviewDue: (n) => `今日の復習 ${n}語`, reviewGo: (n) => `${n}語を復習する →`,
       reviewLead: "覚えた単語を1・3・7・14・30日おきにもう一度確かめます。正解すると次の復習が先になり、間違えると明日また出ます。",
@@ -114,8 +114,8 @@
       flashRoundEnd: (k, a) => `You learned ${k} this time. ${a} to go.`, flashMore: (a) => `Go through the ${a} left →`, flashDone: "You know every word in this lesson!",
       flashReview: "Start over", flashReviewAll: (n) => `You know them all, so here are all ${n} cards again.`, flashUnchecked: (n, k) => `Showing the ${n} cards you don't know yet. The ${k} you know are set aside.`, flashKeys: "← Still learning · → Know it · Space to flip · ⌫ Previous", flashPrev: "Previous",
       flashSwipe: "← Swipe: still learning · Swipe: know it →", flashListKnow: (n) => `Know it ${n}`, flashListAgain: (n) => `Still learning ${n} · added to Missed words`,
-      nextStep: (s) => `Next step: ${s} →`, redo: "Redo this step", round: (n) => `Round ${n}`,
-      roundNeed: (need, n) => `Get ${need} of ${n} right to pass. Words you haven't got yet come first.`, roundNext: (n) => `Next round: ${n} words →`, roundLeft: (n) => `${n} ${n === 1 ? "word" : "words"} left to get right this way. They come first in the next round.`,
+      nextStep: (s) => `Next step: ${s} →`, redo: "Redo this step",
+      leftNext: (n) => `Retry the ${n} left →`, left: (n) => `${n} ${n === 1 ? "word" : "words"} left to get right this way. Get ${n === 1 ? "it" : "them"} right to pass.`,
       plusLock: "Plus", reviewFreeDone: "You've done today's 20 free reviews. Continue tomorrow, or review more with Plus.", reviewMore: "Review more with Plus →",
       review: "Today's review", reviewDue: (n) => `${n} ${n === 1 ? "word" : "words"} to review today`, reviewGo: (n) => `Review ${n} →`,
       reviewLead: "Words you've learned come back after 1, 3, 7, 14 and 30 days. Get one right and the next review is further off; miss it and it's back tomorrow.",
@@ -237,14 +237,15 @@
       next();
       return true;
     }
-    // 단원 학습은 라운드로 낸다 (/shared/unitsteps.js): 10문제씩, 그 방식으로 아직 못 맞힌 단어부터. 주소에 방식이 없으면 첫 테스트(사지선다)
-    function startLesson(level, i, m, roundNo) {
+    // 단원 학습은 단원 단어를 한 번에 다 낸다 (/shared/unitsteps.js). left 면 그 방식으로 아직 못 맞힌 단어만. 주소에 방식이 없으면 첫 테스트(사지선다)
+    function startLesson(level, i, m, left) {
       const L = lessonOf(level, i);
       if (!L || lockedLevel(level)) return false;
-      const unit = !!cfg.steps, md = MODES.includes(m) ? m : unit ? NDSteps.MODES[0] : "type", no = roundNo || 1;
+      const unit = !!cfg.steps, md = MODES.includes(m) ? m : unit ? NDSteps.MODES[0] : "type";
       if (!unit) return start({ kind: "lesson", unit, mode: md, level, lesson: i, title: lessonTitle(level, i), words: L.words });
       cfg.steps.setLast(level, i);
-      return start({ kind: "lesson", unit, round: no, mode: md, level, lesson: i, title: `${lessonTitle(level, i)} · ${modeName(md)} · ${T.round(no)}`, words: cfg.steps.round(md, L.words) });
+      const words = left ? cfg.steps.words(md, L.words, true) : [];
+      return start({ kind: "lesson", unit, mode: md, level, lesson: i, title: `${lessonTitle(level, i)} · ${modeName(md)}${words.length ? ` · ${T.again}` : ""}`, words: words.length ? words : cfg.steps.words(md, L.words) });
     }
     // 주소 바꾸기: 탭 화면에서 단원·외우기로 들어가면 기록을 하나 쌓고(뒤로 가기 → 그 탭), 단원 안·테스트 중에는 바꿔 쓴다
     function go(url) {
@@ -253,7 +254,7 @@
         else history.replaceState(history.state, "", url);
       } catch (e) {}
     }
-    function goLesson(level, i, m, roundNo) { if (lockedLevel(level)) return false; go(lessonHref(level, i, m)); return startLesson(level, i, m, roundNo); }
+    function goLesson(level, i, m, left) { if (lockedLevel(level)) return false; go(lessonHref(level, i, m)); return startLesson(level, i, m, left); }
     // 따로 테스트: 그 급수에서 문제 수만큼 뽑는다. 문제 수가 "계속"(0)이면 false → 페이지가 끝없이 랜덤으로 낸다
     function startTest(level) {
       view = "test";
@@ -1079,8 +1080,8 @@
       box.replaceChildren(el("p", { className: "reveal-label" }, s.title), el("h2", {}, T.score(s.correct, total)));
       let m = null, ok = false;
       if (s.unit) {
-        // 단원 학습: 라운드 기준을 넘었으면 그 단계 통과. 단계 줄을 새 기록으로 다시 그리고, 결과에 맞게 다음 라운드·다음 단계로 이끈다
-        // 단원 단어를 그 방식으로 다 맞혀야 통과 (unitsteps.js). 남았으면 다음 라운드가 못 맞힌 단어부터 낸다
+        // 단원 학습: 단원 단어를 그 방식으로 다 맞혔으면 그 단계 통과 (unitsteps.js). 단계 줄을 새 기록으로 다시 그리고,
+        // 못 맞힌 단어가 남았으면 그 단어만 다시 풀게, 통과했으면 다음 단계로 이끈다
         paintChrome();
         const chips = stepChips(s.level, s.lesson, s.mode);
         m = chips.summary;
@@ -1090,7 +1091,7 @@
           const stamp = el("span", { className: "done-badge" }, "済"); stamp.setAttribute("aria-hidden", "true");
           p.append(stamp); box.append(p);
         } else if (ok) box.append(el("p", { className: "unit-passed" }, T.passed(ST[s.mode])));
-        else box.append(el("p", { className: "unit-round" }, T.roundLeft(Math.max(1, m.total - m.passed[s.mode]))));
+        else box.append(el("p", { className: "unit-round" }, T.left(Math.max(1, m.total - m.passed[s.mode]))));
         box.append(chips.ol);
       }
       if (s.missed.length) {
@@ -1102,12 +1103,12 @@
       const button = (text, primary, onClick) => { const b = el("button", { type: "button", className: primary ? "next-button" : "result-button" }, text); b.addEventListener("click", onClick); actions.append(b); return b; };
       const link = (text, primary, href) => { const a = el("a", { className: primary ? "next-button" : "result-button", href }, text); actions.append(a); return a; };
       let first = null;
-      // 틀린 것만 다시 풀기는 따로 테스트·모아서 풀기에서만. 단원 학습은 다음 라운드가 못 맞힌 단어부터 다시 낸다
+      // 틀린 것만 다시 풀기는 따로 테스트·모아서 풀기에서만. 단원 학습은 아래에서 그 방식으로 아직 못 맞힌 단어만 다시 낸다
       if (s.missed.length && !s.unit) first = button(T.retry(s.missed.length), true, () => start({ ...s, title: `${s.title} · ${T.again}`, words: s.missed }));
       if (s.unit) {
         if (!ok) {
-          const n = cfg.steps.round(s.mode, unitWords(s.level, s.lesson)).length;
-          const b = button(T.roundNext(n), true, () => { goLesson(s.level, s.lesson, s.mode, s.round + 1); window.scrollTo({ top: 0 }); }); first = b;
+          const n = cfg.steps.words(s.mode, unitWords(s.level, s.lesson), true).length;
+          const b = button(T.leftNext(n), true, () => { goLesson(s.level, s.lesson, s.mode, true); window.scrollTo({ top: 0 }); }); first = b;
         } else if (m.perfect) {
           if (lessonOf(s.level, s.lesson + 1)) { const a = link(T.studyNext, true, studyHref(s.level, s.lesson + 1)); first = a; }
         } else if (m.next && m.next !== "study" && m.next !== s.mode) {

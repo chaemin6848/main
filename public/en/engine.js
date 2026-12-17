@@ -192,6 +192,10 @@
     const PROMPTS = JA
       ? { type: "What is this in Japanese?", pick: "Pick the Japanese for this", meaning: "What does this Japanese mean?" }
       : { type: "What is this in Korean?", pick: "Pick the Korean for this", meaning: "What does this Korean mean?" };
+    // Type questions can be answered with the keyboard or by writing the kanji with no guide (/shared/kanjiwrite.js, Japanese only)
+    const typeIn = JA && window.NDKanjiWrite ? NDKanjiWrite.typeSwitch({ lang: "en", form: els.form,
+      onAnswer: (ok) => { if (state.current && !state.revealed) finish(state.current, ok); },
+      canSwitch: () => !!state.current && !state.revealed && session.mode === "type", focus: () => els.answer.focus() }) : null;
     function show() {
       const w = state.current, mode = session.mode, typing = mode === "type";
       els.label.textContent = PROMPTS[mode];
@@ -202,17 +206,18 @@
       els.answer.value = ""; els.answer.placeholder = PLACEHOLDER;
       feedback(""); els.reveal.hidden = true; els.save.hidden = true; setEnabled(true);
       els.form.hidden = !typing; els.hint.hidden = !typing;
-      if (typing) { els.choices.hidden = true; els.choices.replaceChildren(); els.answer.focus(); }
+      if (!typing && typeIn) typeIn.hide();
+      if (typing) { els.choices.hidden = true; els.choices.replaceChildren(); if (typeIn) typeIn.show(w); else els.answer.focus(); }
       else if (mode === "pick") session.choices(w, target, JA ? "ja" : "ko", (ok) => finish(w, ok));
       else session.choices(w, (x) => x.english, "en", (ok) => finish(w, ok));
     }
     function finish(word, correct) {
-      state.revealed = true; displayAnswer();
+      state.revealed = true; displayAnswer(); if (typeIn) typeIn.lock();
       session.record(word, correct);
       if (correct) { state.score += 1; if (els.score) els.score.textContent = state.score; set(KEYS.score, String(state.score)); feedback("Correct! Nice work.", "correct"); }
       else feedback("Here's the answer — added to Missed words.", "incorrect");
       updateSave();
-      if (session.mode !== "type") els.next.focus();
+      if (session.mode !== "type" || (typeIn && typeIn.writing())) els.next.focus();
     }
     els.buttons.forEach((b) => b.addEventListener("click", () => (session.atHome ? session.pickLevel(b.dataset.level) : selectLevel(b.dataset.level))));
     session.controls(() => { if (!session.atHome) selectLevel(state.level); });
@@ -240,6 +245,7 @@
     els.save.addEventListener("click", () => { if (!state.current) return; const s = readSet(KEYS.saved), key = wordKey(state.current); if (s.has(key)) s.delete(key); else s.add(key); saveSet(KEYS.saved, s); updateSave(); });
     els.hint.addEventListener("click", () => {
       const w = state.current; if (!w) return;
+      if (typeIn && typeIn.hint(w.reading || w.word)) return;
       if (JA) {
         const chars = [...w.word];
         const r = toRomaji(w.reading || w.word);

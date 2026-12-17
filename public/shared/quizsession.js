@@ -142,7 +142,17 @@
   const BATCH = 20;   // 모르는 단어·오늘 복습을 한 번에 푸는 수
   // 앱 플러스 구독 (/shared/unitsteps.js 의 window.NDPlus): N3~N1 단원 학습과 하루 20개를 넘는 오늘 복습은 플러스. 사이트에서는 늘 열려 있다
   const PLUS = () => window.NDPlus;
-  const lockedLevel = (level) => { if (!PLUS() || !PLUS().locked(level)) return false; PLUS().ask("level"); return true; };
+  // 잠긴 급수면 안내 창. 단원 번호(i)를 주면 하루 단원 수 제한도 본다: 오늘 이미 연 단원은 다시 열 수 있고, 새 단원은 남은 수만큼
+    const lockedLevel = (level, i) => {
+      const P = PLUS();
+      if (!P) return false;
+      if (P.locked(level)) { P.ask("level"); return true; }
+      if (i == null || !P.unitOk) return false;
+      const id = `${level}:${i}`;
+      if (!P.unitOk(id)) { P.ask("daily"); return true; }
+      P.useUnit(id);
+      return false;
+    };
   const reviewBatch = () => (PLUS() ? PLUS().reviewBatch(BATCH) : BATCH);
   const $ = (id) => document.getElementById(id);
   const el = (tag, props = {}, text = "") => { const n = document.createElement(tag); Object.assign(n, props); if (text) n.textContent = text; return n; };
@@ -240,7 +250,7 @@
     // 단원 학습은 단원 단어를 한 번에 다 낸다 (/shared/unitsteps.js). left 면 그 방식으로 아직 못 맞힌 단어만. 주소에 방식이 없으면 첫 테스트(사지선다)
     function startLesson(level, i, m, left) {
       const L = lessonOf(level, i);
-      if (!L || lockedLevel(level)) return false;
+      if (!L || lockedLevel(level, i)) return false;
       const unit = !!cfg.steps, md = MODES.includes(m) ? m : unit ? NDSteps.MODES[0] : "type";
       if (!unit) return start({ kind: "lesson", unit, mode: md, level, lesson: i, title: lessonTitle(level, i), words: L.words });
       cfg.steps.setLast(level, i);
@@ -254,7 +264,7 @@
         else history.replaceState(history.state, "", url);
       } catch (e) {}
     }
-    function goLesson(level, i, m, left) { if (lockedLevel(level)) return false; go(lessonHref(level, i, m)); return startLesson(level, i, m, left); }
+    function goLesson(level, i, m, left) { if (lockedLevel(level, i)) return false; go(lessonHref(level, i, m)); return startLesson(level, i, m, left); }
     // 따로 테스트: 그 급수에서 문제 수만큼 뽑는다. 문제 수가 "계속"(0)이면 false → 페이지가 끝없이 랜덤으로 낸다
     function startTest(level) {
       if (PLUS() && PLUS().testLocked(level)) { PLUS().ask("test"); return true; }
@@ -283,7 +293,7 @@
       const level = LEVELS.includes(p.get("level")) ? p.get("level") : "";
       const lesson = p.get("lesson") || "", kind = p.get("mode");
       // 잠긴 급수의 단원 주소(앱 플러스)면 구독 창을 띄우고 학습 진도 탭으로
-      if (level && /^\d{1,3}$/.test(lesson) && lockedLevel(level)) { history.replaceState(history.state, "", location.pathname); view = "home"; paintChrome(); return false; }
+      if (level && /^\d{1,3}$/.test(lesson) && lockedLevel(level, Number(lesson))) { history.replaceState(history.state, "", location.pathname); view = "home"; paintChrome(); return false; }
       if (level && /^\d{1,3}$/.test(lesson) && p.get("quiz") === "study" && cfg.steps && startFlash(level, Number(lesson))) return true;
       if (level && /^\d{1,3}$/.test(lesson) && startLesson(level, Number(lesson), p.get("quiz"))) return true;
       if (kind === "wrong" && startWrong()) return true;
@@ -695,7 +705,7 @@
     const cardRow = (w) => { if (!rowOf) rowOf = cfg.wordList ? cfg.wordList().row : (x) => ({ head: x.word || "", sub: x.reading || "" }); return rowOf(w); };
     function startFlash(level, i, full) {
       const words = unitWords(level, i);
-      if (!words.length || lockedLevel(level)) return false;
+      if (!words.length || lockedLevel(level, i)) return false;
       cfg.steps.setLast(level, i);
       session = null; showResult(false);
       const open = full ? [] : words.filter((w) => !cfg.steps.isLearned(w));
@@ -706,7 +716,7 @@
       paintChrome();
       return true;
     }
-    function goFlash(level, i, full) { if (lockedLevel(level)) return false; go(studyHref(level, i)); const ok = startFlash(level, i, full); window.scrollTo({ top: 0 }); return ok; }
+    function goFlash(level, i, full) { if (lockedLevel(level, i)) return false; go(studyHref(level, i)); const ok = startFlash(level, i, full); window.scrollTo({ top: 0 }); return ok; }
     /* 움직임: 뒤집기는 카드 속(.flash-inner)이 Y축으로 돈다. 넘기기는 카드가 고른 쪽(알아요 → 오른쪽, 아직이에요 → 왼쪽)으로 날아가고
        다음 카드가 뒤에서 올라온다. 손가락으로 끌면 카드가 따라온다. 동작 줄이기 설정이면 움직임 없이 바로 바뀐다 */
     const calm = () => !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);

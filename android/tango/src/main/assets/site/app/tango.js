@@ -9,7 +9,7 @@
    - 키보드가 떠 있는 동안 광고 배너를 숨겨 입력칸과 문제가 함께 보이게 한다 → JDAndroid.showBanner
    - 광고 없애기(Play 결제, 한 번 사면 평생): ⚙ 설정 창 '앱' 칸에 '광고 없애기'(가격)·'구매 복원' →
      JDAndroid.buyAdFree(로그인했으면 uid, 앱이 해시로 바꿔 Play 에 넘김)·restoreAdFree. 상태가 바뀌면 앱이 window.__tgAdFree() 를 부른다
-   - 플러스 구독(월·연, Play 결제): 광고 없음 + 학습 통계·단어 내보내기·복습 설정, N3~N1 단원 학습, 하루 20개를 넘는 오늘 복습.
+   - 플러스 구독(월·연, Play 결제): 광고 없음 + 학습 통계·단어 내보내기·복습 설정, N3~N1 단원 학습, 하루 5개를 넘는 새 단원, 하루 20개를 넘는 오늘 복습.
      잠그는 일은 /shared/unitsteps.js 의 window.NDPlus 가 하고(앱에서만), 잠긴 것을 누르면 "nd:plus" 이벤트 → 여기서 구독 창.
      ⚙ 설정 '앱' 칸: 단어 한 장 플러스·학습 통계·단어 내보내기·복습 설정 → JDAndroid.plus·plusPrices·buyPlus·manageSubscription·saveFile */
 (function () {
@@ -264,6 +264,7 @@
   var REASON = {
     level: "N3·N2·N1 단원 학습은 플러스에서 할 수 있어요. N5·N4 단원과 단어장, 따로 테스트는 그대로 무료예요.",
     review: "오늘 무료 복습 20개를 다 했어요. 남은 단어는 내일 이어서 하거나, 플러스로 지금 더 복습할 수 있어요.",
+    daily: "무료로는 하루에 새 단원을 " + ((window.NDPlus && window.NDPlus.TIERS) ? window.NDPlus.TIERS.app.units : 5) + "개까지 열 수 있어요. 오늘 연 단원은 계속 공부할 수 있고, 내일 다시 열려요. 플러스는 제한이 없어요.",
     stats: "학습 통계는 플러스 기능이에요.", export: "단어 내보내기는 플러스 기능이에요.", settings: "복습 설정은 플러스 기능이에요."
   };
   function prices() { try { return JSON.parse(A.plusPrices() || "{}"); } catch (e) { return {}; } }
@@ -275,7 +276,7 @@
       box.appendChild(node("h2", "", on ? "플러스를 쓰고 있어요" : "단어 한 장 플러스"));
       box.appendChild(node("p", "lead", on ? "아래 기능을 모두 쓸 수 있어요. 고마워요!" : REASON[reason] || "광고 없이, 더 많이 공부할 수 있어요."));
       var ul = node("ul", "ben");
-      ["광고 없이 공부해요", "N3·N2·N1 단원 학습 (N5·N4는 무료)", "오늘 복습 무제한 (무료는 하루 20개)",
+      ["광고 없이 공부해요", "N3·N2·N1 단원 학습 (N5·N4는 무료)", "하루 새 단원 제한 없음 (무료는 하루 5개)", "오늘 복습 무제한 (무료는 하루 20개)",
         "학습 통계: 급수별 외운 단어와 복습 일정", "단어 내보내기: 외운 단어·모르는 단어를 CSV·Anki 파일로",
         "복습 설정: 한 번에 풀 수와 복습 간격"].forEach(function (t) { ul.appendChild(node("li", "", t)); });
       box.appendChild(ul);

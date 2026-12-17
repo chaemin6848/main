@@ -136,6 +136,14 @@
       w.b -= c; w.open[id] = Date.now() + OPEN_MS; saveWallet(w); changed();
       return true;
     },
+    // AI 질문 (/shared/ask.js): 무료 단계는 한 번에 ASK_COST 개. 답을 못 받았거나 일본어 질문이 아니면 refund 로 돌려준다
+    ASK_COST: 1,
+    spend(n) {
+      if (!rule()) return true;
+      const w = wallet(); if (w.b < n) return false;
+      w.b -= n; saveWallet(w); changed(); return true;
+    },
+    refund(n) { if (!rule()) return; const w = wallet(); w.b = Math.min(TOKEN_CAP, w.b + n); saveWallet(w); changed(); },
     // 단원 테스트 한 단계를 통과했을 때 (quizsession.js). 그날 처음이면 연속 날을 세고 보상 토큰을 준다
     studied() {
       if (!rule()) return null;

@@ -99,6 +99,20 @@
     if (!chunks.has(i)) chunks.set(i, fetch(`${BASE}${i === "kana" ? "kana" : "k" + String(i).padStart(2, "0")}.json`).then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); }).catch((e) => { chunks.delete(i); throw e; }));
     return chunks.get(i);
   }
+  // 가나는 헷갈리는 글자(る/ろ, ね/れ)와 견줘 채점한다: 획 수가 같은 다른 가나의 획을 한 번 재 둔다
+  const rivalPts = new Map();
+  function rivalsOf(ch) {
+    if (!KANA.test(ch)) return Promise.resolve(undefined);
+    return loadChunk("kana").then((d) => {
+      const n = (d[ch] || []).length, list = Object.keys(d).filter((c) => c !== ch && d[c].length === n);
+      const need = list.filter((c) => !rivalPts.has(c));
+      if (need.length) {
+        const svg = sv("svg", { viewBox: "0 0 109 109" }); svg.style.cssText = "position:absolute;width:0;height:0;overflow:hidden;visibility:hidden";
+        document.body.append(svg); need.forEach((c) => rivalPts.set(c, measure(d[c], svg))); svg.remove();
+      }
+      return list.map((c) => rivalPts.get(c));
+    }).catch(() => undefined);
+  }
   function strokesOf(chars) { return Promise.all(chars.map((c) => loadChunk(KANA.test(c) ? "kana" : c.codePointAt(0) % CHUNKS).then((d) => d[c] || null))); }
 
   /* ---------- 선 다루기 (좌표는 109×109) ---------- */
@@ -133,26 +147,110 @@
     const back = !ok && sized && meanGap(user, [...g.pts].reverse()) < tol;
     return { ok, back, gap };
   }
-  // 가이드 없이 쓴 글자 채점: 쓴 획 전부(raws: 획마다 점 목록)를 바른 글자 크기·자리에 맞춰 옮긴 뒤 순서대로 획마다 본다.
-  // 획 수가 같고 모든 획이 (너그러운 기준으로) 맞아야 정답. per[i] = i번째 획이 맞았는지
-  function judgeAll(raws, strokes, tight) {
+  // 가이드 없이 쓴 글자 채점 v2 (12/18 사용자 "가이드 없이 쓸 때 인식률이 너무 안좋아"). 숫자는 흔들린 손글씨를 흉내 낸 시험(비율·기울기·획 위치·끝 자르기)으로 맞췄다
+  // POS*: 획 자리 허용, TM*: 모양 평균 차이, TP*: 모양 가장 많이 어긋난 곳, *_T: 가나(엄격), SWAP: 이웃 획 순서 바뀜 판정, RIVAL·SAME: 헷갈리는 가나 비교
+  const POS = 20, POS_K = 0.12, POS_S = 20, TM_0 = 5, TM_K = 0.16, TP_0 = 9, TP_K = 0.38, TM_T0 = 5, TM_TK = 0.13, TP_T0 = 9, TP_TK = 0.28, SWAP = 0.75, RIVAL = 0.92, SAME = 1, CP = 0.3, CQ = 0.4;
+  const centroid = (ps) => { let x = 0, y = 0; for (const p of ps) { x += p[0]; y += p[1]; } return [x / ps.length, y / ps.length]; };
+  const boxOf = (ps) => { let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity; for (const p of ps) { if (p[0] < x0) x0 = p[0]; if (p[0] > x1) x1 = p[0]; if (p[1] < y0) y0 = p[1]; if (p[1] > y1) y1 = p[1]; } return { cx: (x0 + x1) / 2, cy: (y0 + y1) / 2, size: Math.max(x1 - x0, y1 - y0, 1) }; };
+  // 두 선의 모양 차이(DTW). mean: 짝지은 점 거리 평균, peak: 이웃 3쌍 평균의 최댓값
+  function dtw(a, b) {
+    const n = a.length, m = b.length, D = new Float64Array(n * m), S = new Int32Array(n * m);
+    for (let i = 0; i < n; i++) for (let j = 0; j < m; j++) {
+      const c = dist(a[i], b[j]);
+      if (!i && !j) { D[0] = c; S[0] = 1; continue; }
+      let best = Infinity, k = -1;
+      if (i && j && D[(i - 1) * m + j - 1] < best) { best = D[(i - 1) * m + j - 1]; k = (i - 1) * m + j - 1; }
+      if (i && D[(i - 1) * m + j] < best) { best = D[(i - 1) * m + j]; k = (i - 1) * m + j; }
+      if (j && D[i * m + j - 1] < best) { best = D[i * m + j - 1]; k = i * m + j - 1; }
+      D[i * m + j] = best + c; S[i * m + j] = S[k] + 1;
+    }
+    const path = []; let i = n - 1, j = m - 1;
+    while (i || j) {
+      path.push(dist(a[i], b[j]));
+      const c1 = i && j ? D[(i - 1) * m + j - 1] : Infinity, c2 = i ? D[(i - 1) * m + j] : Infinity, c3 = j ? D[i * m + j - 1] : Infinity;
+      if (c1 <= c2 && c1 <= c3) { i--; j--; } else if (c2 <= c3) i--; else j--;
+    }
+    path.push(dist(a[0], b[0]));
+    let peak = 0; for (let k = 0; k < path.length; k++) { const w = (path[k] + (path[k - 1] ?? path[k]) + (path[k + 1] ?? path[k])) / 3; if (w > peak) peak = w; }
+    return { mean: D[n * m - 1] / S[n * m - 1], peak };
+  }
+  // 쓴 글자를 바른 글자 자리에 맞춘다: 상자로 먼저 맞추고, 획 짝(i↔i)으로 가로·세로 배율과 자리를 최소제곱으로 두 번 다시 맞춘다
+  function align(U, raws, R) {
+    const m = Math.min(U.length, R.length), ub = boxOf(raws.flat()), rb = boxOf(R.flat());
+    const s0 = Math.min(3, Math.max(0.3, rb.size / ub.size));
+    let T = { sx: s0, sy: s0, ux: ub.cx, uy: ub.cy, rx: rb.cx, ry: rb.cy };
+    const apply = (p) => [T.rx + (p[0] - T.ux) * T.sx, T.ry + (p[1] - T.uy) * T.sy];
+    let w = U.map((_, i) => (i < m ? 1 : 0));
+    for (let it = 0; it < 2 && m >= 2; it++) {
+      const s = { W: 0, x: 0, xx: 0, xr: 0, r: 0, y: 0, yy: 0, yr: 0, q: 0 };
+      for (let i = 0; i < m; i++) { const c = w[i]; if (!c) continue; U[i].forEach((p, k) => { const r = R[i][k]; s.W += c; s.x += c * p[0]; s.xx += c * p[0] * p[0]; s.xr += c * p[0] * r[0]; s.r += c * r[0]; s.y += c * p[1]; s.yy += c * p[1] * p[1]; s.yr += c * p[1] * r[1]; s.q += c * r[1]; }); }
+      const sol = (a, aa, ar, r) => { const v = aa - (a * a) / s.W; return v > 1e-6 ? (ar - (a * r) / s.W) / v : null; };
+      let sx = sol(s.x, s.xx, s.xr, s.r), sy = sol(s.y, s.yy, s.yr, s.q);
+      if (sx == null && sy == null) break;
+      if (sx == null) sx = sy; if (sy == null) sy = sx;
+      if (!(sx > 0) || !(sy > 0)) break;
+      const g = Math.sqrt(sx * sy), r = Math.min(1.5, Math.max(1 / 1.5, sx / sy));   // 가로·세로 배율 차이는 1.5배까지
+      T = { sx: g * Math.sqrt(r), sy: g / Math.sqrt(r), ux: s.x / s.W, uy: s.y / s.W, rx: s.r / s.W, ry: s.q / s.W };
+      w = U.slice(0, m).map((u, i) => { const d = meanGap(u.map(apply), R[i]); return 1 / (1 + (d / 12) ** 2); });
+    }
+    return apply;
+  }
+  // 쓴 획 하나(u: 맞춘 32점, ulen: 길이)와 바른 획 g 를 잰다
+  function measureStroke(u, ulen, g) {
+    const r = g.pts, cu = centroid(u), cr = centroid(r), size = boxOf(r).size, short = g.len < 16;
+    const o = { pos: dist(cu, cr), ratio: ulen / Math.max(g.len, 1), size, short, mean: 0, peak: 0, way: true };
+    if (short) return o;
+    const u0 = u.map((p) => [p[0] - cu[0], p[1] - cu[1]]), r0 = r.map((p) => [p[0] - cr[0], p[1] - cr[1]]);
+    const vu = u0.reduce((t, p) => t + p[0] * p[0] + p[1] * p[1], 0), vr = r0.reduce((t, p) => t + p[0] * p[0] + p[1] * p[1], 0);
+    const sc = Math.min(1.7, Math.max(0.6, vu ? Math.sqrt(vr / vu) : 1)), us = u0.map((p) => [p[0] * sc, p[1] * sc]);
+    const ring = dist(r[0], r[r.length - 1]) < 6;
+    let d = dtw(us, r0); if (ring) { const d2 = dtw([...us].reverse(), r0); if (d2.mean < d.mean) d = d2; }
+    o.mean = d.mean; o.peak = d.peak;
+    if (!ring && g.len >= 8) { const a = u[0], b = u[u.length - 1]; o.way = dist(a, r[0]) + dist(b, r[r.length - 1]) <= dist(a, r[r.length - 1]) + dist(b, r[0]); }
+    return o;
+  }
+  function strokeOk(o, tight) {
+    if (o.pos > (o.short ? POS_S : POS + o.size * POS_K)) return false;
+    if (o.short ? o.ratio > 5 : o.ratio < 0.4 || o.ratio > 2.3) return false;
+    if (o.short) return true;
+    const tolM = Math.max(tight ? TM_T0 : TM_0, o.size * (tight ? TM_TK : TM_K)), tolP = Math.max(tight ? TP_T0 : TP_0, o.size * (tight ? TP_TK : TP_K));
+    if (o.mean > tolM) return false;
+    if (o.peak > tolP) return false;
+    if (!o.way) return false;
+    return true;
+  }
+  const costOf = (o) => (o.short ? 0.5 * o.pos : o.mean + CP * o.peak + CQ * o.pos + (o.way ? 0 : 15));
+  // 글자 전체 점수 (작을수록 닮음): 획 수가 같을 때만
+  function charCost(U, raws, R) {
+    const apply = align(U, raws, R.map((g) => g.pts));
+    let t = 0; R.forEach((g, i) => { const u = U[i].map(apply); t += costOf(measureStroke(u, lengthOf(resample(raws[i].map(apply), 10)), g)); });
+    return t / R.length;
+  }
+  // 가이드 없이 쓴 글자 채점. rivals: 헷갈리기 쉬운 다른 글자들의 획(가나에서 る/ろ 같은 것). 그중 하나가 더 닮았으면 틀림
+  function judgeAll(raws, strokes, tight, rivals) {
     const n = strokes.length, count = raws.length;
-    const box = (ps) => {
-      const xs = ps.map((p) => p[0]), ys = ps.map((p) => p[1]);
-      const x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
-      return { cx: (x0 + x1) / 2, cy: (y0 + y1) / 2, size: Math.max(x1 - x0, y1 - y0, 1) };
-    };
     if (!count) return { ok: false, good: 0, n, count, per: strokes.map(() => false) };
-    const ub = box(raws.flat()), rb = box(strokes.flatMap((g) => g.pts));
-    const scale = Math.min(3, Math.max(0.4, rb.size / ub.size));
-    const move = (p) => [rb.cx + (p[0] - ub.cx) * scale, rb.cy + (p[1] - ub.cy) * scale];
-    const per = strokes.map((g, i) => {
-      if (!raws[i]) return false;
-      const m = raws[i].map(move);
-      return fits(resample(m, N), lengthOf(m), g, true, tight).ok;
-    });
-    const good = per.filter(Boolean).length;
-    return { ok: count === n && good === n, good, n, count, per };
+    const U = raws.map((r) => resample(r, N)), apply = align(U, raws, strokes.map((g) => g.pts));
+    const M = U.map((u, i) => u.map(apply)), Lr = raws.map((r) => lengthOf(resample(r.map(apply), 10)));
+    const meas = strokes.map((g, i) => (i < count ? measureStroke(M[i], Lr[i], g) : null));
+    const per = meas.map((o) => !!o && strokeOk(o, tight));
+    // 이웃한 두 획을 바꿔 쓴 것이 더 잘 맞으면 둘 다 순서 틀림
+    for (let i = 0; i + 1 < Math.min(n, count); i++) {
+      const now = costOf(meas[i]) + costOf(meas[i + 1]);
+      const sw = costOf(measureStroke(M[i], Lr[i], strokes[i + 1])) + costOf(measureStroke(M[i + 1], Lr[i + 1], strokes[i]));
+      if (sw < now * SWAP) { per[i] = per[i + 1] = false; }
+    }
+    let good = per.filter(Boolean).length, ok = count === n && good === n;
+    if (ok && rivals && rivals.length) {
+      const mine = charCost(U, raws, strokes);
+      for (const rv of rivals) {
+        if (rv.length !== n) continue;
+        if (charCost(rv.map((g) => g.pts), rv.map((g) => g.pts), strokes) < SAME) continue;   // 모양이 같은 글자(ぁ/あ, へ/ヘ)
+        const c = charCost(U, raws, rv);
+        if (c < mine * RIVAL) { ok = false; break; }
+      }
+    }
+    return { ok, good, n, count, per };
   }
   // 획 path 를 layer 에 넣고 점을 뽑는다 (layer 가 문서에 붙어 있어야 getTotalLength 가 된다)
   function measure(ds, layer) {
@@ -364,7 +462,8 @@
       const strokes = measure(ds, ghost);
       ghost.style.display = mode === "trace" ? "" : "none";
       grid.style.display = mode === "free" ? "none" : "";
-      cur = { ch, strokes, k: 0, okFirst: 0, miss: 0, svg, grid, ghost, done, extra, inkLayer, demo: false, free: [], checked: false };
+      cur = { ch, strokes, k: 0, okFirst: 0, miss: 0, svg, grid, ghost, done, extra, inkLayer, demo: false, free: [], checked: false, rivals: undefined };
+      { const me1 = cur; rivalsOf(ch).then((r) => { me1.rivals = r; }); }
       finished[at] = false;
       startDot(); paintButtons();
       say(mode === "free" ? T.freeFirst : T.first(strokes.length), "", head());
@@ -384,7 +483,7 @@
     }
     function check() {
       if (!cur.free.length) { say(T.freeEmpty, "bad", head()); return; }
-      const res = judgeAll(cur.free.map((f) => f.raw), cur.strokes);
+      const res = judgeAll(cur.free.map((f) => f.raw), cur.strokes, KANA.test(cur.ch), cur.rivals);
       cur.checked = true;
       showResult(cur.done, cur.strokes, cur.free.map((f) => f.line), res);
       board.classList.remove("is-wrong");
@@ -541,8 +640,9 @@
       ref.style.visibility = "hidden";
       svg.append(ref, under, layer); board.append(svg);
       const strokes = measure(ds, ref); ref.remove();
-      const me = { x, strokes, under, layer, free: [], checked: false };
+      const me = { x, strokes, under, layer, free: [], checked: false, rivals: undefined };
       cur = me;
+      if (kana) rivalsOf(x.c).then((r) => { me.rivals = r; });
       ink(svg, () => me.layer, () => cur === me && !me.checked && !locked, (raw, ln) => {
         if (lengthOf(raw) < 1.5) { ln.remove(); return; }
         me.free.push({ raw, line: ln });
@@ -552,7 +652,7 @@
     function check() {
       if (!cur || cur.checked || locked) return;
       if (!cur.free.length) { say(T.freeEmpty, "bad", todo.length > 1 ? sub() : ""); return; }
-      const res = judgeAll(cur.free.map((f) => f.raw), cur.strokes, kana);
+      const res = judgeAll(cur.free.map((f) => f.raw), cur.strokes, kana, cur.rivals);
       cur.checked = true; results.push(res.ok);
       showResult(cur.under, cur.strokes, cur.free.map((f) => f.line), res);
       mark(cur.x, res.ok ? "is-ok" : "is-bad");

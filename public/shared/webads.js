@@ -6,6 +6,7 @@
        result   단원·테스트 결과 화면 아래 (quizsession.js showResult)
        wordbook 단어장 탭 목록 아래 (wordlist.js)
        sticky   화면 맨 아래 고정 배너(페이지마다 하나). 폰 320×50, 넓은 화면 728×90. 닫기 버튼 없음(사용자 요청 "상시").
+                광고가 안 채워지면 그 자리를 쿠팡 교재 줄로 채운다(사용자 12/18 "교재 배너로 채우기", books.js NDBooks.sticky).
                 구글 고정 광고 규칙: 한 화면에 하나, 화면 높이 30% 넘지 않기, 콘텐츠 가리지 않기(body 아래 여백을 그만큼 둠).
      NDAds.slot(부모 요소, 이름) → 부모 끝에 칸을 붙인다.
    - 도중에 플러스가 되면("nd:plus-changed") 이미 붙은 광고(칸·자동 광고)를 걷어 낸다. */
@@ -57,7 +58,8 @@
     // 채워질 때까지 안 보이게(자리는 잡아 둬야 광고 요청이 감), 채워지면 보이고 아래 여백, 안 채워지면 걷어 냄
     watch(ins, (ok) => {
       if (ok) { bar.classList.add("on"); document.documentElement.classList.add("nd-has-sticky"); }
-      else bar.remove();
+      // 안 채워지면(승인 전·재고 없음) 그 자리에 쿠팡 교재 줄(/shared/books.js NDBooks.sticky), 그것도 없으면 걷어 냄
+      else if (!(window.NDBooks && window.NDBooks.sticky && window.NDBooks.sticky(bar))) bar.remove();
     });
     try { (window.adsbygoogle = window.adsbygoogle || []).push({}); } catch (e) {}
     return bar;

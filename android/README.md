@@ -20,8 +20,8 @@
 |---|---|---|
 | `ADMOB_APP_ID` | AdMob → 앱 → 앱 설정의 앱 ID (`ca-app-pub-…~…`) | 지금은 Google **시험용** ID. 시험 광고만 나오고 수익 없음 |
 | `ADMOB_BANNER_ID` | AdMob → 앱 → 광고 단위 → 배너 (`ca-app-pub-…/…`) | 위와 같음 |
-| `ADMOB_INTERSTITIAL_ID` | AdMob → 앱 → 광고 단위 → 전면 광고 | 1.1.15는 Google **시험용** 단위. 실제 단위로 바꿀 때까지 수익 없음 |
-| `ADMOB_REWARDED_ID` | AdMob → 앱 → 광고 단위 → 보상형 광고 | 위와 같음 |
+| `ADMOB_INTERSTITIAL_ID` | AdMob → 앱 → 광고 단위 → 전면 광고 | 실제 ID로 채워 둠(`…/8178102717`) |
+| `ADMOB_REWARDED_ID` | AdMob → 앱 → 광고 단위 → 보상형 광고 | 실제 ID로 채워 둠(`…/5472048326`) |
 | `GOOGLE_WEB_CLIENT_ID` | Firebase 콘솔 → Authentication → 로그인 방법 → Google → 웹 SDK 구성의 웹 클라이언트 ID | 앱에서는 이메일 로그인만 보인다 |
 
 Google 로그인을 켤 때는 Firebase 콘솔 → 프로젝트 설정 → 내 앱에 **Android 앱**(`com.nihongodic.jeildang`)을 추가하고

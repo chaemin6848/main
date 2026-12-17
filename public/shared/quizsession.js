@@ -61,6 +61,8 @@
       more: (n) => `남은 ${n}개 이어서 →`, perfect: "이 단원을 완벽하게 익혔어요!", studyNext: "다음 단원 외우기 →",
       passed: (s) => `${s} 통과!`, pathTitle: "단원 학습", pathLead: "단원마다 단어를 외우고, 세 가지 테스트로 완벽하게 익혀요.",
       pathResume: "이어서 하기", pathStart: (lv) => `${lv} 1단원부터 시작해요`, pathStudy: "단어 외우기 →", pathList: "단원 목록 →",
+      tokenCost: (n) => `단원당 🪙${n}`, tokenOpen: (h) => `열림 · ${h}시간`, tokenChip: (n) => `🪙 토큰 ${n}`, tokenWhat: "토큰 받는 법과 쓰는 법",
+      streakGain: (d, g) => `연속 ${d}일째 공부했어요! 토큰 ${g}개를 받았어요.`,
       pathDone: "완벽", unitNow: "단원 학습 중", stepsLabel: "학습 순서",
       progressTitle: "급수별 진도", progressRow: (p, n) => `${n}단원 중 ${p}단원 완벽`, progressNext: (i) => `다음 ${i}단원`, unitNo: (i) => `${i}단원`, unitsOf: (lv) => `${lv} 단원 목록`,
       testLead: "단원 진도와 상관없이 급수·방식·문제 수를 골라 바로 풀어요.", testStart: "테스트 시작 →", home: "← 따로 테스트",
@@ -92,6 +94,8 @@
       more: (n) => `残り${n}語を続ける →`, perfect: "この課は完璧です！", studyNext: "次の課を覚える →",
       passed: (s) => `${s} 合格！`, pathTitle: "課で学ぶ", pathLead: "課ごとに単語を覚えて、3つのテストで完璧にしましょう。",
       pathResume: "続きから", pathStart: (lv) => `${lv} 第1課から始めましょう`, pathStudy: "単語を覚える →", pathList: "課の一覧 →",
+      tokenCost: (n) => `1課 🪙${n}`, tokenOpen: (h) => `解放中 · ${h}時間`, tokenChip: (n) => `🪙 トークン ${n}`, tokenWhat: "トークンのもらい方と使い方",
+      streakGain: (d, g) => `${d}日連続の学習です！トークンを${g}個もらいました。`,
       pathDone: "完璧", unitNow: "課で学習中", stepsLabel: "学習の順番",
       progressTitle: "レベル別の進み具合", progressRow: (p, n) => `${n}課中 ${p}課 完璧`, progressNext: (i) => `次は第${i}課`, unitNo: (i) => `第${i}課`, unitsOf: (lv) => `${lv} の課の一覧`,
       testLead: "課の進み具合とは別に、レベル・方式・問題数を選んですぐ解けます。", testStart: "テストを始める →", home: "← 戻る",
@@ -123,6 +127,8 @@
       more: (n) => `Continue with ${n} more →`, perfect: "You've mastered this lesson!", studyNext: "Study the next lesson →",
       passed: (s) => `${s} passed!`, pathTitle: "Learn by lesson", pathLead: "Study each lesson's words, then master them with three kinds of test.",
       pathResume: "Pick up where you left off", pathStart: (lv) => `Start with ${lv} lesson 1`, pathStudy: "Study the words →", pathList: "All lessons →",
+      tokenCost: (n) => `🪙${n} per lesson`, tokenOpen: (h) => `Open · ${h}h`, tokenChip: (n) => `🪙 ${n} tokens`, tokenWhat: "How tokens work",
+      streakGain: (d, g) => `${d}-day streak! You got ${g} ${g === 1 ? "token" : "tokens"}.`,
       pathDone: "Mastered", unitNow: "Lesson in progress", stepsLabel: "Steps",
       progressTitle: "Progress by level", progressRow: (p, n) => `${p} of ${n} lessons mastered`, progressNext: (i) => `Next: lesson ${i}`, unitNo: (i) => `Lesson ${i}`, unitsOf: (lv) => `${lv} lessons`,
       testLead: "Pick a level, a mode and how many questions. Tests don't change your lesson progress.", testStart: "Start the test →", home: "← Test settings",
@@ -140,18 +146,24 @@
   const LEVELS = ["N5", "N4", "N3", "N2", "N1"];
   const MODES = ["pick", "meaning", "type"], COUNTS = [10, 20, 50, 0];
   const BATCH = 20;   // 모르는 단어·오늘 복습을 한 번에 푸는 수
-  // 앱 플러스 구독 (/shared/unitsteps.js 의 window.NDPlus): N3~N1 단원 학습과 하루 20개를 넘는 오늘 복습은 플러스. 사이트에서는 늘 열려 있다
+  // 이용 단계 (/shared/unitsteps.js 의 window.NDPlus): 웹 무료·앱 무료는 단어 단원을 토큰으로 열고 오늘 복습은 하루 몇 개까지. 플러스·다른 단어장은 모두 열림
   const PLUS = () => window.NDPlus;
-  // 잠긴 급수면 안내 창. 단원 번호(i)를 주면 하루 단원 수 제한도 본다: 오늘 이미 연 단원은 다시 열 수 있고, 새 단원은 남은 수만큼
-    const lockedLevel = (level, i) => {
+  // 단원을 열 수 있는지 (웹 무료·앱 무료 단계, /shared/unitsteps.js). 단어 단원은 토큰으로 24시간 연다: 아직 안 열었으면
+  // 토큰 창을 띄우고 true(멈춤), 창에서 열면 again() 으로 이어서 간다. 완벽(done)한 단원은 토큰 없이. 가나 단원은 하루 몇 개로 센다
+    const lockedLevel = (level, i, again, done) => {
       const P = PLUS();
       if (!P) return false;
       if (P.locked(level)) { P.ask("level"); return true; }
       if (i == null || !P.unitOk) return false;
       const id = `${level}:${i}`;
-      if (!P.unitOk(id)) { P.ask(P.isKana && P.isKana(id) ? "kana" : "daily"); return true; }
-      P.useUnit(id);
-      return false;
+      if (P.isKana && P.isKana(id)) {
+        if (!P.unitOk(id)) { P.ask("kana"); return true; }
+        P.useUnit(id);
+        return false;
+      }
+      if (P.unitOk(id, done)) return false;
+      if (P.open) P.open(id, again); else P.ask("daily");
+      return true;
     };
   const reviewBatch = () => (PLUS() ? PLUS().reviewBatch(BATCH) : BATCH);
   const $ = (id) => document.getElementById(id);
@@ -184,6 +196,10 @@
     const lessonOf = (level, i) => cfg.lessons(level)[i - 1];
     // 단원 진도는 단어장과 같은 단어 목록으로 센다 (퀴즈에 안 나오는 단어까지: lessons()가 all 을 주면 그것)
     const unitWords = (level, i) => { const L = lessonOf(level, i); return L ? L.all || L.words : []; };
+    const perfectUnit = (level, i) => { const ws = cfg.steps ? unitWords(level, i) : []; return !!ws.length && cfg.steps.summary(ws).perfect; };
+    const unitLocked = (level, i, again) => lockedLevel(level, i, again, perfectUnit(level, i));
+    // 토큰을 쓰는 단계인지 (웹 무료·앱 무료이고 단원 학습이 있는 단어장)
+    const tokensOn = () => !!(cfg.steps && PLUS() && PLUS().tokens && PLUS().wallet && Number.isFinite(PLUS().tokens()));
     const lessonTitle = (level, i) => { const L = lessonOf(level, i); return T.lesson(cfg.levelName(level), i, L && L.title); };
     const lessonHref = (level, i, mode) => `?level=${level}&lesson=${i}&quiz=${mode}`;
     // 외우기는 플래시카드 (?level=N5&lesson=3&quiz=study). 단어장 탭의 단원 목록은 그대로 단어 목록
@@ -252,7 +268,7 @@
     // 단원 학습은 단원 단어를 한 번에 다 낸다 (/shared/unitsteps.js). left 면 그 방식으로 아직 못 맞힌 단어만. 주소에 방식이 없으면 첫 테스트(사지선다)
     function startLesson(level, i, m, left) {
       const L = lessonOf(level, i);
-      if (!L || lockedLevel(level, i)) return false;
+      if (!L || unitLocked(level, i, () => { go(lessonHref(level, i, m)); startLesson(level, i, m, left); window.scrollTo({ top: 0 }); })) return false;
       const unit = !!cfg.steps, md = MODES.includes(m) ? m : unit ? NDSteps.MODES[0] : "type";
       if (!unit) return start({ kind: "lesson", unit, mode: md, level, lesson: i, title: lessonTitle(level, i), words: L.words });
       cfg.steps.setLast(level, i);
@@ -266,7 +282,7 @@
         else history.replaceState(history.state, "", url);
       } catch (e) {}
     }
-    function goLesson(level, i, m, left) { if (lockedLevel(level, i)) return false; go(lessonHref(level, i, m)); return startLesson(level, i, m, left); }
+    function goLesson(level, i, m, left) { if (unitLocked(level, i, () => { goLesson(level, i, m, left); window.scrollTo({ top: 0 }); })) return false; go(lessonHref(level, i, m)); return startLesson(level, i, m, left); }
     // 따로 테스트: 그 급수에서 문제 수만큼 뽑는다. 문제 수가 "계속"(0)이면 false → 페이지가 끝없이 랜덤으로 낸다
     function startTest(level) {
       if (PLUS() && PLUS().testLocked(level)) { PLUS().ask("test"); return true; }
@@ -295,7 +311,7 @@
       const level = UNIT_LEVELS.includes(p.get("level")) ? p.get("level") : "";
       const lesson = p.get("lesson") || "", kind = p.get("mode");
       // 잠긴 급수의 단원 주소(앱 플러스)면 구독 창을 띄우고 학습 진도 탭으로
-      if (level && /^\d{1,3}$/.test(lesson) && lockedLevel(level, Number(lesson))) { history.replaceState(history.state, "", location.pathname); view = "home"; paintChrome(); return false; }
+      if (level && /^\d{1,3}$/.test(lesson) && unitLocked(level, Number(lesson), () => (p.get("quiz") === "study" && cfg.steps ? goFlash(level, Number(lesson)) : goLesson(level, Number(lesson), p.get("quiz"))))) { history.replaceState(history.state, "", location.pathname); view = "home"; paintChrome(); return false; }
       if (level && /^\d{1,3}$/.test(lesson) && p.get("quiz") === "study" && cfg.steps && startFlash(level, Number(lesson))) return true;
       if (level && /^\d{1,3}$/.test(lesson) && startLesson(level, Number(lesson), p.get("quiz"))) return true;
       if (kind === "wrong" && startWrong()) return true;
@@ -656,7 +672,7 @@
         const track = el("span", { className: "lesson-bar" }), fill = el("i");
         fill.style.width = `${Math.round((part / ls.length) * 100)}%`; track.append(fill);
         const text = el("span", { className: "level-row-text" });
-        text.append(el("strong", {}, cfg.levelName(level)), el("span", { className: "level-row-meta" }, T.progressRow(perfect, ls.length) + (nextNo && perfect ? ` · ${T.progressNext(nextNo)}` : "") + (PLUS() && PLUS().locked(level) ? ` · 🔒 ${T.plusLock}` : "")));
+        text.append(el("strong", {}, cfg.levelName(level)), el("span", { className: "level-row-meta" }, T.progressRow(perfect, ls.length) + (nextNo && perfect ? ` · ${T.progressNext(nextNo)}` : "") + (tokensOn() && PLUS().TOKEN_COST[level] ? ` · ${T.tokenCost(PLUS().TOKEN_COST[level])}` : "")));
         const mark = el("span", { className: "topic-mark" }, open ? "−" : "+"); mark.setAttribute("aria-hidden", "true");
         row.append(text, mark, track);
         row.addEventListener("click", () => {
@@ -677,6 +693,7 @@
             const head = el("div", { className: "unit-row-head" });
             head.append(el("span", { className: "unit-row-no" }, T.unitNo(i)), el("strong", { className: "unit-row-title" }, L.title || ""));
             if (m.perfect) head.append(el("span", { className: "path-done" }, T.pathDone));
+            else if (tokensOn() && PLUS().unitOpen(`${level}:${i}`)) head.append(el("span", { className: "path-open" }, T.tokenOpen(Math.max(1, Math.ceil((PLUS().openUntil(`${level}:${i}`) - Date.now()) / 3600000)))));
             li.append(head, stepChips(level, i, m.perfect ? "" : m.next).ol);
             ol.append(li);
           });
@@ -686,6 +703,13 @@
       });
       const head = el("div", { className: "path-head" });
       head.append(el("h2", {}, T.progressTitle));
+      // 토큰 (웹 무료·앱 무료): 지금 가진 수. 누르면 받는 법·쓰는 법
+      if (tokensOn()) {
+        const chip = el("button", { type: "button", className: "token-chip", title: T.tokenWhat }, T.tokenChip(PLUS().tokens()));
+        chip.setAttribute("aria-label", `${T.tokenChip(PLUS().tokens())} · ${T.tokenWhat}`);
+        chip.addEventListener("click", () => PLUS().wallet());
+        head.append(chip);
+      }
       box.replaceChildren(head, list);
     }
     // 단원 목록 (이어서 하기의 "단원 목록", 단원 학습의 "단원 목록으로"): 학습 진도 탭에서 그 급수를 펼치고 그 단원으로 내려간다
@@ -708,7 +732,7 @@
     const cardRow = (w) => { if (!rowOf) rowOf = cfg.wordList ? cfg.wordList().row : (x) => ({ head: x.word || "", sub: x.reading || "" }); return rowOf(w); };
     function startFlash(level, i, full) {
       const words = unitWords(level, i);
-      if (!words.length || lockedLevel(level, i)) return false;
+      if (!words.length || unitLocked(level, i, () => { go(studyHref(level, i)); startFlash(level, i, full); window.scrollTo({ top: 0 }); })) return false;
       cfg.steps.setLast(level, i);
       session = null; showResult(false);
       const open = full ? [] : words.filter((w) => !cfg.steps.isLearned(w));
@@ -719,7 +743,7 @@
       paintChrome();
       return true;
     }
-    function goFlash(level, i, full) { if (lockedLevel(level, i)) return false; go(studyHref(level, i)); const ok = startFlash(level, i, full); window.scrollTo({ top: 0 }); return ok; }
+    function goFlash(level, i, full) { if (unitLocked(level, i, () => goFlash(level, i, full))) return false; go(studyHref(level, i)); const ok = startFlash(level, i, full); window.scrollTo({ top: 0 }); return ok; }
     /* 움직임: 뒤집기는 카드 속(.flash-inner)이 Y축으로 돈다. 넘기기는 카드가 고른 쪽(알아요 → 오른쪽, 아직이에요 → 왼쪽)으로 날아가고
        다음 카드가 뒤에서 올라온다. 손가락으로 끌면 카드가 따라온다. 동작 줄이기 설정이면 움직임 없이 바로 바뀐다 */
     const calm = () => !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
@@ -1115,6 +1139,11 @@
           p.append(stamp); box.append(p);
         } else if (ok) box.append(el("p", { className: "unit-passed" }, T.passed(ST[s.mode])));
         else box.append(el("p", { className: "unit-round" }, T.left(Math.max(1, m.total - m.passed[s.mode]))));
+        // 연속 학습: 그날 처음 단계를 통과하면 연속 날을 세고, 이틀째부터 토큰을 준다 (/shared/unitsteps.js)
+        if (ok && tokensOn() && PLUS().studied) {
+          const g = PLUS().studied();
+          if (g && g.gained) box.append(el("p", { className: "unit-streak" }, T.streakGain(g.streak, g.gained)));
+        }
         box.append(chips.ol);
       }
       if (s.missed.length) {

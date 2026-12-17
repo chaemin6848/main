@@ -267,9 +267,9 @@
     row.appendChild(c); box.appendChild(row);
   }
   var REASON = {
-    level: "N3·N2·N1 단원 학습은 플러스에서 할 수 있어요. N5·N4 단원과 단어장, 따로 테스트는 그대로 무료예요.",
+    level: "단원은 토큰으로 열어요. 플러스는 토큰 없이 모든 단원을 공부할 수 있어요.",
     review: "오늘 무료 복습 20개를 다 했어요. 남은 단어는 내일 이어서 하거나, 플러스로 지금 더 복습할 수 있어요.",
-    daily: "무료로는 하루에 새 단원을 " + ((window.NDPlus && window.NDPlus.TIERS) ? window.NDPlus.TIERS.app.units : 1) + "개까지 열 수 있어요. 오늘 연 단원은 계속 공부할 수 있고, 내일 다시 열려요. 플러스는 제한이 없어요.",
+    daily: "단원은 토큰으로 열어요. 무료로는 매일 토큰 " + ((window.NDPlus && window.NDPlus.TIERS) ? window.NDPlus.TIERS.app.tokens : 5) + "개를 받아요. 플러스는 토큰 없이 모든 단원을 공부할 수 있어요.",
     kana: "히라가나·가타카나는 무료예요. 무료로는 하루에 새 가나 단원을 " + ((window.NDPlus && window.NDPlus.TIERS) ? window.NDPlus.TIERS.app.kana : 6) + "개까지 열 수 있어요. 오늘 연 단원은 계속 공부할 수 있고, 내일 다시 열려요. 플러스는 제한이 없어요.",
     stats: "학습 통계는 플러스 기능이에요.", export: "단어 내보내기는 플러스 기능이에요.", settings: "복습 설정은 플러스 기능이에요."
   };
@@ -282,7 +282,7 @@
       box.appendChild(node("h2", "", on ? "플러스를 쓰고 있어요" : "단어 한 장 플러스"));
       box.appendChild(node("p", "lead", on ? "아래 기능을 모두 쓸 수 있어요. 고마워요!" : REASON[reason] || "광고 없이, 더 많이 공부할 수 있어요."));
       var ul = node("ul", "ben");
-      ["광고 없이 공부해요", "N3·N2·N1 단원 학습 (N5·N4는 무료)", "하루 새 단원 제한 없음 (무료는 하루 1개)", "오늘 복습 무제한 (무료는 하루 20개)",
+      ["광고 없이 공부해요", "토큰 없이 N5~N1 모든 단원 학습 (무료는 토큰으로)", "오늘 복습 무제한 (무료는 하루 20개)",
         "학습 통계: 급수별 외운 단어와 복습 일정", "단어 내보내기: 외운 단어·모르는 단어를 CSV·Anki 파일로",
         "복습 설정: 한 번에 풀 수와 복습 간격"].forEach(function (t) { ul.appendChild(node("li", "", t)); });
       box.appendChild(ul);
@@ -303,7 +303,7 @@
       if (rk && A.showRewarded && window.NDPlus && window.NDPlus.canReward && window.NDPlus.canReward()) {
         var ready = false; try { ready = !!A.rewardedReady(); } catch (e) {}
         var rb = node("button", "plan"); rb.type = "button";
-        rb.appendChild(node("b", "", rk === "units" ? "광고 보고 새 단원 1개 더 열기" : "광고 보고 복습 " + window.NDPlus.REWARD.review + "개 더 하기"));
+        rb.appendChild(node("b", "", rk === "units" ? "광고 보고 토큰 " + window.NDPlus.REWARD.tokens + "개 받기" : "광고 보고 복습 " + window.NDPlus.REWARD.review + "개 더 하기"));
         rb.appendChild(node("span", "", ready ? "짧은 광고를 끝까지 보면 오늘만 열려요" : "광고를 불러오는 중이에요. 잠시 뒤에 다시 열어 주세요"));
         rb.disabled = !ready;
         rb.addEventListener("click", function () { plusBox.close(); A.showRewarded(rk); });
@@ -505,10 +505,29 @@
     if (!A.buyPlus) return;
     sheet(function (box) {
       box.appendChild(node("h2", "", "고마워요!"));
-      box.appendChild(node("p", "lead", kind === "units" ? "오늘 새 단원을 하나 더 열 수 있어요. 열려던 단원을 다시 눌러 주세요."
+      box.appendChild(node("p", "lead", kind === "units" ? "토큰 " + window.NDPlus.REWARD.tokens + "개를 받았어요. 열려던 단원을 다시 눌러 주세요."
         : "오늘 복습을 " + window.NDPlus.REWARD.review + "개 더 할 수 있어요."));
       closeRow(box);
     });
+  };
+
+  /* ---- 토큰 창(/shared/unitsteps.js)의 "광고 보고 토큰 받기" 버튼: 앱은 AdMob 보상형(Ads.java, 종류 "units") ---- */
+  window.NDAppReward = {
+    button: function (parent, kind, close) {
+      if (!parent || !A.showRewarded || !window.NDPlus || !window.NDPlus.canReward || !window.NDPlus.canReward()) return null;
+      if (adFree() || plusOn()) return null;
+      var ready = false; try { ready = !!A.rewardedReady(); } catch (e) {}
+      var left = window.NDPlus.REWARD_MAX - (window.NDPlus.rewardSeen ? window.NDPlus.rewardSeen() : 0);
+      var b = document.createElement("button"); b.type = "button"; b.className = "b nd-reward";
+      var t = document.createElement("strong"); t.textContent = kind === "units" ? "광고 보고 토큰 " + window.NDPlus.REWARD.tokens + "개 받기" : "광고 보고 복습 " + window.NDPlus.REWARD.review + "개 더 하기";
+      var sm = document.createElement("small"); sm.textContent = ready ? "짧은 광고를 끝까지 보면 받아요 (오늘 " + left + "번 남음)" : "광고를 불러오는 중이에요. 잠시 뒤에 다시 열어 주세요";
+      sm.style.fontWeight = "400"; sm.style.fontSize = "12.5px";
+      b.appendChild(t); b.appendChild(document.createElement("br")); b.appendChild(sm);
+      b.disabled = !ready;
+      b.addEventListener("click", function () { if (typeof close === "function") close(); A.showRewarded(kind === "units" ? "units" : "review"); });
+      parent.appendChild(b);
+      return b;
+    }
   };
 
   /* ---- 전면 광고: 단원·테스트 결과가 나올 때 세 번에 한 번 (무료 단계만, 앱이 2분 안에는 다시 띄우지 않는다) ---- */

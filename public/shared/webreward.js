@@ -1,6 +1,6 @@
 /* 단어 한 장 웹 보상형 광고 (window.NDWebReward). /japanese/ 에서만 불러온다. 앱(WebView)에서는 아무것도 하지 않는다(앱은 AdMob, Ads.java).
-   - 언제: 웹 무료 단계(NDPlus.tier() === "web")에서 하루 새 단원·오늘 복습 한도에 닿아 안내 창이 열렸을 때,
-     "광고 보고 새 단원 1개 더 열기"(또는 복습 +10) 버튼을 보여 준다. 하루 NDPlus.REWARD_MAX(3)번까지, 앱과 같은 덤(nd_bonus).
+   - 언제: 웹 무료 단계(NDPlus.tier() === "web")에서 토큰 창(단원 열기)이나 오늘 복습 한도 안내 창이 열렸을 때,
+     "광고 보고 토큰 2개 받기"(토큰 창) 또는 "복습 +10"(복습 한도 창) 버튼을 보여 준다. 하루 NDPlus.REWARD_MAX(3)번까지, 앱과 같은 덤(nd_bonus).
      플러스(웹 멤버십·앱 구독)는 광고 없음이라 버튼도, 광고 스크립트도 없다.
    - 켜는 법: Google Ad Manager 에서 보상형(Rewarded) 웹 광고 단위를 만들고 그 경로("/네트워크코드/단위코드")를 아래 UNIT 에 넣는다.
      UNIT 이 비어 있으면 버튼을 만들지 않고 광고 스크립트(gpt.js)도 부르지 않는다.
@@ -66,16 +66,16 @@
   }
   function thanks(kind) {
     const t = document.createElement("div"); t.className = "nd-reward-toast"; t.setAttribute("role", "status");
-    t.textContent = kind === "units" ? "고마워요! 오늘 새 단원을 하나 더 열 수 있어요. 열려던 단원을 다시 눌러 주세요."
+    t.textContent = kind === "units" ? `고마워요! 토큰 ${window.NDPlus.REWARD.tokens}개를 받았어요. 열려던 단원을 다시 눌러 주세요.`
       : `고마워요! 오늘 복습을 ${window.NDPlus.REWARD.review}개 더 할 수 있어요.`;
     document.body.append(t);
     setTimeout(() => t.remove(), 6000);
   }
-  // 안내 창 안의 버튼. kind: "units" | "review". close: 광고를 띄우기 전에 창을 닫는 함수
+  // 안내 창 안의 버튼. kind: "units"(토큰 +2, 12월 18일부터) | "review". close: 광고를 띄우기 전에 창을 닫는 함수
   function button(parent, kind, close) {
     if (!parent || !on() || !(kind === "units" || kind === "review")) return null;
     const b = document.createElement("button"); b.type = "button"; b.className = "b nd-reward";
-    const title = kind === "units" ? "광고 보고 새 단원 1개 더 열기" : `광고 보고 복습 ${window.NDPlus.REWARD.review}개 더 하기`;
+    const title = kind === "units" ? `광고 보고 토큰 ${window.NDPlus.REWARD.tokens}개 받기` : `광고 보고 복습 ${window.NDPlus.REWARD.review}개 더 하기`;
     const left = window.NDPlus.REWARD_MAX - (window.NDPlus.rewardSeen ? window.NDPlus.rewardSeen() : 0);
     const draw = (s) => {
       b.hidden = s === "none";
@@ -83,7 +83,7 @@
       b.innerHTML = "";
       const strong = document.createElement("strong"); strong.textContent = title;
       const small = document.createElement("small");
-      small.textContent = s === "ready" ? `짧은 광고를 끝까지 보면 오늘만 열려요 (오늘 ${left}번 남음)` : "광고를 불러오는 중이에요";
+      small.textContent = s === "ready" ? (kind === "units" ? `짧은 광고를 끝까지 보면 받아요 (오늘 ${left}번 남음)` : `짧은 광고를 끝까지 보면 오늘만 열려요 (오늘 ${left}번 남음)`) : "광고를 불러오는 중이에요";
       b.append(strong, document.createElement("br"), small);
     };
     watchers.add(draw);

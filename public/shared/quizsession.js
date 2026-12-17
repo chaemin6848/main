@@ -37,6 +37,7 @@
      quiz   따로 테스트: 급수·방식·문제 수와 시작 버튼(#test-controls)              ?tab=quiz
      words  단어장: 단원·외우기 체크·★·모르는 단어·검색 (#words-card, /shared/wordlist.js)   ?tab=words
      level  레벨 테스트: 안내 또는 지난 결과(#place-card)                          ?tab=level
+     write  한자 쓰기: 급수별 한자를 골라 써 본다(#write-card, /shared/kanjiwrite.js)   ?tab=write  일본어 단어장에서 kanjiwrite.js 를 불렀을 때만
      unit   단원 학습: 단계 줄(#unit-bar) + 퀴즈 카드                              ?level=&lesson=&quiz=
      test   따로 테스트·모아서 풀기·레벨 테스트 푸는 중: 테스트 줄(#test-bar) + 퀴즈 카드   ?level=N3, ?mode=wrong|saved
    #home-tabs·#place-card·#level-progress·#test-bar·시작 버튼은 없으면 여기서 만든다 (페이지 HTML은 그대로 둬도 된다) */
@@ -64,7 +65,7 @@
       progressTitle: "급수별 진도", progressRow: (p, n) => `${n}단원 중 ${p}단원 완벽`, progressNext: (i) => `다음 ${i}단원`, unitNo: (i) => `${i}단원`, unitsOf: (lv) => `${lv} 단원 목록`,
       testLead: "단원 진도와 상관없이 급수·방식·문제 수를 골라 바로 풀어요.", testStart: "테스트 시작 →", home: "← 따로 테스트",
       testName: "따로 테스트", savedLink: (n) => `내 단어장 ${n}개 풀기 →`,
-      tabsLabel: "학습 화면", tabHome: "학습 진도", tabTest: "따로 테스트", tabLevel: "레벨 테스트", tabWords: "단어장",
+      tabsLabel: "학습 화면", tabWrite: "한자 쓰기", tabHome: "학습 진도", tabTest: "따로 테스트", tabLevel: "레벨 테스트", tabWords: "단어장",
       wordsLead: "단원을 열어 단어를 외우고, ☆를 눌러 내 단어장에 모아요. 검색하면 모든 급수에서 사전처럼 찾아볼 수 있어요.", wordsLevel: "급수", wordsSaved: "내 단어장", wordsWrong: "모르는 단어",
       placeTitle: "레벨 테스트", placeLead: (a, b) => `${a}부터 ${b}까지 급수마다 단어 5개씩 뜻을 골라요. 지금 내 단어 수준과 어느 단원부터 시작하면 좋을지 알려줘요.`,
       placeNote: "최대 25문제 · 모르는 단어는 '모르겠어요'를 고르세요", placeStart: "레벨 테스트 시작 →", placeSkip: (a) => `건너뛰고 ${a}부터 시작`,
@@ -95,7 +96,7 @@
       progressTitle: "レベル別の進み具合", progressRow: (p, n) => `${n}課中 ${p}課 完璧`, progressNext: (i) => `次は第${i}課`, unitNo: (i) => `第${i}課`, unitsOf: (lv) => `${lv} の課の一覧`,
       testLead: "課の進み具合とは別に、レベル・方式・問題数を選んですぐ解けます。", testStart: "テストを始める →", home: "← 戻る",
       testName: "テストだけ解く", savedLink: (n) => `マイ単語帳 ${n}語を解く →`,
-      tabsLabel: "学習の画面", tabHome: "進み具合", tabTest: "テスト", tabLevel: "レベルテスト", tabWords: "単語帳",
+      tabsLabel: "学習の画面", tabWrite: "漢字", tabHome: "進み具合", tabTest: "テスト", tabLevel: "レベルテスト", tabWords: "単語帳",
       wordsLead: "課を開いて単語を覚え、☆でマイ単語帳に集めましょう。検索すれば全レベルから辞書のように引けます。", wordsLevel: "レベル", wordsSaved: "マイ単語帳", wordsWrong: "わからない単語",
       placeTitle: "レベルテスト", placeLead: (a, b) => `${a}から${b}まで、レベルごとに5語ずつ意味を選びます。今の単語レベルと、どの課から始めればよいかがわかります。`,
       placeNote: "最大25問 · わからない単語は「わからない」を選んでください", placeStart: "レベルテストを始める →", placeSkip: (a) => `スキップして${a}から始める`,
@@ -126,7 +127,7 @@
       progressTitle: "Progress by level", progressRow: (p, n) => `${p} of ${n} lessons mastered`, progressNext: (i) => `Next: lesson ${i}`, unitNo: (i) => `Lesson ${i}`, unitsOf: (lv) => `${lv} lessons`,
       testLead: "Pick a level, a mode and how many questions. Tests don't change your lesson progress.", testStart: "Start the test →", home: "← Test settings",
       testName: "Test", savedLink: (n) => `Practice ${n} saved words →`,
-      tabsLabel: "Screens", tabHome: "Progress", tabTest: "Test", tabLevel: "Level test", tabWords: "Word list",
+      tabsLabel: "Screens", tabWrite: "Kanji", tabHome: "Progress", tabTest: "Test", tabLevel: "Level test", tabWords: "Word list",
       wordsLead: "Open a lesson to study its words, and tap ☆ to save words to My words. Search to look words up across all levels.", wordsLevel: "Level", wordsSaved: "My words", wordsWrong: "Missed words",
       placeTitle: "Level test", placeLead: (a, b) => `Pick the meaning of 5 words from each level, ${a} to ${b}. You'll see your vocabulary level and which lessons to start with.`,
       placeNote: "Up to 25 questions · Choose \"I don't know\" for words you don't know", placeStart: "Start the level test →", placeSkip: (a) => `Skip and start at ${a}`,
@@ -154,7 +155,9 @@
     let session = null;
     let flash = null;   // 외우기 플래시카드: { level, lesson, queue, index, known, again, history(이전 단어용), flipped, done, note, enter(들어오는 움직임) }
     let view = "home";   // home | words | quiz | level | unit | test | flash(외우기 카드) (위 설명)
-    const TABS = { home: "", words: "?tab=words", quiz: "?tab=quiz", level: "?tab=level" };
+    // 한자 쓰기 탭은 단어에 한자가 있고 /shared/kanjiwrite.js 를 부른 페이지(일본어 단어장)에만
+    const KW = window.NDKanjiWrite && cfg.words.some((w) => w && window.NDKanjiWrite.has(w.word)) ? window.NDKanjiWrite : null;
+    const TABS = { home: "", words: "?tab=words", quiz: "?tab=quiz", level: "?tab=level", ...(KW ? { write: "?tab=write" } : {}) };
     const isTab = (v) => Object.prototype.hasOwnProperty.call(TABS, v);
     const urlTab = () => { const t = new URLSearchParams(location.search).get("tab"); return t && t !== "home" && isTab(t) ? t : ""; };
     // 레벨 테스트 결과 (이 기기에만): { known: "N4"|"", start: "N3", at, scores: { N5: [맞힌 수, 문제 수], ... } } 또는 건너뛰면 { skipped: true }
@@ -482,7 +485,7 @@
       if (anchor && !$("home-tabs")) {
         const nav = el("nav", { id: "home-tabs", className: "home-tabs" });
         nav.setAttribute("aria-label", T.tabsLabel);
-        [["home", T.tabHome], ["words", T.tabWords], ["quiz", T.tabTest], ["level", T.tabLevel]].forEach(([tab, text]) => {
+        [["home", T.tabHome], ["words", T.tabWords], ...(KW ? [["write", T.tabWrite]] : []), ["quiz", T.tabTest], ["level", T.tabLevel]].forEach(([tab, text]) => {
           const a = el("a", { className: "home-tab", href: location.pathname + TABS[tab] }, text);
           a.dataset.tab = tab;
           a.addEventListener("click", (e) => { e.preventDefault(); note(""); showTab(tab, { click: true }); });
@@ -494,6 +497,11 @@
         const wc = el("section", { id: "words-card", className: "path-card words-card" });
         wc.setAttribute("aria-label", T.tabWords); wc.hidden = true;
         anchor.before(wc);
+      }
+      if (anchor && KW && !$("write-card")) {
+        const kc = el("section", { id: "write-card", className: "path-card write-card" });
+        kc.setAttribute("aria-label", T.tabWrite); kc.hidden = true;
+        anchor.before(kc);
       }
       if (anchor && !$("place-card")) {
         const pc = el("section", { id: "place-card", className: "path-card place-card" });
@@ -553,7 +561,7 @@
       const atTab = isTab(view), atHome = view === "home";
       if (shell) shell.dataset.view = view;
       const bar = $("unit-bar"), tc = $("test-controls"), path = $("path-card"), prog = $("level-progress"), tb = $("test-bar"), card = $("quiz-card");
-      const tabs = $("home-tabs"), pc = $("place-card"), wc = $("words-card");
+      const tabs = $("home-tabs"), pc = $("place-card"), wc = $("words-card"), kc = $("write-card");
       document.querySelectorAll(".app-shell > .hero").forEach((h) => { h.hidden = !atTab; });
       if (tabs) {
         tabs.hidden = !atTab;
@@ -564,6 +572,7 @@
       paintFlash();
       if (pc) { pc.hidden = view !== "level"; if (!pc.hidden) paintPlace(); }
       if (wc) { wc.hidden = view !== "words"; if (!wc.hidden) paintWords(); }
+      if (kc) { kc.hidden = view !== "write"; if (!kc.hidden) KW.paintTab(kc, { lang: cfg.lang, words: cfg.words, levels: LEVELS, levelName: cfg.levelName }); }
       const rc = $("review-card");
       if (rc) { rc.hidden = !atHome || !paintReview(); }
       if (path) { path.hidden = !atHome || !cfg.steps; if (!path.hidden) paintPath(); }

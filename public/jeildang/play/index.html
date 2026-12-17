@@ -460,23 +460,54 @@ if(window.JDAndroid){
 // 광고 개인정보 설정(유럽 등 UMP): 필요한 곳에서만 첫 화면 아래에 보인다. 앱이 동의 정보를 받은 뒤 __jdPrivacy 를 부른다
 const adPrivacyOn=()=>{try{return!!(window.JDAndroid&&JDAndroid.privacyOptionsRequired&&JDAndroid.privacyOptionsRequired())}catch(e){return false}};
 window.__jdPrivacy=()=>{const el=$('#ad-privacy');if(el)el.hidden=!adPrivacyOn()};
-// 광고 제거(앱의 Google Play 일회성 결제 remove_ads). 앱이 가격을 받아 오기 전이나 Play 에 상품이 없으면 아무것도 보이지 않는다.
-// 산 사람은 앱이 배너를 띄우지 않는다. 결제·환불 결과는 앱이 __jdAdFree(이벤트)로 알린다.
+// 광고 제거(앱의 Google Play 일회성 결제 remove_ads). 앱이면 산 사람이 아닌 한 첫 화면에 항상 '광고 없이 하기' 칸이 보인다.
+// 가격은 Play 가 알려 준 값(지역 통화)을 쓰고, 아직 못 받았으면 가격 없이 버튼만 둔다. 누르면 앱이 다시 받아 와서 결제 창을 연다.
+// 산 사람은 앱이 광고를 띄우지 않는다. 결제·환불 결과는 앱이 __jdAdFree(이벤트)로 알린다.
 const adFreeState=()=>{try{return window.JDAndroid&&JDAndroid.adFreeState?JSON.parse(JDAndroid.adFreeState()):null}catch(e){return null}};
+// 아직 사지 않았고 살 수 있는 앱인지(구매 권유를 보여도 되는지)
+const adFreeBuyable=()=>{const s=adFreeState();return!!(s&&!s.owned&&!s.pending&&window.JDAndroid.buyAdFree)};
+const adFreeLabel=s=>s&&s.price?`광고 제거 ${esc(s.price)}`:'광고 제거';
 function adFreeHtml(){
   const s=adFreeState();if(!s)return'';
-  if(s.owned)return'<span class="muted">광고 제거됨. 응원해 주셔서 고맙습니다.</span>';
-  if(s.pending)return'<span class="muted">광고 제거 결제가 처리되는 중입니다.</span> <a href="#" data-a="ad-free-restore">구매 복원</a>';
-  if(!s.price)return'';
-  return`<button class="btn ghost" data-a="ad-free-buy" style="padding:4px 12px">광고 제거 ${esc(s.price)}</button> <a href="#" data-a="ad-free-restore">구매 복원</a>`;
+  if(s.owned)return'<p class="small muted" style="margin:0">광고 제거됨. 응원해 주셔서 고맙습니다.</p>';
+  if(s.pending)return'<p class="small" style="margin:0"><span class="muted">광고 제거 결제가 처리되는 중입니다.</span> <a href="#" data-a="ad-free-restore">구매 복원</a></p>';
+  return`<h2>광고 없이 하기</h2>
+    <p class="small" style="margin:0">한 번만 결제하면 배너와 분기 광고가 사라지고, 긴급 후원은 광고 없이 바로 받습니다.</p>
+    <div class="row" style="gap:10px;align-items:center"><button class="btn" data-a="ad-free-buy">${adFreeLabel(s)}</button><a href="#" class="small" data-a="ad-free-restore">구매 복원</a></div>`;
 }
+function paintAdFree(){const el=$('#ad-free');if(!el)return;const h=adFreeHtml();const s=adFreeState();el.innerHTML=h;el.hidden=!h;el.className=s&&!s.owned&&!s.pending?'panel':''}
 window.__jdAdFree=ev=>{
-  const el=$('#ad-free');if(el){const h=adFreeHtml();el.innerHTML=h;el.hidden=!h}
+  paintAdFree();paintGift();
   window.__jdPrivacy();
-  const msg={bought:'광고를 제거했습니다. 고맙습니다!',pending:'결제가 처리되면 광고가 사라집니다.',error:'Google Play 결제를 열지 못했습니다. 잠시 뒤 다시 시도해 주세요.'}[ev];
-  if(msg)toast(msg);
-  else if(ev==='restore'){const s=adFreeState();toast(s&&s.owned?'광고 제거 구매를 복원했습니다.':'이 Google 계정에는 광고 제거 구매 기록이 없습니다.')}
+  const s=adFreeState()||{};
+  if(ev==='bought'){$('#modal .ad-offer')&&($('#modal').innerHTML='');toast('광고를 제거했습니다. 고맙습니다!');return}
+  if(ev==='pending'){toast('결제가 처리되면 광고가 사라집니다.');return}
+  if(ev==='restore'){toast(s.owned?'광고 제거 구매를 복원했습니다.':'이 Google 계정에는 광고 제거 구매 기록이 없습니다.');return}
+  if(ev==='unavailable'){
+    toast(/^(not-found|no-offer)/.test(s.issue||'')?'Google Play에서 광고 제거 상품을 찾지 못했습니다. 잠시 뒤 다시 시도해 주세요.'
+      :/^billing/.test(s.issue||'')?'이 기기에서는 Google Play 결제를 쓸 수 없습니다. Play 스토어에 로그인했는지 확인해 주세요.'
+      :'Google Play 결제를 열지 못했습니다. 잠시 뒤 다시 시도해 주세요.');return}
+  if(ev==='error')toast('Google Play 결제를 열지 못했습니다. 잠시 뒤 다시 시도해 주세요.');
 };
+// 전면 광고가 닫힌 뒤(앱이 부른다) 가끔 광고 제거를 권한다: 전면 광고를 두 번 본 뒤 처음, 그 뒤로는 사흘에 한 번까지.
+// 다른 창이 떠 있거나 게임 화면이 아니면 권하지 않는다.
+window.__jdAdClosed=()=>{
+  try{
+    const n=(lsGet('jd-ads-seen',0)||0)+1;lsSet('jd-ads-seen',n);
+    if(n<2||!adFreeBuyable()||S.screen!=='game'||$('#modal').innerHTML.trim())return;
+    const last=lsGet('jd-ad-offer-at',0)||0;
+    if(Date.now()-last<3*86400000)return;
+    lsSet('jd-ad-offer-at',Date.now());
+    setTimeout(()=>{if($('#modal').innerHTML.trim()||!adFreeBuyable())return;adOfferModal()},500);
+  }catch(e){}
+};
+function adOfferModal(){
+  const s=adFreeState();
+  $('#modal').innerHTML=`<div class="overlay"><div class="modal ad-offer" role="dialog" aria-modal="true" aria-labelledby="ad-offer-t" style="width:min(420px,100%)">
+    <h2 id="ad-offer-t">광고 없이 하시겠어요?</h2>
+    <p style="margin:0">한 번만 결제하면 배너와 분기 광고가 사라지고, 긴급 후원은 광고 없이 바로 받습니다. 게임 개발을 응원하는 데도 큰 힘이 됩니다.</p>
+    <div class="row"><button class="btn" data-a="ad-free-buy">${adFreeLabel(s)}</button><button class="btn ghost" data-a="close-modal">나중에</button></div></div></div>`;
+}
 // 전면 광고(앱만): 분기가 넘어갈 때 두 번에 한 번 앱에 부탁한다. 앱을 연 뒤·지난 광고 뒤 3분이 안 됐으면 앱이 건너뛴다.
 // 튜토리얼 중, 개표 화면이 떠 있을 때, 제한 시간이 있는 멀티 판에서는 부르지 않는다. 광고 제거를 산 사람에게는 앱이 띄우지 않는다.
 function adBreak(g,prevRound){
@@ -500,7 +531,7 @@ function giftHtml(g,me){
   let free=false,ready=false;try{free=!!JDAndroid.rewardFree();ready=!!JDAndroid.rewardReady()}catch(e){}
   const amt=money(giftAmount(me));
   if(!ready)return`<p class="small muted" style="margin:6px 0 0">긴급 후원 광고를 불러오는 중입니다.</p>`;
-  return`<div class="row" style="gap:8px;margin:6px 0 0;align-items:center"><button class="btn ghost sm" data-a="ad-gift" ${S.giftBusy?'disabled':''}>${free?`긴급 후원 받기 +${amt}`:`광고 보고 긴급 후원 +${amt}`}</button><span class="small muted">분기마다 한 번</span></div>`;
+  return`<div class="row" style="gap:8px;margin:6px 0 0;align-items:center"><button class="btn ghost sm" data-a="ad-gift" ${S.giftBusy?'disabled':''}>${free?`긴급 후원 받기 +${amt}`:`광고 보고 긴급 후원 +${amt}`}</button><span class="small muted">분기마다 한 번</span>${!free&&adFreeBuyable()?'<a href="#" class="small" data-a="ad-free-buy">광고 없이 받기</a>':''}</div>`;
 }
 function paintGift(){const el=$('#ad-gift');if(el&&S.game)el.innerHTML=giftHtml(S.game,myParty())}
 async function applyGift(){
@@ -848,6 +879,7 @@ function renderHome(){
         <div id="online-note"></div>
         <div class="rooms" id="rooms"></div>
       </section>
+      <section id="ad-free" hidden></section>
       <section class="panel">
         <details><summary>규칙 3분 요약</summary><div class="rules">${rulesHtml()}</div></details>
       </section>
@@ -855,10 +887,10 @@ function renderHome(){
       <section class="panel" id="ach-panel">${achHtml()}</section>
     </div>
   </div>
-  <p class="small muted" style="margin-top:16px">멀티플레이는 사이트 공통 로그인(Google 또는 이메일)이 필요합니다. 정당 이름과 대화는 게임 진행을 위해 Google Firebase에 저장되고 같은 게임의 참가자에게 보이니 실명이나 연락처는 적지 마세요. <a href="/privacy">개인정보처리방침</a> · <a href="#" data-a="ugc-rules">멀티 이용 규칙</a><span id="ad-privacy" ${adPrivacyOn()?'':'hidden'}> · <a href="#" data-a="ad-privacy">광고 개인정보 설정</a></span></p>
-  <p class="small" id="ad-free" style="margin-top:8px" ${adFreeHtml()?'':'hidden'}>${adFreeHtml()}</p>`;
+  <p class="small muted" style="margin-top:16px">멀티플레이는 사이트 공통 로그인(Google 또는 이메일)이 필요합니다. 정당 이름과 대화는 게임 진행을 위해 Google Firebase에 저장되고 같은 게임의 참가자에게 보이니 실명이나 연락처는 적지 마세요. <a href="/privacy">개인정보처리방침</a> · <a href="#" data-a="ugc-rules">멀티 이용 규칙</a><span id="ad-privacy" ${adPrivacyOn()?'':'hidden'}> · <a href="#" data-a="ad-privacy">광고 개인정보 설정</a></span></p>`;
   renderRooms();
   renderResume();
+  paintAdFree();
   syncBackdrop();
   adSync();
 }
@@ -2437,7 +2469,7 @@ document.addEventListener('click',async ev=>{
     case'ugc-kick':ugcKick(v);break;
     case'ad-privacy':ev.preventDefault();try{JDAndroid.privacyOptions()}catch(e){}break;
     case'ad-gift':ev.preventDefault();if(S.giftBusy||!giftOn())break;S.giftBusy=true;paintGift();try{JDAndroid.showReward()}catch(e){S.giftBusy=false;paintGift()}break;
-    case'ad-free-buy':ev.preventDefault();try{JDAndroid.buyAdFree()}catch(e){}break;
+    case'ad-free-buy':ev.preventDefault();{const s=adFreeState();if(s&&!s.price)toast('Google Play에서 상품 정보를 받는 중입니다.')}try{JDAndroid.buyAdFree()}catch(e){}break;
     case'ad-free-restore':ev.preventDefault();try{JDAndroid.restorePurchases();toast('Google Play에서 구매 기록을 확인하는 중입니다.')}catch(e){}break;
     case'solo':createRoom('solo');break;
     case'enter':enterRoom(v);break;

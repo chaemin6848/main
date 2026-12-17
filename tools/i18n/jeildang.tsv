@@ -1722,3 +1722,13 @@ Google Play에서 구매 기록을 확인하는 중입니다.	Google Playで購�
 긴급 후원으로 자금 {0}을 받았습니다.	緊急献金で資金{0}を受け取りました。	You received {0} in emergency donations.
 긴급 후원을 반영하지 못했습니다.	緊急献金を反映できませんでした。	Couldn't add the emergency donation.
 광고를 끝까지 보면 긴급 후원을 받을 수 있습니다.	広告を最後まで見ると緊急献金を受け取れます。	Watch the ad to the end to get the emergency donation.
+광고 제거	広告を削除	Remove ads
+광고 없이 하기	広告なしで遊ぶ	Play without ads
+한 번만 결제하면 배너와 분기 광고가 사라지고, 긴급 후원은 광고 없이 바로 받습니다.	一度の支払いでバナーと四半期の広告が消え、緊急献金も広告なしですぐ受け取れます。	One payment removes the banner and quarter ads, and you get emergency donations right away with no ad.
+광고 없이 받기	広告なしで受け取る	Get it without ads
+광고 없이 하시겠어요?	広告なしで遊びませんか?	Play without ads?
+한 번만 결제하면 배너와 분기 광고가 사라지고, 긴급 후원은 광고 없이 바로 받습니다. 게임 개발을 응원하는 데도 큰 힘이 됩니다.	一度の支払いでバナーと四半期の広告が消え、緊急献金も広告なしですぐ受け取れます。ゲーム開発の大きな応援にもなります。	One payment removes the banner and quarter ads, and you get emergency donations right away with no ad. It also really helps support the game.
+나중에	あとで	Later
+Google Play에서 광고 제거 상품을 찾지 못했습니다. 잠시 뒤 다시 시도해 주세요.	Google Playで広告削除の商品が見つかりませんでした。しばらくしてからもう一度お試しください。	Couldn't find the ad-removal item on Google Play. Please try again later.
+이 기기에서는 Google Play 결제를 쓸 수 없습니다. Play 스토어에 로그인했는지 확인해 주세요.	この端末ではGoogle Playの決済を使えません。Playストアにログインしているか確認してください。	Google Play payments aren't available on this device. Check that you're signed in to the Play Store.
+Google Play에서 상품 정보를 받는 중입니다.	Google Playから商品情報を取得しています。	Getting item details from Google Play.

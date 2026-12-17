@@ -272,6 +272,10 @@ function pickWord() {
   els.badge.textContent = `JLPT ${state.level}`;
   showQuestion();
 }
+// 입력 문제의 입력 방법: ⌨ 키보드 / ✍ 한자 쓰기(가이드 없이 빈칸에 써서 채점, /shared/kanjiwrite.js). 사용자 요청 12/17
+const typeIn = window.NDKanjiWrite ? NDKanjiWrite.typeSwitch({ lang: "ko", form: els.form,
+  onAnswer: (ok) => { if (state.current && !state.revealed) finish(state.current, ok); },
+  canSwitch: () => !!state.current && !state.revealed && session.mode === "type", focus: () => els.answer.focus() }) : null;
 // 방식마다 문제: 입력(뜻 → 일본어 쓰기), 사지선다(뜻 → 일본어 고르기), 뜻 맞추기(일본어 → 뜻 고르기)
 const PROMPTS = { type: "이 뜻의 일본어는 무엇일까요?", pick: "이 뜻의 일본어를 골라요", meaning: "이 일본어의 뜻을 골라요" };
 function showQuestion() {
@@ -286,18 +290,19 @@ function showQuestion() {
   }
   els.reading.textContent = ""; els.answer.value = ""; els.answer.placeholder = "히라가나·한자 또는 로마자로 입력하세요"; els.feedback.textContent = ""; els.feedback.className = "feedback"; els.reveal.hidden = true; els.save.hidden = true; setEnabled(true);
   els.form.hidden = !typing; els.hint.hidden = !typing; if (els.show) els.show.hidden = !typing;
-  if (typing) { els.choices.hidden = true; els.choices.replaceChildren(); els.answer.focus(); }
+  if (!typing && typeIn) typeIn.hide();
+  if (typing) { els.choices.hidden = true; els.choices.replaceChildren(); if (typeIn) typeIn.show(word); else els.answer.focus(); }
   else if (mode === "pick") session.choices(word, (w) => w.word, "ja", (correct) => finish(word, correct));
   else session.choices(word, (w) => displayMeaning(w.korean), "ko", (correct) => finish(word, correct));
 }
 // 답을 확인한 뒤: 정답 보이기, 기록(모르는 단어·단원 단계), 맞힌 개수, 안내
 function finish(word, correct, note) {
-  state.revealed = true; displayAnswer();
+  state.revealed = true; displayAnswer(); if (typeIn) typeIn.lock();
   session.record(word, correct);
   if (correct) { state.score += 1; if (els.score) els.score.textContent = state.score; saveScoreCookie(); els.feedback.textContent = note || "정답이에요! 잘했어요."; els.feedback.className = "feedback correct"; }
   else { els.feedback.textContent = "정답을 확인해 보세요. 모르는 단어에 모아 둘게요."; els.feedback.className = "feedback incorrect"; }
   updateSaveButton();
-  if (session.mode !== "type") els.next.focus();
+  if (session.mode !== "type" || (typeIn && typeIn.writing())) els.next.focus();
 }
 // 급수를 고르면 따로 테스트를 새로 시작한다. 문제 수가 "계속"이면 끝없이 랜덤
 function selectLevel(level, keepUrl) {
@@ -348,7 +353,7 @@ els.answer.addEventListener("input", () => {
   if (hasLatin(v)) { els.feedback.textContent = `→ ${romajiToKana(normalise(v))}`; els.feedback.className = "feedback"; }
   else if (/^→ /.test(els.feedback.textContent)) els.feedback.textContent = "";
 });
-els.hint.addEventListener("click", () => { if (!state.current) return; const chars = [...state.current.word]; els.answer.placeholder = `힌트: ${chars[0]}${"○".repeat(Math.max(0, chars.length - 1))}`; });
+els.hint.addEventListener("click", () => { if (!state.current) return; if (typeIn && typeIn.hint(state.current.reading || state.current.word)) return; const chars = [...state.current.word]; els.answer.placeholder = `힌트: ${chars[0]}${"○".repeat(Math.max(0, chars.length - 1))}`; });
 els.next.addEventListener("click", () => {
   // 정해진 문제를 푸는 중 답하지 않고 넘기면 이번 결과의 "다시 볼 단어"에 넣는다 (모르는 단어 목록에는 답을 틀렸을 때만 넣는다)
   if (session.active && !state.revealed) session.skip(state.current);

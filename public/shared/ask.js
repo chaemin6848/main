@@ -171,7 +171,10 @@ function css() {
   document.head.append(s);
 }
 
-function fab() {
+async function fab() {
+  if (document.querySelector(".nd-ask-fab")) return;
+  // 서버에 키가 없으면(준비 중) 버튼을 아예 띄우지 않음
+  try { const r = await fetch(API, { method: "GET" }); const j = await r.json(); if (!j || !j.ready) return; } catch (e) { return; }
   if (document.querySelector(".nd-ask-fab")) return;
   css();
   const b = el("button", "nd-ask-fab", "💬 질문"); b.type = "button"; b.setAttribute("aria-label", "일본어 질문하기");

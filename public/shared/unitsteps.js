@@ -153,15 +153,17 @@
       ["따로 테스트", span(w.test), span(a.test), "전부"],
       ["단어장·레벨 테스트", "전부", "전부", "전부"],
       ["광고", "있음", "있음", "없음"],
+      ["웹·앱 같이 쓰기", "—", "—", "로그인하면 둘 다"],
       ["학습 통계·내보내기", "—", "—", "있음"],
     ].map((r) => `<tr><td>${r[0]}</td>${r.slice(1).map(cell).join("")}</tr>`).join("");
     const box = document.createElement("div"); box.id = "nd-tier-sheet";
     box.setAttribute("role", "dialog"); box.setAttribute("aria-modal", "true"); box.setAttribute("aria-labelledby", "nd-tier-h");
+    const pay = window.NDPay;   // /shared/payconfig.js (토스페이먼츠 키를 넣으면 가입 버튼이 열린다)
     const why = typeof WHY[reason] === "function" ? WHY[reason]() : WHY[reason] || "앱을 받거나 플러스로 더 많은 기능을 쓸 수 있어요.";
     box.innerHTML = `<div class="s"><h2 id="nd-tier-h">더 공부하려면</h2><p>${why}</p>
 <table><thead><tr><th></th><th>웹</th><th>앱 (무료)</th><th>플러스</th></tr></thead><tbody>${rows}</tbody></table>
 <a class="b p" href="${PLAY}" target="_blank" rel="noopener">앱 받기 (무료)</a>
-<button type="button" class="b" disabled>웹에서 플러스 구매 (준비 중)</button>
+${pay && pay.ready() ? `<a class="b" href="/japanese/plus/">웹 멤버십 ${pay.plans.monthly.price}/월부터 (앱에서도 사용)</a>` : `<button type="button" class="b" disabled>웹 멤버십 (준비 중)</button>`}
 <button type="button" class="b" data-close>닫기</button></div>`;
     const close = () => { box.remove(); window.NDPlus.pending = ""; };
     box.addEventListener("click", (e) => { if (e.target === box || e.target.hasAttribute("data-close")) close(); });

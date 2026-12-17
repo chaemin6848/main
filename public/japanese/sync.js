@@ -10,3 +10,4 @@ syncTool("wordcard", [
   { name: "score", type: "max", cookie: "nihongodic_correct_answers" },
   { name: "tutorial", type: "flag", local: "nihongodic_tutorial_hidden" },
 ]);
+import "/shared/plusweb.js";   // 계정의 플러스(웹 멤버십·앱 구독) 기록을 받아 둔다

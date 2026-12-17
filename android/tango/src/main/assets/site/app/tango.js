@@ -286,9 +286,9 @@
         "복습 설정: 한 번에 풀 수와 복습 간격"].forEach(function (t) { ul.appendChild(node("li", "", t)); });
       box.appendChild(ul);
       if (on && !playPlus()) {
-        box.appendChild(node("p", "fine", "웹(nihongodic.com)에서 가입한 멤버십이에요. 결제 관리와 해지는 웹의 멤버십 화면에서 할 수 있어요."));
-        var wl = document.createElement("a"); wl.className = "link"; wl.href = "https://nihongodic.com/japanese/plus/"; wl.textContent = "웹 멤버십 관리";
-        closeRow(box, [wl]);
+        // Play 정책: 앱 안에서는 웹 결제로 보내는 링크·웹 가격을 보이지 않는다. 이미 가입한 사람에게 어디서 관리하는지만 글로 알린다
+        box.appendChild(node("p", "fine", "웹에서 가입한 멤버십이 이 계정에 있어요. 결제 관리와 해지는 가입한 웹사이트의 멤버십 화면에서 할 수 있어요."));
+        closeRow(box);
         return;
       }
       if (on) {
@@ -322,7 +322,7 @@
       if (pending) box.appendChild(node("p", "fine", "결제가 아직 끝나지 않았어요. 끝나면 플러스가 시작돼요."));
       else if (!any) box.appendChild(node("p", "fine", "구독 정보를 아직 받지 못했어요. 인터넷 연결과 Play 스토어 로그인을 확인한 뒤 다시 열어 주세요."));
       box.appendChild(node("p", "fine", "구독은 Google Play 계정으로 결제되고, 해지할 때까지 같은 주기로 자동 갱신돼요. 무료 체험이 있으면 체험이 끝날 때 첫 결제가 돼요. " +
-        "해지는 Google Play의 정기 결제에서 언제든 할 수 있고, 해지해도 결제한 기간이 끝날 때까지 쓸 수 있어요. 플러스 기능은 이 앱에서만 쓸 수 있어요."));
+        "해지는 Google Play의 정기 결제에서 언제든 할 수 있고, 해지해도 결제한 기간이 끝날 때까지 쓸 수 있어요. 로그인해 두면 같은 계정으로 웹(nihongodic.com)에서도 플러스를 쓸 수 있어요."));
       var r = node("button", "link", "구매 복원"); r.type = "button";
       r.addEventListener("click", function () { A.restoreAdFree(); });
       closeRow(box, [r]);

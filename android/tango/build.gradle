@@ -26,7 +26,7 @@ def siteDir = layout.buildDirectory.dir('siteAssets')
 def copySite = tasks.register('copySite', Sync) {
     from(rootProject.file('../public')) {
         include 'japanese/**', 'wordbook/**', 'shared/**', 'privacy.html'
-        exclude 'shared/og/**', 'japanese/naver*.html', 'japanese/IMG_2028.jpg'
+        exclude 'shared/og/**', 'japanese/naver*.html', 'japanese/IMG_2028.jpg', 'japanese/plus/**'   // 웹 멤버십 화면은 앱에 넣지 않는다(Play 정책)
     }
     into siteDir.map { it.dir('site') }
 }

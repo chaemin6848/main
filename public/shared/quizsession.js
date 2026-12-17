@@ -149,18 +149,13 @@
   // 이용 단계 (/shared/unitsteps.js 의 window.NDPlus): 웹 무료·앱 무료는 단어 단원을 토큰으로 열고 오늘 복습은 하루 몇 개까지. 플러스·다른 단어장은 모두 열림
   const PLUS = () => window.NDPlus;
   // 단원을 열 수 있는지 (웹 무료·앱 무료 단계, /shared/unitsteps.js). 단어 단원은 토큰으로 24시간 연다: 아직 안 열었으면
-  // 토큰 창을 띄우고 true(멈춤), 창에서 열면 again() 으로 이어서 간다. 완벽(done)한 단원은 토큰 없이. 가나 단원은 하루 몇 개로 센다
+  // 토큰 창을 띄우고 true(멈춤), 창에서 열면 again() 으로 이어서 간다. 완벽(done)한 단원은 토큰 없이. 가나 단원도 토큰으로
     const lockedLevel = (level, i, again, done) => {
       const P = PLUS();
       if (!P) return false;
       if (P.locked(level)) { P.ask("level"); return true; }
       if (i == null || !P.unitOk) return false;
       const id = `${level}:${i}`;
-      if (P.isKana && P.isKana(id)) {
-        if (!P.unitOk(id)) { P.ask("kana"); return true; }
-        P.useUnit(id);
-        return false;
-      }
       if (P.unitOk(id, done)) return false;
       if (P.open) P.open(id, again); else P.ask("daily");
       return true;

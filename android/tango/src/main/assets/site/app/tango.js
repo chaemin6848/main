@@ -270,7 +270,7 @@
     level: "단원은 토큰으로 열어요. 플러스는 토큰 없이 모든 단원을 공부할 수 있어요.",
     review: "오늘 무료 복습 20개를 다 했어요. 남은 단어는 내일 이어서 하거나, 플러스로 지금 더 복습할 수 있어요.",
     daily: "단원은 토큰으로 열어요. 무료로는 매일 토큰 " + ((window.NDPlus && window.NDPlus.TIERS) ? window.NDPlus.TIERS.app.tokens : 5) + "개를 받아요. 플러스는 토큰 없이 모든 단원을 공부할 수 있어요.",
-    kana: "히라가나·가타카나는 무료예요. 무료로는 하루에 새 가나 단원을 " + ((window.NDPlus && window.NDPlus.TIERS) ? window.NDPlus.TIERS.app.kana : 6) + "개까지 열 수 있어요. 오늘 연 단원은 계속 공부할 수 있고, 내일 다시 열려요. 플러스는 제한이 없어요.",
+    kana: "가나 단원도 토큰으로 열어요. 플러스는 토큰 없이 모든 단원을 공부할 수 있어요.",
     stats: "학습 통계는 플러스 기능이에요.", export: "단어 내보내기는 플러스 기능이에요.", settings: "복습 설정은 플러스 기능이에요."
   };
   function prices() { try { return JSON.parse(A.plusPrices() || "{}"); } catch (e) { return {}; } }

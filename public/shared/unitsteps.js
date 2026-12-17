@@ -32,15 +32,15 @@
    - 단계별로 열리는 것은 TIERS. 플러스·none 은 모두 열림.
      NDPlus.locked(급수) 단원 학습(외우기·단원 테스트)   NDPlus.kanjiLocked(급수) 한자 쓰기   NDPlus.testLocked(급수) 따로 테스트
    - 단어 단원 학습은 토큰으로 연다 (12월 18일부터. 그전에는 급수 잠금 + 하루 새 단원 1개였다). nd_tokens(JSON)
-       하루 지급: 그날 처음 쓸 때 TIERS[단계].tokens 개(웹 3·앱 5), 쓰지 않은 토큰은 TOKEN_CAP(30)개까지 모인다
-       단원 하나 여는 값(급수마다 다름): TOKEN_COST N5 1·N4 2·N3 3·N2 4·N1 5. 연 단원은 OPEN_MS(24시간) 동안 몇 번이든
+       하루 지급: 그날 처음 쓸 때 TIERS[단계].tokens 개(웹·앱 5), 쓰지 않은 토큰은 TOKEN_CAP(30)개까지 모인다
+       단원 하나 여는 값(급수마다 다름): TOKEN_COST 가나·N5·N4 2, N3·N2·N1 3. 연 단원은 OPEN_MS(24시간) 동안 몇 번이든
        완벽(済)한 단원은 토큰 없이 다시 볼 수 있다. 플러스·none 은 토큰 없이 모두 열림
        광고 보상: 토큰 +REWARD.units(2), 하루 REWARD_MAX(3)번 (복습 +10 광고와 같은 횟수)
-       연속 학습: 단원 테스트 한 단계를 통과한 날을 센다(NDPlus.studied). 이틀째부터 그날 처음 통과하면 +1, 7일째마다 +3 더
+       연속 학습: 단원 테스트 한 단계를 통과한 날을 센다(NDPlus.studied). STREAK.every(7)일째마다 +STREAK.gain(3)
        NDPlus.tokens()   NDPlus.unitCost(id)   NDPlus.unitOpen(id)   NDPlus.unlock(id)   NDPlus.studied()   NDPlus.streak()
        NDPlus.open(id, 열고 나서 할 일) → 토큰 창(열기·광고·플러스)   NDPlus.wallet() → 토큰 창(정보만)
-     히라가나·가타카나(HIRA·KATA)는 토큰 없이 하루 TIERS[단계].kana 개를 따로 센다. nd_kana_today = "날|HIRA:번호,..."
-     NDPlus.unitOk(id, 완벽?) → 열 수 있는지   NDPlus.useUnit(id) → 가나 단원을 오늘 연 단원에 넣음   NDPlus.unitsLeft(true)
+     히라가나·가타카나(HIRA·KATA) 단원도 토큰으로 연다(2개). 예전의 가나 하루 몇 개(nd_kana_today)는 12월 18일부터 안 씀
+     NDPlus.unitOk(id, 완벽?) → 열 수 있는지
    - 오늘 복습은 하루 TIERS[단계].review 개까지. 푼(또는 넘긴) 수를 이 기기에 날마다 센다(nd_review_free = "날|개수")
      NDPlus.reviewBatch(기본) → 이번에 풀 수 있는 수(0이면 잠김)   NDPlus.usedReview() → 한 개 셈
    - 복습 설정(플러스만, nd_review_prefs): 한 번에 풀 수(batch 10·20·30·50)와 간격(pace normal·short·long)
@@ -53,16 +53,17 @@
 (function () {
   const ALL = ["N5", "N4", "N3", "N2", "N1"];
   const TIERS = {
-    web: { tokens: 3, kana: 3, review: 10, kanji: ["N5"], test: ["N5", "N4"] },
-    app: { tokens: 5, kana: 6, review: 20, kanji: ["N5", "N4"], test: ALL },
+    web: { tokens: 5, review: 10, kanji: ["N5"], test: ["N5", "N4"] },
+    app: { tokens: 5, review: 20, kanji: ["N5", "N4"], test: ALL },
   };
   // 토큰: 급수마다 단원 하나 여는 값, 연 단원이 열려 있는 시간, 모이는 최대 수, 연속 학습 보상
-  const TOKEN_COST = { N5: 1, N4: 2, N3: 3, N2: 4, N1: 5 };
-  const OPEN_MS = 24 * 3600 * 1000, TOKEN_CAP = 30, STREAK = { daily: 1, week: 3 };
-  // 히라가나·가타카나 단원(/japanese/kana.js)은 모든 단계에서 열려 있고, 하루 새 단원 수만 따로 센다(단어 단원 몫을 깎지 않음)
+  // (채민 님 안, 12월 18일: 하루 웹·앱 5개, 가나·N5·N4 2개, N3·N2·N1 3개. 연속 학습은 7일째마다 3개만)
+  const TOKEN_COST = { HIRA: 2, KATA: 2, N5: 2, N4: 2, N3: 3, N2: 3, N1: 3 };
+  const OPEN_MS = 24 * 3600 * 1000, TOKEN_CAP = 30, STREAK = { every: 7, gain: 3 };
+  // 히라가나·가타카나 단원(/japanese/kana.js)도 토큰으로 연다
   const KANA = ["HIRA", "KATA"];
   const isKana = (id) => KANA.includes(String(id).split(":")[0]);
-  const UNIT_KEY = "nd_units_today", KANA_KEY = "nd_kana_today", COUNT_KEY = "nd_review_free", PREFS_KEY = "nd_review_prefs", WEB_KEY = "nd_plus_web", BONUS_KEY = "nd_bonus", TOKEN_KEY = "nd_tokens";
+  const COUNT_KEY = "nd_review_free", PREFS_KEY = "nd_review_prefs", WEB_KEY = "nd_plus_web", BONUS_KEY = "nd_bonus", TOKEN_KEY = "nd_tokens";
   const PACES = { normal: [1, 3, 7, 14, 30, 60], short: [1, 2, 4, 7, 14, 30], long: [2, 5, 10, 21, 45, 90] };
   const BATCHES = [10, 20, 30, 50];
   const day = () => { const t = Date.now(); return Math.floor((t - new Date(t).getTimezoneOffset() * 60000) / 86400000); };
@@ -82,9 +83,6 @@
   function used() {
     try { const m = /^(\d+)\|(\d+)$/.exec(localStorage.getItem(COUNT_KEY) || ""); return m && Number(m[1]) === day() ? Number(m[2]) : 0; } catch (e) { return 0; }
   }
-  function unitsToday(key = UNIT_KEY) {
-    try { const m = /^(\d+)\|(.*)$/.exec(localStorage.getItem(key) || ""); return m && Number(m[1]) === day() && m[2] ? m[2].split(",") : []; } catch (e) { return []; }
-  }
   // 보상형 광고로 받은 오늘 덤: "날짜|(예전 새 단원, 이제 0)|복습|광고 본 수" (앱·웹 무료 단계, 하루 광고 3번까지). 토큰 광고는 토큰 지갑에 바로 더한다
   const REWARD_MAX = 3, REWARD = { units: 2, tokens: 2, review: 10 };
   function bonus() {
@@ -92,9 +90,6 @@
     return { units: 0, review: 0, seen: 0 };
   }
   const limit = () => (rule() ? rule().review + bonus().review : Infinity);
-  // 가나 단원은 토큰 없이 하루 몇 개로 센다
-  const unitKey = () => KANA_KEY;
-  const unitMax = () => (rule() ? rule().kana : Infinity);
   // 토큰 지갑 {g: 마지막 지급 날, b: 토큰 수, sd: 마지막 학습 날, s: 연속 날 수, open: {단원 id: 열림 끝 시각 ms}}
   const changed = () => { try { window.dispatchEvent(new CustomEvent("nd:plus-changed")); } catch (e) {} };
   function saveWallet(w) { try { localStorage.setItem(TOKEN_KEY, JSON.stringify(w)); } catch (e) {} }
@@ -134,7 +129,7 @@
     openUntil: (id) => Number(wallet().open[id]) || 0,
     // 토큰으로 단원을 연다. 모자라면 false
     unlock(id) {
-      if (!rule() || isKana(id)) return true;
+      if (!rule()) return true;
       const w = wallet(), c = unitCost(id);
       if (Number(w.open[id]) > Date.now()) return true;
       if (w.b < c) return false;
@@ -148,8 +143,7 @@
       if (w.sd === d) return { streak: w.s, gained: 0 };
       w.s = w.sd === d - 1 ? w.s + 1 : 1; w.sd = d;
       let gained = 0;
-      if (w.s >= 2) gained += STREAK.daily;
-      if (w.s % 7 === 0) gained += STREAK.week;
+      if (w.s % STREAK.every === 0) gained += STREAK.gain;
       w.b = Math.min(TOKEN_CAP, w.b + gained); saveWallet(w); changed();
       return { streak: w.s, gained };
     },
@@ -157,15 +151,10 @@
     isKana,
     kanjiLocked: shut("kanji"),
     testLocked: shut("test"),
-    // done: 그 단원을 완벽(済)하게 했으면 토큰 없이 연다
-    unitOk: (id, done) => {
-      const r = rule(); if (!r) return true;
-      if (!isKana(id)) return !!done || unitOpen(id);
-      const u = unitsToday(unitKey(id)); return u.includes(id) || u.length < unitMax(id);
-    },
-    useUnit(id) { if (!rule() || !isKana(id)) return; const u = unitsToday(unitKey(id)); if (u.includes(id)) return; u.push(id); try { localStorage.setItem(unitKey(id), `${day()}|${u.join(",")}`); } catch (e) {} },
-    // 남은 새 가나 단원 수 (단어 단원은 토큰으로 센다: tokens())
-    unitsLeft: () => (rule() ? Math.max(0, unitMax() - unitsToday(KANA_KEY).length) : Infinity),
+    // done: 그 단원을 완벽(済)하게 했으면 토큰 없이 연다. 가나 단원도 토큰으로 (12월 18일부터, 그전에는 하루 몇 개)
+    unitOk: (id, done) => (!rule() || !!done || unitOpen(id)),
+    useUnit() {},   // 예전 호출(가나 하루 몇 개 세기)을 위해 남겨 둠
+    unitsLeft: () => Infinity,
     // 보상형 광고 (앱·웹 무료 단계): canReward() 면 앱은 tango.js, 웹은 webreward.js 가 "광고 보고 더 하기"를 보여 주고, 다 보면 reward(kind) 로 오늘 덤을 준다
     REWARD, REWARD_MAX,
     canReward: () => (tier() === "app" || tier() === "web") && bonus().seen < REWARD_MAX,
@@ -197,7 +186,7 @@
   const WHY = {
     level: () => `단원은 토큰으로 열어요. 웹에서는 매일 토큰 ${TIERS.web.tokens}개를 받아요.`,
     daily: () => `단원은 토큰으로 열어요. 웹에서는 매일 토큰 ${TIERS.web.tokens}개를 받아요.`,
-    kana: () => `히라가나·가타카나는 무료예요. 웹에서는 하루에 새 가나 단원을 ${TIERS.web.kana}개까지 열 수 있어요. 오늘 연 단원은 계속 공부할 수 있고, 내일 다시 열려요.`,
+    kana: () => `가나 단원도 토큰으로 열어요. 웹에서는 매일 토큰 ${TIERS.web.tokens}개를 받아요.`,
     review: () => `웹에서는 오늘 복습을 하루 ${TIERS.web.review}개까지 할 수 있어요.`,
     kanji: "이 급수의 한자 쓰기는 앱이나 플러스에서 열려요.",
     test: "이 급수의 따로 테스트는 앱이나 플러스에서 열려요.",
@@ -222,7 +211,6 @@
     const rows = [
       ["단원 학습", "토큰으로", "토큰으로", "토큰 없이 전부"],
       ["하루 토큰", `${w.tokens}개`, `${a.tokens}개`, "필요 없음"],
-      ["하루 새 가나 단원", `${w.kana}개`, `${a.kana}개`, "제한 없음"],
       ["오늘 복습", `하루 ${w.review}개`, `하루 ${a.review}개`, "제한 없음"],
       ["한자 쓰기", span(w.kanji), span(a.kanji), "전부"],
       ["따로 테스트", span(w.test), span(a.test), "전부"],
@@ -274,7 +262,7 @@ ${pay && pay.ready() ? `<a class="b" href="/japanese/plus/">웹 멤버십 ${pay.
     const [lv, no] = id ? String(id).split(":") : ["", ""];
     const box = document.createElement("div"); box.id = "nd-token-sheet";
     box.setAttribute("role", "dialog"); box.setAttribute("aria-modal", "true"); box.setAttribute("aria-labelledby", "nd-token-h");
-    const costs = ALL.map((l) => `${l} ${TOKEN_COST[l]}개`).join(" · ");
+    const costs = `가나·N5·N4 ${TOKEN_COST.N5}개 · N3·N2·N1 ${TOKEN_COST.N3}개`;
     const lead = !id ? "단원은 토큰으로 24시간 동안 열어요. 완벽하게 익힌 단원은 토큰 없이 다시 볼 수 있어요."
       : enough ? `${lv} ${no}단원을 토큰 ${c}개로 24시간 동안 열까요? 열어 둔 동안은 몇 번이든 공부할 수 있어요.`
       : `${lv} ${no}단원을 열려면 토큰 ${c}개가 필요해요. ${c - w.b}개가 모자라요.`;
@@ -283,7 +271,7 @@ ${pay && pay.ready() ? `<a class="b" href="/japanese/plus/">웹 멤버십 ${pay.
 ${id && enough ? `<button type="button" class="b p" data-open>토큰 ${c}개로 열기</button>` : ""}
 <div data-reward></div>
 <ul><li>매일 처음 들어오면 토큰 ${r.tokens}개 (최대 ${TOKEN_CAP}개까지 모여요)</li><li>광고를 보면 토큰 ${REWARD.tokens}개 (하루 ${REWARD_MAX}번)</li>
-<li>날마다 이어서 단원 테스트를 통과하면 이틀째부터 하루 ${STREAK.daily}개, 7일째마다 ${STREAK.week}개 더</li><li>단원 하나 여는 값: ${costs}</li></ul>
+<li>날마다 이어서 단원 테스트를 통과하면 ${STREAK.every}일째마다 ${STREAK.gain}개</li><li>단원 하나 여는 값: ${costs}</li></ul>
 <button type="button" class="b" data-plus>플러스는 토큰 없이 모든 단원</button>
 <button type="button" class="b" data-close>닫기</button></div>`;
     const close = () => box.remove();

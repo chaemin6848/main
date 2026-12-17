@@ -471,6 +471,57 @@ window.__jdAdFree=ev=>{
   if(msg)toast(msg);
   else if(ev==='restore'){const s=adFreeState();toast(s&&s.owned?'광고 제거 구매를 복원했습니다.':'이 Google 계정에는 광고 제거 구매 기록이 없습니다.')}
 };
+// 전면 광고(앱만): 분기가 넘어갈 때 두 번에 한 번 앱에 부탁한다. 앱을 연 뒤·지난 광고 뒤 3분이 안 됐으면 앱이 건너뛴다.
+// 튜토리얼 중, 개표 화면이 떠 있을 때, 제한 시간이 있는 멀티 판에서는 부르지 않는다. 광고 제거를 산 사람에게는 앱이 띄우지 않는다.
+function adBreak(g,prevRound){
+  try{
+    if(!window.JDAndroid||!JDAndroid.showInterstitial||prevRound==null||prevRound===g.round)return;
+    if(g.status!=='playing'&&g.status!=='over')return;
+    if(S.tut&&S.tut.code===S.code)return;
+    if(S.mode!=='solo'&&g.deadline&&g.status==='playing')return;
+    if($('#modal .count-stamp'))return;
+    S.adBreaks=(S.adBreaks||0)+1;
+    if(S.adBreaks%2===0)setTimeout(()=>{try{JDAndroid.showInterstitial()}catch(e){}},900);
+  }catch(e){}
+}
+// 긴급 후원(앱의 보상형 광고): 혼자 하기에서 분기마다 한 번, 광고를 끝까지 보면 자금을 받는다(후원금 모금 수입의 절반, 신뢰 감소 없음).
+// 멀티에서는 공정하게 하려고 쓰지 않는다. 광고 제거를 산 사람은 광고 없이 바로 받는다(앱의 rewardFree).
+const giftOn=()=>{try{return!!(window.JDAndroid&&JDAndroid.showReward)}catch(e){return false}};
+const giftAmount=p=>Math.round(E.fundGain(p)*.5*100)/100;
+function giftHtml(g,me){
+  if(!giftOn()||S.mode!=='solo'||!g||g.status!=='playing'||!me)return'';
+  if(g.adGift===g.round)return'<p class="small muted" style="margin:6px 0 0">이번 분기 긴급 후원을 받았습니다. 다음 분기에 다시 받을 수 있습니다.</p>';
+  let free=false,ready=false;try{free=!!JDAndroid.rewardFree();ready=!!JDAndroid.rewardReady()}catch(e){}
+  const amt=money(giftAmount(me));
+  if(!ready)return`<p class="small muted" style="margin:6px 0 0">긴급 후원 광고를 불러오는 중입니다.</p>`;
+  return`<div class="row" style="gap:8px;margin:6px 0 0;align-items:center"><button class="btn ghost sm" data-a="ad-gift" ${S.giftBusy?'disabled':''}>${free?`긴급 후원 받기 +${amt}`:`광고 보고 긴급 후원 +${amt}`}</button><span class="small muted">분기마다 한 번</span></div>`;
+}
+function paintGift(){const el=$('#ad-gift');if(el&&S.game)el.innerHTML=giftHtml(S.game,myParty())}
+async function applyGift(){
+  try{
+    if(S.mode!=='solo'||!S.game)return;
+    const ref=roomRef();const g=(await ref.get()).data();
+    if(!g||g.status!=='playing'||g.round!==S.game.round||g.adGift===g.round)return;
+    const p=g.parties.find(x=>x.ownerId===S.me);if(!p)return;
+    const amt=giftAmount(p);
+    p.funds=Math.round((p.funds+amt)*100)/100;g.adGift=g.round;
+    S.giftRender=true;await ref.set(g);
+    sfx('reveal');toast(`긴급 후원으로 자금 ${money(amt)}을 받았습니다.`);
+  }catch(e){toast('긴급 후원을 반영하지 못했습니다.')}
+  finally{S.giftBusy=false;paintGift()}
+}
+window.__jdReward=got=>{
+  if(got===true){applyGift();return}
+  if(got===false&&S.giftBusy){S.giftBusy=false;toast('광고를 끝까지 보면 긴급 후원을 받을 수 있습니다.')}
+  paintGift();
+};
+// 광고 화면이 떠 있는 동안 음악과 효과음을 멈춘다(앱이 부른다)
+window.__jdAudio=on=>{
+  SND.paused=!on;
+  try{if(SND.ctx){if(on)SND.ctx.resume().catch(()=>{});else SND.ctx.suspend().catch(()=>{})}}catch(e){}
+  if(!on){if(SND.el)SND.el.pause();return}
+  if(SND.el)SND.el.play().catch(()=>{});else if(SND.want)music(SND.want);
+};
 function appModal(end){
   $('#modal').innerHTML=`<div class="overlay"><div class="modal" role="dialog" aria-modal="true" aria-labelledby="app-t">
     <h2 id="app-t">${end?'체험판은 여기까지입니다':'앱 전용입니다'}</h2>
@@ -1027,7 +1078,8 @@ function onGame(g){
   }
   if(g.status==='playing'&&(!g.agenda||!g.parties[0].kind)){toast('규칙이 바뀌기 전에 시작한 판이라 이어 할 수 없습니다.');goHome();return}
   if(S.screen!=='game'){mountGame();ensureDraft();renderGameAll();maybeElection();return}
-  if(prevRound!==g.round||prevStatus!==g.status){ensureDraft();renderGameAll();quarterFx(g,prevRound,prevStatus);maybeElection();syncMusic();achCheck(g)}
+  if(prevRound!==g.round||prevStatus!==g.status){ensureDraft();renderGameAll();quarterFx(g,prevRound,prevStatus);maybeElection();syncMusic();achCheck(g);adBreak(g,prevRound)}
+  else if(S.giftRender){S.giftRender=false;renderTop();renderDecide()}
   else{
     // 분기 중간 변화(연맹 결성·규칙 개정·당 정보)도 바로 보이게. 입력 중인 칸은 덮어쓰지 않는다
     const typing=el=>{const a=document.activeElement;return a&&/INPUT|SELECT|TEXTAREA/.test(a.tagName)&&a.closest(el)};
@@ -1878,6 +1930,7 @@ function actionsHtml(g,me){
     .filter(([k])=>k!=='leaderRace'||E.canRace(g,me))
     .map(([k,v])=>`<button class="act" data-a="add" data-v="${k}" ${full||E.actionCost({type:k,level:v.spend?0:2})>left||(ONE_EACH.has(k)&&d.actions.some(x=>x.type===k))?'disabled':''}><b>${v.label}<em>${k==='fundraise'?'+'+money(E.fundGain(me)):v.cost?(v.spend?money(E.actionCost({type:k,level:0}))+'부터':money(E.actionCost({type:k}))):'무료'}</em></b><span>${v.desc}</span></button>`).join('');
   return`<section class="panel" id="actions-panel"><div class="row between"><h2>이번 분기 행동</h2><span class="pill">남는 자금 ${money(left)}</span></div>
+    ${giftOn()&&S.mode==='solo'?`<div id="ad-gift">${giftHtml(g,me)}</div>`:''}
     <div class="stack" style="gap:6px">${slots.join('')}</div>
     <div class="acts">${pal}</div></section>`;
 }
@@ -2011,13 +2064,14 @@ const SFX={
   win:()=>[523,659,784,1047,784,1047].forEach((f,i)=>tone(f,i>3?.5:.22,{type:'sawtooth',vol:.045,at:i*.14})), // 승리
   lose:()=>[392,330,262].forEach((f,i)=>tone(f,.4,{type:'triangle',vol:.06,at:i*.2})),
 };
-function sfx(k){if(!SND.fx||!SFX[k])return;try{SFX[k]()}catch(e){}}
+function sfx(k){if(!SND.fx||SND.paused||!SFX[k])return;try{SFX[k]()}catch(e){}}
 // 화면에 맞는 배경음악. 같은 곡이면 이어서 튼다. 자동 재생이 막히면 첫 클릭 때 다시 시도한다.
 function music(track){
   SND.want=track||null;
   const src=SND.bgm&&track&&!SND.missing[track]?BGM[track]:null;
   if(SND.cur===src&&SND.el&&!SND.el.paused)return;
   if(SND.el){SND.el.pause();SND.el=null}
+  if(SND.paused){SND.cur=null;return}   // 광고 화면 동안은 틀지 않고, 광고가 닫히면 __jdAudio 가 다시 튼다
   SND.cur=src;if(!src)return;
   const a=new Audio(src);a.loop=track!=='ending';a.volume=.35;a.preload='auto';
   a.addEventListener('error',()=>{SND.missing[track]=true;if(SND.el===a){SND.el=null;SND.cur=null}});
@@ -2376,6 +2430,7 @@ document.addEventListener('click',async ev=>{
     case'ugc-mute':setMuted(v,!muted(v));$('#modal').innerHTML='';toast(muted(v)?'이 정당의 대화를 숨겼습니다. 이 기기에만 적용됩니다.':'숨긴 대화를 다시 보입니다.');break;
     case'ugc-kick':ugcKick(v);break;
     case'ad-privacy':ev.preventDefault();try{JDAndroid.privacyOptions()}catch(e){}break;
+    case'ad-gift':ev.preventDefault();if(S.giftBusy||!giftOn())break;S.giftBusy=true;paintGift();try{JDAndroid.showReward()}catch(e){S.giftBusy=false;paintGift()}break;
     case'ad-free-buy':ev.preventDefault();try{JDAndroid.buyAdFree()}catch(e){}break;
     case'ad-free-restore':ev.preventDefault();try{JDAndroid.restorePurchases();toast('Google Play에서 구매 기록을 확인하는 중입니다.')}catch(e){}break;
     case'solo':createRoom('solo');break;

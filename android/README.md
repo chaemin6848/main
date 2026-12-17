@@ -20,10 +20,16 @@
 |---|---|---|
 | `ADMOB_APP_ID` | AdMob → 앱 → 앱 설정의 앱 ID (`ca-app-pub-…~…`) | 지금은 Google **시험용** ID. 시험 광고만 나오고 수익 없음 |
 | `ADMOB_BANNER_ID` | AdMob → 앱 → 광고 단위 → 배너 (`ca-app-pub-…/…`) | 위와 같음 |
+| `ADMOB_INTERSTITIAL_ID` | AdMob → 앱 → 광고 단위 → 전면 광고 | 1.1.15는 Google **시험용** 단위. 실제 단위로 바꿀 때까지 수익 없음 |
+| `ADMOB_REWARDED_ID` | AdMob → 앱 → 광고 단위 → 보상형 광고 | 위와 같음 |
 | `GOOGLE_WEB_CLIENT_ID` | Firebase 콘솔 → Authentication → 로그인 방법 → Google → 웹 SDK 구성의 웹 클라이언트 ID | 앱에서는 이메일 로그인만 보인다 |
 
 Google 로그인을 켤 때는 Firebase 콘솔 → 프로젝트 설정 → 내 앱에 **Android 앱**(`com.nihongodic.jeildang`)을 추가하고
 업로드 키와 Play 앱 서명 키의 **SHA-1** 지문을 넣는다(`keytool -list -v -keystore jeildang-upload.keystore -alias upload`, Play Console → 앱 무결성).
+
+광고 세 가지(1.1.15부터): 게임 화면 하단 배너, 분기가 넘어갈 때 두 번에 한 번 나오는 전면 광고(앱을 연 뒤·지난 광고 뒤 3분 안에는 안 나옴,
+튜토리얼·개표 화면·제한 시간 있는 멀티 판에서는 안 나옴), 혼자 하기 '긴급 후원' 보상형 광고(분기마다 한 번, 끝까지 보면 후원금 모금 수입의 절반).
+광고 제거를 산 사람은 배너·전면 광고가 안 나오고 긴급 후원은 광고 없이 바로 받는다.
 
 AdMob을 쓰면 사이트 루트에 `app-ads.txt`가 있어야 한다(AdMob 게시자 ID 한 줄). Play 스토어 등록 정보의 웹사이트는 `https://nihongodic.com`.
 

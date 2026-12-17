@@ -32,14 +32,14 @@
    - 단계별로 열리는 것은 TIERS. 플러스·none 은 모두 열림.
      NDPlus.locked(급수) 단원 학습(외우기·단원 테스트)   NDPlus.kanjiLocked(급수) 한자 쓰기   NDPlus.testLocked(급수) 따로 테스트
    - 단어 단원 학습은 토큰으로 연다 (12월 18일부터. 그전에는 급수 잠금 + 하루 새 단원 1개였다). nd_tokens(JSON)
-       하루 지급: 그날 처음 쓸 때 TIERS[단계].tokens 개(웹·앱 5), 쓰지 않은 토큰은 TOKEN_CAP(30)개까지 모인다
-       단원 하나 여는 값(급수마다 다름): TOKEN_COST 가나·N5·N4 2, N3·N2·N1 3. 연 단원은 OPEN_MS(24시간) 동안 몇 번이든
+       하루 지급: 그날 처음 쓸 때 TIERS[단계].tokens 개(웹 4·앱 6), 쓰지 않은 토큰은 TOKEN_CAP(20)개까지 모인다
+       단원 하나 여는 값(급수마다 다름): TOKEN_COST 가나 1, N5·N4 2, N3·N2·N1 3. 연 단원은 OPEN_MS(24시간) 동안 몇 번이든
        완벽(済)한 단원은 토큰 없이 다시 볼 수 있다. 플러스·none 은 토큰 없이 모두 열림
        광고 보상: 토큰 +REWARD.units(2), 하루 REWARD_MAX(3)번 (복습 +10 광고와 같은 횟수)
        연속 학습: 단원 테스트 한 단계를 통과한 날을 센다(NDPlus.studied). STREAK.every(7)일째마다 +STREAK.gain(3)
        NDPlus.tokens()   NDPlus.unitCost(id)   NDPlus.unitOpen(id)   NDPlus.unlock(id)   NDPlus.studied()   NDPlus.streak()
        NDPlus.open(id, 열고 나서 할 일) → 토큰 창(열기·광고·플러스)   NDPlus.wallet() → 토큰 창(정보만)
-     히라가나·가타카나(HIRA·KATA) 단원도 토큰으로 연다(2개). 예전의 가나 하루 몇 개(nd_kana_today)는 12월 18일부터 안 씀
+     히라가나·가타카나(HIRA·KATA) 단원도 토큰으로 연다(1개). 예전의 가나 하루 몇 개(nd_kana_today)는 12월 18일부터 안 씀
      NDPlus.unitOk(id, 완벽?) → 열 수 있는지
    - 오늘 복습은 하루 TIERS[단계].review 개까지. 푼(또는 넘긴) 수를 이 기기에 날마다 센다(nd_review_free = "날|개수")
      NDPlus.reviewBatch(기본) → 이번에 풀 수 있는 수(0이면 잠김)   NDPlus.usedReview() → 한 개 셈
@@ -53,13 +53,13 @@
 (function () {
   const ALL = ["N5", "N4", "N3", "N2", "N1"];
   const TIERS = {
-    web: { tokens: 5, review: 10, kanji: ["N5"], test: ["N5", "N4"] },
-    app: { tokens: 5, review: 20, kanji: ["N5", "N4"], test: ALL },
+    web: { tokens: 4, review: 10, kanji: ["N5"], test: ["N5", "N4"] },
+    app: { tokens: 6, review: 20, kanji: ["N5", "N4"], test: ALL },
   };
   // 토큰: 급수마다 단원 하나 여는 값, 연 단원이 열려 있는 시간, 모이는 최대 수, 연속 학습 보상
-  // (채민 님 안, 12월 18일: 하루 웹·앱 5개, 가나·N5·N4 2개, N3·N2·N1 3개. 연속 학습은 7일째마다 3개만)
-  const TOKEN_COST = { HIRA: 2, KATA: 2, N5: 2, N4: 2, N3: 3, N2: 3, N1: 3 };
-  const OPEN_MS = 24 * 3600 * 1000, TOKEN_CAP = 30, STREAK = { every: 7, gain: 3 };
+  // (12월 18일 채민 님 안: 하루 웹·앱 5개, 가나·N5·N4 2개, N3·N2·N1 3개 → 채민 님이 "적정 수준으로" 맡김: 웹 4·앱 6, 가나 1, 최대 20)
+  const TOKEN_COST = { HIRA: 1, KATA: 1, N5: 2, N4: 2, N3: 3, N2: 3, N1: 3 };
+  const OPEN_MS = 24 * 3600 * 1000, TOKEN_CAP = 20, STREAK = { every: 7, gain: 3 };
   // 히라가나·가타카나 단원(/japanese/kana.js)도 토큰으로 연다
   const KANA = ["HIRA", "KATA"];
   const isKana = (id) => KANA.includes(String(id).split(":")[0]);
@@ -262,7 +262,7 @@ ${pay && pay.ready() ? `<a class="b" href="/japanese/plus/">웹 멤버십 ${pay.
     const [lv, no] = id ? String(id).split(":") : ["", ""];
     const box = document.createElement("div"); box.id = "nd-token-sheet";
     box.setAttribute("role", "dialog"); box.setAttribute("aria-modal", "true"); box.setAttribute("aria-labelledby", "nd-token-h");
-    const costs = `가나·N5·N4 ${TOKEN_COST.N5}개 · N3·N2·N1 ${TOKEN_COST.N3}개`;
+    const costs = `가나 ${TOKEN_COST.HIRA}개 · N5·N4 ${TOKEN_COST.N5}개 · N3·N2·N1 ${TOKEN_COST.N3}개`;
     const lead = !id ? "단원은 토큰으로 24시간 동안 열어요. 완벽하게 익힌 단원은 토큰 없이 다시 볼 수 있어요."
       : enough ? `${lv} ${no}단원을 토큰 ${c}개로 24시간 동안 열까요? 열어 둔 동안은 몇 번이든 공부할 수 있어요.`
       : `${lv} ${no}단원을 열려면 토큰 ${c}개가 필요해요. ${c - w.b}개가 모자라요.`;

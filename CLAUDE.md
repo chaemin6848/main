@@ -13,7 +13,8 @@ Cloudflare Workers(정적 자산)로 배포되는 사이트. `main`에 올라가
 - `public/shared/nav.js`: 모든 페이지 위쪽 공통 메뉴 + 한/일/영 번역 엔진 + 로그인 버튼
 - `public/shared/i18n-home.js`: 메인과 묶음 페이지 번역(키는 한국어 원문)
 - `public/shared/og/`: 공유 미리보기 이미지. **생성물**(`tools/og/build.js`)
-- `public/japanese/kanji/`: 한자 써 보기(`shared/kanjiwrite.js`)의 획 자료 k00~k31.json. **생성물**(`tools/kanji/build.js`, KanjiVG CC BY-SA 3.0, `LICENSE.txt` 유지). 단어 자료에 새 한자가 들어오면 다시 돌린다
+- `public/japanese/kanji/`: 한자 써 보기(`shared/kanjiwrite.js`)의 획 자료 k00~k31.json. **생성물**(`tools/kanji/build.js`, KanjiVG CC BY-SA 3.0, `LICENSE.txt` 유지). 단어 자료에 새 한자가 들어오면 다시 돌린다. 가나 단원 글자 쓰기용 `kana.json`도 여기(`tools/kanji/kana.js`)
+- `public/japanese/kana.js`: 히라가나·가타카나 단원(급수 자리 `HIRA`·`KATA`, 행별 9단원씩). 단원 학습 흐름은 단어 단원과 같다(`quizsession.js`의 `cfg.unitLevels`)
 - `public/_headers`: 보안 헤더와 도구별 CSP. 외부 스크립트를 새로 쓰면 해당 경로 CSP에 추가해야 한다
 - `public/_redirects`: 예전 주소와 끝 `/` 붙이기. 주소를 옮기면 반드시 여기에 301을 남긴다
 - `firestore.rules`: Firestore 보안 규칙. 저장소에서 고친 뒤 Firebase 콘솔에 붙여 넣어 게시해야 적용된다
@@ -50,6 +51,7 @@ node tools/og/build.js <글꼴 폴더>            # 공유 이미지. 글꼴은 
 python3 tools/i18n-build.py <번역표.tsv>      # 번역표 → ND.add JS
 python3 tools/jeildang/app/build_play.py      # 제1당 index.html 을 고친 뒤: 앱 화면(jeildang/play/)
 node tools/kanji/build.js <KanjiVG kanji 폴더> # 한자 획 자료. KanjiVG 릴리스 main zip을 풀어 둔 kanji/ 폴더
+node tools/kanji/kana.js <KanjiVG 폴더>        # 가나 획 자료(kana.json). npm @madcat/kanjivg 의 dist/main 도 된다
 ```
 
 ## 정기적으로 갱신해야 하는 내용

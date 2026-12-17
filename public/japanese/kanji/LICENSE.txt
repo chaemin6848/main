@@ -1,5 +1,5 @@
-이 폴더의 획순 자료(k00.json ~ k31.json)는 KanjiVG에서 가져왔습니다.
-The stroke data in this folder (k00.json - k31.json) is derived from KanjiVG.
+이 폴더의 획순 자료(k00.json ~ k31.json, kana.json)는 KanjiVG에서 가져왔습니다.
+The stroke data in this folder (k00.json - k31.json, kana.json) is derived from KanjiVG.
 
 KanjiVG
 Copyright (C) 2009-2025 Ulrich Apel

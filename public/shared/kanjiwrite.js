@@ -66,10 +66,22 @@
       quizAt: (i, n) => `Kanji ${i} / ${n}`, quizGood: "Correct!", readHint: (r) => `Reading: ${r}`, quizFail: "Couldn't load the stroke data, so type your answer instead.", box: (i) => `Kanji ${i}` }
   };
   const KANJI = /[\u3005\u3400-\u4dbf\u4e00-\u9fff\uf900-\ufaff]/;
+  // 가나 단원(히라가나·가타카나, /japanese/kana.js)의 글자 쓰기: 획 자료는 /japanese/kanji/kana.json (tools/kanji/kana.js 로 만듦)
+  const KANA = /[\u3041-\u3096\u30a1-\u30fa]/;
+  const KANA_TEXT = {
+    ko: { title: "글자 써 보기", kanaButton: "✍ 글자 써 보기", write: "✍ 글자 쓰기", nextKanji: "다음 글자 →", box: (i) => `${i}번째 글자`,
+      quizFirst: (n) => (n > 1 ? `소리에 맞는 글자를 쓰고 확인을 누르세요. ${n}자를 차례로 써요.` : "소리에 맞는 글자를 쓰고 확인을 누르세요.") },
+    ja: { title: "かなを書いてみる", kanaButton: "✍ かなを書いてみる", write: "✍ かなを書く", nextKanji: "次の字 →", box: (i) => `${i}字目`,
+      quizFirst: (n) => (n > 1 ? `音に合うかなを書いて確認を押してください。${n}字を順に書きます。` : "音に合うかなを書いて確認を押してください。") },
+    en: { title: "Write the kana", kanaButton: "✍ Write the kana", write: "✍ Write kana", nextKanji: "Next →", box: (i) => `Character ${i}`,
+      quizFirst: (n) => (n > 1 ? `Write the kana for this sound, then tap Check. There are ${n} to write.` : "Write the kana for this sound, then tap Check.") }
+  };
+  Object.keys(KANA_TEXT).forEach((l) => { TEXT[l].kanaButton = KANA_TEXT[l].kanaButton; TEXT[l].kana = Object.assign({}, TEXT[l], KANA_TEXT[l]); });
+  const kanaOf = (word) => [...new Set([...(word || "")].filter((c) => KANA.test(c)))];
   const CHUNKS = 32, BASE = "/japanese/kanji/", N = 32, SVGNS = "http://www.w3.org/2000/svg";
   const MODE_KEY = "nd_kanji_write_mode", INPUT_KEY = "nd_type_input", DONE_KEY = "nd_kanji_written", LEVEL_KEY = "nd_kanji_tab_level";
   const readDone = () => { try { const a = JSON.parse(localStorage.getItem(DONE_KEY) || "[]"); return new Set(Array.isArray(a) ? a : []); } catch (e) { return new Set(); } };
-  const markDone = (c) => { const d = readDone(); if (d.has(c)) return; d.add(c); try { localStorage.setItem(DONE_KEY, JSON.stringify([...d])); } catch (e) {} };
+  const markDone = (c) => { if (KANA.test(c)) return; const d = readDone(); if (d.has(c)) return; d.add(c); try { localStorage.setItem(DONE_KEY, JSON.stringify([...d])); } catch (e) {} };
   const kanjiOf = (word) => [...new Set([...(word || "")].filter((c) => KANJI.test(c)))];
   const calm = () => window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   const el = (tag, props = {}, text = "") => { const n = document.createElement(tag); Object.assign(n, props); if (text) n.textContent = text; return n; };
@@ -78,10 +90,10 @@
   /* ---------- 자료 ---------- */
   const chunks = new Map();
   function loadChunk(i) {
-    if (!chunks.has(i)) chunks.set(i, fetch(`${BASE}k${String(i).padStart(2, "0")}.json`).then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); }).catch((e) => { chunks.delete(i); throw e; }));
+    if (!chunks.has(i)) chunks.set(i, fetch(`${BASE}${i === "kana" ? "kana" : "k" + String(i).padStart(2, "0")}.json`).then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); }).catch((e) => { chunks.delete(i); throw e; }));
     return chunks.get(i);
   }
-  function strokesOf(chars) { return Promise.all(chars.map((c) => loadChunk(c.codePointAt(0) % CHUNKS).then((d) => d[c] || null))); }
+  function strokesOf(chars) { return Promise.all(chars.map((c) => loadChunk(KANA.test(c) ? "kana" : c.codePointAt(0) % CHUNKS).then((d) => d[c] || null))); }
 
   /* ---------- 선 다루기 (좌표는 109×109) ---------- */
   const dist = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
@@ -105,8 +117,8 @@
     const short = g.len < 16, k = loose ? 1.4 : 1, tol = (short ? 15 : 13) * k, ends = (short ? 22 : 20) * (loose ? 1.5 : 1);
     const ratio = ulen / Math.max(g.len, 1), sized = short ? ratio < (loose ? 5 : 4) : loose ? ratio > 0.35 && ratio < 2.4 : ratio > 0.45 && ratio < 1.9;
     const gap = meanGap(user, g.pts), s0 = g.pts[0], s1 = g.pts[g.pts.length - 1], u0 = user[0], u1 = user[user.length - 1];
-    // 시작점은 획의 끝보다 시작에 가까워야 한다 (짧은 획을 거꾸로 그은 것을 걸러 낸다)
-    const way = g.len < 8 || dist(u0, s0) + dist(u1, s1) < dist(u0, s1) + dist(u1, s0);
+    // 시작점은 획의 끝보다 시작에 가까워야 한다 (짧은 획을 거꾸로 그은 것을 걸러 낸다). 처음과 끝이 만나는 획(반탁음 ゜ 동그라미)은 빼고
+    const way = g.len < 8 || dist(s0, s1) < 6 || dist(u0, s0) + dist(u1, s1) < dist(u0, s1) + dist(u1, s0);
     const ok = sized && way && gap < tol && dist(u0, s0) < ends && dist(u1, s1) < ends;
     const back = !ok && sized && meanGap(user, [...g.pts].reverse()) < tol;
     return { ok, back, gap };
@@ -258,9 +270,9 @@
   /* ---------- 창 ---------- */
   let dlg = null;
   function open(opts) {
-    const chars = kanjiOf(opts.word);
+    const chars = opts.kana ? kanaOf(opts.word) : kanjiOf(opts.word);
     if (!chars.length) return false;
-    const T = TEXT[opts.lang] || TEXT[(document.documentElement.lang || "ko").slice(0, 2)] || TEXT.ko;
+    const T0 = TEXT[opts.lang] || TEXT[(document.documentElement.lang || "ko").slice(0, 2)] || TEXT.ko, T = opts.kana ? T0.kana : T0;
     addStyle();
     if (dlg) { const old = dlg; dlg = null; old.close(); old.remove(); }
     const me = el("dialog", { className: "kw-dialog" });
@@ -485,11 +497,11 @@
   // 단어의 가나는 그대로 보이고 한자 자리만 빈칸(□べる). 흐린 글자·시작점·획 수·힌트 획 없이 빈칸에 쓰고 확인 → 한 글자씩 judgeAll 로 채점.
   // 한자를 다 쓰면 onDone(모두 맞았는지). 획 자료가 없는 글자(々 등)는 처음부터 보여 준다
   function quiz(host, o) {
-    const T = o.T, chars = kanjiOf(o.word);
+    const T = o.T, chars = o.kana ? kanaOf(o.word) : kanjiOf(o.word), WRITE = o.kana ? KANA : KANJI;   // o.kana: 가나 단원은 글자 전부를 쓴다
     const line = el("div", { className: "kwq-word" }); line.lang = "ja";
     const boxes = new Map();
     [...o.word].forEach((c) => {
-      if (KANJI.test(c)) { const i = el("i"); boxes.set(c, boxes.get(c) || []); boxes.get(c).push(i); line.append(i); }
+      if (WRITE.test(c)) { const i = el("i"); boxes.set(c, boxes.get(c) || []); boxes.get(c).push(i); line.append(i); }
       else line.append(el("span", {}, c));
     });
     const board = el("div", { className: "kw-board" }), status = el("p", { className: "kw-status" });
@@ -565,31 +577,36 @@
     const host = el("div", { className: "kwq" });
     box.append(sw, host); box.hidden = true;
     o.form.before(box);
-    let pref = (() => { try { return localStorage.getItem(INPUT_KEY) === "write" ? "write" : "keys"; } catch (e) { return "keys"; } })();
+    // 가나 단원 글자(word.kana)는 따로 기억하고, 처음엔 ✍ 글자 쓰기 (nd_type_input_kana)
+    const keyOf = (w) => (w && w.kana ? INPUT_KEY + "_kana" : INPUT_KEY);
+    const readPref = (w) => { try { const v = localStorage.getItem(keyOf(w)); return v === "write" || v === "keys" ? v : w && w.kana ? "write" : "keys"; } catch (e) { return "keys"; } };
+    let pref = readPref(null);
     let word = null, q = null;
     const paint = () => { bKeys.setAttribute("aria-pressed", String(pref === "keys")); bWrite.setAttribute("aria-pressed", String(pref === "write")); };
     function render() {
       if (q) { q.lock(); q = null; }
       host.replaceChildren(); paint();
-      const can = pref === "write" && word && kanjiOf(word.word).length > 0;
+      const TK = word && word.kana ? T.kana : T;
+      bWrite.textContent = TK.write;
+      const can = pref === "write" && word && (word.kana ? kanaOf(word.word) : kanjiOf(word.word)).length > 0;
       host.hidden = pref !== "write";
       o.form.hidden = !!can;
       if (pref === "write" && !can) host.append(el("p", { className: "kwq-note" }, T.noKanji));
       if (can) {
         const w = word;
-        q = quiz(host, { word: w.word, T, onDone: (ok) => { if (word === w) o.onAnswer(ok); },
+        q = quiz(host, { word: w.word, T: TK, kana: !!w.kana, onDone: (ok) => { if (word === w) o.onAnswer(ok); },
           onFail: () => { if (word !== w) return; o.form.hidden = false; host.replaceChildren(el("p", { className: "kwq-note" }, T.quizFail)); q = null; if (o.focus) o.focus(); } });
       } else if (o.focus) o.focus();
     }
     function choose(m) {
       if (pref === m) return;
-      pref = m; try { localStorage.setItem(INPUT_KEY, m); } catch (e) {}
+      pref = m; try { localStorage.setItem(keyOf(word), m); } catch (e) {}
       if (word && (!o.canSwitch || o.canSwitch())) render(); else paint();
     }
     bKeys.addEventListener("click", () => choose("keys"));
     bWrite.addEventListener("click", () => choose("write"));
     return {
-      show(w) { word = w; box.hidden = false; render(); return !!q; },
+      show(w) { if (!word || !w || !word.kana !== !w.kana) pref = readPref(w); word = w; box.hidden = false; render(); return !!q; },
       hide() { word = null; if (q) { q.lock(); q = null; } host.replaceChildren(); box.hidden = true; },
       lock() { if (q) q.lock(); },
       hint(reading) { if (!q) return false; q.hint(reading); return true; },

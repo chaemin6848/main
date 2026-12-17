@@ -223,7 +223,7 @@
     function last() {
       try {
         const v = localStorage.getItem(cfg.keys.last) || "";
-        const m = /^(N[1-5]):(\d{1,4})$/.exec(v);
+        const m = /^(N[1-5]|HIRA|KATA):(\d{1,4})$/.exec(v);   // HIRA·KATA = 히라가나·가타카나 단원
         return m ? { level: m[1], lesson: Number(m[2]) } : null;
       } catch (e) { return null; }
     }

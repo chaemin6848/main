@@ -386,6 +386,11 @@ html.trial [data-a=country]:not([data-v=""])::after,html.trial [data-a=scenario]
   .wrap.wide .tabs button[aria-selected="true"]{background:var(--ink);color:var(--paper)}
   #mybar{position:sticky;top:0;z-index:12;margin:0 -4px 12px;padding-top:env(safe-area-inset-top,0px)}
   #mybar .mybar{margin:0;box-shadow:0 2px 0 var(--paper)}
+  /* 아래로 내려 위에 붙은 동안은 당 이름만. 높이는 그대로 두어(빈 칸은 투명·클릭 통과) 아래 내용이 들썩이지 않게 한다 */
+  #mybar.stuck{pointer-events:none}
+  #mybar.stuck .mybar{display:block;pointer-events:auto}
+  #mybar.stuck .mybar>div:not(.who),#mybar.stuck .who>:first-child{display:none}
+  #mybar.stuck .who{padding:6px 10px!important}
   .mybar,.mybar.goal{grid-template-columns:repeat(6,minmax(0,1fr))}
   .mybar:not(.goal){grid-template-columns:repeat(5,minmax(0,1fr))}
   .mybar .who{grid-column:1/-1;padding:5px 8px!important}
@@ -1192,6 +1197,7 @@ function mountGame(){
   $('#app').innerHTML=`
   ${HOME_LINK}
   <div class="topbar" id="topbar"></div>
+  <div id="mybar-mark" aria-hidden="true"></div>
   <div id="mybar"></div>
   <div class="tabs" role="tablist">
     <button role="tab" data-a="tab" data-v="decide"><i aria-hidden="true">🗳️</i>결재</button>
@@ -1211,6 +1217,17 @@ function setTab(t){S.tab=t;document.querySelectorAll('[data-col]').forEach(c=>c.
 // 탭이 보이는 좁은 화면에서만 쓴다. 입력칸·가로로 스크롤되는 표에서 시작한 터치는 그 칸의 몫으로 둔다.
 const TAB_ORDER=['decide','house','talk'];
 const narrow=matchMedia('(max-width:1100px)');
+/* 좁은 화면에서 우리 당 줄이 위에 붙으면(바로 앞 표시가 화면 위로 지나가면) stuck 을 붙여 당 이름만 보인다 */
+let barRaf=0;
+function syncBarStuck(){
+  barRaf=0;const mark=$('#mybar-mark'),bar=$('#mybar');if(!mark||!bar)return;
+  const on=S.screen==='game'&&narrow.matches&&!!bar.firstElementChild&&mark.getBoundingClientRect().top<0;
+  if(on===bar.classList.contains('stuck'))return;
+  if(on){bar.style.minHeight=bar.offsetHeight+'px';bar.classList.add('stuck')}
+  else{bar.classList.remove('stuck');bar.style.minHeight=''}
+}
+addEventListener('scroll',()=>{if(!barRaf)barRaf=requestAnimationFrame(syncBarStuck)},{passive:true});
+addEventListener('resize',()=>{const bar=$('#mybar');if(bar){bar.classList.remove('stuck');bar.style.minHeight=''}syncBarStuck()});
 let swipe=null;
 function scrollsX(el){
   for(let n=el;n&&n!==document.body;n=n.parentElement){
@@ -1265,6 +1282,7 @@ function renderTop(){
   const stat=(k,v,d)=>`<div><span class="k">${k}</span><span class="v">${v}</span>${d!=null&&d!==0?` <span class="small muted">${fmtD(d)}</span>`:''}</div>`;
   $('#mybar').innerHTML=me?`<div class="mybar${E.goalOf(g,me)?' goal':''}"><div class="who">${badge(me,46)}<div style="min-width:0"><strong style="font-weight:700;overflow-wrap:anywhere">${esc(me.name)}</strong><span class="small muted" style="display:block;overflow-wrap:anywhere">${roleLabel(g,me)?roleLabel(g,me)+' · ':''}${E.KINDS[me.kind].name} · ${esc(partyIdea(me))} ${E.PR?` · 지역구 ${me.district} · 비례 ${me.pr}`:''}${E.fedOf(g,me)?` · 연맹: ${esc(E.fedOf(g,me).name)}${E.fedOf(g,me).head===me.id?' (대표)':''}`:''}</span></div></div>
     ${stat('의석',me.seats,me.delta&&me.delta.seats)}${stat(`자금 (${E.UNIT})`,Math.round(me.funds*100)/100,me.delta&&me.delta.funds)}${stat(`${E.MEMBER_NAME} (만 명)`,Math.round(me.members*100)/100,me.delta&&me.delta.members)}${stat('신뢰',Math.round(me.trust),me.delta&&me.delta.trust)}${stat('결속',Math.round(me.unity),me.delta&&me.delta.unity)}${(()=>{const G=E.goalOf(g,me);return G?`<div title="마지막 총선 뒤 ${G.seats}석 이상이면 승점 +${E.PTS.goalHit}. 순위는 승점에서 기준 승점 ${G.par}을 뺀 목표 대비로 매깁니다."><span class="k">목표 의석</span><span class="v">${G.seats}${me.seats>=G.seats?' ✓':''}</span><span class="small muted" style="display:block">기준 ${G.par}점</span></div>`:''})()}</div>`:'';
+  syncBarStuck();
 }
 /* ---------- 지도: 실제 국가 모양, 시군구 단위 ----------
    그림은 maps/<나라>.js (tools/jeildang/maps/ 에서 만든다). 색은 시군구별 1위 당, 진하기는 1·2위 차이. */

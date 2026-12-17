@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TOEFL 단어 퀴즈</title>
+<style>
+  :root { --bg:#f6f7fb; --card:#fff; --ink:#1d2233; --sub:#6b7186; --line:#e2e5ee;
+          --accent:#3b5bdb; --ok:#2f9e44; --ng:#e03131; }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family: system-ui, -apple-system, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+         background:var(--bg); color:var(--ink); }
+  main { max-width:560px; margin:0 auto; padding:24px 16px 48px; }
+  h1 { font-size:1.5rem; margin:0 0 4px; }
+  .lead { color:var(--sub); margin:0 0 20px; font-size:.95rem; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:20px; margin-bottom:16px; }
+  .row { margin-bottom:16px; }
+  .row > .label { font-weight:600; margin-bottom:8px; font-size:.9rem; }
+  .seg { display:flex; flex-wrap:wrap; gap:8px; }
+  .seg label { flex:1 1 auto; text-align:center; border:1px solid var(--line); border-radius:10px;
+               padding:10px 8px; cursor:pointer; font-size:.9rem; }
+  .seg input { display:none; }
+  .seg label:has(input:checked) { border-color:var(--accent); background:#edf2ff; color:var(--accent); font-weight:600; }
+  button { font:inherit; cursor:pointer; border-radius:10px; border:1px solid var(--line); background:#fff;
+           padding:12px 16px; }
+  button.primary { background:var(--accent); color:#fff; border-color:var(--accent); width:100%; font-weight:600; }
+  button:disabled { opacity:.5; cursor:default; }
+  .top { display:flex; justify-content:space-between; color:var(--sub); font-size:.85rem; margin-bottom:12px; }
+  .bar { height:6px; background:var(--line); border-radius:3px; overflow:hidden; margin-bottom:16px; }
+  .bar > div { height:100%; background:var(--accent); transition:width .2s; }
+  .word { font-size:2rem; font-weight:700; margin:4px 0; }
+  .pos { color:var(--sub); font-size:.9rem; }
+  .sentence { font-size:1.1rem; line-height:1.7; margin:8px 0 16px; }
+  .sentence input { font:inherit; min-width:3ch; border:none; border-bottom:2px solid var(--accent);
+                    background:#edf2ff; padding:2px 6px; outline:none; }
+  .choices { display:grid; gap:8px; }
+  .choices button { text-align:left; }
+  .choices button .k { display:inline-block; width:1.4em; color:var(--sub); }
+  .choices button.ok { border-color:var(--ok); background:#ebfbee; }
+  .choices button.ng { border-color:var(--ng); background:#fff5f5; }
+  .feedback { margin-top:14px; padding:12px; border-radius:10px; font-size:.95rem; line-height:1.6; }
+  .feedback.ok { background:#ebfbee; } .feedback.ng { background:#fff5f5; }
+  .hint { color:var(--sub); font-size:.9rem; margin-bottom:12px; }
+  .actions { display:flex; gap:8px; margin-top:14px; } .actions button { flex:1; }
+  .score { font-size:2.4rem; font-weight:700; text-align:center; margin:8px 0; }
+  ul.wrong { padding-left:18px; line-height:1.8; }
+  .muted { color:var(--sub); font-size:.85rem; }
+  [hidden] { display:none !important; }
+</style>
+</head>
+<body>
+<main>
+  <h1>TOEFL 단어 퀴즈</h1>
+  <p class="lead">2026 개정 TOEFL iBT · Complete the Words 대비</p>
+
+  <!-- 설정 화면 -->
+  <section id="setup" class="card">
+    <div class="row">
+      <div class="label">모드</div>
+      <div class="seg">
+        <label><input type="radio" name="mode" value="mcq" checked> 뜻 고르기</label>
+        <label><input type="radio" name="mode" value="fill"> 단어 완성</label>
+      </div>
+    </div>
+    <div class="row">
+      <div class="label">난이도</div>
+      <div class="seg">
+        <label><input type="radio" name="lv" value="1"> Lv1</label>
+        <label><input type="radio" name="lv" value="2"> Lv2</label>
+        <label><input type="radio" name="lv" value="3"> Lv3</label>
+        <label><input type="radio" name="lv" value="all" checked> 전체</label>
+        <label><input type="radio" name="lv" value="wrong"> 틀린 단어</label>
+      </div>
+    </div>
+    <div class="row">
+      <div class="label">문제 수</div>
+      <div class="seg">
+        <label><input type="radio" name="count" value="10" checked> 10문제</label>
+        <label><input type="radio" name="count" value="20"> 20문제</label>
+      </div>
+    </div>
+    <button id="start" class="primary">시작</button>
+    <p id="setup-msg" class="muted"></p>
+  </section>
+
+  <!-- 문제 화면 -->
+  <section id="quiz" class="card" hidden>
+    <div class="top"><span id="progress"></span><span id="live-score"></span></div>
+    <div class="bar"><div id="bar"></div></div>
+    <div id="question"></div>
+    <div id="feedback" class="feedback" hidden></div>
+    <div class="actions">
+      <button id="quit">그만하기</button>
+      <button id="next" class="primary" hidden>다음 (Enter)</button>
+    </div>
+  </section>
+
+  <!-- 결과 화면 -->
+  <section id="summary" class="card" hidden>
+    <div class="score" id="final-score"></div>
+    <div id="wrong-list"></div>
+    <div class="actions">
+      <button id="retry-wrong">틀린 단어 다시</button>
+      <button id="home" class="primary">처음으로</button>
+    </div>
+  </section>
+
+  <p class="muted">단축키: 뜻 고르기 1~4 · 단어 완성 Enter로 제출 · 다음 문제 Enter</p>
+</main>
+<script>
+// TOEFL 단어 데이터. ex의 [ ] 안이 문제로 나오는 형태(단어 완성 모드의 정답).
+// 일반 <script>로 불러오므로 export를 쓰지 않고 전역 변수 WORDS로 둔다.
+var WORDS = [
+  // Lv1: 캠퍼스·기초 학업 어휘
+  { w: "expand", pos: "v", ko: "확장하다", ex: "The university has recently [expanded] its library.", lv: 1 },
+  { w: "require", pos: "v", ko: "요구하다, 필요로 하다", ex: "All students are [required] to register by Friday.", lv: 1 },
+  { w: "available", pos: "adj", ko: "이용할 수 있는", ex: "Study rooms are [available] on the second floor.", lv: 1 },
+  { w: "submit", pos: "v", ko: "제출하다", ex: "Please [submit] your essay before midnight.", lv: 1 },
+  { w: "deadline", pos: "n", ko: "마감 기한", ex: "The [deadline] for the application is next Monday.", lv: 1 },
+  { w: "schedule", pos: "n", ko: "일정, 시간표", ex: "The bus [schedule] changes during the summer.", lv: 1 },
+  { w: "register", pos: "v", ko: "등록하다", ex: "You must [register] for classes online.", lv: 1 },
+  { w: "assignment", pos: "n", ko: "과제", ex: "The professor gave us a reading [assignment].", lv: 1 },
+  { w: "announce", pos: "v", ko: "발표하다, 알리다", ex: "The college [announced] a new scholarship program.", lv: 1 },
+  { w: "postpone", pos: "v", ko: "연기하다", ex: "The meeting was [postponed] until next week.", lv: 1 },
+  { w: "improve", pos: "v", ko: "향상시키다", ex: "Regular practice can [improve] your writing.", lv: 1 },
+  { w: "purpose", pos: "n", ko: "목적", ex: "The [purpose] of this email is to request an extension.", lv: 1 },
+  { w: "provide", pos: "v", ko: "제공하다", ex: "The writing center [provides] free tutoring.", lv: 1 },
+  { w: "increase", pos: "v", ko: "증가하다, 늘리다", ex: "The number of applicants [increased] this year.", lv: 1 },
+  { w: "research", pos: "n", ko: "연구", ex: "Her [research] focuses on ocean pollution.", lv: 1 },
+  { w: "facility", pos: "n", ko: "시설", ex: "The new sports [facility] opens in May.", lv: 1 },
+  { w: "attend", pos: "v", ko: "참석하다", ex: "Over 200 students [attended] the workshop.", lv: 1 },
+  { w: "recommend", pos: "v", ko: "추천하다, 권하다", ex: "I [recommend] starting the project early.", lv: 1 },
+  { w: "reduce", pos: "v", ko: "줄이다", ex: "Trees help [reduce] air pollution in cities.", lv: 1 },
+  { w: "material", pos: "n", ko: "자료, 재료", ex: "Course [materials] are posted online.", lv: 1 },
+
+  // Lv2: 학술 지문·강의 기본 어휘
+  { w: "analyze", pos: "v", ko: "분석하다", ex: "Scientists [analyzed] data from hundreds of lakes.", lv: 2 },
+  { w: "evidence", pos: "n", ko: "증거", ex: "There is strong [evidence] that the climate is warming.", lv: 2 },
+  { w: "significant", pos: "adj", ko: "중요한, 상당한", ex: "The study found a [significant] increase in rainfall.", lv: 2 },
+  { w: "approach", pos: "n", ko: "접근법", ex: "This [approach] saves both time and money.", lv: 2 },
+  { w: "establish", pos: "v", ko: "설립하다, 확립하다", ex: "The museum was [established] in 1890.", lv: 2 },
+  { w: "indicate", pos: "v", ko: "나타내다, 시사하다", ex: "Recent findings [indicate] that sleep affects memory.", lv: 2 },
+  { w: "factor", pos: "n", ko: "요인", ex: "Diet is an important [factor] in health.", lv: 2 },
+  { w: "consequence", pos: "n", ko: "결과, 영향", ex: "Deforestation has serious [consequences] for wildlife.", lv: 2 },
+  { w: "contribute", pos: "v", ko: "기여하다", ex: "Many volunteers [contributed] to the project.", lv: 2 },
+  { w: "distribute", pos: "v", ko: "나눠 주다, 분포시키다", ex: "Flyers were [distributed] across campus.", lv: 2 },
+  { w: "environment", pos: "n", ko: "환경", ex: "Animals adapt to their [environment] over time.", lv: 2 },
+  { w: "maintain", pos: "v", ko: "유지하다", ex: "It is hard to [maintain] focus for long periods.", lv: 2 },
+  { w: "obtain", pos: "v", ko: "얻다, 획득하다", ex: "Students can [obtain] a parking permit at the office.", lv: 2 },
+  { w: "occur", pos: "v", ko: "발생하다", ex: "Earthquakes [occur] along plate boundaries.", lv: 2 },
+  { w: "predict", pos: "v", ko: "예측하다", ex: "It is difficult to [predict] the weather a month ahead.", lv: 2 },
+  { w: "theory", pos: "n", ko: "이론", ex: "Darwin's [theory] changed biology forever.", lv: 2 },
+  { w: "adapt", pos: "v", ko: "적응하다", ex: "Some birds have [adapted] to city life.", lv: 2 },
+  { w: "resource", pos: "n", ko: "자원", ex: "Water is a limited natural [resource].", lv: 2 },
+  { w: "transform", pos: "v", ko: "변화시키다, 바꾸다", ex: "The invention [transformed] the textile industry.", lv: 2 },
+  { w: "species", pos: "n", ko: "(생물의) 종", ex: "Many [species] of frogs are now endangered.", lv: 2 },
+
+  // Lv3: 학술 지문 고난도 어휘
+  { w: "hypothesis", pos: "n", ko: "가설", ex: "The experiment was designed to test the [hypothesis].", lv: 3 },
+  { w: "sustain", pos: "v", ko: "지탱하다, 지속시키다", ex: "The soil could not [sustain] large crops for long.", lv: 3 },
+  { w: "phenomenon", pos: "n", ko: "현상", ex: "Auroras are a natural [phenomenon] seen near the poles.", lv: 3 },
+  { w: "deteriorate", pos: "v", ko: "악화되다, 나빠지다", ex: "The old manuscripts [deteriorated] in the humid air.", lv: 3 },
+  { w: "abundant", pos: "adj", ko: "풍부한", ex: "Fish were [abundant] in the ancient lake.", lv: 3 },
+  { w: "inevitable", pos: "adj", ko: "피할 수 없는", ex: "Some conflict between the groups was [inevitable].", lv: 3 },
+  { w: "ambiguous", pos: "adj", ko: "애매한, 모호한", ex: "The results of the first trial were [ambiguous].", lv: 3 },
+  { w: "subsequent", pos: "adj", ko: "그 다음의, 이후의", ex: "[Subsequent] studies confirmed the original findings.", lv: 3 },
+  { w: "compensate", pos: "v", ko: "보완하다, 보상하다", ex: "Some animals [compensate] for poor eyesight with a strong sense of smell.", lv: 3 },
+  { w: "facilitate", pos: "v", ko: "촉진하다, 쉽게 하다", ex: "Online forums [facilitate] discussion among students.", lv: 3 },
+  { w: "erosion", pos: "n", ko: "침식", ex: "Wind and water cause [erosion] of the cliffs.", lv: 3 },
+  { w: "dominant", pos: "adj", ko: "지배적인, 우세한", ex: "Grasses became the [dominant] plants on the plains.", lv: 3 },
+  { w: "fluctuate", pos: "v", ko: "변동하다", ex: "Prices [fluctuate] depending on the season.", lv: 3 },
+  { w: "plausible", pos: "adj", ko: "그럴듯한", ex: "Scientists proposed a [plausible] explanation for the extinction.", lv: 3 },
+  { w: "undergo", pos: "v", ko: "겪다, 거치다", ex: "Caterpillars [undergo] a complete transformation.", lv: 3 },
+  { w: "derive", pos: "v", ko: "얻다, 유래하다", ex: "Many medicines are [derived] from plants.", lv: 3 },
+  { w: "exploit", pos: "v", ko: "이용하다, 활용하다", ex: "Early farmers [exploited] the fertile river valleys.", lv: 3 },
+  { w: "mitigate", pos: "v", ko: "완화하다", ex: "New policies aim to [mitigate] the effects of flooding.", lv: 3 },
+  { w: "prevalent", pos: "adj", ko: "널리 퍼진, 만연한", ex: "This belief was [prevalent] in medieval Europe.", lv: 3 },
+  { w: "scarcity", pos: "n", ko: "부족, 결핍", ex: "The [scarcity] of water forced people to migrate.", lv: 3 }
+];
+</script>
+<script>
+// TOEFL 단어 퀴즈. words.js의 전역 WORDS를 쓴다. 서버 없이 index.html을 더블클릭해도 돈다.
+(function () {
+  "use strict";
+
+  var WRONG_KEY = "toeflQuizWrong"; // 틀린 단어(w 목록)를 브라우저에 저장
+  var $ = function (id) { return document.getElementById(id); };
+
+  var state = { mode: "mcq", list: [], i: 0, score: 0, wrongThisRound: [], answered: false };
+
+  // ---------- 저장 ----------
+  function loadWrong() {
+    try { return JSON.parse(localStorage.getItem(WRONG_KEY)) || []; } catch (e) { return []; }
+  }
+  function saveWrong(arr) {
+    try { localStorage.setItem(WRONG_KEY, JSON.stringify(arr)); } catch (e) { /* 저장 불가 환경은 무시 */ }
+  }
+  function markWrong(w) {
+    var arr = loadWrong();
+    if (arr.indexOf(w) === -1) { arr.push(w); saveWrong(arr); }
+  }
+  function markRight(w) { // 틀린 단어 복습에서 맞히면 목록에서 뺀다
+    var arr = loadWrong(), k = arr.indexOf(w);
+    if (k !== -1) { arr.splice(k, 1); saveWrong(arr); }
+  }
+
+  // ---------- 도우미 ----------
+  function shuffle(a) {
+    a = a.slice();
+    for (var i = a.length - 1; i > 0; i--) {
+      var j = Math.floor(Math.random() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t;
+    }
+    return a;
+  }
+  function esc(s) {
+    return String(s).replace(/[&<>"]/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c];
+    });
+  }
+  function radio(name) { return document.querySelector('input[name="' + name + '"]:checked').value; }
+  function target(word) { return word.ex.match(/\[(.+?)\]/)[1]; }   // 예문 속 정답 형태
+  function plainEx(word) { return word.ex.replace(/\[(.+?)\]/, "$1"); }
+  function show(id) {
+    ["setup", "quiz", "summary"].forEach(function (s) { $(s).hidden = s !== id; });
+  }
+
+  // ---------- 시작 ----------
+  function pickWords(lv) {
+    if (lv === "all") return WORDS;
+    if (lv === "wrong") {
+      var wrong = loadWrong();
+      return WORDS.filter(function (x) { return wrong.indexOf(x.w) !== -1; });
+    }
+    return WORDS.filter(function (x) { return String(x.lv) === lv; });
+  }
+
+  function start(pool) {
+    if (!pool.length) {
+      $("setup-msg").textContent = "틀린 단어가 아직 없어요. 다른 난이도로 먼저 풀어 보세요.";
+      return;
+    }
+    $("setup-msg").textContent = "";
+    state.mode = radio("mode");
+    state.list = shuffle(pool).slice(0, Number(radio("count")));
+    state.i = 0; state.score = 0; state.wrongThisRound = [];
+    show("quiz");
+    render();
+  }
+
+  // ---------- 문제 ----------
+  function render() {
+    var word = state.list[state.i];
+    state.answered = false;
+    $("feedback").hidden = true;
+    $("next").hidden = true;
+    $("progress").textContent = (state.i + 1) + " / " + state.list.length;
+    $("live-score").textContent = "정답 " + state.score;
+    $("bar").style.width = (state.i / state.list.length * 100) + "%";
+
+    if (state.mode === "mcq") renderMcq(word); else renderFill(word);
+  }
+
+  function renderMcq(word) {
+    // 보기는 같은 품사에서 먼저 고르고, 모자라면 전체에서 채운다
+    var others = shuffle(WORDS.filter(function (x) { return x.w !== word.w && x.pos === word.pos; }));
+    if (others.length < 3) others = others.concat(shuffle(WORDS.filter(function (x) {
+      return x.w !== word.w && x.pos !== word.pos; })));
+    var options = shuffle([word].concat(others.slice(0, 3)));
+
+    var html = '<div class="pos">' + esc(word.pos) + ' · Lv' + word.lv + '</div>' +
+      '<div class="word">' + esc(word.w) + '</div>' +
+      '<div class="sentence">' + esc(plainEx(word)) + '</div><div class="choices">';
+    options.forEach(function (o, k) {
+      html += '<button data-w="' + esc(o.w) + '"><span class="k">' + (k + 1) + '</span>' + esc(o.ko) + '</button>';
+    });
+    $("question").innerHTML = html + "</div>";
+
+    Array.prototype.forEach.call($("question").querySelectorAll(".choices button"), function (b) {
+      b.addEventListener("click", function () { answerMcq(b); });
+    });
+  }
+
+  function answerMcq(btn) {
+    if (state.answered) return;
+    var word = state.list[state.i], ok = btn.getAttribute("data-w") === word.w;
+    Array.prototype.forEach.call($("question").querySelectorAll(".choices button"), function (b) {
+      b.disabled = true;
+      if (b.getAttribute("data-w") === word.w) b.classList.add("ok");
+    });
+    if (!ok) btn.classList.add("ng");
+    finish(ok, word);
+  }
+
+  function renderFill(word) {
+    // Complete the Words: 앞쪽 절반만 보여 주고 나머지를 입력
+    var ans = target(word), shown = Math.ceil(ans.length / 2);
+    var prefix = ans.slice(0, shown), blanks = ans.length - shown;
+    var parts = word.ex.split(/\[.+?\]/);
+    $("question").innerHTML =
+      '<div class="pos">' + esc(word.pos) + ' · Lv' + word.lv + ' · 빈칸 ' + blanks + '글자</div>' +
+      '<div class="sentence">' + esc(parts[0]) + '<b>' + esc(prefix) + '</b>' +
+      '<input id="fill" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="' + blanks + '"' +
+      ' style="width:' + (blanks + 2) + 'ch" placeholder="' + "_".repeat(blanks) + '">' + esc(parts[1]) + '</div>' +
+      '<div class="hint" id="hint" hidden>뜻: ' + esc(word.ko) + '</div>' +
+      '<div class="actions"><button id="show-hint">뜻 힌트</button>' +
+      '<button id="submit" class="primary">제출 (Enter)</button></div>';
+    $("fill").focus();
+    $("show-hint").addEventListener("click", function () { $("hint").hidden = false; $("fill").focus(); });
+    $("submit").addEventListener("click", answerFill);
+  }
+
+  function answerFill() {
+    if (state.answered) return;
+    var word = state.list[state.i], ans = target(word), shown = Math.ceil(ans.length / 2);
+    var typed = $("fill").value.trim().toLowerCase();
+    var ok = typed === ans.slice(shown).toLowerCase();
+    $("fill").disabled = true;
+    $("submit").disabled = true;
+    $("show-hint").disabled = true;
+    finish(ok, word);
+  }
+
+  function finish(ok, word) {
+    state.answered = true;
+    if (ok) { state.score++; markRight(word.w); }
+    else { state.wrongThisRound.push(word); markWrong(word.w); }
+
+    var fb = $("feedback");
+    fb.className = "feedback " + (ok ? "ok" : "ng");
+    fb.innerHTML = (ok ? "⭕ 정답!" : "❌ 정답: <b>" + esc(state.mode === "fill" ? target(word) : word.ko) + "</b>") +
+      "<br><b>" + esc(word.w) + "</b> (" + esc(word.pos) + ") " + esc(word.ko) +
+      "<br>" + esc(plainEx(word));
+    fb.hidden = false;
+    $("live-score").textContent = "정답 " + state.score;
+    $("next").textContent = state.i + 1 < state.list.length ? "다음 (Enter)" : "결과 보기 (Enter)";
+    $("next").hidden = false;
+    $("next").focus();
+  }
+
+  function next() {
+    state.i++;
+    if (state.i < state.list.length) render(); else summary();
+  }
+
+  // ---------- 결과 ----------
+  function summary() {
+    show("summary");
+    $("final-score").textContent = state.score + " / " + state.list.length;
+    var w = state.wrongThisRound;
+    if (!w.length) {
+      $("wrong-list").innerHTML = '<p style="text-align:center">전부 맞혔어요! 🎉</p>';
+    } else {
+      $("wrong-list").innerHTML = "<b>틀린 단어</b><ul class=\"wrong\">" + w.map(function (x) {
+        return "<li><b>" + esc(x.w) + "</b> (" + esc(x.pos) + ") " + esc(x.ko) + "</li>";
+      }).join("") + "</ul>";
+    }
+    $("retry-wrong").hidden = !w.length;
+  }
+
+  // ---------- 이벤트 ----------
+  $("start").addEventListener("click", function () { start(pickWords(radio("lv"))); });
+  $("next").addEventListener("click", next);
+  $("quit").addEventListener("click", function () { show("setup"); });
+  $("home").addEventListener("click", function () { show("setup"); });
+  $("retry-wrong").addEventListener("click", function () { start(state.wrongThisRound); });
+
+  document.addEventListener("keydown", function (e) {
+    if ($("quiz").hidden) return;
+    if (e.key === "Enter") {
+      e.preventDefault();
+      if (state.answered) next();
+      else if (state.mode === "fill") answerFill();
+      return;
+    }
+    if (state.mode === "mcq" && !state.answered && /^[1-4]$/.test(e.key)) {
+      var b = $("question").querySelectorAll(".choices button")[Number(e.key) - 1];
+      if (b) answerMcq(b);
+    }
+  });
+
+  show("setup");
+})();
+</script>
+</body>
+</html>

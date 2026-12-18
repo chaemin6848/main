@@ -1,0 +1,20 @@
+# 배포된 질문 챗봇 확인: 로그인 없이 GET /api/ask 가 ready:true 를 주는지, 페이지에 ask.js 가 붙었는지
+name: Ask live probe
+on:
+  push:
+    branches: [claude/ask-eval]
+    paths: ["tools/ask-eval/probe.txt", ".github/workflows/ask-probe.yml"]
+permissions:
+  contents: read
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: GET /api/ask
+        run: |
+          curl -sS -m 20 -w "\nHTTP %{http_code}\n" https://nihongodic.com/api/ask
+          curl -sS -m 20 -o /dev/null -w "POST no login: HTTP %{http_code}\n" -X POST -H "Content-Type: application/json" -d '{"messages":[{"role":"user","content":"食べる 뜻"}]}' https://nihongodic.com/api/ask
+          curl -sS -m 20 https://nihongodic.com/api/ask -X POST -H "Content-Type: application/json" -d '{"messages":[{"role":"user","content":"食べる 뜻"}]}'; echo
+          curl -sS -m 20 https://nihongodic.com/japanese/ | grep -o 'shared/ask\.js[^"]*' | head -2
+          curl -sS -m 20 -o /dev/null -w "ask.js HTTP %{http_code}\n" https://nihongodic.com/shared/ask.js

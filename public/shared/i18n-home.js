@@ -89,6 +89,22 @@ ND.add({
   "다른 언어로 배우기": ["単語クイズ", "Vocabulary quizzes"],
   "환불 정책": ["返金ポリシー", "Refund policy"],
   "운영: LUMI company": ["運営: LUMI company", "Run by LUMI company"],
+  // LUMI company 묶음 (lumipomi.com으로 가는 길)
+  "LUMI company 게임": ["LUMI companyのゲーム", "Games by LUMI company"],
+  "lumipomi.com/games": ["lumipomi.com/ja/games", "lumipomi.com/en/games"],
+  "nihongodic을 만드는 LUMI company의 게임 모음. 정치 전략 게임 제1당, 금배지, 길드, 포켓몬 도감 도우미가 있어요.":
+    ["nihongodicを運営するLUMI companyのゲーム。政治戦略ゲーム第一党、金バッジ、ギルド、ポケモン図鑑ヘルパーがあります。",
+     "Games from LUMI company, the team behind nihongodic: the political strategy game First Party, Geumbaeji, Guild and the Pokédex Helper."],
+  "금배지": ["金バッジ", "Geumbaeji"],
+  "길드": ["ギルド", "Guild"],
+  "포켓몬 도감": ["ポケモン図鑑", "Pokédex"],
+  "게임하러 가기": ["ゲームで遊ぶ", "Play games"],
+  "nihongodic.com을 운영하는 1인 회사. 단어 한 장, 정치 전략 게임 제1당, 웹 게임과 과외를 만들어요.":
+    ["nihongodic.comを運営する一人会社。単語アプリ、政治戦略ゲーム第一党、ウェブゲームと個別指導を手がけています。",
+     "The one-person company that runs nihongodic.com. We make vocabulary apps, the political strategy game First Party, web games and tutoring."],
+  "회사 소개": ["会社紹介", "About"],
+  "문의": ["お問い合わせ", "Contact"],
+  "회사 사이트로": ["会社サイトへ", "Visit the company site"],
   "회화 과외 신청하기": ["会話の個別指導を申し込む", "Request conversation tutoring"],
   "일본어 단어 퀴즈 단어 한 장을 중심으로 EJU 종합과목 개념·플래시 카드, 일본 대학 유학생전형 일정표 일유알리미, EJU·일본어 과외 신청을 모은 일본어·일본 유학 사이트입니다.":
     ["単語クイズを中心に、EJU総合科目の要点・フラッシュカード、日本の大学の留学生入試日程表「日留アラーム」、EJU・日本語の個別指導の申し込みを集めた日本語・日本留学サイトです。",

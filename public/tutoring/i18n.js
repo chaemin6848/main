@@ -1,5 +1,6 @@
 /* 과외 신청(/tutoring/) 번역 — 키는 한국어 원문 그대로. 화면 글자·자리 표시 글자·보내기 안내까지 모두 */
 ND.add({
+  "운영: LUMI company": ["運営: LUMI company", "Run by LUMI company"],
   "과외 신청 | EJU · 일본 유학 · 일본어 회화 | nihongodic": ["個別指導の申し込み | EJU・日本留学・日本語会話 | nihongodic", "Tutoring | EJU, studying in Japan and Japanese conversation | nihongodic"],
   "과외 신청 | EJU · 일본 유학 · 일본어 회화": ["個別指導の申し込み | EJU・日本留学・日本語会話", "Tutoring | EJU, studying in Japan and Japanese conversation"],
   "EJU 일본어·종합과목, JLPT, 일본 대학 출원 서류·면접 준비부터 취미로 배우는 일본어 회화까지 한 번에 신청하는 1:1 과외 신청서입니다. 지금 수준과 목표, 가능한 시간을 남기면 확인 후 연락드립니다.":

@@ -266,6 +266,10 @@
   // 후원 링크 (모든 페이지 공통 메뉴 오른쪽 끝)
   var COFFEE_URL = "https://buymeacoffee.com/attl6848";
   var COFFEE_LABEL = { ko: "Buy Me a Coffee로 후원하기", ja: "Buy Me a Coffeeで支援する", en: "Support on Buy Me a Coffee" };
+  // 운영사 LUMI company(lumipomi.com)로 가는 버튼. lumipomi.com이 이 파일을 복사해 쓰므로 그쪽에서는 자기 자신을 가리키지 않게 숨긴다
+  var ON_LUMI = /(^|\.)lumipomi\.com$/i.test(location.hostname);
+  var LUMI_URL = { ko: "https://lumipomi.com/", ja: "https://lumipomi.com/ja/", en: "https://lumipomi.com/en/" };
+  var LUMI_LABEL = { ko: "LUMI company: 게임과 회사 소개", ja: "LUMI company：ゲームと会社紹介", en: "LUMI company: games and about us" };
   // 사이트 공통 계정 (Google 로그인) — 실제 로그인 코드는 /shared/account.js
   var ACC = {
     login: { ko: "로그인", ja: "ログイン", en: "Log in" },
@@ -427,12 +431,15 @@
     ".coffee{flex:none;display:grid;place-items:center;width:34px;height:30px;margin-left:4px;border-radius:8px;background:#ffdd00;color:#1c211d;text-decoration:none;box-sizing:border-box}" +
     ".coffee:hover{background:#ffe94d}" +
     ".coffee svg{width:18px;height:18px}" +
+    ".lumi{flex:none;display:inline-flex;align-items:center;gap:4px;height:30px;padding:0 9px;margin-left:6px;border:1.5px solid var(--ink);border-radius:8px;color:var(--ink);font-size:12px;font-weight:900;letter-spacing:-.02em;text-decoration:none;box-sizing:border-box;white-space:nowrap}" +
+    ".lumi:hover{background:color-mix(in srgb,var(--ink) 10%,transparent)}" +
     // 휴대폰: nihongodic 글자와 도구 아이콘이 모두 보이도록 언어는 약자, 로그인은 아이콘으로 줄이고 버튼을 30px 정사각형으로 맞춘다.
     // 아주 좁은 화면(360px 미만)은 화면 폭만 보고 한 단계 더 촘촘하게 한다. 글꼴·페이지에 따라 달라지지 않게 재지 않고 폭으로만 정한다
     "@media (max-width:440px){nav{gap:4px;padding-left:max(10px,env(safe-area-inset-left,0px));padding-right:max(10px,env(safe-area-inset-right,0px))}" +
     ".home{padding-right:2px;gap:6px}.tools{gap:2px}.tools a{width:30px;height:30px}" +
     ".lang{min-width:30px;width:30px;padding:0;margin-left:2px;font-size:11px}.lang .full{display:none}.lang .short{display:inline}" +
     ".acct{margin-left:2px}.acct>button.in{width:30px;min-width:30px;padding:0}.acct>button.in .t{display:none}.acct>button.in svg{display:block}" +
+    ".lumi{height:30px;padding:0 7px;margin-left:2px}.lumi b{display:none}" +
     "nav>.coffee{display:none}.acct-pop .coffee-pop{display:block}}" +
     "@media (max-width:359px){" +
     "nav{gap:2px;padding-left:max(6px,env(safe-area-inset-left,0px));padding-right:max(6px,env(safe-area-inset-right,0px))}" +
@@ -440,6 +447,7 @@
     "nav .home{font-size:12.5px;gap:4px;padding-right:0;letter-spacing:-.05em}nav .home i{width:22px;height:22px;font-size:11px}" +
     "nav .tools a{width:28px;height:28px}nav .tools a i{width:22px;height:22px;font-size:12px}" +
     "nav .lang,nav .acct>button.in,nav .acct>button.me{width:28px;min-width:28px;height:28px}" +
+    "nav .lumi{height:28px;padding:0 5px;margin-left:1px}" +
     "}" +
     "@media print{nav{display:none}}" +
     // 앱: 메뉴 줄 없이 오른쪽 위에 버튼만 (페이지 위에 겹쳐 띄운다)
@@ -455,12 +463,25 @@
   root.innerHTML = "<style>" + HOSTCSS + CSS + "</style>" +
     '<nav aria-label="' + NAV_LABEL[lang] + '">' +
     (APP ? "" : '<a class="home" href="/"><i aria-hidden="true">日</i><b>nihongodic</b></a>' +
-    '<div class="tools">' + links + "</div>") + (SETTINGS ? "" : picker) +
+    '<div class="tools">' + links + "</div>") +
+    (APP || ON_LUMI ? "" : '<a class="lumi" href="' + LUMI_URL[lang] + '" title="' + LUMI_LABEL[lang] + '" aria-label="' + LUMI_LABEL[lang] + '"><span aria-hidden="true">❄</span><b>LUMI</b></a>') +
+    (SETTINGS ? "" : picker) +
     (SETTINGS ? "" : '<div class="acct"><button type="button" class="in" aria-haspopup="true" aria-expanded="false" title="' + ACC.google[lang] + '" aria-label="' + ACC.google[lang] + '"><span class="t">' + ACC.login[lang] + "</span>" + PERSON + "</button>" + ACCT_POP + "</div>") +
     (APP ? "" : '<a class="coffee" href="' + COFFEE_URL + '" target="_blank" rel="noopener" aria-label="' + COFFEE_LABEL[lang] + '" title="' + COFFEE_LABEL[lang] + '">' +
     '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
     '<path d="M4 9h13v5a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5z"/><path d="M17 10h1.5a2.5 2.5 0 0 1 0 5H17"/><path d="M8 3c0 1.2 1 1.2 1 2.4M12 3c0 1.2 1 1.2 1 2.4"/></svg></a>') +
     "</nav>";
+
+  // 본문의 lumipomi.com 링크(첫 화면 LUMI company 묶음, 푸터 "운영: LUMI company")는 고른 언어의 lumipomi.com 페이지로 바꾼다
+  if (!ON_LUMI && lang !== "ko") {
+    var lumiLinks = function () {
+      document.querySelectorAll('a[href^="https://lumipomi.com/"]').forEach(function (a) {
+        var m = a.getAttribute("href").match(/^https:\/\/lumipomi\.com\/(games\/)?$/);
+        if (m) a.setAttribute("href", "https://lumipomi.com/" + lang + "/" + (m[1] || ""));
+      });
+    };
+    if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", lumiLinks); else lumiLinks();
+  }
 
   // 앱 안의 설정 모드에서는 떠 있는 메뉴 버튼을 두지 않는다 (설정 버튼 하나만)
   if (!(APP && SETTINGS)) {

@@ -90,6 +90,7 @@ h1 .jp{font-family:var(--jp)}
 .tool:hover .go span{transform:translateX(4px)}
 footer{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;font-size:12px;color:var(--muted);border-top:1px solid var(--line);padding-top:18px}
 footer a{color:var(--muted)}
+footer a.lumi-link{color:var(--ink);font-weight:800}
 @media (max-width:520px){
   .shell{gap:30px}
   .tool{grid-template-columns:48px minmax(0,1fr);gap:14px;padding:16px}
@@ -116,7 +117,7 @@ footer a{color:var(--muted)}
     <h1>일본어 공부부터<br><em>EJU·일본 유학</em>까지</h1>
     <p>JLPT 단어를 하루 한 단원씩 외우는 단어 한 장과, EJU 종합과목·출원 일정까지. 일본어 공부와 일본 유학 준비에 필요한 곳으로 바로 이동하세요.</p>
     <nav class="jump" aria-label="바로 가기">
-      <a href="#g-word">단어 한 장</a><a href="#g-eju">EJU · 유학</a><a href="#g-tutor">과외 신청</a><a href="#g-lang">다른 언어로 배우기</a>
+      <a href="#g-word">단어 한 장</a><a href="#g-eju">EJU · 유학</a><a href="#g-tutor">과외 신청</a><a href="#g-lang">다른 언어로 배우기</a><a href="#g-lumi">LUMI company</a>
     </nav>
   </section>
 
@@ -226,11 +227,39 @@ footer a{color:var(--muted)}
   </ul>
   </section>
 
+  <section class="group" aria-labelledby="g-lumi">
+  <h2 class="group-label" id="g-lumi"><span>05</span>LUMI company</h2>
+  <ul class="tools">
+    <li>
+      <a class="tool lumi-games" href="https://lumipomi.com/games/" style="--accent:#bfe3ff">
+        <span class="glyph" aria-hidden="true">遊</span>
+        <div class="body">
+          <div class="row"><h2>LUMI company 게임</h2><span class="url">lumipomi.com/games</span></div>
+          <p>nihongodic을 만드는 LUMI company의 게임 모음. 정치 전략 게임 제1당, 금배지, 길드, 포켓몬 도감 도우미가 있어요.</p>
+          <span class="tags"><span>제1당</span><span>금배지</span><span>길드</span><span>포켓몬 도감</span></span>
+          <span class="go">게임하러 가기 <span aria-hidden="true">→</span></span>
+        </div>
+      </a>
+    </li>
+    <li>
+      <a class="tool lumi-home" href="https://lumipomi.com/" style="--accent:#e3ecf5">
+        <span class="glyph" aria-hidden="true">❄</span>
+        <div class="body">
+          <div class="row"><h2>LUMI company</h2><span class="url">lumipomi.com</span></div>
+          <p>nihongodic.com을 운영하는 1인 회사. 단어 한 장, 정치 전략 게임 제1당, 웹 게임과 과외를 만들어요.</p>
+          <span class="tags"><span>회사 소개</span><span>문의</span></span>
+          <span class="go">회사 사이트로 <span aria-hidden="true">→</span></span>
+        </div>
+      </a>
+    </li>
+  </ul>
+  </section>
+
   <footer>
     <span>© 2026 nihongodic</span>
     <a href="/privacy">개인정보처리방침</a>
     <a href="/refund">환불 정책</a>
-    <a href="https://lumipomi.com/">운영: LUMI company</a>
+    <a class="lumi-link" href="https://lumipomi.com/">운영: LUMI company</a>
   </footer>
 </div>
 </body>

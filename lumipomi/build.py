@@ -165,7 +165,9 @@ def noindex(s):
 
 def brand(s):
     """옮긴 페이지의 사이트 이름 표시를 회사 이름으로 바꾼다 (공유 미리보기에 보이는 이름)"""
-    return s.replace('<meta property="og:site_name" content="nihongodic">', '<meta property="og:site_name" content="LUMI company">')
+    s = s.replace('<meta property="og:site_name" content="nihongodic">', '<meta property="og:site_name" content="LUMI company">')
+    # 회사 사이트의 연락·신고 메일은 contact@lumipomi.com (같은 받은편지함으로 전달됨). 앱 원본(public/)은 그대로 둔다
+    return s.replace("const REPORT_TO='pepcy011@icloud.com'", "const REPORT_TO='contact@lumipomi.com'")
 
 
 MOVE_JS = os.path.join(HERE, '..', 'tools', 'lumimove', 'lumimove.js')

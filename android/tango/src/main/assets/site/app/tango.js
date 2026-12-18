@@ -182,6 +182,26 @@
     window.__tgPrivacy = function () { if (privRow) privRow.paint(); };   // 앱이 동의 정보를 받은 뒤 부른다
   }
 
+  /* ---- 사용 통계 (Firebase Analytics, 12월 18일) ----
+     화면 보기는 앱(자바)이 주소가 바뀔 때 직접 남긴다. 여기서는 학습 시작·끝만 보낸다(급수·단원 번호·방식·맞힌 수, 단어나 계정은 보내지 않음).
+     설정의 '사용 통계 보내기'로 끌 수 있다. 설정값이 없는 빌드(analyticsAvailable 거짓)면 줄도 숨긴다 */
+  if (A.logEvent) {
+    var studyParams = function (d) {
+      d = d || {};
+      return JSON.stringify({ kind: String(d.kind || ""), level: String(d.level || ""), lesson: typeof d.lesson === "number" ? d.lesson : -1,
+        study_mode: String(d.mode || ""), unit: !!d.unit, count: d.count || d.total || 0, correct: typeof d.correct === "number" ? d.correct : -1,
+        passed: d.passed === undefined ? -1 : (d.passed ? 1 : 0), plus: plusOn() });
+    };
+    window.addEventListener("nd:session-start", function (e) { try { A.logEvent("study_start", studyParams(e.detail)); } catch (x) {} });
+    window.addEventListener("nd:session-done", function (e) { try { A.logEvent("study_done", studyParams(e.detail)); } catch (x) {} });
+  }
+  if (S && A.analyticsAvailable) {
+    S.add({ section: "app", label: "사용 통계 보내기", keepOpen: true,   // 누르면 켬·끔이 바뀌고 창은 그대로
+      onClick: function () { try { A.setAnalytics(!A.analyticsOn()); } catch (e) {} },
+      shown: function () { try { return !!A.analyticsAvailable(); } catch (e) { return false; } },
+      value: function () { try { return A.analyticsOn() ? "켜짐" : "꺼짐"; } catch (e) { return ""; } } });
+  }
+
   /* ---- 광고 없애기 ---- */
   function adFree() { try { return !!A.adFree(); } catch (e) { return false; } }
   function bought() { try { return A.adFreeBought ? !!A.adFreeBought() : adFree(); } catch (e) { return false; } }
@@ -532,7 +552,8 @@
 
   /* ---- 전면 광고: 단원·테스트 결과가 나올 때 세 번에 한 번 (무료 단계만, 앱이 2분 안에는 다시 띄우지 않는다) ---- */
   if (A.interstitial) {
-    window.addEventListener("nd:session-done", function () {
+    window.addEventListener("nd:session-done", function (e) {
+      if (e && e.detail && e.detail.kind === "flash") return;   // 외우기 카드 한 바퀴는 세지 않는다(사용 통계용 알림)
       if (adFree() || plusOn()) return;
       var n = 0; try { n = (parseInt(localStorage.getItem("tg_inter_n") || "0", 10) || 0) + 1; localStorage.setItem("tg_inter_n", String(n)); } catch (e) {}
       if (n % 3 === 0) setTimeout(function () { try { A.interstitial(); } catch (e) {} }, 600);

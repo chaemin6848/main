@@ -296,16 +296,19 @@
   if (APP) host.className = "app";
   var root = host.attachShadow({ mode: "open" });
 
+  // 묶음 주소가 다른 사이트의 전체 주소(https://…)일 수도 있어서 전체 주소로도 맞춰 본다
+  var hereFull = location.origin + here;
+  var at = function (p) { return here.indexOf(p) === 0 || hereFull.indexOf(p) === 0; };
   var inGroup = function (g) {
-    if (here.indexOf(g.path) === 0) return true;
-    for (var i = 0; i < g.tools.length; i++) if (here.indexOf(g.tools[i]) === 0) return true;
+    if (at(g.path)) return true;
+    for (var i = 0; i < g.tools.length; i++) if (at(g.tools[i])) return true;
     return false;
   };
   var links = GROUPS.map(function (g) {
     var on = inGroup(g);
     var name = NAMES[g.path][LI[lang]];
     var href = g.href ? g.href[LI[lang]] : g.path;
-    return '<a href="' + href + '" style="--accent:' + g.accent + '" aria-label="' + name + '" title="' + name + '"' + (on ? ' aria-current="' + (here === href ? "page" : "true") + '"' : "") + ">" +
+    return '<a href="' + href + '" style="--accent:' + g.accent + (g.fg ? ";--fg:" + g.fg : "") + '" aria-label="' + name + '" title="' + name + '"' + (on ? ' aria-current="' + (here === href ? "page" : "true") + '"' : "") + ">" +
       '<i aria-hidden="true">' + g.glyph + "</i></a>";
   }).join("");
 
@@ -368,7 +371,8 @@
     ".tools{position:relative;min-width:0;display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;margin-left:auto}" +
     ".tools::-webkit-scrollbar{display:none}" +
     ".tools a{display:grid;place-items:center;flex:none;width:34px;height:34px;border-radius:8px;text-decoration:none}" +
-    ".tools a i{font-style:normal;width:24px;height:24px;display:grid;place-items:center;border-radius:6px;background:var(--accent);color:var(--on);font-size:13px;font-weight:900;line-height:1}" +
+    ".tools a i{font-style:normal;width:24px;height:24px;display:grid;place-items:center;border-radius:6px;background:var(--accent);color:var(--fg,var(--on));font-size:13px;font-weight:900;line-height:1}" +
+    ".tools a i svg{width:62%;height:62%;display:block}" +
     ".tools a:hover{background:color-mix(in srgb,var(--accent) 30%,transparent)}" +
     ".tools a[aria-current]{box-shadow:inset 0 0 0 1.5px var(--ink)}" +
     "a:focus-visible{outline:2px solid var(--ink);outline-offset:2px}" +

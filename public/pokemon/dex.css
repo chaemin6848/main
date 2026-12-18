@@ -1,7 +1,7 @@
 /* 도감 도우미 공통 스타일 (nihongodic.com/pokemon/ 아래, nihongodic 메뉴 없이 독립). 게임별 버전 색은 [data-game] 으로 바꾼다.
-   모양은 nihongodic.com 첫 화면과 같은 계열: 종이색 바탕, 잉크 테두리, 민트 오프셋 그림자, Noto Sans KR + DM Mono */
+   바탕·글자색은 lumipomi.com(lumi.css)과 같은 눈빛 팔레트, 잉크 테두리, 민트 오프셋 그림자, Noto Sans KR + DM Mono */
 :root{
-  --ink:#1c211d; --muted:#6c736b; --paper:#f8f7f2; --card:#ffffff; --line:#dcdcd3;
+  --ink:#1f2433; --muted:#646b7d; --paper:#f6f8fc; --card:#ffffff; --line:#dde3ee;
   --accent:#a8e6c8; --on-accent:#1c211d;
   --bg:var(--paper); --surface:var(--card); --fg:var(--ink); --on:#fff;
   --v0:#c8323c; --v0-soft:#f7dcdd; --v1:#2f8a4e; --v1-soft:#d8eedf; --done:#2f8a4e;
@@ -17,14 +17,14 @@ html[lang="ja"]{--f-body:"Noto Sans JP","Noto Sans KR",system-ui,sans-serif}
 html[lang="en"]{--f-body:"Noto Sans KR",system-ui,-apple-system,sans-serif}
 @media (prefers-color-scheme:dark){
   :root:not([data-theme="light"]){
-    --ink:#ecefe7; --muted:#9aa197; --paper:#151814; --card:#1d211c; --line:#343a32; --accent:#3f8a68; --on-accent:#f4f6ee; --on:#151814;
+    --ink:#eef1f8; --muted:#a3abbd; --paper:#141721; --card:#1c202c; --line:#323849; --accent:#3f8a68; --on-accent:#f4f6ee; --on:#141721;
     --v0:#ff6b72; --v0-soft:#40242a; --v1:#62c487; --v1-soft:#1f3a29; --done:#62c487; color-scheme:dark}
   :root:not([data-theme="light"]) [data-game="rs"],html[data-game="rs"]:not([data-theme="light"]){--v0:#ff7a93; --v0-soft:#43212b; --v1:#7fa8ff; --v1-soft:#1e2b47}
   :root:not([data-theme="light"]) [data-game="bw"],html[data-game="bw"]:not([data-theme="light"]){--v0:#d6d3cf; --v0-soft:#34312d; --v1:#9db4d2; --v1-soft:#243040}
   :root:not([data-theme="light"]) [data-game="b2w2"],html[data-game="b2w2"]:not([data-theme="light"]){--v0:#8fb4ec; --v0-soft:#1d2b40; --v1:#f29a6e; --v1-soft:#432719}
 }
 :root[data-theme="dark"]{
-  --ink:#ecefe7; --muted:#9aa197; --paper:#151814; --card:#1d211c; --line:#343a32; --accent:#3f8a68; --on-accent:#f4f6ee; --on:#151814;
+  --ink:#eef1f8; --muted:#a3abbd; --paper:#141721; --card:#1c202c; --line:#323849; --accent:#3f8a68; --on-accent:#f4f6ee; --on:#141721;
   --v0:#ff6b72; --v0-soft:#40242a; --v1:#62c487; --v1-soft:#1f3a29; --done:#62c487; color-scheme:dark}
 [data-theme="dark"] [data-game="rs"],html[data-game="rs"][data-theme="dark"]{--v0:#ff7a93; --v0-soft:#43212b; --v1:#7fa8ff; --v1-soft:#1e2b47}
 [data-theme="dark"] [data-game="bw"],html[data-game="bw"][data-theme="dark"]{--v0:#d6d3cf; --v0-soft:#34312d; --v1:#9db4d2; --v1-soft:#243040}

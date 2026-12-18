@@ -281,6 +281,7 @@ def home(L):
   <div class="wrap">
     <p class="eyebrow">03 · {t("서비스", "Services", "サービス")}</p>
     <h2 id="h-services">{t("서비스", "Services", "サービス")}</h2>
+    <a class="site-btn" href="{q(L, "https://nihongodic.com/")}"><i aria-hidden="true">日</i><span class="t"><b>nihongodic.com</b><small>{t("일본어 학습 사이트 바로 가기", "Go to our Japanese-learning site", "日本語学習サイトへ")}</small></span><span class="arr" aria-hidden="true">→</span></a>
     <h3 class="sub">{t("단어 한 장: 언어별 단어 퀴즈 · 사전", "Wordcard: vocabulary quizzes and dictionaries by language", "単語一枚：言語別の単語クイズ・辞書")}</h3>
     <ul class="cards">
       {words}

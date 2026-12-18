@@ -208,3 +208,19 @@ html:lang(ja){--sans:"Noto Sans JP","Noto Sans KR",system-ui,-apple-system,"Hira
   .closing h2{font-size:21px}
   .slide .info{font-size:13.5px}
 }
+
+/* 서비스 섹션 맨 위 nihongodic.com 바로 가기 버튼 */
+.site-btn{display:flex;align-items:center;gap:12px;max-width:440px;margin:4px 0 6px;padding:12px 18px;border:1.5px solid var(--ink);border-radius:16px;background:var(--card);color:var(--ink);text-decoration:none;box-shadow:4px 4px 0 var(--line);transition:transform .15s ease,box-shadow .15s ease}
+.site-btn:hover{transform:translate(-1px,-1px);box-shadow:6px 6px 0 var(--line)}
+.site-btn:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
+.site-btn i{flex:none;width:36px;height:36px;display:grid;place-items:center;border:1.5px solid var(--ink);border-radius:50%;font-style:normal;font-weight:900;font-size:16px;line-height:1}
+.site-btn .t{display:grid;min-width:0;line-height:1.35}
+.site-btn b{font-size:17px;letter-spacing:-.02em}
+.site-btn small{font-size:13px;color:var(--muted);font-weight:700}
+.site-btn .arr{margin-left:auto;font-weight:900;font-size:18px}
+@media (max-width:760px){
+  .site-btn{max-width:none;gap:10px;margin:2px 0 4px;padding:9px 14px;border-radius:14px;box-shadow:3px 3px 0 var(--line)}
+  .site-btn i{width:30px;height:30px;font-size:14px}
+  .site-btn b{font-size:15.5px}
+  .site-btn small{font-size:12px}
+}

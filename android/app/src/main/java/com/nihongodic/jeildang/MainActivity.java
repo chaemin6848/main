@@ -60,13 +60,16 @@ import com.google.android.libraries.identity.googleid.GoogleIdTokenCredential;
 import com.google.android.ump.ConsentInformation;
 import com.google.android.ump.ConsentRequestParameters;
 import com.google.android.ump.UserMessagingPlatform;
+import com.google.firebase.analytics.FirebaseAnalytics;
 
 import org.json.JSONObject;
 
 import java.io.IOException;
 import java.io.InputStream;
 import java.util.Collections;
+import java.util.EnumMap;
 import java.util.List;
+import java.util.Map;
 import java.util.concurrent.Executors;
 import java.util.concurrent.atomic.AtomicBoolean;
 
@@ -91,6 +94,10 @@ import java.util.concurrent.atomic.AtomicBoolean;
  *   전면 광고가 닫히면 페이지의 __jdAdClosed() 를 불러 페이지가 가끔 광고 제거를 권하게 한다.
  *   산 기록은 Play 가 기준이다(앱을 열 때마다 다시 확인, 환불되면 광고가 돌아온다). 기기에는 빨리 열기 위한 표시만 둔다.
  * - 바탕색은 페이지 종이색(res/values·values-night 의 bg)에 맞춘다.
+ * - 이용 통계: Firebase Analytics(앱 안 SDK). 이용자 수·실시간 이용자·세션 같은 자동 수집만 쓰고, 사용자 ID·광고 ID는 보내지 않는다.
+ *   app/build.gradle 의 FIREBASE_APP_ID 가 비어 있으면 꺼진 채로 빌드된다.
+ *   통계 저장(analytics_storage)은 UMP 판정으로 정한다: 동의가 필요 없는 지역은 허용, 유럽 등은 TCF 동의(목적 1 + 8 또는 9)가 있을 때만.
+ *   광고 제거를 산 사람은 동의 창을 띄우지 않지만, 지역 판정은 받아 와서 같은 규칙을 쓴다.
  */
 public class MainActivity extends Activity {
     static final String HOST = "appassets.androidplatform.net";
@@ -101,6 +108,7 @@ public class MainActivity extends Activity {
     private FrameLayout adBox;
     private AdView adView;
     private ConsentInformation consent;
+    private FirebaseAnalytics analytics;   // FIREBASE_APP_ID 가 없으면 null
     private final AtomicBoolean adsReady = new AtomicBoolean(false);
     private boolean wantBanner = false;
     private boolean adsStarted = false;
@@ -212,8 +220,10 @@ public class MainActivity extends Activity {
 
         prefs = getSharedPreferences("jeildang", MODE_PRIVATE);
         adFree = prefs.getBoolean("adFree", false);
+        if (!BuildConfig.FIREBASE_APP_ID.isEmpty()) analytics = FirebaseAnalytics.getInstance(this);
         startBilling();
         if (!adFree) startAds();
+        else startConsentOnly();
     }
 
     /** 경로("jeildang/", "privacy") → assets/site 안 파일 이름. 없으면 null */
@@ -250,9 +260,41 @@ public class MainActivity extends Activity {
         adsStarted = true;
         consent = UserMessagingPlatform.getConsentInformation(this);
         consent.requestConsentInfoUpdate(this, new ConsentRequestParameters.Builder().build(),
-                () -> UserMessagingPlatform.loadAndShowConsentFormIfRequired(this, err -> { initAds(); refreshPrivacy(); }),
-                err -> initAds());
+                () -> UserMessagingPlatform.loadAndShowConsentFormIfRequired(this, err -> { initAds(); refreshPrivacy(); applyAnalyticsConsent(); }),
+                err -> { initAds(); applyAnalyticsConsent(); });
         if (consent.canRequestAds()) initAds();
+        applyAnalyticsConsent();
+    }
+
+    // ── 이용 통계 ──────────────────────────────────────────
+    /** 광고 제거를 산 사람: 동의 창은 띄우지 않고, 통계 규칙에 쓸 지역 판정만 받아 온다 */
+    private void startConsentOnly() {
+        if (analytics == null) return;
+        if (consent == null) consent = UserMessagingPlatform.getConsentInformation(this);
+        consent.requestConsentInfoUpdate(this, new ConsentRequestParameters.Builder().build(),
+                this::applyAnalyticsConsent, err -> applyAnalyticsConsent());
+        applyAnalyticsConsent();
+    }
+
+    /** UMP 판정 → Firebase Analytics 의 analytics_storage. 판정 전(UNKNOWN)·동의 필요(REQUIRED)는 거부 */
+    private void applyAnalyticsConsent() {
+        if (analytics == null || consent == null) return;
+        int st = consent.getConsentStatus();
+        boolean ok = st == ConsentInformation.ConsentStatus.NOT_REQUIRED
+                || (st == ConsentInformation.ConsentStatus.OBTAINED && tcfAllowsAnalytics());
+        Map<FirebaseAnalytics.ConsentType, FirebaseAnalytics.ConsentStatus> m = new EnumMap<>(FirebaseAnalytics.ConsentType.class);
+        m.put(FirebaseAnalytics.ConsentType.ANALYTICS_STORAGE, ok ? FirebaseAnalytics.ConsentStatus.GRANTED : FirebaseAnalytics.ConsentStatus.DENIED);
+        analytics.setConsent(m);
+    }
+
+    /** UMP 가 기기에 남긴 TCF 동의: GDPR 대상이 아니면 허용, 대상이면 목적 1(기기 저장) + 목적 8 또는 9(측정·통계) */
+    private boolean tcfAllowsAnalytics() {
+        SharedPreferences p = getSharedPreferences(getPackageName() + "_preferences", MODE_PRIVATE);
+        int gdpr;
+        try { gdpr = p.getInt("IABTCF_gdprApplies", -1); } catch (ClassCastException e) { gdpr = -1; }
+        if (gdpr == 0) return true;
+        String c = p.getString("IABTCF_PurposeConsents", "");
+        return c.length() >= 9 && c.charAt(0) == '1' && (c.charAt(7) == '1' || c.charAt(8) == '1');
     }
 
     private void initAds() {
@@ -562,7 +604,7 @@ public class MainActivity extends Activity {
     }
 
     private void showPrivacyOptions() {
-        UserMessagingPlatform.showPrivacyOptionsForm(this, err -> { initAds(); refreshPrivacy(); });
+        UserMessagingPlatform.showPrivacyOptionsForm(this, err -> { initAds(); refreshPrivacy(); applyAnalyticsConsent(); });
     }
 
     private void refreshPrivacy() { runOnUiThread(() -> { if (web != null) web.evaluateJavascript("window.__jdPrivacy&&window.__jdPrivacy()", null); }); }

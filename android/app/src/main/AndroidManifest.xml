@@ -17,6 +17,13 @@
             android:name="com.google.android.gms.ads.APPLICATION_ID"
             android:value="${admobAppId}" />
 
+        <!-- 이용 통계(Firebase Analytics): FIREBASE_APP_ID 가 비면 꺼진다. 광고 ID는 통계에 쓰지 않고, 광고 맞춤 신호도 끈다.
+             통계 저장(analytics_storage)은 처음엔 거부, MainActivity 가 광고 동의(UMP) 판정을 보고 바꾼다 -->
+        <meta-data android:name="firebase_analytics_collection_deactivated" android:value="${analyticsOff}" />
+        <meta-data android:name="google_analytics_adid_collection_enabled" android:value="false" />
+        <meta-data android:name="google_analytics_default_allow_ad_personalization_signals" android:value="false" />
+        <meta-data android:name="google_analytics_default_allow_analytics_storage" android:value="false" />
+
         <activity
             android:name=".MainActivity"
             android:exported="true"

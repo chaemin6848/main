@@ -26,10 +26,10 @@ def GOOGLE_WEB_CLIENT_ID = '838233679135-hp9gi9f2865pe3cka1oqqqs50uarudp2.apps.g
 //   FIREBASE_PROJECT_ID  = project_info.project_id
 //   FIREBASE_SENDER_ID   = project_info.project_number
 // 공개돼도 되는 값이다(사이트의 firebase-config.js 와 같은 종류). 비어 있으면 Analytics 는 꺼진 채로 빌드된다.
-def FIREBASE_APP_ID = ''
-def FIREBASE_API_KEY = ''
-def FIREBASE_PROJECT_ID = ''
-def FIREBASE_SENDER_ID = ''
+def FIREBASE_APP_ID = '1:991679850537:android:2f56f73203c04ca026d438'
+def FIREBASE_API_KEY = 'AIzaSyAEdDXI3NMLXHWF2BKwdpmj7IPQ79C6OFg'
+def FIREBASE_PROJECT_ID = 'nihongodic'
+def FIREBASE_SENDER_ID = '991679850537'
 // ────────────────────────────────────────────────────────────
 
 def siteDir = layout.buildDirectory.dir('siteAssets')

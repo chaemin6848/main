@@ -38,8 +38,8 @@ android {
         applicationId 'com.nihongodic.tango'
         minSdk 24
         targetSdk 36
-        versionCode 14
-        versionName '1.0.13'
+        versionCode 15
+        versionName '1.0.14'
         manifestPlaceholders = [admobAppId: ADMOB_APP_ID]
         buildConfigField 'String', 'ADMOB_BANNER_ID', "\"${ADMOB_BANNER_ID}\""
         buildConfigField 'String', 'GOOGLE_WEB_CLIENT_ID', "\"${GOOGLE_WEB_CLIENT_ID}\""

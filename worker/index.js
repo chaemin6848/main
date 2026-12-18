@@ -48,8 +48,7 @@ const DAY = 86400000;
 // lumipomi.com 으로 옮긴 곳(12월 18일): 옛 주소는 여기서 301 로 넘긴다(wrangler.jsonc 의 run_worker_first 에 같은 경로).
 // _redirects 대신 Worker 에서 하는 까닭: 원래 쿼리(방 코드 등)를 그대로 넘기면서, 게임 페이지에는 ?from=nihongodic 를 붙여
 // 새 주소가 한 번 /move/ 에 들러 로그인 안 한 사람의 기록을 가져가게 하려고(tools/lumimove/README.md).
-// /move/ 와 개인정보처리방침·계정 삭제는 옮기지 않는다(옛 제1당 앱이 nihongodic.com/privacy.html 과 /account/delete/ 를 연다).
-const LUMI_PRIVACY = "https://lumipomi.com/privacy";
+// 폴더는 지우지 않는다: lumipomi/build.py 와 제1당 앱 빌드가 public/ 의 이 폴더들을 원본으로 쓴다. /move/ 와 개인정보처리방침·계정 삭제는 옮기지 않는다(옛 제1당 앱이 nihongodic.com/privacy.html 과 /account/delete/ 를 연다).
 const MOVED = [
   // [옛 경로 앞부분, 새 주소 앞부분, 기록 옮기기 대상인가]
   [/^\/(?:jeildang|game)(?=\/|$)/, "https://jeildang.lumipomi.com", true],
@@ -61,7 +60,9 @@ const MOVED = [
 ];
 function movedTo(url) {
   const p = url.pathname;
-  if (/^\/(?:pokemon|politics)\/privacy(?:\.html)?$/.test(p)) return LUMI_PRIVACY;
+  // 예전 도구별 개인정보처리방침 주소는 하나로 합친 /privacy 로(옮기지 않음)
+  if (/^\/politics\/privacy(?:\.html)?$/.test(p)) return url.origin + "/privacy?lang=ko";
+  if (/^\/pokemon\/privacy(?:\.html)?$/.test(p)) return url.origin + "/privacy";
   for (const [re, base, carry] of MOVED) {
     const m = p.match(re);
     if (!m) continue;

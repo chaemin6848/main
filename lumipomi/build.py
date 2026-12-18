@@ -112,14 +112,14 @@ def make_nav(b):
                  '  ];', 'GROUPS')
     s = sub_once(s, r'var TOOLS = \[.*?\n  \];',
                  'var TOOLS = [\n'
-                 f'    {{ path: "{b}/games/geumbaeji/", langs: ["ko"] }},\n'
-                 f'    {{ path: "{b}/games/guild/", langs: ["ko"] }},\n'
+                 f'    {{ path: "{b}/games/geumbaeji/", langs: ["ko", "ja", "en"] }},\n'
+                 f'    {{ path: "{b}/games/guild/", langs: ["ko", "ja", "en"] }},\n'
                  f'    {{ path: "{b}/games/pokemon/", langs: ["ko", "ja", "en"] }}\n'
                  '  ];', 'TOOLS')
     s = sub_once(s, r'var NAV_LABEL = \{[^\n]*\};',
                  'var NAV_LABEL = { ko: "LUMI company", ja: "LUMI company", en: "LUMI company" };', 'NAV_LABEL')
     s = sub_once(s, re.escape('\'<a class="home" href="/"><i aria-hidden="true">日</i><b>nihongodic</b></a>\''),
-                 f'\'<a class="home" href="{b}\' + ({{ ja: "/ja/", en: "/en/" }}[lang] || "/") + \'"><i aria-hidden="true">❄</i><b>lumi</b></a>\'', 'home 링크')
+                 f'\'<a class="home" href="{b}\' + ({{ ja: "/ja/", en: "/en/" }}[lang] || "/") + \'"><i aria-hidden="true"><svg viewBox=\\"0 0 24 24\\" width=\\"14\\" height=\\"14\\" fill=\\"none\\" stroke=\\"currentColor\\" stroke-width=\\"4.2\\" stroke-linecap=\\"round\\" stroke-linejoin=\\"round\\"><path d=\\"M9 5.5V14a4 4 0 0 0 4 4h3.5\\"/></svg></i><b>lumi</b></a>\'', 'home 링크')
     s = sub_once(s, re.escape('href="/mypage/"'), f'href="{OLD}/mypage/"', '마이페이지 링크')
     if not b:
         # lumipomi.com 페이지의 위쪽 메뉴 색을 회사 사이트 바탕(lumi.css 의 --paper 등)과 같게

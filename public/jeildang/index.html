@@ -2400,7 +2400,7 @@ async function sendChat(text,to){
 /* ---------- 멀티 이용 규칙·신고·숨기기·내보내기 ---------- */
 // 대화·정당 이름·구호는 같은 방 참가자에게 보인다. 처음 멀티에 들어갈 때 규칙에 동의하고,
 // 다른 참가자는 신고(운영자 메일)·대화 숨기기(이 기기에만), 방장은 대기실에서 내보내기(다시 못 들어옴)를 할 수 있다.
-const REPORT_TO='pepcy011@icloud.com';
+const REPORT_TO='contact@lumipomi.com';
 const UGC_RULES=['욕설, 혐오·차별 표현, 성적인 내용, 괴롭힘을 쓰지 않습니다.','실명, 연락처, 주소 같은 개인정보를 적거나 묻지 않습니다.','광고, 도배, 다른 사이트로 끌어가기를 하지 않습니다.','실제 정치인이나 다른 사람을 사칭하지 않습니다.'];
 const ugcOk=()=>!!lsGet('party1:ugc-ok',null);
 const ugcRulesHtml=()=>`<ul class="small" style="margin:8px 0 0;padding-left:1.2em">${UGC_RULES.map(r=>`<li>${r}</li>`).join('')}</ul><p class="small muted" style="margin-top:8px">어긴 대화는 참가자 이름 옆 '신고'로 알려 주세요. 신고는 운영자가 확인해 처리하고, 방장은 대기실에서 참가자를 내보낼 수 있습니다.</p>`;

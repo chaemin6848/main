@@ -1,0 +1,37 @@
+[App name]
+First Party: Politics Strategy
+
+[Short description]
+Found a party, pass bills, build alliances and win the most seats to take power.
+
+[Full description]
+Found your own party, pass your bills, and win the most seats in the general election to take power.
+
+First Party is a party-management strategy game where every party seals its decisions each quarter at the same time, and the results are revealed all at once when everyone has submitted.
+
+■ What you do
+• Floor votes: government and private members' bills pass or fail by seat count. Table amendments to pull other parties' bills toward your own line.
+• Three actions a quarter: rallies, member drives, recruiting talent, exposés and poaching MPs. Each action shows how many seats you would gain if the election were held today.
+• Alliances and quarterly deals: form an alliance behind one candidate for head of government, and trade vote promises, funds and non-aggression pacts. Break a promise and the betrayal goes public.
+• Events: each quarter an event is announced in advance and you choose a response. Ignore it and it spreads into the next quarter.
+• State of the nation: keep defence, economy, livelihoods and social cohesion up, or the governing party loses trust.
+• Factions and leadership contests, candidate selection, election pledges and shifting your party line
+• Martial law, constitutional amendments and referendums, emergency rule and popular revolution
+
+■ Play solo
+AI parties act as one of five personalities (principled, populist, negotiator, hardliner or pragmatist) and remember how you treated them. Solo play needs no sign-in and works offline.
+
+■ Play with friends
+Share a room code and start right away. Form a secret pact, then turn on your partner just before the election. AI parties fill any empty seats.
+
+■ Five real countries and a fictional republic
+Play with the real seat counts and electoral systems of South Korea, Japan, the United States, the United Kingdom and France (single-member districts and proportional seats; presidential, parliamentary and semi-presidential systems). In the fictional republic every party gets two goals for the match, and scenario mode sets you a fixed challenge.
+
+■ Also
+• Korean, Japanese and English
+• Dark mode that follows your phone settings
+• The ad banner below the game screen can be removed with a one-time "Remove ads" purchase
+
+This game is a fictional simulation and is not affiliated with any real party, government or election authority. Real seat counts are as of the date shown on screen.
+
+Privacy policy: https://nihongodic.com/privacy.html

@@ -1,6 +1,7 @@
 // 제1당 앱 아이콘을 만든다 (PWA·안드로이드 TWA·Play 스토어용). 사용: node tools/jeildang/app/icons.js
 // 결과: public/jeildang/app/icon-192.png, icon-512.png, icon-maskable-512.png (사이트·앱)
-//       android/store/play-icon-512.png, feature-1024x500.png (Play 스토어 등록용, 사이트에 올리지 않는다)
+//       android/store/play-icon-512.png, feature-1024x500.png(한국어), feature-1024x500-ja.png, feature-1024x500-en.png
+//       (Play 스토어 등록용, 사이트에 올리지 않는다. 일본어·영어 등록 정보에는 그 언어 그림을 올린다)
 const { chromium } = require('playwright');
 const path = require('path'), fs = require('fs');
 const OUT = path.join(__dirname, '../../../public/jeildang/app'), STORE = path.join(__dirname, '../../../android/store');
@@ -26,18 +27,28 @@ const icon = (size, safe) => {
   ${hemi(cx, cy, w * .2, 5, w * .031)}
 </svg>`;
 };
-const feature = () => `<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="500" viewBox="0 0 1024 500">
+// 피처 그래픽 글자: [제목, 한 줄 설명, 글꼴]
+const FEATURE = {
+  ko: ['제1당', '정당을 세워 정권을 잡는 전략 게임', 'Noto Sans KR'],
+  ja: ['第一党', '政党を立ち上げ、政権を握る', 'Noto Sans JP'],
+  en: ['First Party', 'Found a party. Win the election.', 'Noto Sans KR'],
+};
+const feature = (lang = 'ko') => {
+  const [title, sub, font] = FEATURE[lang], big = lang === 'en' ? 64 : 84;
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="500" viewBox="0 0 1024 500">
   <defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#22305a"/><stop offset="1" stop-color="#121a33"/></linearGradient></defs>
   <rect width="1024" height="500" fill="url(#g)"/>
   ${hemi(300, 360, 90, 6, 11)}
-  <text x="580" y="235" font-family="Noto Sans KR, sans-serif" font-weight="500" font-size="84" fill="#fff" letter-spacing="6">제1당</text>
-  <text x="584" y="295" font-family="Noto Sans KR, sans-serif" font-weight="300" font-size="28" fill="#c9d3f0" letter-spacing="1">정당을 세워 정권을 잡는 전략 게임</text>
+  <text x="580" y="235" font-family="${font}, sans-serif" font-weight="500" font-size="${big}" fill="#fff" letter-spacing="${lang === 'en' ? 2 : 6}">${title}</text>
+  <text x="584" y="295" font-family="${font}, sans-serif" font-weight="300" font-size="${lang === 'en' ? 26 : 28}" fill="#c9d3f0" letter-spacing="1">${sub}</text>
 </svg>`;
+};
 (async () => {
   fs.mkdirSync(OUT, { recursive: true });
   const b = await chromium.launch(); const p = await b.newPage();
-  await p.setContent('<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;500&display=swap"><body style="margin:0"></body>');
+  await p.setContent('<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;500&family=Noto+Sans+JP:wght@300;500&display=swap"><body style="margin:0"></body>');
   await p.waitForTimeout(1500);
+  await p.evaluate(() => Promise.all(['300 20px "Noto Sans JP"', '500 20px "Noto Sans JP"'].map(f => document.fonts.load(f, '第一党'))));
   fs.mkdirSync(STORE, { recursive: true });
   const shot = async (svg, w, h, file, dir = OUT) => {
     await p.setViewportSize({ width: w, height: h });
@@ -49,6 +60,8 @@ const feature = () => `<svg xmlns="http://www.w3.org/2000/svg" width="1024" heig
   await shot(icon(512, false), 512, 512, 'icon-512.png');
   await shot(icon(512, true), 512, 512, 'icon-maskable-512.png');
   await shot(icon(512, true), 512, 512, 'play-icon-512.png', STORE);      // Play 스토어 아이콘은 모서리를 스토어가 깎는다
-  await shot(feature(), 1024, 500, 'feature-1024x500.png', STORE);
+  await shot(feature('ko'), 1024, 500, 'feature-1024x500.png', STORE);
+  await shot(feature('ja'), 1024, 500, 'feature-1024x500-ja.png', STORE);
+  await shot(feature('en'), 1024, 500, 'feature-1024x500-en.png', STORE);
   await b.close(); console.log('아이콘을 만들었습니다:', fs.readdirSync(OUT).join(', '));
 })();

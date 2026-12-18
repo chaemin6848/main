@@ -5,6 +5,7 @@
 //   마이페이지: linkGoogle() 로그인한 계정에 Google 로그인 추가, updateName(name)
 //   로그인 상자: loginForm(lang, { onDone }) → Google 버튼 + 이메일 로그인·회원가입·비밀번호 찾기 (클래스 nd-*, 스타일은 각 페이지가)
 //   계정 삭제: deleteAccount(pw) — 본인 확인(이메일 계정은 비밀번호, Google 계정은 Google 로그인) 뒤 저장된 기록과 계정을 지운다
+//   idToken() → 서버(/api/*)에 보낼 Firebase ID 토큰 (단어 한 장 웹 멤버십)
 //   u 는 { uid, name, email, photo, providers } 또는 null (providers: ["google.com", "password"] 중 연결된 것) (제1당의 익명 로그인은 '로그인 안 함'으로 본다)
 import { initializeApp, getApps } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import {
@@ -39,6 +40,8 @@ export function onUser(cb) {
 }
 const notify = () => { const v = pick(auth.currentUser); listeners.forEach(cb => cb(v)); };
 export const currentUser = () => pick(auth.currentUser);
+// 서버(/api/*)에 로그인을 보일 때 쓰는 Firebase ID 토큰. 로그인하지 않았으면 빈 글자
+export const idToken = (force) => (auth.currentUser && !auth.currentUser.isAnonymous ? auth.currentUser.getIdToken(!!force) : Promise.resolve(""));
 
 // 제1당 안드로이드 앱이 Credential Manager 로 받아 주는 Google ID 토큰
 const appGoogleToken = () => new Promise((res, rej) => {

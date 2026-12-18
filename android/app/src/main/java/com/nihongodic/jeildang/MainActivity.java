@@ -7,6 +7,9 @@ import android.content.SharedPreferences;
 import android.net.Uri;
 import android.os.Bundle;
 import android.os.CancellationSignal;
+import android.os.Handler;
+import android.os.Looper;
+import android.os.SystemClock;
 import android.util.DisplayMetrics;
 import android.view.Gravity;
 import android.view.View;
@@ -44,6 +47,13 @@ import com.android.billingclient.api.QueryPurchasesParams;
 import com.google.android.gms.ads.AdRequest;
 import com.google.android.gms.ads.AdSize;
 import com.google.android.gms.ads.AdView;
+import com.google.android.gms.ads.AdError;
+import com.google.android.gms.ads.FullScreenContentCallback;
+import com.google.android.gms.ads.LoadAdError;
+import com.google.android.gms.ads.interstitial.InterstitialAd;
+import com.google.android.gms.ads.interstitial.InterstitialAdLoadCallback;
+import com.google.android.gms.ads.rewarded.RewardedAd;
+import com.google.android.gms.ads.rewarded.RewardedAdLoadCallback;
 import com.google.android.gms.ads.MobileAds;
 import com.google.android.libraries.identity.googleid.GetSignInWithGoogleOption;
 import com.google.android.libraries.identity.googleid.GoogleIdTokenCredential;
@@ -66,12 +76,19 @@ import java.util.concurrent.atomic.AtomicBoolean;
  *   (사이트와 같은 경로: /jeildang/, /shared/nav.js …). 그 밖의 주소는 휴대폰 브라우저로 연다.
  * - 페이지에는 window.JDAndroid 를 연다: showBanner(보일지), hasGoogle(), googleSignIn(), version(),
  *   privacyOptionsRequired(), privacyOptions() (유럽 등에서 광고 동의를 다시 고르는 창),
- *   adFreeState(), buyAdFree(), restorePurchases() (광고 제거 결제)
+ *   adFreeState(), buyAdFree(), restorePurchases() (광고 제거 결제),
+ *   showInterstitial() (분기 전환 때 페이지가 부른다. 간격은 앱이 지킨다),
+ *   rewardReady(), showReward() (혼자 하기 '긴급 후원'. 결과는 __jdReward(받았는지)로 알린다)
  *   게임(index.html·nav.js·account.js)은 이걸 보고 앱 모드(메뉴 없음, 체험판 제한 없음)로 돈다.
  * - 광고: AdMob 하단 배너. 게임 화면에서만 보인다(키보드가 떠 있는 동안은 페이지가 숨긴다).
  *   유럽 등은 Google UMP 동의 창을 먼저 띄우고, 첫 화면 아래 '광고 개인정보 설정'으로 언제든 다시 고를 수 있다.
- * - 광고 제거: Play 일회성 상품 remove_ads(1회 결제, 소모 안 함). 산 사람은 배너를 띄우지 않는다.
- *   Play 에 상품이 아직 없거나 결제를 쓸 수 없으면 adFreeState().price 가 비어 페이지가 구매 버튼을 숨긴다.
+ * - 전면 광고: 페이지가 분기 전환 때 부르면, 앱을 연 뒤·지난 전면/보상형 광고 뒤 INTERSTITIAL_GAP 이 지났을 때만 띄운다.
+ * - 보상형 광고: 사용자가 직접 눌렀을 때만 띄우고, 끝까지 봐서 보상을 받았는지 페이지에 알린다(보상 내용은 페이지가 정한다).
+ * - 광고 제거: Play 일회성 상품 no_ads(1회 결제, 소모 안 함). 산 사람은 배너·전면·보상형 광고를 띄우지 않는다
+ *   (보상형은 광고 없이 바로 보상을 받은 것으로 알린다).
+ *   페이지는 산 사람이 아니면 언제나 구매 버튼을 보인다. 가격을 아직 못 받았으면(Play 에 상품이 없거나 결제 연결 실패)
+ *   price 가 비고 issue 에 까닭이 들어간다. 버튼을 누르면 결제 연결·상품 조회를 다시 하고, 되면 바로 결제 창을 연다.
+ *   전면 광고가 닫히면 페이지의 __jdAdClosed() 를 불러 페이지가 가끔 광고 제거를 권하게 한다.
  *   산 기록은 Play 가 기준이다(앱을 열 때마다 다시 확인, 환불되면 광고가 돌아온다). 기기에는 빨리 열기 위한 표시만 둔다.
  * - 바탕색은 페이지 종이색(res/values·values-night 의 bg)에 맞춘다.
  */
@@ -88,14 +105,27 @@ public class MainActivity extends Activity {
     private boolean wantBanner = false;
     private boolean adsStarted = false;
 
+    // 전면·보상형 광고
+    static final long INTERSTITIAL_GAP = 3 * 60 * 1000L;   // 앱을 연 뒤, 그리고 전면/보상형 광고끼리 최소 3분
+    private final Handler ui = new Handler(Looper.getMainLooper());
+    private InterstitialAd interstitial;
+    private RewardedAd rewarded;
+    private boolean interstitialLoading = false, rewardedLoading = false, fullScreenShowing = false;
+    private int interstitialFails = 0, rewardedFails = 0;
+    private long lastFullScreen = SystemClock.elapsedRealtime();   // 앱을 열자마자 전면 광고가 나오지 않게
+
     // 광고 제거 결제
-    static final String AD_FREE_ID = "remove_ads";
+    static final String AD_FREE_ID = "no_ads";   // Play Console 에 만든 상품 ID(바꿀 수 없다)
     private SharedPreferences prefs;
     private BillingClient billing;
     private ProductDetails adFreeProduct;
     private boolean adFree = false;      // Play 가 산 것으로 확인했거나, 지난번 확인 결과(기기 표시)
     private boolean adFreePending = false;
     private boolean billingReady = false;
+    private boolean billingConnecting = false;
+    private boolean buyWhenReady = false;   // 상품 정보가 없을 때 구매를 누르면, 받아 온 뒤 바로 결제 창을 연다
+    private String adFreeIssue = "loading"; // 가격을 못 받은 까닭: loading, billing-<코드>, not-found, no-offer, query-<코드>
+    private BillingClientStateListener billingListener;
 
     @SuppressLint({"SetJavaScriptEnabled", "JavascriptInterface"})
     @Override
@@ -229,8 +259,83 @@ public class MainActivity extends Activity {
         if (!consent.canRequestAds() || adsReady.getAndSet(true)) return;
         Executors.newSingleThreadExecutor().execute(() -> {
             MobileAds.initialize(this, st -> {});
-            runOnUiThread(this::paintBanner);
+            runOnUiThread(() -> { paintBanner(); loadInterstitial(); loadRewarded(); });
         });
+    }
+
+    private boolean adsUsable() { return adsReady.get() && !adFree && !isFinishing(); }
+
+    private void loadInterstitial() {
+        if (!adsUsable() || interstitial != null || interstitialLoading) return;
+        interstitialLoading = true;
+        InterstitialAd.load(this, BuildConfig.ADMOB_INTERSTITIAL_ID, new AdRequest.Builder().build(), new InterstitialAdLoadCallback() {
+            @Override public void onAdLoaded(InterstitialAd ad) { interstitialLoading = false; interstitialFails = 0; interstitial = adFree ? null : ad; }
+            @Override public void onAdFailedToLoad(LoadAdError e) {
+                interstitialLoading = false;
+                // 실패하면 1·2·4·8분 … 최대 16분 뒤 다시
+                ui.postDelayed(MainActivity.this::loadInterstitial, 60_000L << Math.min(4, interstitialFails++));
+            }
+        });
+    }
+
+    private void loadRewarded() {
+        if (!adsUsable() || rewarded != null || rewardedLoading) return;
+        rewardedLoading = true;
+        RewardedAd.load(this, BuildConfig.ADMOB_REWARDED_ID, new AdRequest.Builder().build(), new RewardedAdLoadCallback() {
+            @Override public void onAdLoaded(RewardedAd ad) { rewardedLoading = false; rewardedFails = 0; rewarded = adFree ? null : ad; notifyReward(null); }
+            @Override public void onAdFailedToLoad(LoadAdError e) {
+                rewardedLoading = false;
+                ui.postDelayed(MainActivity.this::loadRewarded, 30_000L << Math.min(4, rewardedFails++));
+            }
+        });
+    }
+
+    /** 분기 전환 때 페이지가 부른다. 간격이 안 됐거나 준비된 광고가 없으면 아무것도 안 한다 */
+    private void showInterstitial() {
+        if (!adsUsable() || fullScreenShowing || interstitial == null) { loadInterstitial(); return; }
+        if (SystemClock.elapsedRealtime() - lastFullScreen < INTERSTITIAL_GAP) return;
+        InterstitialAd ad = interstitial;
+        interstitial = null;
+        ad.setFullScreenContentCallback(new FullScreenContentCallback() {
+            @Override public void onAdShowedFullScreenContent() { fullScreenShowing = true; lastFullScreen = SystemClock.elapsedRealtime(); pageAudio(false); }
+            @Override public void onAdDismissedFullScreenContent() {
+                fullScreenShowing = false; lastFullScreen = SystemClock.elapsedRealtime(); pageAudio(true); loadInterstitial();
+                runOnUiThread(() -> { if (web != null) web.evaluateJavascript("window.__jdAdClosed&&window.__jdAdClosed()", null); });
+            }
+            @Override public void onAdFailedToShowFullScreenContent(AdError e) { fullScreenShowing = false; pageAudio(true); loadInterstitial(); }
+        });
+        ad.show(this);
+    }
+
+    /** 보상형 광고가 준비됐는지. 광고 제거를 산 사람은 광고 없이 바로 받으므로 항상 true */
+    private boolean rewardReady() { return adFree || (adsUsable() && rewarded != null && !fullScreenShowing); }
+
+    private void showReward() {
+        if (adFree) { notifyReward(true); return; }
+        if (!adsUsable() || rewarded == null || fullScreenShowing) { notifyReward(false); loadRewarded(); return; }
+        RewardedAd ad = rewarded;
+        rewarded = null;
+        final boolean[] earned = {false};
+        ad.setFullScreenContentCallback(new FullScreenContentCallback() {
+            @Override public void onAdShowedFullScreenContent() { fullScreenShowing = true; pageAudio(false); }
+            @Override public void onAdDismissedFullScreenContent() {
+                fullScreenShowing = false; lastFullScreen = SystemClock.elapsedRealtime(); pageAudio(true);
+                notifyReward(earned[0]); loadRewarded();
+            }
+            @Override public void onAdFailedToShowFullScreenContent(AdError e) { fullScreenShowing = false; pageAudio(true); notifyReward(false); loadRewarded(); }
+        });
+        ad.show(this, item -> earned[0] = true);
+    }
+
+    /** 페이지에 알린다. got: true(끝까지 봐서 보상), false(못 받음), null(준비 상태만 바뀜) */
+    private void notifyReward(Boolean got) {
+        String js = "window.__jdReward&&window.__jdReward(" + (got == null ? "null" : got.toString()) + ")";
+        runOnUiThread(() -> { if (web != null) web.evaluateJavascript(js, null); });
+    }
+
+    /** 광고 화면 동안 게임 음악·효과음을 멈춘다(페이지의 __jdAudio) */
+    private void pageAudio(boolean on) {
+        runOnUiThread(() -> { if (web != null) web.evaluateJavascript("window.__jdAudio&&window.__jdAudio(" + on + ")", null); });
     }
 
     private void paintBanner() {
@@ -261,11 +366,17 @@ public class MainActivity extends Activity {
                 .enablePendingPurchases(PendingPurchasesParams.newBuilder().enableOneTimeProducts().build())
                 .enableAutoServiceReconnection()
                 .build();
-        billing.startConnection(new BillingClientStateListener() {
+        billingListener = new BillingClientStateListener() {
             @Override
             public void onBillingSetupFinished(BillingResult r) {
                 runOnUiThread(() -> {
-                    if (r.getResponseCode() != BillingClient.BillingResponseCode.OK) { notifyAdFree(""); return; }
+                    billingConnecting = false;
+                    if (r.getResponseCode() != BillingClient.BillingResponseCode.OK) {
+                        adFreeIssue = "billing-" + r.getResponseCode();
+                        notifyAdFree(buyWhenReady ? "unavailable" : "");
+                        buyWhenReady = false;
+                        return;
+                    }
                     billingReady = true;
                     queryAdFreeProduct();
                     refreshPurchases("");
@@ -274,7 +385,14 @@ public class MainActivity extends Activity {
 
             @Override
             public void onBillingServiceDisconnected() { /* enableAutoServiceReconnection 이 다음 호출 때 다시 잇는다 */ }
-        });
+        };
+        connectBilling();
+    }
+
+    private void connectBilling() {
+        if (billing == null || billingReady || billingConnecting) return;
+        billingConnecting = true;
+        billing.startConnection(billingListener);
     }
 
     private void queryAdFreeProduct() {
@@ -286,6 +404,19 @@ public class MainActivity extends Activity {
             if (r.getResponseCode() == BillingClient.BillingResponseCode.OK && res != null
                     && res.getProductDetailsList() != null && !res.getProductDetailsList().isEmpty())
                 adFreeProduct = res.getProductDetailsList().get(0);
+            if (r.getResponseCode() != BillingClient.BillingResponseCode.OK) adFreeIssue = "query-" + r.getResponseCode();
+            else if (adFreeProduct == null) {
+                int st = -1;
+                if (res != null && res.getUnfetchedProductList() != null && !res.getUnfetchedProductList().isEmpty())
+                    st = res.getUnfetchedProductList().get(0).getStatusCode();
+                adFreeIssue = st == 3 ? "no-offer" : "not-found" + (st >= 0 ? "-" + st : "");
+            } else adFreeIssue = adFreeOffer() == null ? "no-offer" : "";
+            if (buyWhenReady) {
+                buyWhenReady = false;
+                if (adFreeOffer() != null) { notifyAdFree(""); buyAdFree(); return; }
+                notifyAdFree("unavailable");
+                return;
+            }
             notifyAdFree("");
         }));
     }
@@ -299,8 +430,10 @@ public class MainActivity extends Activity {
     }
 
     private void buyAdFree() {
+        if (adFree) { notifyAdFree(""); return; }
         ProductDetails.OneTimePurchaseOfferDetails offer = adFreeOffer();
-        if (!billingReady || offer == null || adFree) { notifyAdFree(adFree ? "" : "error"); return; }
+        if (!billingReady) { buyWhenReady = true; connectBilling(); return; }
+        if (offer == null) { buyWhenReady = true; queryAdFreeProduct(); return; }
         BillingFlowParams.ProductDetailsParams.Builder pp = BillingFlowParams.ProductDetailsParams.newBuilder().setProductDetails(adFreeProduct);
         if (offer.getOfferToken() != null && !offer.getOfferToken().isEmpty()) pp.setOfferToken(offer.getOfferToken());
         BillingFlowParams f = BillingFlowParams.newBuilder().setProductDetailsParamsList(Collections.singletonList(pp.build())).build();
@@ -344,11 +477,16 @@ public class MainActivity extends Activity {
         }
         if (v) {
             if (adView != null) { adBox.removeView(adView); adView.destroy(); adView = null; }
+            interstitial = null;
+            rewarded = null;
             paintBanner();
         } else {
             startAds();
             paintBanner();
+            loadInterstitial();
+            loadRewarded();
         }
+        notifyReward(null);
         refreshPrivacy();
     }
 
@@ -360,11 +498,12 @@ public class MainActivity extends Activity {
             j.put("pending", adFreePending);
             j.put("ready", billingReady);
             j.put("price", o == null ? "" : o.getFormattedPrice());
+            j.put("issue", o == null ? adFreeIssue : "");
             return j.toString();
         } catch (Exception e) { return "{}"; }
     }
 
-    /** 페이지에 알린다. event: ""(상태만 바뀜), bought, restore, pending, cancel, error */
+    /** 페이지에 알린다. event: ""(상태만 바뀜), bought, restore, pending, cancel, error, unavailable(상품·결제를 쓸 수 없음) */
     private void notifyAdFree(String event) {
         String js = "window.__jdAdFree&&window.__jdAdFree(" + JSONObject.quote(event) + ")";
         runOnUiThread(() -> { if (web != null) web.evaluateJavascript(js, null); });
@@ -407,10 +546,14 @@ public class MainActivity extends Activity {
         @JavascriptInterface public String version() { return BuildConfig.VERSION_NAME; }
         @JavascriptInterface public boolean privacyOptionsRequired() { return privacyRequired(); }
         @JavascriptInterface public void privacyOptions() { runOnUiThread(MainActivity.this::showPrivacyOptions); }
-        /** {"owned":산 것,"pending":결제 대기,"ready":Play 결제 연결됨,"price":"₩3,300" 또는 ""(살 수 없음)} */
+        /** {"owned":산 것,"pending":결제 대기,"ready":Play 결제 연결됨,"price":"₩3,300" 또는 ""(아직 못 받음),"issue":못 받은 까닭} */
         @JavascriptInterface public String adFreeState() { return adFreeJson(); }
         @JavascriptInterface public void buyAdFree() { runOnUiThread(MainActivity.this::buyAdFree); }
         @JavascriptInterface public void restorePurchases() { runOnUiThread(() -> refreshPurchases("restore")); }
+        @JavascriptInterface public void showInterstitial() { runOnUiThread(MainActivity.this::showInterstitial); }
+        @JavascriptInterface public boolean rewardReady() { return MainActivity.this.rewardReady(); }
+        @JavascriptInterface public boolean rewardFree() { return adFree; }
+        @JavascriptInterface public void showReward() { runOnUiThread(MainActivity.this::showReward); }
     }
 
     /** 광고 동의를 다시 고를 수 있어야 하는 곳(EU 등)이면 첫 화면 아래 '광고 개인정보 설정'을 보이게 한다 */
@@ -449,6 +592,6 @@ public class MainActivity extends Activity {
 
     @Override protected void onSaveInstanceState(Bundle out) { super.onSaveInstanceState(out); web.saveState(out); }
     @Override protected void onPause() { if (adView != null) adView.pause(); web.onPause(); super.onPause(); }
-    @Override protected void onResume() { super.onResume(); web.onResume(); syncBack(); if (billingReady) refreshPurchases(""); if (adView != null && adBox.getVisibility() == View.VISIBLE) adView.resume(); }
-    @Override protected void onDestroy() { if (billing != null) billing.endConnection(); if (adView != null) adView.destroy(); web.destroy(); super.onDestroy(); }
+    @Override protected void onResume() { super.onResume(); web.onResume(); syncBack(); if (billingReady) { refreshPurchases(""); if (adFreeProduct == null) queryAdFreeProduct(); } else connectBilling(); if (adView != null && adBox.getVisibility() == View.VISIBLE) adView.resume(); }
+    @Override protected void onDestroy() { ui.removeCallbacksAndMessages(null); if (billing != null) billing.endConnection(); if (adView != null) adView.destroy(); web.destroy(); super.onDestroy(); }
 }

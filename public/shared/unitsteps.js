@@ -4,9 +4,9 @@
      pick    사지선다    뜻을 보고 배우는 말 4개 중 고르기
      meaning 뜻 맞추기   배우는 말을 보고 뜻 4개 중 고르기
      type    입력        뜻을 보고 배우는 말로 직접 쓰기
-   테스트는 라운드로 낸다: 한 라운드 ROUND(10)문제, 그 방식으로 아직 못 맞힌 단어부터. 단원의 모든 단어를 그 방식으로
-   한 번씩 맞혀야 그 단계 통과다 (12월 13일부터. 단원은 대부분 13~25단어라 10문제 한 라운드로는 다 나오지 않는다).
-   못 맞힌 단어가 남아 있으면 다음 라운드가 그 단어부터 낸다. PASS(9/10)는 이제 라운드 점수 안내에만 쓴다.
+   테스트는 단원 단어를 한 번에 다 낸다 (12월 17일부터. 그전에는 10문제씩 라운드로 냈다).
+   단원의 모든 단어를 그 방식으로 맞혀야 그 단계 통과다 (12월 13일부터, 그대로). 단어마다 "마지막에 맞혔는지"를 남기므로
+   한 번 풀고 못 맞힌 단어가 남으면 그 단어만 다시 풀어(S.words(mode, words, true)) 다 맞히면 통과한다.
    기록 (steps 저장 키, 동기화된다):
      단어마다 "그 방식으로 마지막에 맞혔는지"   "t:"·"p:"·"m:" + 단어 키
      (예전 기록) 단원마다 "그 방식 라운드를 통과했는지"  "r:" + "t:"·"p:"·"m:" + 단원 키. 12월 13일 전에 남은 것은 그대로 통과로 친다
@@ -19,18 +19,292 @@
 
    const S = NDSteps.create({ lang, target, keys: { steps, checked, last }, store: { read(key) → Set, save(key, Set) }, wordKey, quizzable?(word) });
    S.record(mode, word, correct)      S.learn(word, known) → 외우기 카드의 알아요(켬)·아직이에요(끔)   S.isLearned(word)
-   S.round(mode, words) → 이번 라운드 단어(최대 ROUND개)     S.need(n) → n문제 라운드의 통과 기준     S.passRound(mode, words)
+   S.words(mode, words, left?) → 단원 테스트에 낼 단어(섞어서). left 면 그 방식으로 아직 못 맞힌 단어만
    S.summary(words) → { total, learned, passed: {pick,meaning,type}, done: {study,pick,meaning,type}, count, perfect, next, ratio }
    S.reviewDue(words) → 오늘 복습할 단어(오래 밀린 것부터)   S.reviewCount(words) → { due, total }   S.reviewAnswer(word, correct)
    S.reviewDays(words) → { 날 번호: 단어 수 } (앱 알림용)   NDSteps.today() → 오늘 날 번호
    S.last() → { level, lesson } | null    S.setLast(level, lesson)
    NDSteps.text(lang, target) → 단계 이름·설명 */
+/* 단어 한 장 이용 단계와 플러스 (window.NDPlus). 세 단계: 웹 무료 < 앱 무료 < 플러스(웹 구매 = 앱 구독)
+   - 앱(window.JDAndroid.plus 가 있으면): 구독 중이면 플러스, 아니면 "앱".
+   - 사이트: 단어 한 장(/japanese/)만 "웹" 단계로 잠근다. 웹 구매(nd_plus_web, 계정에서 받아 둠)가 있으면 플러스.
+     다른 단어장(単語一枚·Wordcard)은 아무것도 잠그지 않는다("none").
+   - 단계별로 열리는 것은 TIERS. 플러스·none 은 모두 열림.
+     NDPlus.locked(급수) 단원 학습(외우기·단원 테스트)   NDPlus.kanjiLocked(급수) 한자 쓰기   NDPlus.testLocked(급수) 따로 테스트
+   - 단어 단원 학습은 토큰으로 연다 (12월 18일부터. 그전에는 급수 잠금 + 하루 새 단원 1개였다). nd_tokens(JSON)
+       하루 지급: 그날 처음 쓸 때 TIERS[단계].tokens 개(웹 4·앱 6), 쓰지 않은 토큰은 TOKEN_CAP(20)개까지 모인다
+       단원 하나 여는 값(급수마다 다름): TOKEN_COST 가나 1, N5·N4 2, N3·N2·N1 3. 연 단원은 OPEN_MS(24시간) 동안 몇 번이든
+       완벽(済)한 단원은 토큰 없이 다시 볼 수 있다. 플러스·none 은 토큰 없이 모두 열림
+       광고 보상: 토큰 +REWARD.units(2), 하루 REWARD_MAX(3)번 (복습 +10 광고와 같은 횟수)
+       연속 학습: 단원 테스트 한 단계를 통과한 날을 센다(NDPlus.studied). STREAK.every(7)일째마다 +STREAK.gain(3)
+       NDPlus.tokens()   NDPlus.unitCost(id)   NDPlus.unitOpen(id)   NDPlus.unlock(id)   NDPlus.studied()   NDPlus.streak()
+       NDPlus.open(id, 열고 나서 할 일) → 토큰 창(열기·광고·플러스)   NDPlus.wallet() → 토큰 창(정보만)
+     히라가나·가타카나(HIRA·KATA) 단원도 토큰으로 연다(1개). 예전의 가나 하루 몇 개(nd_kana_today)는 12월 18일부터 안 씀
+     NDPlus.unitOk(id, 완벽?) → 열 수 있는지
+   - 오늘 복습은 하루 TIERS[단계].review 개까지. 푼(또는 넘긴) 수를 이 기기에 날마다 센다(nd_review_free = "날|개수")
+     NDPlus.reviewBatch(기본) → 이번에 풀 수 있는 수(0이면 잠김)   NDPlus.usedReview() → 한 개 셈
+   - 복습 설정(플러스만, nd_review_prefs): 한 번에 풀 수(batch 10·20·30·50)와 간격(pace normal·short·long)
+   - 보상형 광고(앱 무료·웹 무료 단계): 하루 REWARD_MAX(3)번까지, 한 번 보면 토큰 +2("units", 앱 Ads.java 와 같은 이름) 또는 복습 +10 (nd_bonus = "날|0|복습|본 수")
+     NDPlus.canReward() → 광고 보고 더 하기를 보여 줄지   NDPlus.reward("units"|"tokens"|"review") → 토큰·오늘 덤을 더함
+     앱은 tango.js(AdMob), 웹은 아래 안내 창이 /shared/webreward.js(Ad Manager)로 버튼을 붙인다(광고 단위가 비면 버튼 없음)
+   - 광고: 플러스에서는 앱 광고(배너·전면·네이티브·보상형)와 웹 광고(광고 칸·자동 광고) 모두 나오지 않는다 (/shared/webads.js, tango.js)
+   - 잠긴 것을 누르면 NDPlus.ask(이유) → "nd:plus" 이벤트. 앱에서는 tango.js 가 구독 창을, 사이트에서는 아래 웹 안내 창을 띄운다.
+     tango.js 가 아직 안 돌았으면 NDPlus.pending 에 남겨 두었다가 띄운다 */
+(function () {
+  const ALL = ["N5", "N4", "N3", "N2", "N1"];
+  const TIERS = {
+    web: { tokens: 4, review: 10, kanji: ["N5"], test: ["N5", "N4"] },
+    app: { tokens: 6, review: 20, kanji: ["N5", "N4"], test: ALL },
+  };
+  // 토큰: 급수마다 단원 하나 여는 값, 연 단원이 열려 있는 시간, 모이는 최대 수, 연속 학습 보상
+  // (12월 18일 채민 님 안: 하루 웹·앱 5개, 가나·N5·N4 2개, N3·N2·N1 3개 → 채민 님이 "적정 수준으로" 맡김: 웹 4·앱 6, 가나 1, 최대 20)
+  const TOKEN_COST = { HIRA: 1, KATA: 1, N5: 2, N4: 2, N3: 3, N2: 3, N1: 3 };
+  const OPEN_MS = 24 * 3600 * 1000, TOKEN_CAP = 20, STREAK = { every: 7, gain: 3 };
+  // 히라가나·가타카나 단원(/japanese/kana.js)도 토큰으로 연다
+  const KANA = ["HIRA", "KATA"];
+  const isKana = (id) => KANA.includes(String(id).split(":")[0]);
+  const COUNT_KEY = "nd_review_free", PREFS_KEY = "nd_review_prefs", WEB_KEY = "nd_plus_web", BONUS_KEY = "nd_bonus", TOKEN_KEY = "nd_tokens";
+  const PACES = { normal: [1, 3, 7, 14, 30, 60], short: [1, 2, 4, 7, 14, 30], long: [2, 5, 10, 21, 45, 90] };
+  const BATCHES = [10, 20, 30, 50];
+  const day = () => { const t = Date.now(); return Math.floor((t - new Date(t).getTimezoneOffset() * 60000) / 86400000); };
+  const app = () => !!(window.JDAndroid && typeof window.JDAndroid.plus === "function");
+  const site = () => !app() && /^\/japanese(\/|$)/.test(location.pathname);
+  // 웹 구매(또는 계정에 기록된 플러스): /shared/plusweb.js 가 계정의 entitlements/{uid}.plusUntil 을 받아 끝나는 시각(ms)을 적어 둔다
+  const webPaid = () => { try { return Number(localStorage.getItem(WEB_KEY) || 0) > Date.now(); } catch (e) { return false; } };
+  function tier() {
+    if (app()) { try { return window.JDAndroid.plus() || webPaid() ? "plus" : "app"; } catch (e) { return "app"; } }
+    if (site()) return webPaid() ? "plus" : "web";
+    return "none";
+  }
+  const rule = () => TIERS[tier()];
+  const on = () => tier() === "plus";
+  const free = () => !!rule();
+  const shut = (part) => (level) => { const r = rule(); return !!r && !r[part].includes(level); };
+  function used() {
+    try { const m = /^(\d+)\|(\d+)$/.exec(localStorage.getItem(COUNT_KEY) || ""); return m && Number(m[1]) === day() ? Number(m[2]) : 0; } catch (e) { return 0; }
+  }
+  // 보상형 광고로 받은 오늘 덤: "날짜|(예전 새 단원, 이제 0)|복습|광고 본 수" (앱·웹 무료 단계, 하루 광고 3번까지). 토큰 광고는 토큰 지갑에 바로 더한다
+  const REWARD_MAX = 3, REWARD = { units: 2, tokens: 2, review: 10 };
+  function bonus() {
+    try { const m = /^(\d+)\|(\d+)\|(\d+)\|(\d+)$/.exec(localStorage.getItem(BONUS_KEY) || ""); if (m && Number(m[1]) === day()) return { units: +m[2], review: +m[3], seen: +m[4] }; } catch (e) {}
+    return { units: 0, review: 0, seen: 0 };
+  }
+  const limit = () => (rule() ? rule().review + bonus().review : Infinity);
+  // 토큰 지갑 {g: 마지막 지급 날, b: 토큰 수, sd: 마지막 학습 날, s: 연속 날 수, open: {단원 id: 열림 끝 시각 ms}}
+  const changed = () => { try { window.dispatchEvent(new CustomEvent("nd:plus-changed")); } catch (e) {} };
+  function saveWallet(w) { try { localStorage.setItem(TOKEN_KEY, JSON.stringify(w)); } catch (e) {} }
+  function wallet() {
+    let w = null;
+    try { w = JSON.parse(localStorage.getItem(TOKEN_KEY) || "null"); } catch (e) {}
+    if (!w || typeof w !== "object") w = {};
+    w = { g: +w.g || 0, b: Math.max(0, +w.b || 0), sd: +w.sd || 0, s: +w.s || 0, open: w.open && typeof w.open === "object" ? w.open : {} };
+    const r = rule(), d = day(), now = Date.now();
+    let dirty = false;
+    Object.keys(w.open).forEach((k) => { if (!(Number(w.open[k]) > now)) { delete w.open[k]; dirty = true; } });
+    if (r && w.g !== d) { w.b = Math.min(TOKEN_CAP, w.b + r.tokens); w.g = d; dirty = true; }
+    if (dirty) saveWallet(w);
+    return w;
+  }
+  const levelOf = (id) => String(id).split(":")[0];
+  const unitCost = (id) => TOKEN_COST[levelOf(id)] || 1;
+  const unitOpen = (id) => !rule() || Number(wallet().open[id]) > Date.now();
+  const streakNow = () => { const w = wallet(), d = day(); return w.sd === d || w.sd === d - 1 ? w.s : 0; };
+  function prefs() {
+    const d = { batch: 20, pace: "normal" };
+    if (!on()) return d;
+    try {
+      const p = JSON.parse(localStorage.getItem(PREFS_KEY) || "{}");
+      return { batch: BATCHES.includes(p.batch) ? p.batch : d.batch, pace: PACES[p.pace] ? p.pace : d.pace };
+    } catch (e) { return d; }
+  }
+  window.NDPlus = {
+    ALL, TIERS, PACES, BATCHES, app, site, tier, on, free, prefs,
+    get FREE_REVIEW() { return limit(); },
+    setPrefs(p) { try { localStorage.setItem(PREFS_KEY, JSON.stringify(Object.assign(prefs(), p || {}))); } catch (e) {} },
+    // 급수 잠금은 없다(토큰으로 단원마다 연다). 예전 호출을 위해 남겨 둠
+    locked: () => false,
+    TOKEN_COST, OPEN_MS, TOKEN_CAP, STREAK,
+    tokens: () => (rule() ? wallet().b : Infinity),
+    unitCost, unitOpen,
+    openUntil: (id) => Number(wallet().open[id]) || 0,
+    // 토큰으로 단원을 연다. 모자라면 false
+    unlock(id) {
+      if (!rule()) return true;
+      const w = wallet(), c = unitCost(id);
+      if (Number(w.open[id]) > Date.now()) return true;
+      if (w.b < c) return false;
+      w.b -= c; w.open[id] = Date.now() + OPEN_MS; saveWallet(w); changed();
+      return true;
+    },
+    // AI 질문 (/shared/ask.js): 무료 단계는 한 번에 ASK_COST 개. 답을 못 받았거나 일본어 질문이 아니면 refund 로 돌려준다
+    ASK_COST: 1,
+    spend(n) {
+      if (!rule()) return true;
+      const w = wallet(); if (w.b < n) return false;
+      w.b -= n; saveWallet(w); changed(); return true;
+    },
+    refund(n) { if (!rule()) return; const w = wallet(); w.b = Math.min(TOKEN_CAP, w.b + n); saveWallet(w); changed(); },
+    // 단원 테스트 한 단계를 통과했을 때 (quizsession.js). 그날 처음이면 연속 날을 세고 보상 토큰을 준다
+    studied() {
+      if (!rule()) return null;
+      const w = wallet(), d = day();
+      if (w.sd === d) return { streak: w.s, gained: 0 };
+      w.s = w.sd === d - 1 ? w.s + 1 : 1; w.sd = d;
+      let gained = 0;
+      if (w.s % STREAK.every === 0) gained += STREAK.gain;
+      w.b = Math.min(TOKEN_CAP, w.b + gained); saveWallet(w); changed();
+      return { streak: w.s, gained };
+    },
+    streak: streakNow,
+    isKana,
+    kanjiLocked: shut("kanji"),
+    testLocked: shut("test"),
+    // done: 그 단원을 완벽(済)하게 했으면 토큰 없이 연다. 가나 단원도 토큰으로 (12월 18일부터, 그전에는 하루 몇 개)
+    unitOk: (id, done) => (!rule() || !!done || unitOpen(id)),
+    useUnit() {},   // 예전 호출(가나 하루 몇 개 세기)을 위해 남겨 둠
+    unitsLeft: () => Infinity,
+    // 보상형 광고 (앱·웹 무료 단계): canReward() 면 앱은 tango.js, 웹은 webreward.js 가 "광고 보고 더 하기"를 보여 주고, 다 보면 reward(kind) 로 오늘 덤을 준다
+    REWARD, REWARD_MAX,
+    canReward: () => (tier() === "app" || tier() === "web") && bonus().seen < REWARD_MAX,
+    rewardSeen: () => bonus().seen,
+    reward(kind) {
+      if (!(tier() === "app" || tier() === "web") || !REWARD[kind]) return false;
+      const b = bonus(); if (b.seen >= REWARD_MAX) return false;
+      if (kind === "review") b.review += REWARD.review;
+      else { const w = wallet(); w.b = Math.min(TOKEN_CAP, w.b + REWARD.tokens); saveWallet(w); }
+      b.seen += 1;
+      try { localStorage.setItem(BONUS_KEY, `${day()}|0|${b.review}|${b.seen}`); } catch (e) {}
+      changed();
+      return true;
+    },
+    reviewLeft: () => (free() ? Math.max(0, limit() - used()) : Infinity),
+    reviewBatch(base) { const n = on() ? prefs().batch : base; return free() ? Math.min(n, Math.max(0, limit() - used())) : n; },
+    usedReview() { if (!free()) return; try { localStorage.setItem(COUNT_KEY, `${day()}|${used() + 1}`); } catch (e) {} },
+    intervals: (base) => (on() ? PACES[prefs().pace] : base),
+    pending: "",
+    ask(reason) {
+      window.NDPlus.pending = reason || "plus";
+      try { window.dispatchEvent(new CustomEvent("nd:plus", { detail: { reason: reason || "plus" } })); } catch (e) {}
+    }
+  };
+
+  // 사이트(웹 무료 단계)의 안내 창: 무엇이 잠겼는지, 세 단계 비교, 앱 받기·웹 구매. 앱에서는 tango.js 가 띄운다
+  const PLAY = "https://play.google.com/store/apps/details?id=com.nihongodic.tango";
+  const span = (list) => (list.length === ALL.length ? "전부" : list.length === 1 ? list[0] : `${list[0]}~${list[list.length - 1]}`);
+  const WHY = {
+    level: () => `단원은 토큰으로 열어요. 웹에서는 매일 토큰 ${TIERS.web.tokens}개를 받아요.`,
+    daily: () => `단원은 토큰으로 열어요. 웹에서는 매일 토큰 ${TIERS.web.tokens}개를 받아요.`,
+    kana: () => `가나 단원도 토큰으로 열어요. 웹에서는 매일 토큰 ${TIERS.web.tokens}개를 받아요.`,
+    review: () => `웹에서는 오늘 복습을 하루 ${TIERS.web.review}개까지 할 수 있어요.`,
+    kanji: "이 급수의 한자 쓰기는 앱이나 플러스에서 열려요.",
+    test: "이 급수의 따로 테스트는 앱이나 플러스에서 열려요.",
+  };
+  function webSheet(reason) {
+    if (document.getElementById("nd-tier-sheet")) return;
+    if (!document.getElementById("nd-tier-style")) {
+      const st = document.createElement("style"); st.id = "nd-tier-style";
+      st.textContent = `#nd-tier-sheet{position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.45);display:flex;align-items:flex-end;justify-content:center}
+#nd-tier-sheet .s{background:var(--card,#fff);color:var(--ink,#222);width:100%;max-width:440px;border-radius:16px 16px 0 0;padding:20px 18px 22px;box-shadow:0 -4px 24px rgba(0,0,0,.2);max-height:90vh;overflow:auto}
+@media(min-width:600px){#nd-tier-sheet{align-items:center}#nd-tier-sheet .s{border-radius:16px}}
+#nd-tier-sheet h2{margin:0 0 6px;font-size:19px}#nd-tier-sheet p{margin:0 0 12px;line-height:1.5}
+#nd-tier-sheet table{width:100%;border-collapse:collapse;font-size:13px;margin:4px 0 14px}
+#nd-tier-sheet th,#nd-tier-sheet td{border-bottom:1px solid var(--line,#ddd);padding:6px 4px;text-align:center}
+#nd-tier-sheet th:first-child,#nd-tier-sheet td:first-child{text-align:left;color:var(--muted,#666)}
+#nd-tier-sheet .b{display:block;width:100%;margin:8px 0 0;padding:12px;border-radius:10px;border:1px solid var(--line,#ccc);background:var(--card,#fff);color:inherit;font-size:15px;text-align:center;text-decoration:none;box-sizing:border-box}
+#nd-tier-sheet .b.p{background:var(--lime,#d8f06a);border-color:var(--on-accent,#222);font-weight:600}
+#nd-tier-sheet .b[disabled]{opacity:.55}`;
+      document.head.append(st);
+    }
+    const w = TIERS.web, a = TIERS.app, cell = (t) => `<td>${t}</td>`;
+    const rows = [
+      ["단원 학습", "토큰으로", "토큰으로", "토큰 없이 전부"],
+      ["하루 토큰", `${w.tokens}개`, `${a.tokens}개`, "필요 없음"],
+      ["오늘 복습", `하루 ${w.review}개`, `하루 ${a.review}개`, "제한 없음"],
+      ["한자 쓰기", span(w.kanji), span(a.kanji), "전부"],
+      ["따로 테스트", span(w.test), span(a.test), "전부"],
+      ["단어장·레벨 테스트", "전부", "전부", "전부"],
+      ["광고", "있음", "있음", "없음"],
+      ["웹·앱 같이 쓰기", "—", "—", "로그인하면 둘 다"],
+      ["학습 통계·내보내기", "—", "—", "있음"],
+    ].map((r) => `<tr><td>${r[0]}</td>${r.slice(1).map(cell).join("")}</tr>`).join("");
+    const box = document.createElement("div"); box.id = "nd-tier-sheet";
+    box.setAttribute("role", "dialog"); box.setAttribute("aria-modal", "true"); box.setAttribute("aria-labelledby", "nd-tier-h");
+    const pay = window.NDPay;   // /shared/payconfig.js (토스페이먼츠 키를 넣으면 가입 버튼이 열린다)
+    const why = typeof WHY[reason] === "function" ? WHY[reason]() : WHY[reason] || "앱을 받거나 플러스로 더 많은 기능을 쓸 수 있어요.";
+    box.innerHTML = `<div class="s"><h2 id="nd-tier-h">더 공부하려면</h2><p>${why}</p>
+<div data-reward></div>
+<table><thead><tr><th></th><th>웹</th><th>앱 (무료)</th><th>플러스</th></tr></thead><tbody>${rows}</tbody></table>
+<a class="b p" href="${PLAY}" target="_blank" rel="noopener">앱 받기 (무료)</a>
+${pay && pay.ready() ? `<a class="b" href="/japanese/plus/">웹 멤버십 ${pay.plans.monthly.price}/월부터 (앱에서도 사용)</a>` : `<a class="b" href="/japanese/plus/">웹 멤버십 알아보기 (결제 준비 중)</a>`}
+<button type="button" class="b" data-close>닫기</button></div>`;
+    const close = () => { box.remove(); window.NDPlus.pending = ""; };
+    box.addEventListener("click", (e) => { if (e.target === box || e.target.hasAttribute("data-close")) close(); });
+    document.addEventListener("keydown", function esc(e) { if (e.key === "Escape") { close(); document.removeEventListener("keydown", esc); } });
+    document.body.append(box);
+    // 웹 보상형 광고 버튼 (/shared/webreward.js): 하루 새 단원·오늘 복습 한도일 때만, 광고 단위가 있을 때만
+    const rk = reason === "daily" ? "units" : reason === "review" ? "review" : "";
+    const slotEl = box.querySelector("[data-reward]");
+    if (!(rk && window.NDWebReward && window.NDWebReward.button(slotEl, rk, close))) slotEl.remove();
+    box.querySelector("[data-close]").focus();
+  }
+  window.addEventListener("nd:plus", (e) => { if (tier() === "web") webSheet(e.detail && e.detail.reason); });
+
+  /* 토큰 창 (웹 무료·앱 무료 공통). id 를 주면 그 단원을 토큰으로 열지 묻고, 열면 then() 으로 이어서 간다.
+     id 가 없으면 토큰 수·받는 법만. 광고 버튼은 웹 /shared/webreward.js, 앱 tango.js(window.NDAppReward) */
+  function tokenSheet(id, then) {
+    if (!rule() || document.getElementById("nd-token-sheet")) return;
+    if (!document.getElementById("nd-token-style")) {
+      const st = document.createElement("style"); st.id = "nd-token-style";
+      st.textContent = `#nd-token-sheet{position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.45);display:flex;align-items:flex-end;justify-content:center}
+#nd-token-sheet .s{background:var(--card,#fff);color:var(--ink,#222);width:100%;max-width:420px;border-radius:16px 16px 0 0;padding:20px 18px 22px;box-shadow:0 -4px 24px rgba(0,0,0,.2);max-height:90vh;overflow:auto}
+@media(min-width:600px){#nd-token-sheet{align-items:center}#nd-token-sheet .s{border-radius:16px}}
+#nd-token-sheet h2{margin:0 0 6px;font-size:19px}#nd-token-sheet p{margin:0 0 12px;line-height:1.5}
+#nd-token-sheet .bal{font-size:28px;font-weight:700;margin:2px 0 10px}#nd-token-sheet .bal small{font-size:14px;font-weight:400;color:var(--muted,#666);margin-left:6px}
+#nd-token-sheet ul{margin:0 0 12px;padding-left:18px;line-height:1.6;font-size:14px;color:var(--muted,#555)}
+#nd-token-sheet .b{display:block;width:100%;margin:8px 0 0;padding:12px;border-radius:10px;border:1px solid var(--line,#ccc);background:var(--card,#fff);color:inherit;font:inherit;font-size:15px;text-align:center;text-decoration:none;box-sizing:border-box;cursor:pointer}
+#nd-token-sheet .b.p{background:var(--lime,#d8f06a);border-color:var(--on-accent,#222);font-weight:600}
+#nd-token-sheet .b[disabled]{opacity:.55;cursor:default}`;
+      document.head.append(st);
+    }
+    const w = wallet(), r = rule(), c = id ? unitCost(id) : 0, enough = w.b >= c, st = streakNow();
+    const [lv, no] = id ? String(id).split(":") : ["", ""];
+    const box = document.createElement("div"); box.id = "nd-token-sheet";
+    box.setAttribute("role", "dialog"); box.setAttribute("aria-modal", "true"); box.setAttribute("aria-labelledby", "nd-token-h");
+    const costs = `가나 ${TOKEN_COST.HIRA}개 · N5·N4 ${TOKEN_COST.N5}개 · N3·N2·N1 ${TOKEN_COST.N3}개`;
+    const lead = !id ? "단원은 토큰으로 24시간 동안 열어요. 완벽하게 익힌 단원은 토큰 없이 다시 볼 수 있어요."
+      : enough ? `${lv} ${no}단원을 토큰 ${c}개로 24시간 동안 열까요? 열어 둔 동안은 몇 번이든 공부할 수 있어요.`
+      : `${lv} ${no}단원을 열려면 토큰 ${c}개가 필요해요. ${c - w.b}개가 모자라요.`;
+    box.innerHTML = `<div class="s"><h2 id="nd-token-h">${id ? "토큰으로 단원 열기" : "내 토큰"}</h2>
+<div class="bal">🪙 ${w.b}<small>개 있어요${st >= 2 ? ` · 연속 ${st}일째` : ""}</small></div><p>${lead}</p>
+${id && enough ? `<button type="button" class="b p" data-open>토큰 ${c}개로 열기</button>` : ""}
+<div data-reward></div>
+<ul><li>매일 처음 들어오면 토큰 ${r.tokens}개 (최대 ${TOKEN_CAP}개까지 모여요)</li><li>광고를 보면 토큰 ${REWARD.tokens}개 (하루 ${REWARD_MAX}번)</li>
+<li>날마다 이어서 단원 테스트를 통과하면 ${STREAK.every}일째마다 ${STREAK.gain}개</li><li>단원 하나 여는 값: ${costs}</li></ul>
+<button type="button" class="b" data-plus>플러스는 토큰 없이 모든 단원</button>
+<button type="button" class="b" data-close>닫기</button></div>`;
+    const close = () => box.remove();
+    box.addEventListener("click", (e) => {
+      if (e.target === box || e.target.hasAttribute("data-close")) close();
+      else if (e.target.hasAttribute("data-plus")) { close(); window.NDPlus.ask("plus"); }
+      else if (e.target.hasAttribute("data-open")) { const ok = window.NDPlus.unlock(id); close(); if (ok && then) then(); }
+    });
+    document.addEventListener("keydown", function esc(e) { if (e.key === "Escape") { close(); document.removeEventListener("keydown", esc); } });
+    document.body.append(box);
+    // 광고 보고 토큰 받기: 웹은 webreward.js(Ad Manager), 앱은 tango.js(AdMob). 광고를 못 쓰면 칸을 뺀다
+    const slotEl = box.querySelector("[data-reward]");
+    const ads = app() ? window.NDAppReward : window.NDWebReward;
+    if (!(ads && ads.button(slotEl, "units", close))) slotEl.remove();
+    (box.querySelector("[data-open]") || box.querySelector("[data-close]")).focus();
+  }
+  window.NDPlus.open = (id, then) => tokenSheet(id, then);
+  window.NDPlus.wallet = () => tokenSheet("", null);
+})();
 (function () {
   const MODES = ["pick", "meaning", "type"];
-  const ROUND = 10, PASS = 9;   // 라운드 문제 수와 통과 기준 (10문제 중 9개). 기준을 바꾸려면 PASS만 고치면 된다
   const STEPS = ["study", ...MODES];
   const PREFIX = { type: "t:", pick: "p:", meaning: "m:" };
-  const INTERVALS = [1, 3, 7, 14, 30, 60];   // 오늘 복습 간격(일). 단계 0부터
+  const INTERVALS = [1, 3, 7, 14, 30, 60];   // 오늘 복습 간격(일). 단계 0부터 (앱 플러스의 복습 설정이면 NDPlus.intervals 가 바꾼다)
+  const gap = (stage) => window.NDPlus.intervals(INTERVALS)[stage];
   const SPREAD = 14;                         // 예전에 외운 단어를 처음 복습에 넣을 때 나누는 날 수
   const today = () => { const t = Date.now(); return Math.floor((t - new Date(t).getTimezoneOffset() * 60000) / 86400000); };
 
@@ -52,7 +326,6 @@
   };
   const text = (lang, target) => (TEXT[lang] && (TEXT[lang][target] || Object.values(TEXT[lang])[0])) || TEXT.en.ja;
 
-  const need = (n) => Math.max(1, Math.min(n, Math.round((n * PASS) / ROUND)));
   function shuffle(list) { const a = [...list]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
   // 단원 키: 그 단원 퀴즈 단어 키를 정렬해 만든 짧은 해시 (단어장·퀴즈가 같은 단원이면 같은 키)
   function hash(text) { let h = 2166136261; for (let i = 0; i < text.length; i++) { h ^= text.charCodeAt(i); h = Math.imul(h, 16777619); } return (h >>> 0).toString(36); }
@@ -110,7 +383,7 @@
       return map;
     }
     function saveReview(map) { store.save(reviewKey, new Set([...map].map(([k, v]) => `${v.stage}|${v.due}|${k}`))); }
-    function schedule(key) { const map = readReview(); if (map.has(key)) return; map.set(key, { stage: 0, due: today() + INTERVALS[0] }); saveReview(map); }
+    function schedule(key) { const map = readReview(); if (map.has(key)) return; map.set(key, { stage: 0, due: today() + gap(0) }); saveReview(map); }
     function unschedule(key) { const map = readReview(); if (map.delete(key)) saveReview(map); }
     // 외웠어요인 단어와 복습 기록을 맞춘다: 기록 없는 외운 단어는 2주에 나눠 넣고, 외웠어요가 꺼진 단어는 뺀다
     function reviewMap(words) {
@@ -147,21 +420,19 @@
       if (correct) {
         if (v.due > now) return;
         const stage = Math.min(v.stage + 1, INTERVALS.length - 1);
-        map.set(key, { stage, due: now + INTERVALS[stage] });
+        map.set(key, { stage, due: now + gap(stage) });
       } else {
-        if (v.stage === 0 && v.due === now + INTERVALS[0]) return;
-        map.set(key, { stage: 0, due: now + INTERVALS[0] });
+        if (v.stage === 0 && v.due === now + gap(0)) return;
+        map.set(key, { stage: 0, due: now + gap(0) });
       }
       saveReview(map);
     }
-    // 이번 라운드: 그 방식으로 아직 못 맞힌 단어를 먼저(섞어서), 모자라면 맞힌 단어로 채운다
-    function round(mode, words) {
-      const s = read("steps"), quiz = words.filter(quizzable);
+    // 단원 테스트에 낼 단어: 단원 단어 전부(섞어서). left 면 그 방식으로 아직 못 맞힌 단어만
+    function words(mode, list, left) {
+      const s = read("steps"), quiz = list.filter(quizzable);
       const has = (w) => s.has(PREFIX[mode] + cfg.wordKey(w));
-      return [...shuffle(quiz.filter((w) => !has(w))), ...shuffle(quiz.filter(has))].slice(0, ROUND);
+      return shuffle(left ? quiz.filter((w) => !has(w)) : quiz);
     }
-    // 예전에는 라운드를 통과하면 단계 통과 표시를 남겼다. 이제는 단원 단어를 다 맞혀야 통과라 아무것도 남기지 않는다 (예전 표시는 summary 가 그대로 읽는다)
-    function passRound() {}
     function summary(words) {
       const s = read("steps"), c = read("checked");
       const quiz = words.filter(quizzable), total = quiz.length;
@@ -184,13 +455,13 @@
     function last() {
       try {
         const v = localStorage.getItem(cfg.keys.last) || "";
-        const m = /^(N[1-5]):(\d{1,4})$/.exec(v);
+        const m = /^(N[1-5]|HIRA|KATA):(\d{1,4})$/.exec(v);   // HIRA·KATA = 히라가나·가타카나 단원
         return m ? { level: m[1], lesson: Number(m[2]) } : null;
       } catch (e) { return null; }
     }
     function setLast(level, lesson) { try { localStorage.setItem(cfg.keys.last, `${level}:${lesson}`); } catch (e) {} }
-    return { record, learn, isLearned, round, need, passRound, summary, last, setLast, reviewDue, reviewCount, reviewDays, reviewAnswer, text: text(cfg.lang, cfg.target) };
+    return { record, learn, isLearned, words, summary, last, setLast, reviewDue, reviewCount, reviewDays, reviewAnswer, text: text(cfg.lang, cfg.target) };
   }
 
-  window.NDSteps = { create, text, today, MODES, STEPS, ROUND, PASS, INTERVALS };
+  window.NDSteps = { create, text, today, MODES, STEPS, INTERVALS };
 })();

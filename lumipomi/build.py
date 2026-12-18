@@ -1,0 +1,261 @@
+#!/usr/bin/env python3
+"""lumipomi.com 빌드: 회사 사이트(lumipomi/site/)와 public/ 에서 옮겨 오는 페이지를 합쳐 배포 폴더 두 개를 만든다.
+
+  lumipomi/dist/           → Worker "lumipomi"          (lumipomi.com, www.lumipomi.com)
+  lumipomi/jeildang/dist/  → Worker "lumipomi-jeildang" (jeildang.lumipomi.com)
+
+옮겨 오는 페이지의 원본은 그대로 public/ 에 있다(제1당 앱 빌드 도구가 public/jeildang 을 쓰기 때문).
+public/ 쪽을 고치면 다음 배포 때 여기도 같이 바뀐다. 주소가 달라지는 부분만 복사하면서 바꾼다:
+  /geumbaeji/ /guild/ /pokemon/  → /games/<이름>/
+  /politics/                     → /politics/ (그대로)
+  /jeildang/                     → jeildang.lumipomi.com 의 /
+공통 메뉴(/shared/nav.js)는 nihongodic 메뉴를 복사해 이름·묶음만 LUMI company 용으로 바꾼다.
+nav.js 가 크게 바뀌어 바꿀 자리를 못 찾으면 빌드를 멈춘다(그러면 이전 배포가 그대로 남는다).
+
+사용: python3 lumipomi/build.py   (Cloudflare Workers Builds 의 빌드 명령도 이것)
+"""
+import os
+import re
+import shutil
+import sys
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+PUBLIC = os.path.normpath(os.path.join(HERE, '..', 'public'))
+SITE = os.path.join(HERE, 'site')
+DIST = os.path.join(HERE, 'dist')
+JD_SITE = os.path.join(HERE, 'jeildang', 'site')
+JD_DIST = os.path.join(HERE, 'jeildang', 'dist')
+
+LUMI = 'https://lumipomi.com'
+JD = 'https://jeildang.lumipomi.com'
+OLD = 'https://nihongodic.com'
+TEXT = ('.html', '.js', '.css', '.json', '.txt', '.xml', '.webmanifest')
+
+
+def fail(msg):
+    print('build.py: ' + msg, file=sys.stderr)
+    sys.exit(1)
+
+
+def fresh(d):
+    if os.path.isdir(d):
+        shutil.rmtree(d)
+    os.makedirs(d)
+
+
+def copytree(src, dst):
+    shutil.copytree(src, dst, dirs_exist_ok=True)
+
+
+def drop_naver(d):
+    # 네이버 소유 확인 파일은 nihongodic.com 용이라 빼 둔다
+    for f in os.listdir(d):
+        if f.startswith('naver') and f.endswith('.html'):
+            os.remove(os.path.join(d, f))
+
+
+def rewrite_dir(d, fn, skip=None):
+    for dp, _, fs in os.walk(d):
+        if skip and (dp == skip or dp.startswith(skip + os.sep)):
+            continue
+        for f in fs:
+            if not f.endswith(TEXT):
+                continue
+            p = os.path.join(dp, f)
+            with open(p, encoding='utf-8') as fh:
+                s = fh.read()
+            t = fn(s)
+            if t != s:
+                with open(p, 'w', encoding='utf-8') as fh:
+                    fh.write(t)
+
+
+# 따옴표·괄호·= 바로 뒤에 오는 사이트 안 절대 경로만 바꾼다 (전체 주소 안의 경로는 따로 바꾼다)
+def rel(s, old, new):
+    return re.sub(r'(?<=["\'`(=])' + re.escape(old), new, s)
+
+
+def sub_once(s, pattern, repl, what):
+    t, n = re.subn(pattern, lambda m: repl, s, count=1, flags=re.S)
+    if n != 1:
+        fail('nav.js 에서 바꿀 자리를 못 찾음: ' + what)
+    return t
+
+
+def make_nav(b):
+    """nihongodic 공통 메뉴를 LUMI company 메뉴로. b 는 회사 사이트 주소 앞부분('' 또는 https://lumipomi.com)."""
+    with open(os.path.join(PUBLIC, 'shared', 'nav.js'), encoding='utf-8') as fh:
+        s = fh.read()
+    s = sub_once(s, r'var NAMES = \{.*?\n  \};',
+                 'var NAMES = {\n'
+                 f'    "{b}/games/": ["게임", "ゲーム", "Games"],\n'
+                 f'    "{b}/about/": ["회사 소개", "会社紹介", "About"]\n'
+                 '  };', 'NAMES')
+    s = sub_once(s, r'var GROUPS = \[.*?\n  \];',
+                 'var GROUPS = [\n'
+                 f'    {{ path: "{b}/games/", href: ["{b}/games/", "{b}/ja/games/", "{b}/en/games/"], glyph: "遊", accent: "#cdb9ff", tools: ["{b}/games/", "{b}/ja/games/", "{b}/en/games/"] }},\n'
+                 f'    {{ path: "{b}/about/", href: ["{b}/about/", "{b}/ja/about/", "{b}/en/about/"], glyph: "社", accent: "#d4efb0", tools: ["{b}/about/", "{b}/tutoring/", "{b}/contact/", "{b}/ja/about/", "{b}/ja/tutoring/", "{b}/ja/contact/", "{b}/en/about/", "{b}/en/tutoring/", "{b}/en/contact/"] }}\n'
+                 '  ];', 'GROUPS')
+    s = sub_once(s, r'var TOOLS = \[.*?\n  \];',
+                 'var TOOLS = [\n'
+                 f'    {{ path: "{b}/games/geumbaeji/", langs: ["ko"] }},\n'
+                 f'    {{ path: "{b}/games/guild/", langs: ["ko"] }},\n'
+                 f'    {{ path: "{b}/games/pokemon/", langs: ["ko", "ja", "en"] }}\n'
+                 '  ];', 'TOOLS')
+    s = sub_once(s, r'var NAV_LABEL = \{[^\n]*\};',
+                 'var NAV_LABEL = { ko: "LUMI company", ja: "LUMI company", en: "LUMI company" };', 'NAV_LABEL')
+    s = sub_once(s, re.escape('\'<a class="home" href="/"><i aria-hidden="true">日</i><b>nihongodic</b></a>\''),
+                 f'\'<a class="home" href="{b}\' + ({{ ja: "/ja/", en: "/en/" }}[lang] || "/") + \'"><i aria-hidden="true">❄</i><b>lumi</b></a>\'', 'home 링크')
+    s = sub_once(s, re.escape('href="/mypage/"'), f'href="{OLD}/mypage/"', '마이페이지 링크')
+    if not b:
+        # lumipomi.com 페이지의 위쪽 메뉴 색을 회사 사이트 바탕(lumi.css 의 --paper 등)과 같게
+        for a, c in (('--ink:#1c211d;--muted:#6c736b;--paper:#f8f7f2;--line:#dcdcd3;--on:#1c211d;', '--ink:#1f2433;--muted:#646b7d;--paper:#f6f8fc;--line:#dde3ee;--on:#1f2433;'),
+                     ('{:host{--ink:#ecefe7;--muted:#9aa197;--paper:#151814;--line:#343a32}}', '{:host{--ink:#eef1f8;--muted:#a3abbd;--paper:#141721;--line:#323849}}')):
+            if s.count(a) != 1:
+                fail('nav.js 에서 메뉴 색 자리를 못 찾음: ' + a)
+            s = s.replace(a, c)
+    return '/* 생성물: lumipomi/build.py 가 public/shared/nav.js 를 LUMI company 용으로 바꾼 사본. 직접 고치지 말 것 */\n' + s
+
+
+def copy_shared(dist, base):
+    sh = os.path.join(dist, 'shared')
+    os.makedirs(sh, exist_ok=True)
+    for f in ('account.js', 'firebase-config.js'):
+        shutil.copy2(os.path.join(PUBLIC, 'shared', f), os.path.join(sh, f))
+    with open(os.path.join(sh, 'nav.js'), 'w', encoding='utf-8') as fh:
+        fh.write(make_nav(base))
+    shutil.copy2(os.path.join(PUBLIC, 'app-ads.txt'), os.path.join(dist, 'app-ads.txt'))
+
+
+def build_lumi():
+    fresh(DIST)
+    copytree(SITE, DIST)
+    copy_shared(DIST, '')
+    og = os.path.join(DIST, 'shared', 'og')
+    os.makedirs(og, exist_ok=True)
+    for name in ('geumbaeji', 'guild', 'politics'):
+        shutil.copy2(os.path.join(PUBLIC, 'shared', 'og', name + '.png'), os.path.join(og, name + '.png'))
+
+    games = os.path.join(DIST, 'games')
+    for name in ('geumbaeji', 'guild', 'pokemon'):
+        dst = os.path.join(games, name)
+        copytree(os.path.join(PUBLIC, name), dst)
+        drop_naver(dst)
+
+        def fix(s, name=name):
+            s = s.replace(f'{OLD}/{name}/', f'{LUMI}/games/{name}/')
+            s = s.replace(f'{OLD}/shared/og/', f'{LUMI}/shared/og/')
+            s = brand(s)
+            s = rel(s, f'/{name}/', f'/games/{name}/')
+            return s
+        rewrite_dir(dst, fix)
+
+    # 금배지는 제1당 엔진을 같이 쓴다: 엔진 파일만 옆에 두고, 제1당 링크는 새 주소로
+    shutil.copy2(os.path.join(PUBLIC, 'jeildang', 'engine.js'), os.path.join(games, 'geumbaeji', 'engine.js'))
+    rewrite_dir(os.path.join(games, 'geumbaeji'),
+                lambda s: rel(rel(s, '/jeildang/engine.js', '/games/geumbaeji/engine.js'), '/jeildang/', JD + '/'))
+
+    pol = os.path.join(DIST, 'politics')
+    copytree(os.path.join(PUBLIC, 'politics'), pol)
+    drop_naver(pol)
+    # 나가타초 노트는 숨긴 페이지: 검색에 나오지 않게 한다 (판례 노트와 같은 방식, _headers 에도 X-Robots-Tag)
+    rewrite_dir(pol, noindex)
+    rewrite_dir(pol, lambda s: brand(s.replace(f'{OLD}/politics/', f'{LUMI}/politics/').replace(f'{OLD}/shared/og/', f'{LUMI}/shared/og/')))
+
+
+def noindex(s):
+    """HTML 이면 <head> 에 noindex 를 넣는다(이미 있으면 그대로)"""
+    if '<head>' not in s or 'name="robots"' in s:
+        return s
+    return s.replace('<head>', '<head>\n<meta name="robots" content="noindex, nofollow">', 1)
+
+
+def brand(s):
+    """옮긴 페이지의 사이트 이름 표시를 회사 이름으로 바꾼다 (공유 미리보기에 보이는 이름)"""
+    s = s.replace('<meta property="og:site_name" content="nihongodic">', '<meta property="og:site_name" content="LUMI company">')
+    # 회사 사이트의 연락·신고 메일은 contact@lumipomi.com (같은 받은편지함으로 전달됨). 앱 원본(public/)은 그대로 둔다
+    return s.replace("const REPORT_TO='pepcy011@icloud.com'", "const REPORT_TO='contact@lumipomi.com'")
+
+
+MOVE_JS = os.path.join(HERE, '..', 'tools', 'lumimove', 'lumimove.js')
+
+
+def add_lumimove(dist, pages):
+    """nihongodic.com 에서 넘어온 사람의 브라우저 기록을 받는 스크립트(tools/lumimove)를 게임 페이지 <head> 맨 앞에 넣는다.
+    pages: {dist 기준 html 경로: 게임 이름}"""
+    os.makedirs(os.path.join(dist, 'shared'), exist_ok=True)
+    shutil.copy2(MOVE_JS, os.path.join(dist, 'shared', 'lumimove.js'))
+    for rp, game in pages.items():
+        p = os.path.join(dist, rp)
+        with open(p, encoding='utf-8') as fh:
+            html = fh.read()
+        new, n = re.subn(r'(<meta charset="[^"]*">)', r'\1\n<script src="/shared/lumimove.js" data-game="' + game + '"></script>', html, count=1, flags=re.I)
+        if not n:
+            sys.exit(f'lumimove 을 넣을 자리(<meta charset>)가 없습니다: {rp}')
+        with open(p, 'w', encoding='utf-8') as fh:
+            fh.write(new)
+
+
+JD_NAVER = '<meta name="naver-site-verification" content="ddb5827505fa505ec0e74a539b4cfca3a8a4bd1a" />'
+
+
+def build_jeildang():
+    fresh(JD_DIST)
+    copytree(JD_SITE, JD_DIST)
+    copytree(os.path.join(PUBLIC, 'jeildang'), JD_DIST)
+    drop_naver(JD_DIST)
+    # 위에서 뺀 건 nihongodic.com 용 확인 파일. jeildang.lumipomi.com 용 네이버 확인 파일(jeildang/site)은 다시 둔다
+    for f in os.listdir(JD_SITE):
+        if f.startswith('naver') and f.endswith('.html'):
+            shutil.copy2(os.path.join(JD_SITE, f), os.path.join(JD_DIST, f))
+    copy_shared(JD_DIST, LUMI)
+    # 안드로이드 앱(TWA)이 이 주소도 자기 사이트로 인정받게 같은 확인 파일을 둔다 (nihongodic.com 에도 그대로 남는다)
+    os.makedirs(os.path.join(JD_DIST, '.well-known'), exist_ok=True)
+    shutil.copy2(os.path.join(PUBLIC, '.well-known', 'assetlinks.json'), os.path.join(JD_DIST, '.well-known', 'assetlinks.json'))
+
+    def fix(s):
+        s = brand(s.replace(f'{OLD}/jeildang/', JD + '/'))
+        return rel(s, '/jeildang/', '/')
+    rewrite_dir(JD_DIST, fix, skip=os.path.join(JD_DIST, 'shared'))
+    # 네이버 서치어드바이저 소유확인: jeildang.lumipomi.com 첫 화면에만 (앱 원본 public/jeildang 은 그대로)
+    ip = os.path.join(JD_DIST, 'index.html')
+    with open(ip, encoding='utf-8') as fh:
+        html = fh.read()
+    html, n = re.subn(r'(<meta charset="[^"]*">)', r'\1\n' + JD_NAVER, html, count=1, flags=re.I)
+    if not n:
+        fail('제1당 첫 화면에 네이버 확인 태그를 넣을 자리(<meta charset>)가 없습니다')
+    with open(ip, 'w', encoding='utf-8') as fh:
+        fh.write(html)
+
+
+def check(dist):
+    """빌드 결과 안에 옛 경로(/jeildang/ 등)가 남았는지 본다. _redirects 는 일부러 옛 경로를 적으니 뺀다."""
+    left = []
+    pat = re.compile(r'["\'`(=]/(jeildang|geumbaeji|guild|pokemon)/')
+    for dp, _, fs in os.walk(dist):
+        for f in fs:
+            if f.endswith(TEXT):
+                p = os.path.join(dp, f)
+                with open(p, encoding='utf-8') as fh:
+                    for i, line in enumerate(fh, 1):
+                        if pat.search(line):
+                            left.append(f'{os.path.relpath(p, dist)}:{i}')
+    if left:
+        fail('옛 경로가 남음: ' + ', '.join(left[:10]))
+
+
+if __name__ == '__main__':
+    build_lumi()
+    build_jeildang()
+    add_lumimove(DIST, {
+        'games/geumbaeji/index.html': 'geumbaeji',
+        'games/guild/index.html': 'guild', 'games/guild/play/index.html': 'guild',
+        'games/pokemon/index.html': 'pokemon', 'games/pokemon/frlg/index.html': 'pokemon', 'games/pokemon/rs/index.html': 'pokemon',
+        'games/pokemon/bw/index.html': 'pokemon', 'games/pokemon/b2w2/index.html': 'pokemon',
+    })
+    add_lumimove(JD_DIST, {'index.html': 'jeildang', 'play/index.html': 'jeildang'})
+    check(DIST)
+    check(JD_DIST)
+    n = sum(len(fs) for _, _, fs in os.walk(DIST))
+    m = sum(len(fs) for _, _, fs in os.walk(JD_DIST))
+    print(f'lumipomi/dist: {n} files, lumipomi/jeildang/dist: {m} files')

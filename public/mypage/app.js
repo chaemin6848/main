@@ -249,7 +249,8 @@ function renderAll(user, cloud, state) {
   document.title = L("title"); $("t-h1").textContent = L("h1"); $("t-lead").textContent = L("lead");
   $("t-foot").textContent = L("foot"); $("t-priv").textContent = L("priv"); $("t-priv").href = "/privacy?lang=" + lang; $("t-foot2").textContent = L("foot2");
   acctCard(user, state);
-  $("tools").innerHTML = [wordsCard(cloud.userData), alarmCard(cloud.userData), dexCard(cloud.dex), polCard(user, cloud.pol), jdCard()].join("");
+  // 도감·나가타초 노트·제1당은 lumipomi.com 으로 옮겨서(12월 18일) 여기서는 일본어 도구만 보여 준다. dexCard·polCard·jdCard 는 lumipomi 쪽에서 다시 쓸 수 있게 남겨 둠
+  $("tools").innerHTML = [wordsCard(cloud.userData), alarmCard(cloud.userData)].join("");
 }
 
 let seq = 0;

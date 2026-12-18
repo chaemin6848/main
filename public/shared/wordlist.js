@@ -135,7 +135,7 @@
         KW.addStyle();
         const write = el("button", { type: "button", className: "write-toggle", title: KW.text(cfg.lang).rowLabel(p.head) }, "✍");
         write.setAttribute("aria-label", KW.text(cfg.lang).rowLabel(p.head));
-        write.addEventListener("click", () => KW.open({ word: p.head, reading: p.sub, meaning: p.meaning, lang: cfg.lang, returnFocus: write }));
+        write.addEventListener("click", () => window.NDPlus && window.NDPlus.kanjiLocked(w.level) ? window.NDPlus.ask("kanji") : KW.open({ word: p.head, reading: p.sub, meaning: p.meaning, lang: cfg.lang, returnFocus: write }));
         actions.append(write);
       }
       actions.append(star);
@@ -170,6 +170,10 @@
       else if (isCollection(state.level)) renderCollection(state.level, list);
       else renderLessons(list);
       writeHash();
+      // 웹 무료 단계 광고 칸: 목록 아래에 한 번만 만든다(다시 그릴 때마다 새로 부르지 않게) (/shared/webads.js)
+      if (window.NDAds && !document.getElementById("wb-ad")) { const ad = window.NDAds.slot(listEl.parentNode, "wordbook"); if (ad) ad.id = "wb-ad"; }
+      // 교재 추천(쿠팡 파트너스, 웹 무료 단계만): 보고 있는 급수가 바뀌면 그 급수 교재로 다시 (/shared/books.js)
+      if (window.NDBooks) { const old = document.getElementById("wb-books"); const lv = state.level; if (!old || old.dataset.level !== lv) { old?.remove(); const b = window.NDBooks.slot(listEl.parentNode, lv); if (b) { b.id = "wb-books"; b.dataset.level = lv; } } }
       lastAddress = `${state.level}|${state.lesson}|${state.query.trim()}|${state.savedLevel}`;
       restoreFocus();
     }

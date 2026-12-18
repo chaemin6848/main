@@ -1,6 +1,7 @@
 <!doctype html>
 <html lang="ko"><head>
   <meta charset="UTF-8" />
+<meta name="google-adsense-account" content="ca-pub-4141948233538670">
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <link rel="icon" type="image/jpeg" href="IMG_2029.jpg" />
 
@@ -33,7 +34,6 @@
   <link rel="alternate" hreflang="ko" href="https://nihongodic.com/japanese/">
   <link rel="alternate" hreflang="en" href="https://nihongodic.com/en/japanese/">
 
-  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5925323367833464" crossorigin="anonymous"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+JP:wght@500;700&family=Noto+Serif+KR:wght@600;700&family=DM+Mono:wght@400;500&family=Noto+Sans+JP:wght@400;500;600;700&family=Noto+Sans+KR:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
@@ -48,6 +48,10 @@
     <div class="header-actions"></div></header>
     <section class="hero"><h1>단어 한 장 | 일본어 사전</h1>
 <p>단원마다 JLPT 단어를 외우고, 사지선다·뜻 맞추기·일본어 입력으로 완벽하게 익혀요. 테스트만 따로 풀 수도 있어요.</p>
+<aside class="app-soon" id="app-soon" aria-label="안드로이드 앱 출시 예정" hidden><span class="app-soon-badge">곧 출시</span>
+<p class="app-soon-title"><b>단어 한 장 안드로이드 앱</b>이 곧 나와요</p>
+<p class="app-soon-text">인터넷 없이 공부하고, 일본어 발음을 듣고, 매일 복습 알림을 받아요. 로그인하면 사이트의 학습 기록이 앱으로 이어져요.</p>
+<button class="app-soon-close" id="app-soon-close" type="button" aria-label="앱 출시 안내 닫기">×</button></aside>
 </section>
     <section class="path-card" id="path-card" aria-label="단원 학습" hidden></section>
     <section class="unit-bar" id="unit-bar" aria-label="단원 학습 단계" hidden></section>
@@ -71,7 +75,7 @@
         <div class="prompt-area"><p class="prompt-label" id="prompt-label">이 뜻의 일본어는 무엇일까요?</p>
           <h2 id="meaning">불러오는 중…</h2><p class="english-gloss" id="english-gloss"></p>
           <p class="part-of-speech" id="part-of-speech"></p></div><form id="answer-form" autocomplete="off"><label class="sr-only" for="answer">일본어 정답</label><input id="answer" type="text" placeholder="히라가나·한자 또는 로마자로 입력하세요" lang="ja" disabled /><button type="submit" id="check-button" disabled>정답 확인</button></form><div class="choices" id="choices" hidden></div><p class="feedback" id="feedback" role="status"></p><div class="answer-reveal" id="answer-reveal" hidden></div><button class="save-word-button" id="save-word-button" type="button" aria-pressed="false" hidden><span class="save-star" aria-hidden="true">☆</span> 내 단어장에 저장</button><div class="card-actions"><span class="text-buttons"><button class="text-button" id="hint-button" type="button" disabled>힌트 보기</button><button class="text-button" id="show-answer-button" type="button" disabled>정답 보기</button></span><button class="next-button" id="next-button" type="button" disabled>다음 단어 <span>→</span></button></div><div class="session-result" id="session-result" hidden></div></section>
-    <p class="site-links kaiwa-link"><a href="/tutoring/?track=hobby">혼자 외우기 지루하다면? 일본어 회화 과외 신청 →</a></p><nav class="site-links" aria-label="사이트 안내"><a href="/privacy?lang=ko">개인정보처리방침</a> · <a href="/privacy?lang=ko#sources">데이터 출처</a></nav>
+    <p class="site-links kaiwa-link"><a href="/tutoring/?track=hobby">혼자 외우기 지루하다면? 일본어 회화 과외 신청 →</a></p><nav class="site-links" aria-label="사이트 안내"><a href="/privacy?lang=ko">개인정보처리방침</a> · <a href="/refund">환불 정책</a> · <a href="/privacy?lang=ko#sources">데이터 출처</a></nav>
   </main>
   <dialog class="tutorial-dialog" id="tutorial-dialog" aria-labelledby="tutorial-title">
     <div class="tutorial-dialog-header"><span class="brand-mark" aria-hidden="true">あ</span><button class="dialog-close" id="tutorial-close" type="button" aria-label="튜토리얼 닫기">×</button></div>
@@ -85,4 +89,4 @@
     <p class="tutorial-dismiss">이 안내는 처음 한 번만 보여요.</p>
     <button class="tutorial-start" id="tutorial-start" type="button">학습 시작하기 <span aria-hidden="true">→</span></button>
   </dialog>
-  <script src="vocabulary.js"></script><script src="vocab-moves.js"></script><script src="lessons.js"></script><script src="/shared/unitsteps.js"></script><script src="/shared/wordlist.js"></script><script src="/shared/kanjiwrite.js"></script><script src="/shared/quizsession.js"></script><script src="app.js"></script><script type="module" src="sync.js"></script></body></html>
+  <script src="vocabulary.js"></script><script src="vocab-moves.js"></script><script src="lessons.js"></script><script src="kana.js"></script><script src="/shared/payconfig.js"></script><script src="/shared/unitsteps.js"></script><script src="/shared/webads.js"></script><script src="/shared/webreward.js"></script><script src="/shared/books.js"></script><script src="/shared/wordlist.js"></script><script src="/shared/kanjiwrite.js"></script><script src="/shared/quizsession.js"></script><script src="app.js"></script><script type="module" src="sync.js"></script><script type="module" src="/shared/ask.js"></script></body></html>

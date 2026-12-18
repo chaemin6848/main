@@ -4,43 +4,30 @@
 /en/japanese  /en/japanese/  301
 /en/korean    /en/korean/    301
 /alarm     /alarm/     301
-/politics  /politics/  301
-/jeildang  /jeildang/  301
-/jeildang/play  /jeildang/play/  301
 /account/delete  /account/delete/  301
-/geumbaeji /geumbaeji/ 301
-/guild /guild/ 301
-/guild/play /guild/play/ 301
-/pokemon   /pokemon/   301
 /japanworld  /japanworld/  301
 /judge     /judge/     301
-/words     /words/     301
 /eju       /eju/       301
-/games     /games/     301
 /tutoring  /tutoring/  301
+/move      /move/      301
+# 단어 퀴즈 모음(/words/)은 첫 화면의 '다른 언어로 배우기'로 합쳤다
+/words     /  301
+/words/    /  301
+/words/*   /  301
+# 게임·나가타초 노트(/jeildang /game /geumbaeji /guild /pokemon /games /politics)는 lumipomi.com 으로 옮겼다: worker/index.js 의 MOVED 가 301
 # 취미·회화 과외 신청(/kaiwa)은 과외 신청(/tutoring)으로 합쳤다
 /kaiwa     /tutoring/?track=hobby  301
 /kaiwa/    /tutoring/?track=hobby  301
 /kaiwa/*   /tutoring/?track=hobby  301
-# 일본 정치 묶음은 없어졌다: 나가타초 노트는 EJU · 유학으로, 제1당은 게임으로 옮김
+# 일본 정치 묶음은 없어졌다
 /seiji     /eju/       301
 /seiji/    /eju/       301
-/pokemon/frlg  /pokemon/frlg/  301
-/pokemon/rs    /pokemon/rs/    301
-/pokemon/bw    /pokemon/bw/    301
-/pokemon/b2w2  /pokemon/b2w2/  301
-/game      /jeildang/  301
-/game/*    /jeildang/:splat  301
 
 # 개인정보처리방침은 /privacy.html 하나로 합쳤다 (예전 도구별 주소)
 /japanese/privacy.html  /privacy?lang=ko  301
 /japanese/privacy       /privacy?lang=ko  301
 /korean/privacy.html    /privacy?lang=ja  301
 /korean/privacy         /privacy?lang=ja  301
-/politics/privacy.html  /privacy?lang=ko  301
-/politics/privacy       /privacy?lang=ko  301
-/pokemon/privacy.html   /privacy  301
-/pokemon/privacy        /privacy  301
 # 옛 iOS가 찾는 아이콘 이름
 /apple-touch-icon-precomposed.png  /apple-touch-icon.png  301
 # 일본어 사전이 /japanese/로 옮기기 전의 단어 목록 주소

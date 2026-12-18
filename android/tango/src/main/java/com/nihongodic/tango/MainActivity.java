@@ -64,9 +64,15 @@ import java.util.concurrent.atomic.AtomicBoolean;
  * - 페이지에는 window.JDAndroid 를 연다(제1당 앱과 같은 이름: nav.js·account.js 가 이걸 보고 앱 모드로 돈다):
  *   showBanner(보일지), hasGoogle(), googleSignIn(), version(),
  *   speak(일본어 글자) → 안드로이드 TTS 로 읽어 준다, setReviewCount(모르는 단어 수), setReviewDays(날짜별 복습할 단어 수 JSON), reminderSettings() → 복습 알림 설정 창, studied() → 첫 공부를 마침(복습 알림을 한 번 묻는다)
+ * - 광고(12월 18일부터): 하단 배너에 더해 전면·보상형·네이티브(Ads.java). 페이지에는 interstitial(), rewardedReady(), showRewarded(종류),
+ *   showNative(보일지)(단어장 탭에서 배너 자리에 네이티브 카드) 를 연다. 웹 멤버십(계정의 플러스)은 setWebPlus(끝나는 시각 ms) 로 받아 광고를 끈다.
+ *   plusToken() 은 Play 플러스 구독 토큰(로그인하면 페이지가 서버로 보내 웹에서도 플러스가 되게).
  * - 광고: AdMob 하단 배너. 페이지에 들어 있는 AdSense 스크립트는 앱에서 막는다(WebView 안 AdSense 는 정책상 안 된다).
  * - 광고 없애기: Play 결제로 한 번 사면 배너·광고 동의 창을 띄우지 않는다(Billing.java).
  *   페이지에는 adFree(), adFreePrice(), adFreePending(), buyAdFree(uid), restoreAdFree() 를 연다. 상태가 바뀌면 window.__tgAdFree() 를 부른다
+ * - 플러스 구독(Billing.PLUS, 월·연): 광고 없음 + 학습 통계·단어 내보내기·복습 설정, 그리고 오늘 복습 하루 20개 초과·N3~N1 단원 학습.
+ *   페이지에는 plus(), plusPending(), plusPrices()(JSON), buyPlus(uid, plan), manageSubscription(), adFreeBought(), saveFile(이름, 형식, 글) 를 연다.
+ *   adFree() 는 광고 없애기를 샀거나 플러스 구독 중이면 참. 구독 상태가 바뀔 때도 window.__tgAdFree() 를 부른다
  */
 public class MainActivity extends Activity {
     static final String HOST = "appassets.androidplatform.net";
@@ -78,6 +84,9 @@ public class MainActivity extends Activity {
     private WebView web;
     private FrameLayout adBox;
     private AdView adView;
+    private FrameLayout nativeBox;
+    private Ads ads;
+    private boolean wantNative = false;
     private ConsentInformation consent;
     private final AtomicBoolean adsReady = new AtomicBoolean(false);
     private boolean wantBanner = true;
@@ -98,6 +107,10 @@ public class MainActivity extends Activity {
         root.setBackgroundColor(bg);
         web = new WebView(this);
         root.addView(web, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f));
+        nativeBox = new FrameLayout(this);
+        nativeBox.setBackgroundColor(bg);
+        nativeBox.setVisibility(View.GONE);
+        root.addView(nativeBox, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
         adBox = new FrameLayout(this);
         adBox.setBackgroundColor(bg);
         adBox.setVisibility(View.GONE);
@@ -120,6 +133,13 @@ public class MainActivity extends Activity {
         billing = new Billing(this, new Billing.Listener() {
             @Override public void onAdFreeChanged(boolean on) { runOnUiThread(() -> applyAdFree(on)); }
             @Override public void onMessage(String text) { runOnUiThread(() -> Toast.makeText(MainActivity.this, text, Toast.LENGTH_LONG).show()); }
+        });
+
+        ads = new Ads(this, new Ads.Host() {
+            @Override public boolean adFree() { return MainActivity.this.adFree(); }
+            @Override public boolean canRequest() { return adsReady.get() && consent != null && consent.canRequestAds(); }
+            @Override public void js(String code) { runOnUiThread(() -> web.evaluateJavascript(code, null)); }
+            @Override public void nativeChanged() { runOnUiThread(MainActivity.this::paintBanner); }
         });
 
         WebViewAssetLoader loader = new WebViewAssetLoader.Builder()
@@ -252,12 +272,22 @@ public class MainActivity extends Activity {
         if (adFree() || !consent.canRequestAds() || adsReady.getAndSet(true)) return;
         Executors.newSingleThreadExecutor().execute(() -> {
             MobileAds.initialize(this, st -> {});
-            runOnUiThread(this::paintBanner);
+            runOnUiThread(() -> { paintBanner(); ads.preload(); });
         });
     }
 
     private void paintBanner() {
-        boolean show = wantBanner && adsReady.get() && !adFree();
+        boolean free = adsReady.get() && !adFree();
+        // 단어장 탭(wantNative)이면 배너 자리에 네이티브 카드. 아직 못 받았으면 배너를 그대로 둔다. 키보드가 떠 있으면(wantBanner=false) 둘 다 숨김
+        View nv = free && wantBanner && wantNative && ads != null ? ads.nativeView() : null;
+        if (nv != null && nv.getParent() != nativeBox) {
+            if (nv.getParent() != null) ((ViewGroup) nv.getParent()).removeView(nv);
+            nativeBox.removeAllViews();
+            nativeBox.addView(nv);
+        }
+        if (nv == null) nativeBox.removeAllViews();
+        nativeBox.setVisibility(nv != null ? View.VISIBLE : View.GONE);
+        boolean show = wantBanner && free && nv == null;
         if (show && adView == null) {
             adView = new AdView(this);
             adView.setAdUnitId(BuildConfig.ADMOB_BANNER_ID);
@@ -276,8 +306,11 @@ public class MainActivity extends Activity {
         if (on) {
             if (adView != null) { adBox.removeAllViews(); adView.destroy(); adView = null; }
             adBox.setVisibility(View.GONE);
+            if (ads != null) ads.clear();
+            nativeBox.removeAllViews();
+            nativeBox.setVisibility(View.GONE);
         } else if (consent == null) startAds();
-        else { initAds(); paintBanner(); }
+        else { initAds(); paintBanner(); if (ads != null) ads.preload(); }
         web.evaluateJavascript("window.__tgAdFree&&window.__tgAdFree()", null);
         refreshPrivacy();
     }
@@ -437,6 +470,61 @@ public class MainActivity extends Activity {
         @JavascriptInterface public boolean adFreePending() { return billing != null && billing.pending(); }
         @JavascriptInterface public void buyAdFree(String uid) { runOnUiThread(() -> { if (billing != null) billing.buy(MainActivity.this, uid); }); }
         @JavascriptInterface public void restoreAdFree() { runOnUiThread(() -> { if (billing != null) billing.restore(); }); }
+        @JavascriptInterface public boolean adFreeBought() { return billing != null && billing.boughtAdFree(); }
+        @JavascriptInterface public boolean plus() { return billing != null && billing.plus(); }
+        @JavascriptInterface public String plusToken() { return billing == null ? "" : billing.plusToken(); }
+        /** 로그인한 계정의 플러스(웹 멤버십 등)가 끝나는 시각(ms, 글자). 0 이면 없음 */
+        @JavascriptInterface public void setWebPlus(String until) {
+            long t; try { t = Long.parseLong(until); } catch (Exception e) { t = 0; }
+            final long u = t;
+            runOnUiThread(() -> { if (billing != null) billing.setWebPlus(u); });
+        }
+        @JavascriptInterface public boolean interstitial() {
+            if (adFree()) return false;
+            runOnUiThread(() -> ads.interstitial());
+            return true;
+        }
+        @JavascriptInterface public boolean rewardedReady() { return !adFree() && ads != null && ads.rewardedReady(); }
+        @JavascriptInterface public void showRewarded(String kind) { runOnUiThread(() -> ads.rewarded(kind)); }
+        @JavascriptInterface public void showNative(boolean on) { runOnUiThread(() -> { wantNative = on; paintBanner(); }); }
+        @JavascriptInterface public boolean plusPending() { return billing != null && billing.plusPending(); }
+        @JavascriptInterface public String plusPrices() { return billing == null ? "{}" : billing.plusPrices(); }
+        @JavascriptInterface public void buyPlus(String uid, String plan) { runOnUiThread(() -> { if (billing != null) billing.buyPlus(MainActivity.this, uid, plan); }); }
+        @JavascriptInterface public void manageSubscription() {
+            runOnUiThread(() -> {
+                Uri u = Uri.parse("https://play.google.com/store/account/subscriptions?sku=" + Billing.PLUS + "&package=" + getPackageName());
+                try { startActivity(new Intent(Intent.ACTION_VIEW, u)); } catch (Exception ignored) {}
+            });
+        }
+        /** 글을 파일로 저장(플러스: 단어 내보내기). 안드로이드 파일 저장 창에서 사용자가 위치를 고른다 */
+        @JavascriptInterface public void saveFile(String name, String mime, String text) { runOnUiThread(() -> MainActivity.this.saveFile(name, mime, text)); }
+    }
+
+    // ── 파일 저장 (단어 내보내기) ─────────────────────────
+    private static final int SAVE_FILE = 41;
+    private String pendingFile;
+
+    private void saveFile(String name, String mime, String text) {
+        pendingFile = text;
+        Intent i = new Intent(Intent.ACTION_CREATE_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE)
+                .setType(mime == null || mime.isEmpty() ? "text/plain" : mime).putExtra(Intent.EXTRA_TITLE, name);
+        try { startActivityForResult(i, SAVE_FILE); }
+        catch (Exception e) { pendingFile = null; Toast.makeText(this, "파일을 저장할 수 없어요.", Toast.LENGTH_LONG).show(); }
+    }
+
+    @Override
+    protected void onActivityResult(int req, int res, Intent data) {
+        super.onActivityResult(req, res, data);
+        if (req != SAVE_FILE) return;
+        String text = pendingFile;
+        pendingFile = null;
+        if (res != RESULT_OK || data == null || data.getData() == null || text == null) return;
+        try (java.io.OutputStream out = getContentResolver().openOutputStream(data.getData())) {
+            out.write(text.getBytes(java.nio.charset.StandardCharsets.UTF_8));
+            Toast.makeText(this, "저장했어요.", Toast.LENGTH_SHORT).show();
+        } catch (Exception e) {
+            Toast.makeText(this, "저장하지 못했어요.", Toast.LENGTH_LONG).show();
+        }
     }
 
     /** 광고 동의를 다시 고를 수 있어야 하는 곳(EU 등)이면 화면 아래 '광고 개인정보 설정' 버튼을 보이게 한다 */
@@ -476,5 +564,5 @@ public class MainActivity extends Activity {
     @Override protected void onSaveInstanceState(Bundle out) { super.onSaveInstanceState(out); web.saveState(out); }
     @Override protected void onPause() { if (adView != null) adView.pause(); web.onPause(); super.onPause(); }
     @Override protected void onResume() { super.onResume(); Reminder.markOpened(this); web.onResume(); syncBack(); if (billing != null) billing.refresh(); if (adView != null && adBox.getVisibility() == View.VISIBLE) adView.resume(); }
-    @Override protected void onDestroy() { if (billing != null) billing.end(); if (tts != null) tts.shutdown(); if (adView != null) adView.destroy(); web.destroy(); super.onDestroy(); }
+    @Override protected void onDestroy() { if (billing != null) billing.end(); if (tts != null) tts.shutdown(); if (adView != null) adView.destroy(); if (ads != null) ads.destroy(); web.destroy(); super.onDestroy(); }
 }

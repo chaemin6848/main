@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="ko"><head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex" />
+  <link rel="icon" type="image/jpeg" href="../IMG_2029.jpg" />
+  <title>단어 한 장 플러스 멤버십</title>
+  <meta name="description" content="단어 한 장 플러스: 모든 급수 단원 학습, 하루 제한 없는 새 단원·복습, 광고 없음. 웹에서 가입하면 같은 계정으로 앱에서도 쓸 수 있어요." />
+  <link rel="canonical" href="https://nihongodic.com/japanese/plus/" />
+  <link rel="stylesheet" href="../style.css" />
+  <style>
+    .pm{max-width:520px;margin:0 auto;padding:24px 18px 60px}
+    .pm h1{font-size:1.5rem;margin:8px 0 6px}.pm .lead{color:var(--muted,#5f6470);margin:0 0 18px;line-height:1.55}
+    .pm ul.ben{list-style:none;padding:0;margin:0 0 20px}.pm ul.ben li{padding:6px 0 6px 26px;position:relative;line-height:1.45}
+    .pm ul.ben li:before{content:"✓";position:absolute;left:4px;font-weight:700;color:var(--ok,#2d6a39)}
+    .pm .card{border:1px solid var(--line,#e4dfea);border-radius:14px;padding:16px;margin:0 0 14px;background:var(--card,#fff)}
+    .pm .plan{display:block;width:100%;text-align:left;margin:0 0 10px;padding:14px 16px;border:1px solid var(--line,#e4dfea);border-radius:12px;background:var(--paper,#fbf8f4);color:inherit;font:inherit;cursor:pointer}
+    .pm .plan.best{border:2px solid var(--ink,#2a2c35)}.pm .plan b{display:block;font-size:1.05rem}.pm .plan span{display:block;color:var(--muted,#5f6470);font-size:.88rem;margin-top:3px}
+    .pm .plan[disabled]{opacity:.5;cursor:default}
+    .pm .btn{display:inline-block;padding:10px 16px;border-radius:999px;border:1px solid var(--line,#ccc);background:var(--card,#fff);color:inherit;font:inherit;cursor:pointer;text-decoration:none}
+    .pm .btn.primary{background:var(--ink,#2a2c35);color:var(--on-ink,#fff);border-color:transparent;font-weight:700}
+    .pm .fine{font-size:.8rem;color:var(--muted,#5f6470);line-height:1.6;margin:14px 0 0}
+    .pm .msg{padding:12px 14px;border-radius:12px;margin:0 0 14px;line-height:1.5}
+    .pm .msg.ok{background:rgba(45,106,57,.12)}.pm .msg.err{background:rgba(180,40,40,.12)}
+    .pm dl{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;margin:0 0 12px}.pm dt{color:var(--muted,#5f6470)}.pm dd{margin:0}
+    .pm label.agree{display:flex;gap:8px;align-items:flex-start;margin:8px 0 12px;font-size:.9rem;line-height:1.5}
+  </style>
+</head><body>
+<script src="/shared/nav.js" data-langs="ko"></script>
+<main class="pm">
+  <p><a href="../">← 단어 한 장으로</a></p>
+  <h1>단어 한 장 플러스</h1>
+  <p class="lead">웹에서 가입하면 같은 계정으로 로그인한 앱에서도 플러스를 쓸 수 있어요.</p>
+  <ul class="ben">
+    <li>N5부터 N1까지 모든 급수 단원 학습·한자 쓰기·따로 테스트</li>
+    <li>하루 새 단원·오늘 복습 제한 없음</li>
+    <li>광고 없음 (웹과 앱 모두)</li>
+    <li>앱에서 학습 통계·단어 내보내기·복습 설정</li>
+  </ul>
+  <div id="msg" role="status" aria-live="polite"></div>
+  <div id="box" class="card"><p>불러오는 중이에요…</p></div>
+  <p class="fine" id="fine">
+    멤버십은 등록한 카드로 고른 주기(매달 또는 1년)마다 자동으로 결제되고, 해지할 때까지 같은 금액으로 이어져요.
+    해지는 이 화면에서 언제든 할 수 있고, 해지해도 이미 결제한 기간이 끝날 때까지 쓸 수 있어요.
+    결제는 토스페이먼츠가 처리하며, 카드 번호는 단어 한 장에 저장되지 않아요.
+    앱(Google Play)에서 이미 구독 중이면 웹 멤버십은 따로 필요 없어요.
+    결제 후 7일 이내에는 전액 환불되고, 그 뒤의 기준은 <a href="/refund">환불 정책</a>에 있어요.
+  </p>
+</main>
+<script src="/shared/payconfig.js"></script>
+<script type="module" src="plus.js"></script>
+</body></html>

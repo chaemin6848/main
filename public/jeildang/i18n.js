@@ -5304,6 +5304,66 @@ ND.add({
 "Google Playで購入記録を確認しています。",
 "Checking your purchases on Google Play."
 ],
+"이번 분기 긴급 후원을 받았습니다. 다음 분기에 다시 받을 수 있습니다.": [
+"今四半期の緊急献金は受け取りました。次の四半期にまた受け取れます。",
+"You've received this quarter's emergency donation. You can get another next quarter."
+],
+"긴급 후원 광고를 불러오는 중입니다.": [
+"緊急献金の広告を読み込んでいます。",
+"Loading the emergency donation ad."
+],
+"분기마다 한 번": [
+"四半期に1回",
+"Once per quarter"
+],
+"긴급 후원을 반영하지 못했습니다.": [
+"緊急献金を反映できませんでした。",
+"Couldn't add the emergency donation."
+],
+"광고를 끝까지 보면 긴급 후원을 받을 수 있습니다.": [
+"広告を最後まで見ると緊急献金を受け取れます。",
+"Watch the ad to the end to get the emergency donation."
+],
+"광고 제거": [
+"広告を削除",
+"Remove ads"
+],
+"광고 없이 하기": [
+"広告なしで遊ぶ",
+"Play without ads"
+],
+"한 번만 결제하면 배너와 분기 광고가 사라지고, 긴급 후원은 광고 없이 바로 받습니다.": [
+"一度の支払いでバナーと四半期の広告が消え、緊急献金も広告なしですぐ受け取れます。",
+"One payment removes the banner and quarter ads, and you get emergency donations right away with no ad."
+],
+"광고 없이 받기": [
+"広告なしで受け取る",
+"Get it without ads"
+],
+"광고 없이 하시겠어요?": [
+"広告なしで遊びませんか?",
+"Play without ads?"
+],
+"한 번만 결제하면 배너와 분기 광고가 사라지고, 긴급 후원은 광고 없이 바로 받습니다. 게임 개발을 응원하는 데도 큰 힘이 됩니다.": [
+"一度の支払いでバナーと四半期の広告が消え、緊急献金も広告なしですぐ受け取れます。ゲーム開発の大きな応援にもなります。",
+"One payment removes the banner and quarter ads, and you get emergency donations right away with no ad. It also really helps support the game."
+],
+"나중에": [
+"あとで",
+"Later"
+],
+"Google Play에서 광고 제거 상품을 찾지 못했습니다. 잠시 뒤 다시 시도해 주세요.": [
+"Google Playで広告削除の商品が見つかりませんでした。しばらくしてからもう一度お試しください。",
+"Couldn't find the ad-removal item on Google Play. Please try again later."
+],
+"이 기기에서는 Google Play 결제를 쓸 수 없습니다. Play 스토어에 로그인했는지 확인해 주세요.": [
+"この端末ではGoogle Playの決済を使えません。Playストアにログインしているか確認してください。",
+"Google Play payments aren't available on this device. Check that you're signed in to the Play Store."
+],
+"Google Play에서 상품 정보를 받는 중입니다.": [
+"Google Playから商品情報を取得しています。",
+"Getting item details from Google Play."
+],
 "단독 내각": [
 "単独内閣",
 "Single-party cabinet"
@@ -5465,6 +5525,7 @@ ND.pat([
 [/^(.*?)의\ 요구를\ 무시했습니다\.\ 결속\ −5$/,"$1の要求を無視しました。結束 −5","You ignored the $1. Unity −5"],
 [/^(.*?),\ 「(.*?)」\ 공약을\ 「(.*?)」로\ 지켰습니다\.$/,"$1、「$2」の公約を「$3」で果たしました。","$1 keeps its \"$2\" pledge with \"$3\"."],
 [/^(.*?),\ 「(.*?)」\ 공약을\ 지키지\ 못했습니다\.$/,"$1、「$2」の公約を果たせませんでした。","$1 fails to keep its \"$2\" pledge."],
+[/^긴급\ 후원으로\ 자금\ (.*?)을\ 받았습니다\.$/,"緊急献金で資金$1を受け取りました。","You received $1 in emergency donations."],
 [/^다음\ 분기에\ 「(.*?)」을\ 함께\ 냅니다\.$/,"次の四半期に「$1」を共同で提出します。","They will jointly introduce \"$1\" next quarter."],
 [/^(.*?)의\ (.*?)\ 폭로가\ 허위로\ 드러났습니다\.$/,"$1による$2の暴露は虚偽と判明しました。","$1's exposé of $2 turned out to be false."],
 [/^가결되면\ 찬성\ 정당\ 기반\ 변화:\ (.*?)(.*?)$/,"可決されると賛成政党の基盤変化：$1$2","If it passes, base change for yes voters: $1$2"],
@@ -5510,6 +5571,7 @@ ND.pat([
 [/^의\ 거래\ 제안(.*?)\ ·\ 관계\ (.*?)$/,"からの取引の提案$1 · 関係 $2","'s deal offer$1 · relationship $2"],
 [/^(.*?),\ 노선을\ (.*?)\ 옮겼습니다\.$/,"$1、路線を$2移しました。","$1 shifts its line $2."],
 [/^(.*?)\ 출신\ 대통령\ 탄핵소추안$/,"$1出身の大統領の弾劾訴追案","Motion to impeach the $1 president"],
+[/^광고\ 보고\ 긴급\ 후원\ \+(.*?)$/,"広告を見て緊急献金 +$1","Watch an ad: emergency donation +$1"],
 [/^정부,\ (.*?)에\ 예산\ 배정\.$/,"政府、$1に予算を配分。","Government allocates budget to $1."],
 [/^(.*?),\ (.*?)에서\ (.*?)\ 비난\ 광고\.$/,"$1、$2で$3を非難する広告。","$1 runs attack ads against $3 in $2."],
 [/^(.*?)\ 발의\ ·\ (.*?)\ ·\ (.*?)\ 지원$/,"$1提出 · $2 · $3支援","Moved by $1 · $2 · supports $3"],
@@ -5549,6 +5611,7 @@ ND.pat([
 [/^노선\ 이동\ (.*?)분기부터$/,"路線移動は第$1四半期から","Line shift from Q$1"],
 [/^대표\ 경선\ (.*?)분기부터$/,"代表選は第$1四半期から","Leadership race from Q$1"],
 [/^(.*?),\ (.*?)에\ 「(.*?)」\ 공약\.$/,"$1、$2で「$3」を公約。","$1 pledges \"$3\" in $2."],
+[/^긴급\ 후원\ 받기\ \+(.*?)$/,"緊急献金を受け取る +$1","Get emergency donation +$1"],
 [/^(.*?)·(.*?)\ 연대\ 성사\.\ (.*?)$/,"$1・$2の連携が成立。$3","$1–$2 alliance formed. $3"],
 [/^(.*?)\ (.*?)\ ·\ 연\ 수입\ (.*?)(.*?)$/,"$1 $2 · 年間収入 $3$4","$1 $2 · annual income $3$4"],
 [/^다른\ 당\ 변동:\ (.*?)$/,"他党の変動：$1","Other parties: $1"],

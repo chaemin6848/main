@@ -33,3 +33,7 @@
 # 과외 신청 관리(/tutoring/admin): 관리자용이라 검색에서 뺀다
 /tutoring/admin*
   X-Robots-Tag: noindex, nofollow
+
+# 기록 옮기기(/move): lumipomi.com 으로 옮긴 게임의 브라우저 기록을 넘겨주는 페이지. 검색에서 뺀다 (tools/lumimove/README.md)
+/move/*
+  X-Robots-Tag: noindex, nofollow

@@ -18,6 +18,7 @@
 /eju       /eju/       301
 /games     /games/     301
 /tutoring  /tutoring/  301
+/move      /move/      301
 # 취미·회화 과외 신청(/kaiwa)은 과외 신청(/tutoring)으로 합쳤다
 /kaiwa     /tutoring/?track=hobby  301
 /kaiwa/    /tutoring/?track=hobby  301

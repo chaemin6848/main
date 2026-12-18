@@ -86,14 +86,23 @@ def make_nav(b):
     """nihongodic 공통 메뉴를 LUMI company 메뉴로. b 는 회사 사이트 주소 앞부분('' 또는 https://lumipomi.com)."""
     with open(os.path.join(PUBLIC, 'shared', 'nav.js'), encoding='utf-8') as fh:
         s = fh.read()
+    # 위쪽 메뉴는 게임마다 아이콘 하나씩(제1당·금배지·길드·도감 도우미) + 회사 소개.
+    # 제1당 아이콘: jeildang.lumipomi.com 페이지(b 가 있을 때)에서는 path 를 "/" 로 두어 그 사이트 전체에서 켜지게 한다
+    jd_path = '/' if b else JD + '/'
     s = sub_once(s, r'var NAMES = \{.*?\n  \};',
                  'var NAMES = {\n'
-                 f'    "{b}/games/": ["게임", "ゲーム", "Games"],\n'
+                 f'    "{jd_path}": ["제1당", "第一党", "First Party"],\n'
+                 f'    "{b}/games/geumbaeji/": ["금배지", "金バッジ", "Gold Badge"],\n'
+                 f'    "{b}/games/guild/": ["길드", "ギルド", "Guild"],\n'
+                 f'    "{b}/games/pokemon/": ["포켓몬 도감 도우미", "ポケモン図鑑ヘルパー", "Pokédex Helper"],\n'
                  f'    "{b}/about/": ["회사 소개", "会社紹介", "About"]\n'
                  '  };', 'NAMES')
     s = sub_once(s, r'var GROUPS = \[.*?\n  \];',
                  'var GROUPS = [\n'
-                 f'    {{ path: "{b}/games/", href: ["{b}/games/", "{b}/ja/games/", "{b}/en/games/"], glyph: "遊", accent: "#cdb9ff", tools: ["{b}/games/", "{b}/ja/games/", "{b}/en/games/"] }},\n'
+                 f'    {{ path: "{jd_path}", href: ["{JD}/", "{JD}/?lang=ja", "{JD}/?lang=en"], glyph: "党", accent: "#ff9fb7", tools: [] }},\n'
+                 f'    {{ path: "{b}/games/geumbaeji/", glyph: "金", accent: "#ffd36e", tools: [] }},\n'
+                 f'    {{ path: "{b}/games/guild/", glyph: "剣", accent: "#c9b6ff", tools: [] }},\n'
+                 f'    {{ path: "{b}/games/pokemon/", glyph: "図", accent: "#bfe6ff", tools: [] }},\n'
                  f'    {{ path: "{b}/about/", href: ["{b}/about/", "{b}/ja/about/", "{b}/en/about/"], glyph: "社", accent: "#d4efb0", tools: ["{b}/about/", "{b}/tutoring/", "{b}/contact/", "{b}/ja/about/", "{b}/ja/tutoring/", "{b}/ja/contact/", "{b}/en/about/", "{b}/en/tutoring/", "{b}/en/contact/"] }}\n'
                  '  ];', 'GROUPS')
     s = sub_once(s, r'var TOOLS = \[.*?\n  \];',

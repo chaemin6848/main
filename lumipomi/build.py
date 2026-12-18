@@ -86,24 +86,29 @@ def make_nav(b):
     """nihongodic 공통 메뉴를 LUMI company 메뉴로. b 는 회사 사이트 주소 앞부분('' 또는 https://lumipomi.com)."""
     with open(os.path.join(PUBLIC, 'shared', 'nav.js'), encoding='utf-8') as fh:
         s = fh.read()
-    # 위쪽 메뉴: 게임마다 아이콘 하나(각 게임 파비콘과 같은 그림·색) + 회사 소개.
+    # 위쪽 메뉴: 게임마다 아이콘 하나. 모두 같은 선 그림(흰 선, 굵기 2)에 게임별 색 바탕으로 통일한다.
     # 제1당은 다른 주소(jeildang.lumipomi.com)라 언어 저장이 따로여서 ?lang= 으로 넘긴다
     s = sub_once(s, r'var NAMES = \{.*?\n  \};',
                  'var NAMES = {\n'
                  f'    "{JD}/": ["제1당", "第一党", "First Party"],\n'
                  f'    "{b}/games/geumbaeji/": ["금배지", "金バッジ", "Geumbaeji"],\n'
                  f'    "{b}/games/guild/": ["길드", "ギルド", "Guild"],\n'
-                 f'    "{b}/games/pokemon/": ["포켓몬 도감 도우미", "ポケモン図鑑ヘルパー", "Pokédex Helper"],\n'
-                 f'    "{b}/about/": ["회사 소개", "会社紹介", "About"]\n'
+                 f'    "{b}/games/pokemon/": ["포켓몬 도감 도우미", "ポケモン図鑑ヘルパー", "Pokédex Helper"]\n'
                  '  };', 'NAMES')
-    ring = '<svg viewBox=\\"0 0 32 32\\"><circle cx=\\"16\\" cy=\\"16\\" r=\\"9\\" fill=\\"none\\" stroke=\\"currentColor\\" stroke-width=\\"3.6\\"/></svg>'
+
+    def icon(d):
+        return ('<svg viewBox=\\"0 0 24 24\\" fill=\\"none\\" stroke=\\"currentColor\\" stroke-width=\\"2.2\\" '
+                'stroke-linecap=\\"round\\" stroke-linejoin=\\"round\\"><path d=\\"' + d + '\\"/></svg>')
+    vote = icon('M4 12h16v8H4zM8 12V4h8v8M10 8l1.5 1.5L14 7M9 16h6')          # 투표함과 투표지
+    badge = icon('M8.5 11 6 3h4l2 4 2-4h4l-2.5 8M17 15.5a5 5 0 1 1-10 0 5 5 0 0 1 10 0z')  # 메달(배지)
+    swords = icon('M4 4l11 11M13 17l4-4M15 15l4 4M20 4 9 15M7 13l4 4M9 15l-4 4')  # 엇갈린 칼
+    book = icon('M5 5a2 2 0 0 1 2-2h12v15H7a2 2 0 0 0-2 2zM5 20a2 2 0 0 0 2 2h12v-4M10 10.5a2.5 2.5 0 1 0 5 0 2.5 2.5 0 1 0-5 0')  # 도감 책
     s = sub_once(s, r'var GROUPS = \[.*?\n  \];',
                  'var GROUPS = [\n'
-                 f'    {{ path: "{JD}/", href: ["{JD}/", "{JD}/?lang=ja", "{JD}/?lang=en"], glyph: "票", accent: "#cdb9ff", fg: "#1c211d", tools: [] }},\n'
-                 f'    {{ path: "{b}/games/geumbaeji/", glyph: "{ring}", accent: "#a87a1f", fg: "#ffffff", tools: [] }},\n'
-                 f'    {{ path: "{b}/games/guild/", glyph: "団", accent: "#3a2416", fg: "#f2c46b", tools: [] }},\n'
-                 f'    {{ path: "{b}/games/pokemon/", glyph: "図", accent: "#26221f", fg: "#ffffff", tools: [] }},\n'
-                 f'    {{ path: "{b}/about/", href: ["{b}/about/", "{b}/ja/about/", "{b}/en/about/"], glyph: "社", accent: "#d4efb0", tools: ["{b}/about/", "{b}/tutoring/", "{b}/contact/", "{b}/ja/about/", "{b}/ja/tutoring/", "{b}/ja/contact/", "{b}/en/about/", "{b}/en/tutoring/", "{b}/en/contact/"] }}\n'
+                 f'    {{ path: "{JD}/", href: ["{JD}/", "{JD}/?lang=ja", "{JD}/?lang=en"], glyph: "{vote}", accent: "#6d4fd6", fg: "#ffffff", tools: [] }},\n'
+                 f'    {{ path: "{b}/games/geumbaeji/", glyph: "{badge}", accent: "#b07d12", fg: "#ffffff", tools: [] }},\n'
+                 f'    {{ path: "{b}/games/guild/", glyph: "{swords}", accent: "#9a5a2e", fg: "#ffffff", tools: [] }},\n'
+                 f'    {{ path: "{b}/games/pokemon/", glyph: "{book}", accent: "#d64545", fg: "#ffffff", tools: [] }}\n'
                  '  ];', 'GROUPS')
     s = sub_once(s, r'var TOOLS = \[.*?\n  \];',
                  'var TOOLS = [\n'

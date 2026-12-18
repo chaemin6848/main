@@ -380,7 +380,7 @@
     ".tools::-webkit-scrollbar{display:none}" +
     ".tools a{display:grid;place-items:center;flex:none;width:34px;height:34px;border-radius:8px;text-decoration:none}" +
     ".tools a i{font-style:normal;width:24px;height:24px;display:grid;place-items:center;border-radius:6px;background:var(--accent);color:var(--fg,var(--on));font-size:13px;font-weight:900;line-height:1}" +
-    ".tools a i svg{width:62%;height:62%;display:block}" +
+    ".tools a i svg{width:72%;height:72%;display:block}" +
     ".tools a:hover{background:color-mix(in srgb,var(--accent) 30%,transparent)}" +
     ".tools a[aria-current]{box-shadow:inset 0 0 0 1.5px var(--ink)}" +
     "a:focus-visible{outline:2px solid var(--ink);outline-offset:2px}" +

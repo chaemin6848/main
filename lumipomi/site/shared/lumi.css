@@ -29,6 +29,7 @@ a.card:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
 .card h3{margin:0;font-size:19px;letter-spacing:-.02em}
 .card p{margin:0;color:var(--muted);font-size:14.5px;flex:1}
 .card .go{font-size:13.5px;font-weight:700}
+.card.soon{border-style:dashed}.card.soon .go{color:var(--muted)}
 .card .links{display:flex;flex-wrap:wrap;gap:8px}
 .card .links a{font-size:13.5px;font-weight:700;padding:6px 12px;border-radius:999px;border:1px solid var(--line);text-decoration:none;background:var(--paper)}
 .card .links a:hover{border-color:var(--ink)}

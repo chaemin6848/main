@@ -50,6 +50,7 @@ def deck_nav(L):
     t = tr(L)
     items = [("symbol", t("상징", "Symbol", "シンボル")), ("work", t("하는 일 · 목표", "What we do · Goals", "事業・目標")),
              ("services", t("서비스", "Services", "サービス")), ("games", t("게임", "Games", "ゲーム")),
+             ("products", t("제품 목록", "Products", "製品一覧")),
              ("company", t("회사 · 문의", "Company · Contact", "会社・お問い合わせ"))]
     lis = "\n".join(f'    <li><a href="#{k}"><i></i><span>{v}</span></a></li>' for k, v in items)
     langs = "".join(f'<a href="{PRE[l]}/" lang="{l}" hreflang="{l}" data-lang="{l}" title="{LANG_NAME[l]}"' + (' aria-current="page"' if l == L else "") + f">{LANG_SHORT[l]}</a>" for l in LANGS)
@@ -130,6 +131,48 @@ def page(L, path, title, desc, body, ld_type="WebPage", home=False):
 def card(href, accent, tag, h, p, go, cls=""):
     style = f' style="--accent:var(--{accent})"' if accent else ""
     return f'<li><a class="card{cls}"{style} href="{href}"><span class="tag">{tag}</span><h3>{h}</h3><p>{p}</p><span class="go">{go}</span></a></li>'
+
+
+def soon_card(accent, tag, h, p, when):
+    """아직 받을 곳이 없는 앱 카드: 링크 없이 보여 준다"""
+    style = f' style="--accent:var(--{accent})"' if accent else ""
+    return f'<li><div class="card soon"{style}><span class="tag">{tag}</span><h3>{h}</h3><p>{p}</p><span class="go">{when}</span></div></li>'
+
+
+def products(L):
+    """제품 목록 (홈 05 섹션). 출시된 것은 받을 곳으로 잇고, 미출시는 링크 없이 보여 준다"""
+    t = tr(L)
+    out_ = t("출시 · Google Play에서 받기 →", "Out now · Get it on Google Play →", "リリース済み・Google Playで入手 →")
+    soon = t("미출시", "Not yet released", "未リリース")
+    android = t("안드로이드", "Android", "Android")
+    steam = t("PC · 스팀", "PC · Steam", "PC・Steam")
+    return [
+        card("https://play.google.com/store/apps/details?id=com.nihongodic.jeildang", "rose", android,
+             t("제1당 안드로이드", "First Party for Android", "第一党 Android版"),
+             t("정당을 세워 총선을 겨루는 정치 전략 게임 제1당의 안드로이드 앱입니다.",
+               "The Android app of First Party, a political strategy game where you found a party and fight a general election.",
+               "政党を立ち上げて総選挙を争う政治戦略ゲーム、第一党のAndroidアプリです。"), out_),
+        soon_card("rose", steam, t("제1당 PC판", "First Party for PC", "第一党 PC版"),
+                  t("제1당을 PC에서 즐기는 데스크톱판입니다. 스팀 도전과제가 들어갑니다.",
+                    "A desktop edition of First Party for PC, with Steam achievements.",
+                    "第一党をPCで遊べるデスクトップ版です。Steamの実績に対応します。"), soon),
+        soon_card("lilac", android, t("길드 프로젝트 안드로이드", "Guild Project for Android", "ギルドプロジェクト Android版"),
+                  t("용사를 고용해 무너진 길드를 다시 일으키는 판타지 RPG의 안드로이드 앱입니다.",
+                    "The Android app of a fantasy RPG where you hire heroes to rebuild a fallen guild.",
+                    "勇者を雇い、崩れたギルドを立て直すファンタジーRPGのAndroidアプリです。"), soon),
+        soon_card("lilac", steam, t("길드 프로젝트 스팀판", "Guild Project on Steam", "ギルドプロジェクト Steam版"),
+                  t("같은 판타지 RPG를 PC에서 즐기는 스팀판입니다.",
+                    "The same fantasy RPG for PC, on Steam.",
+                    "同じファンタジーRPGをPCで遊べるSteam版です。"), soon),
+        soon_card("sky", android, t("단어 한 장 앱", "Wordcard app", "単語一枚アプリ"),
+                  t("JLPT 단어 퀴즈와 단어장을 인터넷 없이 쓰고, 매일 복습 알림을 받는 앱입니다.",
+                    "A JLPT vocabulary quiz and wordbook that work offline, with a daily review reminder.",
+                    "JLPTの単語クイズと単語帳をオフラインで使え、毎日の復習通知が届くアプリです。"), soon),
+        soon_card("mint", t("앱", "App", "アプリ"), t("용인ON 앱", "Yongin ON app", "龍仁ONアプリ"),
+                  t("준비 중인 앱입니다. 자세한 내용은 출시할 때 알려 드립니다.",
+                    "An app in the works. We'll share the details when it launches.",
+                    "準備中のアプリです。詳しくはリリース時にお知らせします。"), soon),
+    ]
 
 
 def games(L):
@@ -226,6 +269,7 @@ def home(L):
              t("신청서 쓰기 →", "Fill in the form →", "フォームに記入 →"), " cta"),
     ])
     gcards = "\n      ".join(card(x["u"], x["accent"], x["tag"], x["t"], x["p"], x["go"]) for x in games(L))
+    soon_cards = "\n      ".join(products(L))
     return f"""
 <section class="slide hero" id="top">
   {SNOW}
@@ -309,9 +353,22 @@ def home(L):
   </div>
 </section>
 
+<section class="slide" id="products" aria-labelledby="h-products">
+  <div class="wrap">
+    <p class="eyebrow">05 · {t("제품 목록", "Products", "製品一覧")}</p>
+    <h2 id="h-products">{t("제품 목록", "Products", "製品一覧")}</h2>
+    <p class="lead">{t("LUMI company가 내놓았거나 만들고 있는 앱입니다.",
+                      "Apps LUMI company has released or is building.",
+                      "LUMI companyがリリースした、または制作中のアプリです。")}</p>
+    <ul class="cards">
+      {soon_cards}
+    </ul>
+  </div>
+</section>
+
 <section class="slide" id="company" aria-labelledby="h-company">
   <div class="wrap">
-    <p class="eyebrow">05 · {t("회사 · 문의", "Company · Contact", "会社・お問い合わせ")}</p>
+    <p class="eyebrow">06 · {t("회사 · 문의", "Company · Contact", "会社・お問い合わせ")}</p>
     <h2 id="h-company">{t("회사", "Company", "会社概要")}</h2>
     {info(L)}
     <div class="closing" id="contact">

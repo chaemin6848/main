@@ -81,7 +81,15 @@ ND.add({
   "모아 보기 →": ["一覧へ →", "View group →"],
   "개인정보처리방침": ["プライバシーポリシー", "Privacy policy"],
   "과외 신청": ["個別指導の申し込み（韓国語）", "Tutoring request (Korean)"],
-  "일본어 회화 과외": ["日本語会話の個別指導（韓国語）", "Japanese conversation tutoring (Korean)"]
+  "일본어 회화 과외": ["日本語会話の個別指導（韓国語）", "Japanese conversation tutoring (Korean)"],
+  // 12월 18일 메인 개편(단어 한 장 중심, 게임·나가타초 노트는 lumipomi.com 으로)
+  "nihongodic | 일본어 단어 퀴즈 단어 한 장·EJU·일본 유학": ["nihongodic | 単語クイズ・EJU・日本留学", "nihongodic | Vocabulary quizzes, the EJU and studying in Japan"],
+  "JLPT 단어를 하루 한 단원씩 외우는 단어 한 장과, EJU 종합과목·출원 일정까지. 일본어 공부와 일본 유학 준비에 필요한 곳으로 바로 이동하세요.":
+    ["単語クイズと、EJU総合科目・出願日程まで。語学と日本留学の準備に必要なページへすぐ移動できます。", "Vocabulary quizzes, EJU review and application dates. Jump straight to what you need for language study and studying in Japan."],
+  "다른 언어로 배우기": ["単語クイズ", "Vocabulary quizzes"],
+  "환불 정책": ["返金ポリシー", "Refund policy"],
+  "운영: LUMI company": ["運営: LUMI company", "Run by LUMI company"],
+  "회화 과외 신청하기": ["会話の個別指導を申し込む", "Request conversation tutoring"]
 });
 
 // 고른 언어를 지원하지 않는 도구 카드는 숨긴다 (공통 메뉴와 같은 기준)

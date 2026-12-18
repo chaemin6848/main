@@ -45,9 +45,40 @@ const FS = `https://firestore.googleapis.com/v1/projects/${PROJECT}/databases/(d
 const MAX_FAILS = 3;
 const DAY = 86400000;
 
+// lumipomi.com 으로 옮긴 곳(12월 18일): 옛 주소는 여기서 301 로 넘긴다(wrangler.jsonc 의 run_worker_first 에 같은 경로).
+// _redirects 대신 Worker 에서 하는 까닭: 원래 쿼리(방 코드 등)를 그대로 넘기면서, 게임 페이지에는 ?from=nihongodic 를 붙여
+// 새 주소가 한 번 /move/ 에 들러 로그인 안 한 사람의 기록을 가져가게 하려고(tools/lumimove/README.md).
+// /move/ 와 개인정보처리방침·계정 삭제는 옮기지 않는다(옛 제1당 앱이 nihongodic.com/privacy.html 과 /account/delete/ 를 연다).
+const LUMI_PRIVACY = "https://lumipomi.com/privacy";
+const MOVED = [
+  // [옛 경로 앞부분, 새 주소 앞부분, 기록 옮기기 대상인가]
+  [/^\/(?:jeildang|game)(?=\/|$)/, "https://jeildang.lumipomi.com", true],
+  [/^\/geumbaeji(?=\/|$)/, "https://lumipomi.com/games/geumbaeji", true],
+  [/^\/guild(?=\/|$)/, "https://lumipomi.com/games/guild", true],
+  [/^\/pokemon(?=\/|$)/, "https://lumipomi.com/games/pokemon", true],
+  [/^\/games(?=\/|$)/, "https://lumipomi.com/games", false],
+  [/^\/politics(?=\/|$)/, "https://lumipomi.com/politics", false],
+];
+function movedTo(url) {
+  const p = url.pathname;
+  if (/^\/(?:pokemon|politics)\/privacy(?:\.html)?$/.test(p)) return LUMI_PRIVACY;
+  for (const [re, base, carry] of MOVED) {
+    const m = p.match(re);
+    if (!m) continue;
+    const to = new URL(base + (p.slice(m[0].length) || "/"));
+    to.search = url.search;
+    // 페이지 주소일 때만(그림·wasm 같은 파일 말고) 기록 옮기기 표시
+    if (carry && /(?:\/|\.html|\/[^./]+)$/.test(to.pathname)) to.searchParams.set("from", "nihongodic");
+    return to.href;
+  }
+  return null;
+}
+
 export default {
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
+    const moved = movedTo(url);
+    if (moved) return new Response(null, { status: 301, headers: { Location: moved, "Cache-Control": "public, max-age=3600" } });
     if (!url.pathname.startsWith("/api/")) return env.ASSETS.fetch(request);
     const origin = request.headers.get("Origin") || "";
     const cors = {

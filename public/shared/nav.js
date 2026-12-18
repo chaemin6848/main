@@ -230,18 +230,20 @@
   window.ND = { lang: lang, want: want, langs: langs, add: add, pat: pat, fallback: fallback, terms: terms, t: t, apply: walk, setLang: setLang };
 
   /* ---------- 공통 메뉴 ---------- */
-  /* 메뉴에는 도구 하나하나 대신 용도별 묶음 페이지 세 개만 둔다. 어느 페이지에서나 같은 아이콘이 같은 자리에 있어서
+  /* 메뉴에는 도구 하나하나 대신 용도별 세 칸만 둔다. 어느 페이지에서나 같은 아이콘이 같은 자리에 있어서
      휴대폰에서 메뉴 크기가 페이지마다 달라지지 않는다. 지금 보고 있는 도구가 속한 묶음에 표시가 붙는다. */
   var NAMES = {
-    "/words/": ["단어", "単語", "Vocabulary"],
+    "/japanese/": ["단어 한 장", "単語", "Vocabulary"],
     "/eju/": ["EJU · 유학", "EJU・留学", "EJU · Study in Japan"],
-    "/games/": ["게임", "ゲーム", "Games"]
+    "/tutoring/": ["과외 신청", "個別指導", "Tutoring"]
   };
   var LI = { ko: 0, ja: 1, en: 2 };
+  // 게임(제1당·금배지·길드·도감)과 나가타초 노트는 lumipomi.com 으로 옮겼다(12월 18일). 메뉴는 단어 한 장 · EJU · 유학 · 과외 세 칸
+  // href: 언어마다 갈 곳이 다르면 [ko, ja, en] (일본어 화면의 語는 単語一枚, 영어 화면은 Wordcard)
   var GROUPS = [
-    { path: "/words/", glyph: "語", accent: "#d4efb0", tools: ["/japanese/", "/korean/", "/en/japanese/", "/en/korean/"] },
-    { path: "/eju/", glyph: "留", accent: "#ffb3c6", tools: ["/japanworld/", "/alarm/", "/politics/", "/tutoring/"] },
-    { path: "/games/", glyph: "遊", accent: "#cdb9ff", tools: ["/jeildang/", "/geumbaeji/", "/guild/", "/pokemon/"] }
+    { path: "/japanese/", href: ["/japanese/", "/korean/", "/en/japanese/"], glyph: "語", accent: "#d4efb0", tools: ["/japanese/", "/korean/", "/en/japanese/", "/en/korean/"] },
+    { path: "/eju/", glyph: "留", accent: "#ffb3c6", tools: ["/japanworld/", "/alarm/"] },
+    { path: "/tutoring/", glyph: "教", accent: "#ffd59e", tools: ["/tutoring/"] }
   ];
   // langs: 그 도구가 지원하는 언어. 묶음 페이지는 고른 언어를 지원하지 않는 도구 카드를 숨길 때 쓴다 (ND.toolShown)
   var TOOLS = [
@@ -251,12 +253,7 @@
     { path: "/en/korean/", langs: ["en"] },
     { path: "/japanworld/", langs: ["ko"] },
     { path: "/alarm/", langs: ["ko", "en"] },
-    { path: "/politics/", langs: ["ko"] },
-    { path: "/tutoring/", langs: ["ko"] },
-    { path: "/jeildang/", langs: ["ko", "ja", "en"] },
-    { path: "/geumbaeji/", langs: ["ko"] },
-    { path: "/guild/", langs: ["ko"] },
-    { path: "/pokemon/", langs: ["ko", "ja", "en"] }
+    { path: "/tutoring/", langs: ["ko"] }
   ];
   var toolOk = function (tl) { return tl.langs.indexOf(want) >= 0; };
   var LANG_NAME = { ko: "한국어", ja: "日本語", en: "English" };
@@ -303,7 +300,8 @@
   var links = GROUPS.map(function (g) {
     var on = inGroup(g);
     var name = NAMES[g.path][LI[lang]];
-    return '<a href="' + g.path + '" style="--accent:' + g.accent + '" aria-label="' + name + '" title="' + name + '"' + (on ? ' aria-current="' + (here === g.path ? "page" : "true") + '"' : "") + ">" +
+    var href = g.href ? g.href[LI[lang]] : g.path;
+    return '<a href="' + href + '" style="--accent:' + g.accent + '" aria-label="' + name + '" title="' + name + '"' + (on ? ' aria-current="' + (here === href ? "page" : "true") + '"' : "") + ">" +
       '<i aria-hidden="true">' + g.glyph + "</i></a>";
   }).join("");
 

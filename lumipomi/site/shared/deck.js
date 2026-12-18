@@ -74,7 +74,7 @@
       q('count').textContent = (i + 1) + ' / ' + games.length;
       screen.href = start.href = g.u;
       screen.style.setProperty('--glow', g.c);
-      start.setAttribute('aria-label', g.t + ' 시작');
+      var L = document.documentElement.lang; start.setAttribute('aria-label', L === 'ja' ? g.t + 'をスタート' : L === 'en' ? 'Start ' + g.t : g.t + ' 시작');
       [].forEach.call(dots.children, function (d, k) { d.className = k === i ? 'on' : ''; });
     }
     q('prev').addEventListener('click', function () { show(i - 1); });

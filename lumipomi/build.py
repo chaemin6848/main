@@ -107,6 +107,13 @@ def make_nav(b):
     s = sub_once(s, re.escape('\'<a class="home" href="/"><i aria-hidden="true">日</i><b>nihongodic</b></a>\''),
                  f'\'<a class="home" href="{b}\' + ({{ ja: "/ja/", en: "/en/" }}[lang] || "/") + \'"><i aria-hidden="true">❄</i><b>lumi</b></a>\'', 'home 링크')
     s = sub_once(s, re.escape('href="/mypage/"'), f'href="{OLD}/mypage/"', '마이페이지 링크')
+    if not b:
+        # lumipomi.com 페이지의 위쪽 메뉴 색을 회사 사이트 바탕(lumi.css 의 --paper 등)과 같게
+        for a, c in (('--ink:#1c211d;--muted:#6c736b;--paper:#f8f7f2;--line:#dcdcd3;--on:#1c211d;', '--ink:#1f2433;--muted:#646b7d;--paper:#f6f8fc;--line:#dde3ee;--on:#1f2433;'),
+                     ('{:host{--ink:#ecefe7;--muted:#9aa197;--paper:#151814;--line:#343a32}}', '{:host{--ink:#eef1f8;--muted:#a3abbd;--paper:#141721;--line:#323849}}')):
+            if s.count(a) != 1:
+                fail('nav.js 에서 메뉴 색 자리를 못 찾음: ' + a)
+            s = s.replace(a, c)
     return '/* 생성물: lumipomi/build.py 가 public/shared/nav.js 를 LUMI company 용으로 바꾼 사본. 직접 고치지 말 것 */\n' + s
 
 

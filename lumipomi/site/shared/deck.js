@@ -39,10 +39,14 @@
       var r = slides[k].getBoundingClientRect();
       if (r.top <= mid && r.bottom > mid) { id = slides[k].id; break; }
     }
+    /* 맨 끝까지 내렸으면 마지막 섹션 (마지막 화면이 위쪽까지 다 못 올라와도) */
+    var se = document.scrollingElement || root;
+    if (slides.length && window.innerHeight + (window.scrollY || se.scrollTop) >= se.scrollHeight - 4) id = slides[slides.length - 1].id;
     mark(id);
   }
   window.addEventListener('scroll', function () { if (!ticking) { ticking = true; requestAnimationFrame(current); } }, { passive: true });
   window.addEventListener('resize', current);
+  if ('onscrollend' in window) window.addEventListener('scrollend', current);
   current();
   /* 넘어올 때 효과 */
   if ('IntersectionObserver' in window) {

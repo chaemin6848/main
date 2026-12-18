@@ -167,7 +167,7 @@ def console(L):
     g = games(L)
     data = json.dumps([{"t": x["t"], "d": x["d"], "u": x["u"], "c": x["c"]} for x in g], ensure_ascii=False, indent=1)
     dots = '<i class="on"></i>' + "<i></i>" * (len(g) - 1)
-    return f"""<li class="wide"><div class="console" data-console aria-label="{t("게임 콘솔: 게임을 골라 시작합니다", "Game console: pick a game and start", "ゲーム機：ゲームを選んでスタート")}">
+    return f"""<div class="console-row"><div class="console" data-console aria-label="{t("게임 콘솔: 게임을 골라 시작합니다", "Game console: pick a game and start", "ゲーム機：ゲームを選んでスタート")}">
   <div class="c-pad" role="group" aria-label="{t("게임 고르기", "Choose a game", "ゲームを選ぶ")}">
     <button type="button" class="c-dir" data-c="prev" aria-label="{t("이전 게임", "Previous game", "前のゲーム")}">◀</button>
     <button type="button" class="c-dir" data-c="next" aria-label="{t("다음 게임", "Next game", "次のゲーム")}">▶</button>
@@ -182,7 +182,7 @@ def console(L):
     <a class="c-start" data-c="start" href="{g[0]["u"]}" aria-label="{t("고른 게임 시작", "Start the selected game", "選んだゲームをスタート")}">A<small>START</small></a>
   </div>
   <script type="application/json" data-c="games">{data}</script>
-</div></li>"""
+</div></div>"""
 
 
 def home(L):
@@ -296,8 +296,8 @@ def home(L):
   <div class="wrap">
     <p class="eyebrow">04 · {t("게임", "Games", "ゲーム")}</p>
     <h2 id="h-games">{t("게임", "Games", "ゲーム")}</h2>
+    {console(L)}
     <ul class="cards">
-      {console(L)}
       {gcards}
     </ul>
   </div>

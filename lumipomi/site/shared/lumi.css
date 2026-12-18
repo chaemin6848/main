@@ -90,7 +90,8 @@ footer a{color:var(--muted)}
 :root{--cta:#ff8a1f;--cta-ink:#2b1300;--cta-shadow:#b85c00}
 @media (prefers-color-scheme:dark){:root{--cta:#ff9a3c;--cta-ink:#2b1300;--cta-shadow:#a35000}}
 html.deck{scroll-snap-type:y mandatory;scroll-padding:0}
-@media (max-width:760px),(max-height:620px){html.deck{scroll-snap-type:y proximity}}
+/* 아주 낮은 가로 화면만 느슨하게. 휴대폰 세로 화면도 한 화면씩 넘어간다 */
+@media (max-height:480px){html.deck{scroll-snap-type:y proximity}}
 @media (prefers-reduced-motion:no-preference){html.deck{scroll-behavior:smooth}}
 .deck-main{display:block}
 .slide{min-height:100vh;min-height:100svh;scroll-snap-align:start;scroll-snap-stop:always;display:flex;align-items:center;box-sizing:border-box;
@@ -153,7 +154,7 @@ a.card.cta:hover{border-color:var(--cta);filter:brightness(1.05)}
 .tutor-cta{margin:22px 0 8px}
 
 /* 게임 콘솔: 게임 섹션 맨 위, 카드 두 칸 너비 */
-.cards>li.wide{grid-column:1/-1}
+.console-row{display:flex;margin:0 0 14px}
 .console{flex:1;display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:18px;padding:18px 22px;border-radius:30px;
   background:linear-gradient(160deg,#2a3042,#171b26);color:#eef1f8;box-shadow:inset 0 2px 0 rgba(255,255,255,.08),0 10px 26px rgba(15,18,28,.25)}
 .c-pad{display:grid;grid-template-columns:44px 44px;gap:8px}
@@ -186,3 +187,24 @@ html:lang(ja){--sans:"Noto Sans JP","Noto Sans KR",system-ui,-apple-system,"Hira
 .deck-lang a:hover{color:var(--ink)}
 .deck-lang a[aria-current="page"]{color:var(--ink);background:rgba(127,127,127,.14)}
 @media (max-width:560px){.deck-lang{margin-top:8px;padding-top:8px}.deck-lang a{font-size:10px;padding:2px 4px}}
+
+/* ---------- 휴대폰: 섹션이 한 화면에 들어가게. 카드 묶음은 옆으로 넘긴다 ---------- */
+@media (max-width:760px){
+  .slide{padding-top:max(22px,env(safe-area-inset-top,0px));padding-bottom:max(22px,env(safe-area-inset-bottom,0px))}
+  .slide .eyebrow{font-size:11px;margin-bottom:4px}
+  .slide h2{font-size:24px;margin-bottom:8px}
+  .slide .lead{font-size:14.5px;line-height:1.6;margin-bottom:12px}
+  .slide .wrap>h3.sub{margin:14px 0 8px;font-size:15px}
+  .slide .cards,.slide .etym,.slide .marks,.slide .pillars,.slide .goals{display:flex;grid-template-columns:none;overflow-x:auto;overscroll-behavior-x:contain;
+    scroll-snap-type:x mandatory;gap:10px;margin-right:calc(-1 * max(14px,env(safe-area-inset-right,0px)));padding:0 max(14px,env(safe-area-inset-right,0px)) 6px 0;scrollbar-width:none}
+  .slide .cards::-webkit-scrollbar,.slide .etym::-webkit-scrollbar,.slide .marks::-webkit-scrollbar,.slide .pillars::-webkit-scrollbar,.slide .goals::-webkit-scrollbar{display:none}
+  .slide .cards>li,.slide .etym>*,.slide .marks>li,.slide .pillars>li,.slide .goals>li{flex:0 0 80%;scroll-snap-align:start;box-sizing:border-box}
+  .slide .card{padding:16px}
+  .slide .card p{font-size:13.5px}
+  .word-card{padding:16px}.word-card .w{font-size:34px}
+  .equation{padding:12px;font-size:20px;margin-top:2px}
+  .marks li,.goals li,.pillars li{padding:14px}
+  .console-row{margin-bottom:10px}
+  .closing h2{font-size:21px}
+  .slide .info{font-size:13.5px}
+}

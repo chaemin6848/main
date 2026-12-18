@@ -477,7 +477,10 @@
     var lumiLinks = function () {
       document.querySelectorAll('a[href^="https://lumipomi.com/"]').forEach(function (a) {
         var m = a.getAttribute("href").match(/^https:\/\/lumipomi\.com\/(games\/)?$/);
-        if (m) a.setAttribute("href", "https://lumipomi.com/" + lang + "/" + (m[1] || ""));
+        if (!m) return;
+        a.setAttribute("href", "https://lumipomi.com/" + lang + "/" + (m[1] || ""));
+        var u = a.querySelector(".url");   // 카드에 적힌 주소도 맞춘다
+        if (u) u.textContent = "lumipomi.com/" + lang + (m[1] ? "/games" : "");
       });
     };
     if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", lumiLinks); else lumiLinks();

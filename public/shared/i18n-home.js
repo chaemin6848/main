@@ -91,7 +91,6 @@ ND.add({
   "운영: LUMI company": ["運営: LUMI company", "Run by LUMI company"],
   // LUMI company 묶음 (lumipomi.com으로 가는 길)
   "LUMI company 게임": ["LUMI companyのゲーム", "Games by LUMI company"],
-  "lumipomi.com/games": ["lumipomi.com/ja/games", "lumipomi.com/en/games"],
   "nihongodic을 만드는 LUMI company의 게임 모음. 정치 전략 게임 제1당, 금배지, 길드, 포켓몬 도감 도우미가 있어요.":
     ["nihongodicを運営するLUMI companyのゲーム。政治戦略ゲーム第一党、金バッジ、ギルド、ポケモン図鑑ヘルパーがあります。",
      "Games from LUMI company, the team behind nihongodic: the political strategy game First Party, Geumbaeji, Guild and the Pokédex Helper."],

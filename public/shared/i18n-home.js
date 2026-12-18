@@ -121,6 +121,14 @@ document.addEventListener("DOMContentLoaded", function () {
       if (j) j.hidden = true;
     }
   });
+  // 한국어가 아닌 화면에서는 그 언어용 단어 퀴즈(単語一枚 · Wordcard) 묶음을 맨 위로 올린다 (한국어 전용인 단어 한 장 자리)
+  var lg = document.querySelector('section.group[aria-labelledby="g-lang"]');
+  if (ND.lang !== "ko" && lg && !lg.hidden) {
+    var first = document.querySelector("section.group:not([hidden])");
+    if (first && first !== lg) first.parentNode.insertBefore(lg, first);
+    var jl = document.querySelector('.jump a[href="#g-lang"]');
+    if (jl && jl.parentNode.firstElementChild !== jl) jl.parentNode.insertBefore(jl, jl.parentNode.firstElementChild);
+  }
   // 보이는 묶음만 01, 02 … 로 다시 번호를 매긴다 (숨긴 묶음 때문에 번호가 건너뛰지 않게)
   var n = 0;
   document.querySelectorAll("section.group:not([hidden]) .group-label > span").forEach(function (sp) {

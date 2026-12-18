@@ -89,21 +89,18 @@ def make_nav(b):
     s = sub_once(s, r'var NAMES = \{.*?\n  \};',
                  'var NAMES = {\n'
                  f'    "{b}/games/": ["게임", "ゲーム", "Games"],\n'
-                 f'    "{b}/politics/": ["나가타초 노트", "永田町ノート", "Nagatacho Note"],\n'
                  f'    "{b}/about/": ["회사 소개", "会社紹介", "About"]\n'
                  '  };', 'NAMES')
     s = sub_once(s, r'var GROUPS = \[.*?\n  \];',
                  'var GROUPS = [\n'
                  f'    {{ path: "{b}/games/", glyph: "遊", accent: "#cdb9ff", tools: ["{b}/games/"] }},\n'
-                 f'    {{ path: "{b}/politics/", glyph: "政", accent: "#ffb3c6", tools: ["{b}/politics/"] }},\n'
                  f'    {{ path: "{b}/about/", glyph: "社", accent: "#d4efb0", tools: ["{b}/about/", "{b}/tutoring/", "{b}/contact/"] }}\n'
                  '  ];', 'GROUPS')
     s = sub_once(s, r'var TOOLS = \[.*?\n  \];',
                  'var TOOLS = [\n'
                  f'    {{ path: "{b}/games/geumbaeji/", langs: ["ko"] }},\n'
                  f'    {{ path: "{b}/games/guild/", langs: ["ko"] }},\n'
-                 f'    {{ path: "{b}/games/pokemon/", langs: ["ko", "ja", "en"] }},\n'
-                 f'    {{ path: "{b}/politics/", langs: ["ko"] }}\n'
+                 f'    {{ path: "{b}/games/pokemon/", langs: ["ko", "ja", "en"] }}\n'
                  '  ];', 'TOOLS')
     s = sub_once(s, r'var NAV_LABEL = \{[^\n]*\};',
                  'var NAV_LABEL = { ko: "LUMI company", ja: "LUMI company", en: "LUMI company" };', 'NAV_LABEL')
@@ -154,7 +151,16 @@ def build_lumi():
     pol = os.path.join(DIST, 'politics')
     copytree(os.path.join(PUBLIC, 'politics'), pol)
     drop_naver(pol)
+    # 나가타초 노트는 숨긴 페이지: 검색에 나오지 않게 한다 (판례 노트와 같은 방식, _headers 에도 X-Robots-Tag)
+    rewrite_dir(pol, noindex)
     rewrite_dir(pol, lambda s: brand(s.replace(f'{OLD}/politics/', f'{LUMI}/politics/').replace(f'{OLD}/shared/og/', f'{LUMI}/shared/og/')))
+
+
+def noindex(s):
+    """HTML 이면 <head> 에 noindex 를 넣는다(이미 있으면 그대로)"""
+    if '<head>' not in s or 'name="robots"' in s:
+        return s
+    return s.replace('<head>', '<head>\n<meta name="robots" content="noindex, nofollow">', 1)
 
 
 def brand(s):

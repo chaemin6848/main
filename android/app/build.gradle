@@ -40,8 +40,8 @@ android {
         applicationId 'com.nihongodic.jeildang'
         minSdk 24
         targetSdk 36
-        versionCode 50
-        versionName '1.1.22'
+        versionCode 51
+        versionName '1.1.23'
         manifestPlaceholders = [admobAppId: ADMOB_APP_ID, analyticsOff: FIREBASE_APP_ID.isEmpty() ? 'true' : 'false']
         // google-services.json 이 만드는 것과 같은 리소스 (Firebase 가 앱을 켤 때 읽는다)
         resValue 'string', 'google_app_id', FIREBASE_APP_ID

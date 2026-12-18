@@ -110,4 +110,9 @@ document.addEventListener("DOMContentLoaded", function () {
       if (j) j.hidden = true;
     }
   });
+  // 보이는 묶음만 01, 02 … 로 다시 번호를 매긴다 (숨긴 묶음 때문에 번호가 건너뛰지 않게)
+  var n = 0;
+  document.querySelectorAll("section.group:not([hidden]) .group-label > span").forEach(function (sp) {
+    n++; sp.textContent = (n < 10 ? "0" : "") + n;
+  });
 });

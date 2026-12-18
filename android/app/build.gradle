@@ -20,8 +20,8 @@ def GOOGLE_WEB_CLIENT_ID = ''
 //   FIREBASE_APP_ID  = client[].client_info.mobilesdk_app_id  ("1:991679850537:android:…")
 //   FIREBASE_API_KEY = client[].api_key[0].current_key        ("AIza…")
 // 공개돼도 괜찮은 값이다(웹 firebase-config.js 와 같은 성격). 비어 있으면 통계는 꺼진 채로 빌드된다
-def FIREBASE_APP_ID = ''
-def FIREBASE_API_KEY = ''
+def FIREBASE_APP_ID = '1:991679850537:android:60eb378998b79df526d438'
+def FIREBASE_API_KEY = 'AIzaSyAEdDXI3NMLXHWF2BKwdpmj7IPQ79C6OFg'
 // ────────────────────────────────────────────────────────────
 
 def siteDir = layout.buildDirectory.dir('siteAssets')

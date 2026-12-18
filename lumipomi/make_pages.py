@@ -58,12 +58,12 @@ def deck_nav(L):
   <ol>
 {lis}
   </ol>
-  <div class="deck-lang" role="group" aria-label="{t("언어", "Language", "言語")}">{langs}</div>
-</nav>"""
+</nav>
+<div class="deck-lang" role="group" aria-label="{t("언어 선택", "Choose language", "言語を選ぶ")} / Language"><span class="globe" aria-hidden="true">🌐</span>{langs}</div>"""
 
 
-# 한국어 첫 화면: 전에 영어·일본어를 고른 사람(또는 처음 온 영어·일본어 브라우저)은 그 언어 첫 화면으로 보낸다. 검색 봇은 그대로 둔다
-LANG_REDIRECT = """<script>(function(){try{var p=localStorage.getItem("nd-lang");if(!p){if(/bot|crawl|spider|slurp|yeti|daum|facebookexternalhit|embedly|preview/i.test(navigator.userAgent||""))return;var l=((navigator.languages&&navigator.languages[0])||navigator.language||"").toLowerCase();p=l.indexOf("ko")===0?"ko":l.indexOf("ja")===0?"ja":"en"}if(p==="en"||p==="ja")location.replace("/"+p+"/"+location.hash)}catch(e){}})();</script>"""
+# 한국어 페이지(첫 화면·소개·게임·과외·문의): 전에 영어·일본어를 고른 사람(또는 처음 온 영어·일본어 브라우저)은 같은 페이지의 그 언어판으로 보낸다. 검색 봇은 그대로 둔다
+LANG_REDIRECT = """<script>(function(){try{var p=localStorage.getItem("nd-lang");if(!p){if(/bot|crawl|spider|slurp|yeti|daum|facebookexternalhit|embedly|preview/i.test(navigator.userAgent||""))return;var l=((navigator.languages&&navigator.languages[0])||navigator.language||"").toLowerCase();p=l.indexOf("ko")===0?"ko":l.indexOf("ja")===0?"ja":"en"}if(p==="en"||p==="ja")location.replace("/"+p+location.pathname+location.search+location.hash)}catch(e){}})();</script>"""
 
 
 def page(L, path, title, desc, body, ld_type="WebPage", home=False):
@@ -81,13 +81,19 @@ def page(L, path, title, desc, body, ld_type="WebPage", home=False):
     if home:
         main = deck_nav(L) + '\n<main class="deck-main">\n' + body + '\n</main>\n<script src="/shared/deck.js" defer></script>'
     else:
-        main = f'<script src="/shared/nav.js" data-langs="{L}"></script>\n<main class="shell">\n' + body + "\n" + foot(L) + "\n</main>"
+        if path == "/404":
+            navtag = f'<script src="/shared/nav.js" data-langs="{L}"></script>'
+        else:
+            # 언어 고르기: 위쪽 메뉴의 언어 버튼에서 고르면 같은 페이지의 그 언어판으로 간다 (nav.js data-alt)
+            alt = json.dumps({l: PRE[l] + path for l in LANGS}, ensure_ascii=False)
+            navtag = f"<script src=\"/shared/nav.js\" data-page-lang=\"{L}\" data-alt='{alt}'></script>"
+        main = navtag + '\n<main class="shell">\n' + body + "\n" + foot(L) + "\n</main>"
     html = f"""<!doctype html>
 <html lang="{L}"{' class="deck"' if home else ''}>
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-{NAVER + chr(10) + LANG_REDIRECT + chr(10) if home and L == "ko" else ""}<title>{full}</title>
+{NAVER + chr(10) if home and L == "ko" else ""}{LANG_REDIRECT + chr(10) if L == "ko" and path != "/404" else ""}<title>{full}</title>
 <meta name="description" content="{desc}">
 {canon}
 {alts}

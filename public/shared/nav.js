@@ -25,6 +25,12 @@
     .filter(function (l) { return SUPPORTED.indexOf(l) >= 0; });
   if (!langs.length) langs = ["ko"];
   var KEY = "nd-lang";
+  // 언어마다 따로 만든 정적 페이지(lumipomi.com 회사 페이지 등): data-alt='{"ko":"/about/","ja":"/ja/about/","en":"/en/about/"}'
+  // 이 페이지의 언어(data-page-lang)는 고정하고, 언어를 고르면 그 언어 페이지로 옮겨 간다
+  var ALT = null;
+  try { var altRaw = me && me.getAttribute("data-alt"); if (altRaw) ALT = JSON.parse(altRaw); } catch (e) { ALT = null; }
+  var PAGE_LANG = ALT ? (me.getAttribute("data-page-lang") || "ko") : null;
+  if (ALT) langs = SUPPORTED.filter(function (l) { return !!ALT[l]; });
 
   function stored() { try { return localStorage.getItem(KEY); } catch (e) { return null; } }
   function browserLang() {
@@ -44,6 +50,7 @@
   var want = (q && SUPPORTED.indexOf(q) >= 0) ? q : (stored() || (isBot ? langs[0] : browserLang()));
   // 이 페이지가 고른 언어를 지원하지 않으면: 한국어가 아니면 영어, 그것도 없으면 첫 번째 언어
   var lang = langs.indexOf(want) >= 0 ? want : (want !== "ko" && langs.indexOf("en") >= 0 ? "en" : langs[0]);
+  if (PAGE_LANG) lang = PAGE_LANG;
   document.documentElement.lang = lang;
   document.documentElement.setAttribute("data-lang", lang);
 
@@ -220,6 +227,7 @@
   function setLang(l) {
     if (SUPPORTED.indexOf(l) < 0) return;
     try { localStorage.setItem(KEY, l); } catch (e) {}
+    if (ALT) { if (ALT[l] && l !== lang) location.href = ALT[l] + location.hash; return; }
     try {
       var u = new URL(location.href);
       if (u.searchParams.has("lang")) { u.searchParams.set("lang", l); location.replace(u.href); return; }

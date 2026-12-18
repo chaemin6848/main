@@ -182,11 +182,6 @@ a.card.cta:hover{border-color:var(--cta);filter:brightness(1.05)}
 /* 일본어 페이지는 일본어 글꼴 먼저 */
 html:lang(ja){--sans:"Noto Sans JP","Noto Sans KR",system-ui,-apple-system,"Hiragino Sans",sans-serif}
 /* 첫 화면 왼쪽 목록 아래 언어 전환 (KO · EN · JA) */
-.deck-lang{display:flex;flex-direction:column;gap:2px;margin-top:14px;padding-top:12px;border-top:1px solid var(--line,rgba(127,127,127,.25))}
-.deck-lang a{font-size:11px;font-weight:700;letter-spacing:.08em;color:var(--muted);text-decoration:none;padding:3px 6px;border-radius:6px;text-align:center}
-.deck-lang a:hover{color:var(--ink)}
-.deck-lang a[aria-current="page"]{color:var(--ink);background:rgba(127,127,127,.14)}
-@media (max-width:560px){.deck-lang{margin-top:8px;padding-top:8px}.deck-lang a{font-size:10px;padding:2px 4px}}
 
 /* ---------- 휴대폰: 섹션이 한 화면에 들어가게. 카드 묶음은 옆으로 넘긴다 ---------- */
 @media (max-width:760px){
@@ -224,3 +219,12 @@ html:lang(ja){--sans:"Noto Sans JP","Noto Sans KR",system-ui,-apple-system,"Hira
   .site-btn b{font-size:15.5px}
   .site-btn small{font-size:12px}
 }
+
+/* 첫 화면 언어 전환: 오른쪽 위에 늘 보이게 (휴대폰 포함) */
+.deck-lang{position:fixed;z-index:25;top:max(12px,env(safe-area-inset-top,0px));right:max(12px,env(safe-area-inset-right,0px));display:flex;align-items:center;gap:2px;padding:4px;border:1px solid var(--line);border-radius:999px;background:color-mix(in srgb,var(--card) 88%,transparent);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);box-shadow:0 4px 14px rgba(0,0,0,.08)}
+.deck-lang .globe{font-size:14px;padding:0 4px 0 6px;line-height:1}
+.deck-lang a{min-width:38px;padding:6px 10px;border-radius:999px;font-size:13px;font-weight:800;letter-spacing:.04em;color:var(--muted);text-decoration:none;text-align:center;box-sizing:border-box}
+.deck-lang a:hover{color:var(--ink);background:var(--paper)}
+.deck-lang a:focus-visible{outline:2px solid var(--ink);outline-offset:1px}
+.deck-lang a[aria-current="page"]{color:var(--paper);background:var(--ink)}
+@media (max-width:760px){.deck-lang{top:max(8px,env(safe-area-inset-top,0px));right:max(8px,env(safe-area-inset-right,0px));padding:3px}.deck-lang .globe{display:none}.deck-lang a{min-width:34px;padding:5px 8px;font-size:12px}}

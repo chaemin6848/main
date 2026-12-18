@@ -197,6 +197,10 @@ def build_jeildang():
     copytree(JD_SITE, JD_DIST)
     copytree(os.path.join(PUBLIC, 'jeildang'), JD_DIST)
     drop_naver(JD_DIST)
+    # 위에서 뺀 건 nihongodic.com 용 확인 파일. jeildang.lumipomi.com 용 네이버 확인 파일(jeildang/site)은 다시 둔다
+    for f in os.listdir(JD_SITE):
+        if f.startswith('naver') and f.endswith('.html'):
+            shutil.copy2(os.path.join(JD_SITE, f), os.path.join(JD_DIST, f))
     copy_shared(JD_DIST, LUMI)
     # 안드로이드 앱(TWA)이 이 주소도 자기 사이트로 인정받게 같은 확인 파일을 둔다 (nihongodic.com 에도 그대로 남는다)
     os.makedirs(os.path.join(JD_DIST, '.well-known'), exist_ok=True)

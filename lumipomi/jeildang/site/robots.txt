@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+Disallow: /play/
+Sitemap: https://jeildang.lumipomi.com/sitemap.xml

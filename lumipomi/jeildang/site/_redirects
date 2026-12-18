@@ -1,0 +1,10 @@
+# nihongodic.com/jeildang/... 모양 주소로 들어와도 새 자리로
+/jeildang  /  301
+/jeildang/*  /:splat  301
+# 계정·개인정보처리방침은 아직 nihongodic.com 한 곳에서 함께 관리한다
+/privacy  https://nihongodic.com/privacy  302
+/privacy.html  https://nihongodic.com/privacy  302
+/mypage  https://nihongodic.com/mypage/  302
+/mypage/*  https://nihongodic.com/mypage/:splat  302
+/account/delete  https://nihongodic.com/account/delete/  302
+/account/delete/*  https://nihongodic.com/account/delete/:splat  302

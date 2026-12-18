@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+Disallow: /politics/admin
+Disallow: /politics/login
+Sitemap: https://lumipomi.com/sitemap.xml

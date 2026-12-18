@@ -162,6 +162,25 @@ def brand(s):
     return s.replace('<meta property="og:site_name" content="nihongodic">', '<meta property="og:site_name" content="LUMI company">')
 
 
+MOVE_JS = os.path.join(HERE, '..', 'tools', 'lumimove', 'lumimove.js')
+
+
+def add_lumimove(dist, pages):
+    """nihongodic.com 에서 넘어온 사람의 브라우저 기록을 받는 스크립트(tools/lumimove)를 게임 페이지 <head> 맨 앞에 넣는다.
+    pages: {dist 기준 html 경로: 게임 이름}"""
+    os.makedirs(os.path.join(dist, 'shared'), exist_ok=True)
+    shutil.copy2(MOVE_JS, os.path.join(dist, 'shared', 'lumimove.js'))
+    for rp, game in pages.items():
+        p = os.path.join(dist, rp)
+        with open(p, encoding='utf-8') as fh:
+            html = fh.read()
+        new, n = re.subn(r'(<meta charset="[^"]*">)', r'\1\n<script src="/shared/lumimove.js" data-game="' + game + '"></script>', html, count=1, flags=re.I)
+        if not n:
+            sys.exit(f'lumimove 을 넣을 자리(<meta charset>)가 없습니다: {rp}')
+        with open(p, 'w', encoding='utf-8') as fh:
+            fh.write(new)
+
+
 def build_jeildang():
     fresh(JD_DIST)
     copytree(JD_SITE, JD_DIST)
@@ -197,6 +216,13 @@ def check(dist):
 if __name__ == '__main__':
     build_lumi()
     build_jeildang()
+    add_lumimove(DIST, {
+        'games/geumbaeji/index.html': 'geumbaeji',
+        'games/guild/index.html': 'guild', 'games/guild/play/index.html': 'guild',
+        'games/pokemon/index.html': 'pokemon', 'games/pokemon/frlg/index.html': 'pokemon', 'games/pokemon/rs/index.html': 'pokemon',
+        'games/pokemon/bw/index.html': 'pokemon', 'games/pokemon/b2w2/index.html': 'pokemon',
+    })
+    add_lumimove(JD_DIST, {'index.html': 'jeildang', 'play/index.html': 'jeildang'})
     check(DIST)
     check(JD_DIST)
     n = sum(len(fs) for _, _, fs in os.walk(DIST))

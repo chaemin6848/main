@@ -1732,3 +1732,49 @@ Google Play에서 구매 기록을 확인하는 중입니다.	Google Playで購�
 Google Play에서 광고 제거 상품을 찾지 못했습니다. 잠시 뒤 다시 시도해 주세요.	Google Playで広告削除の商品が見つかりませんでした。しばらくしてからもう一度お試しください。	Couldn't find the ad-removal item on Google Play. Please try again later.
 이 기기에서는 Google Play 결제를 쓸 수 없습니다. Play 스토어에 로그인했는지 확인해 주세요.	この端末ではGoogle Playの決済を使えません。Playストアにログインしているか確認してください。	Google Play payments aren't available on this device. Check that you're signed in to the Play Store.
 Google Play에서 상품 정보를 받는 중입니다.	Google Playから商品情報を取得しています。	Getting item details from Google Play.
+# 2026-12 멀티 이용 규칙·신고·숨기기·내보내기, 광고 개인정보 설정, 계파 성향
+멀티 이용 규칙	マルチプレイ利用ルール	Multiplayer rules
+광고 개인정보 설정	広告のプライバシー設定	Ad privacy settings
+멀티 방의 대화, 정당 이름, 구호는 같은 방 참가자에게 보입니다.	マルチの部屋のチャット、政党名、スローガンは同じ部屋の参加者に表示されます。	Chat, party names and slogans in a multiplayer room are visible to everyone in that room.
+욕설, 혐오·차별 표현, 성적인 내용, 괴롭힘을 쓰지 않습니다.	暴言、ヘイト・差別表現、性的な内容、嫌がらせを書きません。	No swearing, hate or discriminatory language, sexual content or harassment.
+실명, 연락처, 주소 같은 개인정보를 적거나 묻지 않습니다.	本名、連絡先、住所などの個人情報を書いたり尋ねたりしません。	Don't post or ask for personal information such as real names, contact details or addresses.
+광고, 도배, 다른 사이트로 끌어가기를 하지 않습니다.	広告、連投、他サイトへの誘導をしません。	No ads, spam or pulling people to other sites.
+실제 정치인이나 다른 사람을 사칭하지 않습니다.	実在の政治家や他人になりすましません。	Don't impersonate real politicians or other people.
+어긴 대화는 참가자 이름 옆 '신고'로 알려 주세요. 신고는 운영자가 확인해 처리하고, 방장은 대기실에서 참가자를 내보낼 수 있습니다.	ルール違反のチャットは参加者名の横の「通報」から知らせてください。通報は運営者が確認して対応し、ホストは待機室で参加者を退出させられます。	Report rule-breaking chat with "Report" next to the player's name. The operator reviews reports, and the host can remove players in the lobby.
+동의하고 계속	同意して続ける	Agree and continue
+취소	キャンセル	Cancel
+신고	通報	Report
+관리	管理	Manage
+신고하기	通報する	Report
+대화 숨김	チャット非表示	chat hidden
+대화 다시 보기	チャットを再表示	Show chat again
+이 정당 대화 숨기기	この政党のチャットを隠す	Hide this party's chat
+방에서 내보내기	部屋から退出させる	Remove from room
+내보낸 참가자는 이 방에 다시 들어올 수 없습니다.	退出させた参加者はこの部屋に二度と入れません。	Removed players can't rejoin this room.
+구호: {0}	スローガン: {0}	Slogan: {0}
+{0} 신고·숨기기·내보내기	{0}を通報・非表示・退出	Report, hide or remove {0}
+{0} 신고·숨기기	{0}を通報・非表示	Report or hide {0}
+이 정당 신고·숨기기·내보내기	この政党を通報・非表示・退出	Report, hide or remove this party
+이 정당 신고·숨기기	この政党を通報・非表示	Report or hide this party
+신고하면 방 코드, 정당 이름, 최근 대화가 담긴 메일이 운영자({0})에게 갑니다. 보내기 전에 메일 앱에서 내용을 확인할 수 있습니다.	通報すると、部屋コード、政党名、最近のチャットを含むメールが運営者（{0}）に送られます。送信前にメールアプリで内容を確認できます。	Reporting sends an email with the room code, party name and recent chat to the operator ({0}). You can check it in your mail app before sending.
+방 코드: {0}	部屋コード: {0}	Room code: {0}
+신고 대상 정당: {0}	通報対象の政党: {0}	Reported party: {0}
+대표: {0}	代表: {0}	Leader: {0}
+대상 ID: {0}	対象ID: {0}	Reported ID: {0}
+신고한 사람 ID: {0}	通報者ID: {0}	Reporter ID: {0}
+웹	ウェブ	Web
+앱 버전: {0}	アプリのバージョン: {0}	App version: {0}
+최근 대화:	最近のチャット:	Recent chat:
+신고 이유(적어 주세요):	通報の理由（ご記入ください）:	Reason for the report (please write it here):
+[제1당 신고] 방 {0} · {1}	[第一党 通報] 部屋 {0} · {1}	[First Party report] Room {0} · {1}
+메일 앱에서 보내면 신고가 접수됩니다. 이 정당의 대화는 숨겼습니다.	メールアプリから送信すると通報が受け付けられます。この政党のチャットは非表示にしました。	Send it from your mail app to file the report. This party's chat is now hidden.
+내보냈습니다. 이 방에 다시 들어올 수 없습니다.	退出させました。この部屋には二度と入れません。	Removed. They can't rejoin this room.
+내보내지 못했습니다. 잠시 뒤 다시 시도해 주세요.	退出させられませんでした。しばらくしてからもう一度お試しください。	Couldn't remove them. Please try again shortly.
+방장이 이 방에서 내보냈습니다.	ホストによってこの部屋から退出させられました。	The host removed you from this room.
+방장이 내보낸 방이라 다시 들어갈 수 없습니다.	ホストに退出させられた部屋なので、もう入れません。	The host removed you from this room, so you can't rejoin.
+이 정당의 대화를 숨겼습니다. 이 기기에만 적용됩니다.	この政党のチャットを非表示にしました。この端末にだけ適用されます。	This party's chat is hidden. This only applies on this device.
+숨긴 대화를 다시 보입니다.	非表示にしたチャットを再表示します。	Hidden chat is shown again.
+분배·개방 쪽	分配・開放寄り	Leans redistribution · open
+분배·전통 쪽	分配・伝統寄り	Leans redistribution · traditional
+시장·개방 쪽	市場・開放寄り	Leans market · open
+시장·전통 쪽	市場・伝統寄り	Leans market · traditional

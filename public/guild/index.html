@@ -56,7 +56,7 @@ kbd{font:600 13px/1 ui-monospace,monospace;padding:2px 6px;border:1px solid var(
 </style>
 </head>
 <body>
-<script src="/shared/nav.js" data-langs="ko"></script>
+<script src="/shared/nav.js" data-langs="ko,ja,en"></script>
 <main class="wrap">
   <p class="kicker">판타지 RPG · 개발 중</p>
   <h1>길드 프로젝트</h1>
@@ -88,6 +88,34 @@ kbd{font:600 13px/1 ui-monospace,monospace;padding:2px 6px;border:1px solid var(
     </section>
   </div>
   <p class="note">아직 만들고 있는 게임이라 밸런스와 내용이 자주 바뀌어요. Godot 엔진으로 만들었어요.</p>
+  <p class="note" style="margin-top:6px">게임 안 언어는 시작 화면과 설정에서 고를 수 있어요.</p>
 </main>
+<script>
+/* 소개 페이지 번역(게임 안 언어는 게임 시작 화면·설정에서 따로 고른다) */
+ND.add({
+  "길드 프로젝트 | 길드 운영 RPG": ["ギルドプロジェクト | ギルド運営RPG", "Guild Project | Guild management RPG"],
+  "용사를 고용하고 파견해 무너진 길드를 다시 일으키고 마왕을 토벌하는 무료 판타지 RPG. 브라우저에서 바로 할 수 있습니다.": ["勇者を雇って派遣し、崩れたギルドを立て直して魔王を討伐する無料のファンタジーRPG。ブラウザですぐに遊べます。", "A free fantasy RPG: hire and dispatch heroes, rebuild a fallen guild and defeat the Demon King. Play right in your browser."],
+  "용사를 고용·파견해 길드를 키우고 마왕을 토벌하는 판타지 RPG. 브라우저에서 바로 시작해요.": ["勇者を雇って派遣し、ギルドを育てて魔王を討伐するファンタジーRPG。ブラウザですぐに始められます。", "A fantasy RPG: hire and dispatch heroes, grow your guild and defeat the Demon King. Start right in your browser."],
+  "판타지 RPG · 개발 중": ["ファンタジーRPG・開発中", "Fantasy RPG · In development"],
+  "길드 프로젝트": ["ギルドプロジェクト", "Guild Project"],
+  "한때 대륙 제일이던 길드는 이제 낡은 회관 하나뿐. 용사를 고용하고 던전에 파견하고, 회관과 시설을 다시 세워 마왕을 토벌하세요.": ["かつて大陸一だったギルドも、今は古びた会館がひとつ残るだけ。勇者を雇ってダンジョンに派遣し、会館と施設を建て直して魔王を討伐しましょう。", "Once the greatest on the continent, the guild is down to one worn-out hall. Hire heroes, send them into dungeons, rebuild the hall and its facilities, and defeat the Demon King."],
+  "게임 시작": ["ゲームスタート", "Start game"],
+  "처음 한 번 약 14MB를 받아요 · PC·휴대폰(가로 화면)": ["初回だけ約14MBをダウンロードします・PC・スマホ（横画面）", "About 14 MB downloads the first time · PC and phone (landscape)"],
+  "길드 거리 화면: 길드 본부 건물 앞에 선 길드장과 튜토리얼 안내, 아래쪽 용사·고용소·길드·의뢰·장비·도감 탭": ["ギルド通りの画面：ギルド本部の前に立つギルド長とチュートリアル案内、下に勇者・雇用所・ギルド・依頼・装備・図鑑のタブ", "Guild street screen: the guild master in front of the guild headquarters with a tutorial hint, and tabs for Heroes, Hiring, Guild, Quests, Gear and Codex along the bottom"],
+  "길드 거리. 접수원 리나의 안내를 따라 첫 용사를 고용해요.": ["ギルド通り。受付係リナの案内に従って最初の勇者を雇います。", "Guild street. Follow receptionist Rina's directions to hire your first hero."],
+  "하는 법": ["遊び方", "How to play"],
+  "·방향키로 걷고": ["・矢印キーで歩き、", "/arrow keys to walk,"],
+  "로 말 걸기,": ["で話しかけ、", "to talk,"],
+  "소리 켜고 끄기": ["で音のオン・オフ", "to turn sound on or off"],
+  "휴대폰: 가로로 돌리고 왼쪽 아래 조이스틱으로 걷고, 오른쪽 아래 버튼으로 말 걸기": ["スマホ：横向きにして、左下のスティックで歩き、右下のボタンで話しかけます", "Phone: turn it sideways, walk with the joystick at bottom left and talk with the button at bottom right"],
+  "아래쪽 탭에서 용사 관리, 고용, 의뢰, 장비를 다뤄요": ["下のタブで勇者の管理、雇用、依頼、装備を扱います", "Use the tabs at the bottom to manage heroes, hiring, quests and gear"],
+  "저장": ["セーブ", "Saving"],
+  "30초마다, 그리고 탭을 숨기거나 닫을 때 자동 저장해요": ["30秒ごと、またタブを隠したり閉じたりしたときに自動でセーブします", "The game saves automatically every 30 seconds and when you hide or close the tab"],
+  "게임 시간은 켜 둔 동안에만 흘러요. 창을 닫아 둔 사이에는 생산·파견이 진행되지 않아요": ["ゲーム内の時間は開いている間だけ進みます。閉じている間は生産も派遣も進みません", "Game time only passes while the game is open. Production and dispatches pause while the window is closed"],
+  "기록은 이 브라우저에만 남아요. 다른 기기와 이어지지 않고, 브라우저 데이터를 지우면 사라져요": ["記録はこのブラウザにだけ残ります。ほかの端末とは引き継げず、ブラウザのデータを消すと消えます", "Your save stays in this browser only. It doesn't carry over to other devices and is lost if you clear browser data"],
+  "아직 만들고 있는 게임이라 밸런스와 내용이 자주 바뀌어요. Godot 엔진으로 만들었어요.": ["まだ開発中のゲームなので、バランスや内容はよく変わります。Godotエンジンで作りました。", "The game is still in development, so balance and content change often. Made with the Godot engine."],
+  "게임 안 언어는 시작 화면과 설정에서 고를 수 있어요.": ["ゲーム内の言語はスタート画面と設定で選べます。", "You can choose the in-game language on the start screen and in Settings."]
+});
+</script>
 </body>
 </html>

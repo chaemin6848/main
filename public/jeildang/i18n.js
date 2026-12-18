@@ -4774,11 +4774,11 @@ ND.add({
 ],
 "분배·개방 쪽": [
 "分配・開放寄り",
-"redistribution & openness"
+"Leans redistribution · open"
 ],
 "시장·전통 쪽": [
 "市場・伝統寄り",
-"market & tradition"
+"Leans market · traditional"
 ],
 "지킴": [
 "達成",
@@ -4930,11 +4930,11 @@ ND.add({
 ],
 "시장·개방 쪽": [
 "市場・開放寄り",
-"market & openness"
+"Leans market · open"
 ],
 "분배·전통 쪽": [
 "分配・伝統寄り",
-"redistribution & tradition"
+"Leans redistribution · traditional"
 ],
 ": 정부 수반 당이 혼자 또는 연맹으로 재적 3분의 2를 가지면 행정 조치로 개헌안을 낼 수 있습니다. 다음 분기 본회의에서 재적 3분의 2가 찬성하면 그다음 분기 말 국민투표(과반 찬성)를 치릅니다. 미국은 국민투표 대신 주 비준(권역 4분의 3 찬성), 영국은 성문 헌법이 없어 의회 의결로 바로 바뀝니다. 국민투표 분기에는 각 당이 찬성·반대 운동이나 중립을 고르고, 그 당 지지율과 신뢰만큼 표가 움직입니다. 부결되면 발의한 당 신뢰 −6. 조항은 비례 봉쇄 조항 상향, 지역구 승자 독식 강화, 행정권 강화, 불신임 요건 강화, 선거 연기이고, 가결되면 권력 강화 논란으로 발의 당 신뢰 −3입니다.": [
 "：政府首班の党が単独または連盟で在籍3分の2を持てば、行政措置で改憲案を出せます。翌四半期の本会議で在籍3分の2が賛成すれば、その次の四半期末に国民投票(過半数の賛成)を行います。米国は国民投票の代わりに州の批准(圏域の4分の3の賛成)、英国は成文憲法がないため議会の議決で即座に変わります。国民投票の四半期には各党が賛成・反対の運動か中立を選び、その党の支持率と信頼の分だけ票が動きます。否決なら発議した党の信頼 −6。条項は比例阻止条項の引き上げ、選挙区の勝者総取り強化、行政権強化、不信任要件の強化、選挙延期で、可決されると権力強化への批判で発議した党の信頼 −3です。",
@@ -5364,6 +5364,126 @@ ND.add({
 "Google Playから商品情報を取得しています。",
 "Getting item details from Google Play."
 ],
+"멀티 이용 규칙": [
+"マルチプレイ利用ルール",
+"Multiplayer rules"
+],
+"광고 개인정보 설정": [
+"広告のプライバシー設定",
+"Ad privacy settings"
+],
+"멀티 방의 대화, 정당 이름, 구호는 같은 방 참가자에게 보입니다.": [
+"マルチの部屋のチャット、政党名、スローガンは同じ部屋の参加者に表示されます。",
+"Chat, party names and slogans in a multiplayer room are visible to everyone in that room."
+],
+"욕설, 혐오·차별 표현, 성적인 내용, 괴롭힘을 쓰지 않습니다.": [
+"暴言、ヘイト・差別表現、性的な内容、嫌がらせを書きません。",
+"No swearing, hate or discriminatory language, sexual content or harassment."
+],
+"실명, 연락처, 주소 같은 개인정보를 적거나 묻지 않습니다.": [
+"本名、連絡先、住所などの個人情報を書いたり尋ねたりしません。",
+"Don't post or ask for personal information such as real names, contact details or addresses."
+],
+"광고, 도배, 다른 사이트로 끌어가기를 하지 않습니다.": [
+"広告、連投、他サイトへの誘導をしません。",
+"No ads, spam or pulling people to other sites."
+],
+"실제 정치인이나 다른 사람을 사칭하지 않습니다.": [
+"実在の政治家や他人になりすましません。",
+"Don't impersonate real politicians or other people."
+],
+"어긴 대화는 참가자 이름 옆 '신고'로 알려 주세요. 신고는 운영자가 확인해 처리하고, 방장은 대기실에서 참가자를 내보낼 수 있습니다.": [
+"ルール違反のチャットは参加者名の横の「通報」から知らせてください。通報は運営者が確認して対応し、ホストは待機室で参加者を退出させられます。",
+"Report rule-breaking chat with \"Report\" next to the player's name. The operator reviews reports, and the host can remove players in the lobby."
+],
+"동의하고 계속": [
+"同意して続ける",
+"Agree and continue"
+],
+"취소": [
+"キャンセル",
+"Cancel"
+],
+"신고": [
+"通報",
+"Report"
+],
+"관리": [
+"管理",
+"Manage"
+],
+"신고하기": [
+"通報する",
+"Report"
+],
+"대화 숨김": [
+"チャット非表示",
+"chat hidden"
+],
+"대화 다시 보기": [
+"チャットを再表示",
+"Show chat again"
+],
+"이 정당 대화 숨기기": [
+"この政党のチャットを隠す",
+"Hide this party's chat"
+],
+"방에서 내보내기": [
+"部屋から退出させる",
+"Remove from room"
+],
+"내보낸 참가자는 이 방에 다시 들어올 수 없습니다.": [
+"退出させた参加者はこの部屋に二度と入れません。",
+"Removed players can't rejoin this room."
+],
+"이 정당 신고·숨기기·내보내기": [
+"この政党を通報・非表示・退出",
+"Report, hide or remove this party"
+],
+"이 정당 신고·숨기기": [
+"この政党を通報・非表示",
+"Report or hide this party"
+],
+"웹": [
+"ウェブ",
+"Web"
+],
+"최근 대화:": [
+"最近のチャット:",
+"Recent chat:"
+],
+"신고 이유(적어 주세요):": [
+"通報の理由（ご記入ください）:",
+"Reason for the report (please write it here):"
+],
+"메일 앱에서 보내면 신고가 접수됩니다. 이 정당의 대화는 숨겼습니다.": [
+"メールアプリから送信すると通報が受け付けられます。この政党のチャットは非表示にしました。",
+"Send it from your mail app to file the report. This party's chat is now hidden."
+],
+"내보냈습니다. 이 방에 다시 들어올 수 없습니다.": [
+"退出させました。この部屋には二度と入れません。",
+"Removed. They can't rejoin this room."
+],
+"내보내지 못했습니다. 잠시 뒤 다시 시도해 주세요.": [
+"退出させられませんでした。しばらくしてからもう一度お試しください。",
+"Couldn't remove them. Please try again shortly."
+],
+"방장이 이 방에서 내보냈습니다.": [
+"ホストによってこの部屋から退出させられました。",
+"The host removed you from this room."
+],
+"방장이 내보낸 방이라 다시 들어갈 수 없습니다.": [
+"ホストに退出させられた部屋なので、もう入れません。",
+"The host removed you from this room, so you can't rejoin."
+],
+"이 정당의 대화를 숨겼습니다. 이 기기에만 적용됩니다.": [
+"この政党のチャットを非表示にしました。この端末にだけ適用されます。",
+"This party's chat is hidden. This only applies on this device."
+],
+"숨긴 대화를 다시 보입니다.": [
+"非表示にしたチャットを再表示します。",
+"Hidden chat is shown again."
+],
 "단독 내각": [
 "単独内閣",
 "Single-party cabinet"
@@ -5414,6 +5534,7 @@ ND.pat([
 [/^(.*?)분기\ 본회의에\ 올릴\ (.*?)을\ 고릅니다\.\ 고르지\ 않으면\ 우리\ 노선에\ 가장\ 맞는\ 안이\ 올라갑니다\.\ 분기\ 말에\ 정부가\ 바뀌면\ 새\ 정부가\ 다시\ 고릅니다\.$/,"$1四半期の本会議に出す$2を選びます。選ばなければ自党の路線に最も合う案が出ます。四半期末に政府が変われば新政府が選び直します。","Choose the $2 for the Q$1 floor session. If you don't, the option closest to our line goes forward. If the government changes at the end of the quarter, the new one chooses again."],
 [/^(.*?)의석수만큼\ 표를\ 던집니다\.\ 과반이\ 없으면\ 상위\ 두\ 당의\ 결선으로\ 가고,\ 다른\ 당의\ 표는\ 연대\ 상대나\ 노선이\ 가까운\ 쪽으로\ 옮겨\ 갑니다\.$/,"$1議席数の分だけ票を投じます。過半数がなければ上位2党の決選になり、他の党の票は連携相手や路線が近い側に移ります。","$1Each party casts votes equal to its seats. Without a majority it goes to a run-off between the top two, and other parties' votes move to their allies or the closest party."],
 [/^국가\ 모드는\ 정당마다\ 출발점이\ 달라,\ 순위를\ 승점이\ 아니라\ 목표\ 대비\(승점\ −\ 기준\ 승점\)로\ 매깁니다\.\ 목표\ 의석을\ 채우면\ 승점\ \+(.*?)\.$/,"国別モードは政党ごとにスタート地点が違うため、順位を勝ち点ではなく目標比（勝ち点 − 基準勝ち点）で決めます。目標議席に届けば勝ち点 +$1。","In country mode parties start from different places, so the ranking uses vs goal (points − par) instead of raw points. Reaching your seat goal adds +$1."],
+[/^신고하면\ 방\ 코드,\ 정당\ 이름,\ 최근\ 대화가\ 담긴\ 메일이\ 운영자\((.*?)\)에게\ 갑니다\.\ 보내기\ 전에\ 메일\ 앱에서\ 내용을\ 확인할\ 수\ 있습니다\.$/,"通報すると、部屋コード、政党名、最近のチャットを含むメールが運営者（$1）に送られます。送信前にメールアプリで内容を確認できます。","Reporting sends an email with the room code, party name and recent chat to the operator ($1). You can check it in your mail app before sending."],
 [/^재적\ 3분의\ 2\((.*?)석\)\ 이상이\ 찬성해야\ 가결됩니다\.\ 발의한\ 당과\ 연맹\ 회원은\ 대체로\ 찬성하고,\ 나머지\ 당은\ 대체로\ 반대합니다\.$/,"在籍3分の2（$1議席）以上の賛成で可決されます。発議した党と連盟の加盟党はおおむね賛成し、その他の党はおおむね反対します。","Needs two-thirds of all seats ($1) to pass. The proposer and its federation usually vote yes; other parties usually vote no."],
 [/^(.*?)의\ 요구:\ 「(.*?)」에\ 찬성\.\ 들어주면\ 결속\ \+4,\ 무시하면\ 결속\ −5\.\ 불만이\ 3번\ 쌓이면\ 그\ 계파가\ 대표\ 경선을\ 겁니다\.$/,"$1の要求: 「$2」に賛成。応じれば結束 +4、無視すれば結束 −5。不満が3回たまるとその派閥が代表選を仕掛けます。","$1 demands a YES on \"$2\". Comply: unity +4. Ignore: unity −5. Three grievances and that wing forces a leadership race."],
 [/^(.*?)의\ 요구:\ 「(.*?)」에\ 반대\.\ 들어주면\ 결속\ \+4,\ 무시하면\ 결속\ −5\.\ 불만이\ 3번\ 쌓이면\ 그\ 계파가\ 대표\ 경선을\ 겁니다\.$/,"$1の要求: 「$2」に反対。応じれば結束 +4、無視すれば結束 −5。不満が3回たまるとその派閥が代表選を仕掛けます。","$1 demands a NO on \"$2\". Comply: unity +4. Ignore: unity −5. Three grievances and that wing forces a leadership race."],
@@ -5564,6 +5685,7 @@ ND.pat([
 [/^(.*?)\ 정부,\ 언론\ 통제\ 강화\.$/,"$1政府、報道統制を強化。","$1 government tightens control of the press."],
 [/^계파\ 요구:\ (.*?)의\ 찬성\ 요구$/,"派閥の要求: $1が賛成を要求","Faction demand: $1 wants YES"],
 [/^계파\ 요구:\ (.*?)의\ 반대\ 요구$/,"派閥の要求: $1が反対を要求","Faction demand: $1 wants NO"],
+[/^\[제1당\ 신고\]\ 방\ (.*?)\ ·\ (.*?)$/,"[第一党 通報] 部屋 $1 · $2","[First Party report] Room $1 · $2"],
 [/^연립\ 합의\ 법안\ 「(.*?)」\ (.*?)\.$/,"連立合意法案「$1」$2。","Coalition bill \"$1\" $2."],
 [/^(.*?)가\ 총리로\ 지명됐습니다\.$/,"$1が首相に指名されました。","$1 has been named prime minister."],
 [/^·\ 대통령\ 선거\ (.*?)분기\ 말$/,"· 大統領選挙 $1四半期末","· Presidential election end of Q$1"],
@@ -5583,6 +5705,7 @@ ND.pat([
 [/^(.*?)\ 내각이\ 총사퇴합니다\.$/,"$1内閣が総辞職します。","The $1 cabinet resigns en masse."],
 [/^(.*?)\ ·\ 지역구\ 약\ (.*?)석\ 몫$/,"$1 · 選挙区 約$2議席分","$1 · about $2 district seats"],
 [/^이루면\ 하나에\ 승점\ \+(.*?)$/,"ひとつ達成ごとに勝ち点 +$1","+$1 score for each"],
+[/^(.*?)\ 신고·숨기기·내보내기$/,"$1を通報・非表示・退出","Report, hide or remove $1"],
 [/^수반\ 후보는\ (.*?)입니다\.$/,"首班候補は$1です。","The head-of-government candidate is $1."],
 [/^(.*?),\ 내각\ 개편\ 단행\.$/,"$1、内閣改造を断行。","$1 reshuffles the cabinet."],
 [/^\(지역구\ (.*?),\ 비례\ (.*?)\)$/,"（選挙区$1、比例$2）","(district $1, PR $2)"],
@@ -5594,6 +5717,7 @@ ND.pat([
 [/^「(.*?)」·「(.*?)」\ 합병\ 제안$/,"「$1」と「$2」の合併提案","merger of “$1” and “$2”"],
 [/^「(.*?)」\ 규칙\ 개정:\ (.*?)\.$/,"「$1」規則改正：$2。","\"$1\" rules amended: $2."],
 [/^(.*?)이\ (.*?)을\ 약속했습니다\.$/,"$1が$2を約束しました。","$1 promised a $2 vote."],
+[/^신고한\ 사람\ ID:\ (.*?)$/,"通報者ID: $1","Reporter ID: $1"],
 [/^(.*?)\ 발의\ 「(.*?)」\ 가결\.$/,"$1提出の「$2」可決。","$1's \"$2\" passed."],
 [/^(.*?)\ 발의\ 「(.*?)」\ 부결\.$/,"$1提出の「$2」否決。","$1's \"$2\" defeated."],
 [/^지역구\ (.*?)\ ·\ 비례\ (.*?)$/,"選挙区 $1 · 比例 $2","District $1 · PR $2"],
@@ -5612,6 +5736,7 @@ ND.pat([
 [/^대표\ 경선\ (.*?)분기부터$/,"代表選は第$1四半期から","Leadership race from Q$1"],
 [/^(.*?),\ (.*?)에\ 「(.*?)」\ 공약\.$/,"$1、$2で「$3」を公約。","$1 pledges \"$3\" in $2."],
 [/^긴급\ 후원\ 받기\ \+(.*?)$/,"緊急献金を受け取る +$1","Get emergency donation +$1"],
+[/^신고\ 대상\ 정당:\ (.*?)$/,"通報対象の政党: $1","Reported party: $1"],
 [/^(.*?)·(.*?)\ 연대\ 성사\.\ (.*?)$/,"$1・$2の連携が成立。$3","$1–$2 alliance formed. $3"],
 [/^(.*?)\ (.*?)\ ·\ 연\ 수입\ (.*?)(.*?)$/,"$1 $2 · 年間収入 $3$4","$1 $2 · annual income $3$4"],
 [/^다른\ 당\ 변동:\ (.*?)$/,"他党の変動：$1","Other parties: $1"],
@@ -5661,6 +5786,8 @@ ND.pat([
 [/^(.*?)\ 지지율\ 1위$/,"$1で支持率1位","Top support in $1"],
 [/^예상\ 의석\ \+(.*?)$/,"予想議席 +$1","Projected seats +$1"],
 [/^예상\ 의석\ −(.*?)$/,"予想議席 −$1","Projected seats −$1"],
+[/^(.*?)\ 신고·숨기기$/,"$1を通報・非表示","Report or hide $1"],
+[/^대상\ ID:\ (.*?)$/,"対象ID: $1","Reported ID: $1"],
 [/^그대로\ \((.*?)\)$/,"そのまま（$1）","Keep ($1)"],
 [/^(.*?)\ 정부\ 형태$/,"$1の政府形態","$1's system of government"],
 [/^(.*?)\ 모드\ 시작$/,"$1モードで開始","Start $1 mode"],
@@ -5694,6 +5821,8 @@ ND.pat([
 [/^국민투표:\ (.*?)$/,"国民投票: $1","Referendum: $1"],
 [/^주\ 비준:\ (.*?)$/,"州の批准: $1","State ratification: $1"],
 [/^광고\ 제거\ (.*?)$/,"広告を削除 $1","Remove ads $1"],
+[/^방\ 코드:\ (.*?)$/,"部屋コード: $1","Room code: $1"],
+[/^앱\ 버전:\ (.*?)$/,"アプリのバージョン: $1","App version: $1"],
 [/^대선\ 후보\ (.*?)$/,"大統領候補 $1","Presidential candidate: $1"],
 [/^지역구\ (.*?)석$/,"選挙区$1議席","$1 district seats"],
 [/^(.*?)\ \/\ (.*?)분기$/,"$1 / $2四半期","Q$1 / $2"],
@@ -5730,6 +5859,8 @@ ND.pat([
 [/^(.*?)\ 수정안$/,"$1の修正案","$1 amendment"],
 [/^찬성\ (.*?)%$/,"賛成 $1%","$1% yes"],
 [/^승점\ (.*?)위$/,"勝ち点 $1位","Score rank $1"],
+[/^구호:\ (.*?)$/,"スローガン: $1","Slogan: $1"],
+[/^대표:\ (.*?)$/,"代表: $1","Leader: $1"],
 [/^연맹:\ (.*?)(.*?)$/,"連盟：$1$2","Federation: $1$2"],
 [/^(.*?)만\ 명$/,"$1万人",null],
 [/^(.*?)\ 모드$/,"$1モード","$1 mode"],

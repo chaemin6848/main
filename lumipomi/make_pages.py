@@ -135,7 +135,6 @@ def card(href, accent, tag, h, p, go, cls=""):
 def games(L):
     """게임 목록 (콘솔·카드·게임 페이지가 같이 쓴다)"""
     t = tr(L)
-    ko_only = t("", " Korean only.", "韓国語のみ。")
     return [
         dict(t=t("제1당", "First Party", "第一党"), u=q(L, "https://jeildang.lumipomi.com/"), c="#ff9fb7", accent="rose",
              d=t("정당을 세워 총선 300석을 겨루는 정치 전략 게임", "Found a party and fight for 300 seats in a general election", "政党を立ち上げ、総選挙で300議席を争う政治戦略ゲーム"),
@@ -145,18 +144,18 @@ def games(L):
                  "政党を立ち上げ、総選挙で300議席を争う政治戦略ゲームです。ウェブとAndroidアプリで遊べます。"),
              go="jeildang.lumipomi.com"),
         dict(t=t("금배지", "Geumbaeji", "金バッジ"), u="/games/geumbaeji/", c="#ffd36e", accent="gold",
-             d=t("초선 의원에서 대통령까지, 국회의원 인생 시뮬레이션", "From first-term lawmaker to president: a politician life sim (Korean only)", "新人議員から大統領まで、国会議員人生シミュレーション（韓国語のみ）"),
+             d=t("초선 의원에서 대통령까지, 국회의원 인생 시뮬레이션", "From first-term lawmaker to president: a politician life sim", "新人議員から大統領まで、国会議員人生シミュレーション"),
              tag=t("시뮬레이션", "Simulation", "シミュレーション"),
              p=t("초선 의원으로 시작해 당대표, 총리, 대통령까지 오르는 국회의원 인생 시뮬레이션입니다.",
-                 "Start as a first-term lawmaker and rise to party leader, prime minister and president." + ko_only,
-                 "新人議員から党代表、首相、大統領へと上り詰める国会議員人生シミュレーションです。" + ko_only),
+                 "Start as a first-term lawmaker and rise to party leader, prime minister and president.",
+                 "新人議員から党代表、首相、大統領へと上り詰める国会議員人生シミュレーションです。"),
              go=t("하러 가기", "Play", "遊ぶ")),
         dict(t=t("길드", "Guild", "ギルド"), u="/games/guild/", c="#c9b6ff", accent="lilac",
-             d=t("용사를 고용해 무너진 길드를 일으키는 판타지 RPG", "Hire heroes and rebuild a fallen guild in this fantasy RPG (Korean only)", "勇者を雇い、崩れたギルドを立て直すファンタジーRPG（韓国語のみ）"),
+             d=t("용사를 고용해 무너진 길드를 일으키는 판타지 RPG", "Hire heroes and rebuild a fallen guild in this fantasy RPG", "勇者を雇い、崩れたギルドを立て直すファンタジーRPG"),
              tag=t("판타지 RPG", "Fantasy RPG", "ファンタジーRPG"),
              p=t("용사를 고용하고 파견해 무너진 길드를 다시 일으키는 판타지 RPG입니다.",
-                 "Hire and dispatch heroes to rebuild a fallen guild in this fantasy RPG." + ko_only,
-                 "勇者を雇って派遣し、崩れたギルドを立て直すファンタジーRPGです。" + ko_only),
+                 "Hire and dispatch heroes to rebuild a fallen guild in this fantasy RPG.",
+                 "勇者を雇って派遣し、崩れたギルドを立て直すファンタジーRPGです。"),
              go=t("하러 가기", "Play", "遊ぶ")),
         dict(t=t("포켓몬 도감 도우미", "Pokédex Helper", "ポケモン図鑑ヘルパー"), u=q(L, "/games/pokemon/"), c="#bfe6ff", accent="snow",
              d=t("3·5세대 도감을 두 세이브로 채우는 도우미", "Fill the Gen 3 and Gen 5 Pokédex across two saves", "第3・第5世代の図鑑を2つのセーブで埋めるヘルパー"),

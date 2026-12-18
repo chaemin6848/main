@@ -16,6 +16,14 @@
     a.addEventListener('click', function (e) { e.preventDefault(); go(a.getAttribute('href').slice(1)); });
   });
 
+  /* 언어 전환: 고른 언어를 기억하고(다음에 한국어 첫 화면에 와도 그 언어로), 보던 섹션을 그대로 연다 */
+  [].slice.call(document.querySelectorAll('.deck-lang a[data-lang]')).forEach(function (a) {
+    a.addEventListener('click', function (e) {
+      try { localStorage.setItem('nd-lang', a.getAttribute('data-lang')); } catch (x) {}
+      if (location.hash) { e.preventDefault(); location.href = a.getAttribute('href') + location.hash; }
+    });
+  });
+
   var navLinks = [].slice.call(document.querySelectorAll('.deck-nav ol a'));
   function mark(id) {
     navLinks.forEach(function (a) {

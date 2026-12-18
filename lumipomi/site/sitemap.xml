@@ -1,10 +1,20 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url><loc>https://lumipomi.com/</loc></url>
+  <url><loc>https://lumipomi.com/en/</loc></url>
+  <url><loc>https://lumipomi.com/ja/</loc></url>
   <url><loc>https://lumipomi.com/about/</loc></url>
+  <url><loc>https://lumipomi.com/en/about/</loc></url>
+  <url><loc>https://lumipomi.com/ja/about/</loc></url>
   <url><loc>https://lumipomi.com/games/</loc></url>
+  <url><loc>https://lumipomi.com/en/games/</loc></url>
+  <url><loc>https://lumipomi.com/ja/games/</loc></url>
   <url><loc>https://lumipomi.com/tutoring/</loc></url>
+  <url><loc>https://lumipomi.com/en/tutoring/</loc></url>
+  <url><loc>https://lumipomi.com/ja/tutoring/</loc></url>
   <url><loc>https://lumipomi.com/contact/</loc></url>
+  <url><loc>https://lumipomi.com/en/contact/</loc></url>
+  <url><loc>https://lumipomi.com/ja/contact/</loc></url>
   <url><loc>https://lumipomi.com/games/geumbaeji/</loc></url>
   <url><loc>https://lumipomi.com/games/guild/</loc></url>
   <url><loc>https://lumipomi.com/games/pokemon/</loc></url>

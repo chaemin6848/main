@@ -93,8 +93,8 @@ def make_nav(b):
                  '  };', 'NAMES')
     s = sub_once(s, r'var GROUPS = \[.*?\n  \];',
                  'var GROUPS = [\n'
-                 f'    {{ path: "{b}/games/", glyph: "遊", accent: "#cdb9ff", tools: ["{b}/games/"] }},\n'
-                 f'    {{ path: "{b}/about/", glyph: "社", accent: "#d4efb0", tools: ["{b}/about/", "{b}/tutoring/", "{b}/contact/"] }}\n'
+                 f'    {{ path: "{b}/games/", href: ["{b}/games/", "{b}/ja/games/", "{b}/en/games/"], glyph: "遊", accent: "#cdb9ff", tools: ["{b}/games/", "{b}/ja/games/", "{b}/en/games/"] }},\n'
+                 f'    {{ path: "{b}/about/", href: ["{b}/about/", "{b}/ja/about/", "{b}/en/about/"], glyph: "社", accent: "#d4efb0", tools: ["{b}/about/", "{b}/tutoring/", "{b}/contact/", "{b}/ja/about/", "{b}/ja/tutoring/", "{b}/ja/contact/", "{b}/en/about/", "{b}/en/tutoring/", "{b}/en/contact/"] }}\n'
                  '  ];', 'GROUPS')
     s = sub_once(s, r'var TOOLS = \[.*?\n  \];',
                  'var TOOLS = [\n'
@@ -105,7 +105,7 @@ def make_nav(b):
     s = sub_once(s, r'var NAV_LABEL = \{[^\n]*\};',
                  'var NAV_LABEL = { ko: "LUMI company", ja: "LUMI company", en: "LUMI company" };', 'NAV_LABEL')
     s = sub_once(s, re.escape('\'<a class="home" href="/"><i aria-hidden="true">日</i><b>nihongodic</b></a>\''),
-                 f'\'<a class="home" href="{b}/"><i aria-hidden="true">❄</i><b>lumi</b></a>\'', 'home 링크')
+                 f'\'<a class="home" href="{b}\' + ({{ ja: "/ja/", en: "/en/" }}[lang] || "/") + \'"><i aria-hidden="true">❄</i><b>lumi</b></a>\'', 'home 링크')
     s = sub_once(s, re.escape('href="/mypage/"'), f'href="{OLD}/mypage/"', '마이페이지 링크')
     return '/* 생성물: lumipomi/build.py 가 public/shared/nav.js 를 LUMI company 용으로 바꾼 사본. 직접 고치지 말 것 */\n' + s
 
@@ -189,6 +189,9 @@ def add_lumimove(dist, pages):
             fh.write(new)
 
 
+JD_NAVER = '<meta name="naver-site-verification" content="ddb5827505fa505ec0e74a539b4cfca3a8a4bd1a" />'
+
+
 def build_jeildang():
     fresh(JD_DIST)
     copytree(JD_SITE, JD_DIST)
@@ -203,6 +206,15 @@ def build_jeildang():
         s = brand(s.replace(f'{OLD}/jeildang/', JD + '/'))
         return rel(s, '/jeildang/', '/')
     rewrite_dir(JD_DIST, fix, skip=os.path.join(JD_DIST, 'shared'))
+    # 네이버 서치어드바이저 소유확인: jeildang.lumipomi.com 첫 화면에만 (앱 원본 public/jeildang 은 그대로)
+    ip = os.path.join(JD_DIST, 'index.html')
+    with open(ip, encoding='utf-8') as fh:
+        html = fh.read()
+    html, n = re.subn(r'(<meta charset="[^"]*">)', r'\1\n' + JD_NAVER, html, count=1, flags=re.I)
+    if not n:
+        fail('제1당 첫 화면에 네이버 확인 태그를 넣을 자리(<meta charset>)가 없습니다')
+    with open(ip, 'w', encoding='utf-8') as fh:
+        fh.write(html)
 
 
 def check(dist):

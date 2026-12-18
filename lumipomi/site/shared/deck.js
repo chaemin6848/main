@@ -22,17 +22,30 @@
       if (a.getAttribute('href') === '#' + id) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current');
     });
   }
+  /* 지금 보는 화면: 화면 한가운데 줄을 지나는 섹션 (처음 화면이면 표시 없음) */
+  var ticking = false;
+  function current() {
+    ticking = false;
+    var mid = window.innerHeight / 2, id = '';
+    for (var k = 0; k < slides.length; k++) {
+      var r = slides[k].getBoundingClientRect();
+      if (r.top <= mid && r.bottom > mid) { id = slides[k].id; break; }
+    }
+    mark(id);
+  }
+  window.addEventListener('scroll', function () { if (!ticking) { ticking = true; requestAnimationFrame(current); } }, { passive: true });
+  window.addEventListener('resize', current);
+  current();
+  /* 넘어올 때 효과 */
   if ('IntersectionObserver' in window) {
     var io = new IntersectionObserver(function (es) {
-      es.forEach(function (e) {
-        if (e.isIntersecting) { e.target.classList.add('in'); if (e.intersectionRatio >= 0.35 || e.boundingClientRect.top <= 80) mark(e.target.id); }
-      });
-    }, { threshold: [0.12, 0.35, 0.6] });
+      es.forEach(function (e) { if (e.isIntersecting) e.target.classList.add('in'); });
+    }, { threshold: 0.12 });
     slides.forEach(function (s) { io.observe(s); });
   } else {
     slides.forEach(function (s) { s.classList.add('in'); });
   }
-  if (location.hash) { var h = document.getElementById(location.hash.slice(1)); if (h) { h.classList.add('in'); mark(h.id); } }
+  if (location.hash) { var h = document.getElementById(location.hash.slice(1)); if (h) h.classList.add('in'); }
 
   /* 게임 콘솔: ◀ ▶ 로 고르고 A(START)나 화면을 누르면 그 게임으로 간다 */
   var con = document.querySelector('[data-console]');

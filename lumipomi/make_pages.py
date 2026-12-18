@@ -8,13 +8,26 @@ FOOT = """<footer>
   <div class="biz"><span>LUMI company</span><span>대표 정채민</span><span>사업자등록번호 216-09-19640</span></div>
   <div class="links"><a href="mailto:contact@lumipomi.com">contact@lumipomi.com</a><a href="https://nihongodic.com/privacy">개인정보처리방침</a><a href="https://nihongodic.com/refund">환불 규정</a></div>
 </footer>"""
-def page(path, title, desc, body, ld_type="WebPage"):
+# 첫 화면 왼쪽 섹션 목록 (위쪽 메뉴 대신). 누르면 그 화면으로 부드럽게 넘어간다 (shared/deck.js)
+DECK_NAV = """<nav class="deck-nav" aria-label="섹션">
+  <a class="top" href="#top" aria-label="처음으로"><img src="/shared/favicon-64.png" alt="" width="28" height="28"></a>
+  <ol>
+    <li><a href="#symbol"><i></i><span>상징</span></a></li>
+    <li><a href="#work"><i></i><span>하는 일 · 목표</span></a></li>
+    <li><a href="#services"><i></i><span>서비스</span></a></li>
+    <li><a href="#games"><i></i><span>게임</span></a></li>
+    <li><a href="#company"><i></i><span>회사 · 문의</span></a></li>
+  </ol>
+</nav>"""
+# 과외 신청은 이 한 곳(nihongodic.com 신청서)으로 모은다
+TUTOR_FORM = "https://nihongodic.com/tutoring/"
+def page(path, title, desc, body, ld_type="WebPage", home=False):
     url = "https://lumipomi.com" + path
     full = title if title.startswith("LUMI") else f"{title} | LUMI company"
     ld = {"@context":"https://schema.org","@type":ld_type,"name":full,"url":url,"inLanguage":"ko","description":desc,
           "publisher":{"@type":"Organization","name":"LUMI company","url":"https://lumipomi.com/"}}
     html = f"""<!doctype html>
-<html lang="ko">
+<html lang="ko"{' class="deck"' if home else ''}>
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
@@ -38,11 +51,7 @@ def page(path, title, desc, body, ld_type="WebPage"):
 <link rel="stylesheet" href="/shared/lumi.css">
 </head>
 <body>
-<script src="/shared/nav.js" data-langs="ko"></script>
-<main class="shell">
-{body}
-{FOOT}
-</main>
+{DECK_NAV + chr(10) + '<main class="deck-main">' + chr(10) + body + chr(10) + '</main>' + chr(10) + '<script src="/shared/deck.js" defer></script>' if home else '<script src="/shared/nav.js" data-langs="ko"></script>' + chr(10) + '<main class="shell">' + chr(10) + body + chr(10) + FOOT + chr(10) + '</main>'}
 </body>
 </html>
 """
@@ -58,35 +67,30 @@ LOGO = """<header class="brand">
   {lead}
 </header>"""
 
-# 첫 화면: 이름의 어원 → 로고 → 하는 일 → 서비스 → 문의
+# 첫 화면: 한 화면씩 넘어가는 슬라이드. 처음 → 상징(이름+로고) → 하는 일·목표 → 서비스 → 게임(맨 위 콘솔) → 회사·문의
 page("/", "LUMI company", "LUMI company(lumipomi)는 핀란드어로 눈을 뜻하는 lumi에서 이름을 따온 1인 회사입니다. 일본어 학습 서비스 nihongodic.com과 단어 한 장, 정치 전략 게임 제1당, 웹 게임과 과외를 만듭니다.", """
-<header class="hero">
+<section class="slide hero" id="top">
   <div class="snow" aria-hidden="true"><i style="left:43%;font-size:12px;animation-duration:15s;animation-delay:-1s">❄</i><i style="left:11%;font-size:18px;animation-duration:10s;animation-delay:-11s">❄</i><i style="left:76%;font-size:10px;animation-duration:17s;animation-delay:-6s">❄</i><i style="left:6%;font-size:11px;animation-duration:15s;animation-delay:-13s">❄</i><i style="left:10%;font-size:13px;animation-duration:10s;animation-delay:-13s">❄</i><i style="left:9%;font-size:19px;animation-duration:10s;animation-delay:-7s">❄</i><i style="left:82%;font-size:20px;animation-duration:18s;animation-delay:-1s">❄</i><i style="left:75%;font-size:19px;animation-duration:15s;animation-delay:-1s">❄</i><i style="left:30%;font-size:10px;animation-duration:17s;animation-delay:-4s">❄</i><i style="left:39%;font-size:16px;animation-duration:11s;animation-delay:-3s">❄</i><i style="left:75%;font-size:14px;animation-duration:17s;animation-delay:-5s">❄</i><i style="left:15%;font-size:19px;animation-duration:18s;animation-delay:-6s">❄</i><i style="left:49%;font-size:11px;animation-duration:17s;animation-delay:-2s">❄</i><i style="left:74%;font-size:10px;animation-duration:18s;animation-delay:-6s">❄</i><i style="left:65%;font-size:20px;animation-duration:17s;animation-delay:-13s">❄</i><i style="left:42%;font-size:17px;animation-duration:18s;animation-delay:-14s">❄</i></div>
-  <p class="kicker">LUMI COMPANY</p>
-  <div class="logo-card"><img class="logo-img" src="/shared/logo.png" alt="lumi 로고: 하얀 포메라니안과 눈꽃" width="960" height="484"></div>
-  <h1>눈처럼 조용히 쌓이는<br>배움과 놀이를 만듭니다</h1>
-  <p class="sub">LUMI company는 일본어 학습 서비스와 게임, 과외를 직접 만들고 운영하는 1인 회사입니다.</p>
-  <a class="scroll" href="#name">이름 이야기부터 ↓</a>
-</header>
+  <div class="wrap hero-in">
+    <p class="kicker">LUMI COMPANY</p>
+    <div class="logo-card"><img class="logo-img" src="/shared/logo.png" alt="lumi 로고: 하얀 포메라니안과 눈꽃" width="960" height="484"></div>
+    <h1>눈처럼 조용히 쌓이는<br>배움과 놀이를 만듭니다</h1>
+    <p class="sub">LUMI company는 일본어 학습 서비스와 게임, 과외를 직접 만들고 운영하는 1인 회사입니다.</p>
+    <a class="scroll" href="#symbol">아래로 넘기기 ↓</a>
+  </div>
+</section>
 
-<section class="chapter" id="name">
-  <span class="no">01</span>
-  <div class="body">
-    <h2>이름: lumi는 핀란드어로 ‘눈’입니다</h2>
-    <p>회사 이름 LUMI는 핀란드어 낱말 lumi에서 왔습니다. 하늘에서 내려 소리 없이 쌓이는 그 눈입니다. 회사 주소 lumipomi에는 여기에 하얀 포메라니안을 더했습니다.</p>
+<section class="slide" id="symbol" aria-labelledby="h-symbol">
+  <div class="wrap">
+    <p class="eyebrow">01 · 상징</p>
+    <h2 id="h-symbol">lumi는 핀란드어로 ‘눈’입니다</h2>
+    <p class="lead">회사 이름 LUMI는 핀란드어 낱말 lumi에서 왔습니다. 하늘에서 내려 소리 없이 쌓이는 그 눈입니다. 회사 주소 lumipomi에는 여기에 하얀 포메라니안을 더했습니다.</p>
     <div class="etym">
       <div class="word-card"><div class="w">lumi<small>[루미]</small></div><div class="lang">SUOMI · 핀란드어</div><p>눈(雪, snow). 회사 이름이자 로고 글자입니다.</p></div>
       <div class="word-card"><div class="w">pomi<small>[포미]</small></div><div class="lang">POMERANIAN · 포메</div><p>눈뭉치처럼 하얀 포메라니안. 회사의 마스코트입니다.</p></div>
     </div>
     <div class="equation" aria-label="lumi 더하기 pomi는 lumipomi"><span>lumi</span><span class="op">+</span><span>pomi</span><span class="op">=</span><span class="res">lumipomi</span></div>
-  </div>
-</section>
-
-<section class="chapter" id="logo">
-  <span class="no">02</span>
-  <div class="body">
-    <h2>로고: 눈 위에 앉은 하얀 포메</h2>
-    <p>로고에는 이름의 뜻이 그대로 들어 있습니다.</p>
+    <h3 class="sub">로고에 담은 것</h3>
     <ul class="marks">
       <li><span class="ic" aria-hidden="true">🐾</span><b>하얀 포메</b><span class="t">눈뭉치를 닮은 포메가 글자 m 위에 앞발을 올리고 고개를 내밉니다.</span></li>
       <li><span class="ic" aria-hidden="true">❄</span><b>i 위의 눈꽃</b><span class="t">i의 점 자리에 눈꽃 하나를 얹어 lumi, 곧 ‘눈’을 표시했습니다.</span></li>
@@ -95,23 +99,29 @@ page("/", "LUMI company", "LUMI company(lumipomi)는 핀란드어로 눈을 뜻�
   </div>
 </section>
 
-<section class="chapter" id="work">
-  <span class="no">03</span>
-  <div class="body">
-    <h2>하는 일: 배우고, 놀고, 가르칩니다</h2>
-    <p>눈이 한 송이씩 쌓여 풍경을 바꾸듯, 하루 몇 분씩 꾸준히 쓰는 작은 서비스를 만듭니다. 기획부터 개발, 디자인, 운영까지 대표가 직접 합니다.</p>
+<section class="slide" id="work" aria-labelledby="h-work">
+  <div class="wrap">
+    <p class="eyebrow">02 · 하는 일 · 목표</p>
+    <h2 id="h-work">배우고, 놀고, 가르칩니다</h2>
+    <p class="lead">눈이 한 송이씩 쌓여 풍경을 바꾸듯, 하루 몇 분씩 꾸준히 쓰는 작은 서비스를 만듭니다. 기획부터 개발, 디자인, 운영까지 대표가 직접 합니다.</p>
     <ul class="pillars">
       <li style="--accent:var(--sky)"><b>배우기</b><span>일본어 학습 사이트 nihongodic.com과 단어 앱 단어 한 장</span></li>
       <li style="--accent:var(--rose)"><b>놀기</b><span>정치 전략 게임 제1당과 브라우저 게임들</span></li>
       <li style="--accent:var(--mint)"><b>가르치기</b><span>일본어·EJU·일본 유학과 검정고시 1:1 과외</span></li>
     </ul>
+    <h3 class="sub">목표</h3>
+    <ol class="goals">
+      <li><b>매일 조금씩</b><span>하루 몇 분이면 끝나는 학습 도구로, 혼자서도 꾸준히 쌓이게 합니다.</span></li>
+      <li><b>배움에서 놀이로</b><span>공부한 것을 게임으로 이어 가며, 즐거워서 다시 찾게 만듭니다.</span></li>
+      <li><b>직접 만들고 직접 답하기</b><span>만든 사람이 운영하고, 문의와 수업도 직접 맡습니다.</span></li>
+    </ol>
   </div>
 </section>
 
-<section class="chapter" id="services">
-  <span class="no">04</span>
-  <div class="body">
-    <h2>서비스</h2>
+<section class="slide" id="services" aria-labelledby="h-services">
+  <div class="wrap">
+    <p class="eyebrow">03 · 서비스</p>
+    <h2 id="h-services">서비스</h2>
     <h3 class="sub">단어 한 장: 언어별 단어 퀴즈 · 사전</h3>
     <ul class="cards">
       <li><a class="card" style="--accent:var(--sky)" href="https://nihongodic.com/japanese/"><span class="tag">한국어 → 일본어</span><h3>단어 한 장 · 일본어</h3><p>한국어 뜻을 보고 일본어로 답하는 JLPT 단어 퀴즈와 일본어 사전입니다.</p><span class="go">nihongodic.com/japanese</span></a></li>
@@ -122,16 +132,37 @@ page("/", "LUMI company", "LUMI company(lumipomi)는 핀란드어로 눈을 뜻�
     <h3 class="sub">유학 · 과외</h3>
     <ul class="cards">
       <li><a class="card" style="--accent:var(--lilac)" href="https://nihongodic.com/alarm/"><span class="tag">일본 유학</span><h3>일유알리미</h3><p>일본 대학 사비유학생전형의 출원·면접·합격발표 일정을 지망 학부별 캘린더로 봅니다.</p><span class="go">nihongodic.com/alarm</span></a></li>
-      <li><a class="card" style="--accent:var(--snow)" href="/tutoring/"><span class="tag">1:1 과외</span><h3>일본어 · 검정고시 과외</h3><p>일본어, EJU·일본 유학 준비, 검정고시를 대표가 직접 1:1로 가르칩니다.</p><span class="go">과외 안내</span></a></li>
+      <li><a class="card cta" href="https://nihongodic.com/tutoring/"><span class="tag">1:1 과외</span><h3>과외 신청하기</h3><p>일본어, EJU·일본 유학 준비, 검정고시를 대표가 직접 가르칩니다. 신청서 하나로 받습니다.</p><span class="go">신청서 쓰기 →</span></a></li>
     </ul>
   </div>
 </section>
 
-<section class="chapter" id="games">
-  <span class="no">05</span>
-  <div class="body">
-    <h2>게임</h2>
+<section class="slide" id="games" aria-labelledby="h-games">
+  <div class="wrap">
+    <p class="eyebrow">04 · 게임</p>
+    <h2 id="h-games">게임</h2>
     <ul class="cards">
+      <li class="wide"><div class="console" data-console aria-label="게임 콘솔: 게임을 골라 시작합니다">
+  <div class="c-pad" role="group" aria-label="게임 고르기">
+    <button type="button" class="c-dir" data-c="prev" aria-label="이전 게임">◀</button>
+    <button type="button" class="c-dir" data-c="next" aria-label="다음 게임">▶</button>
+  </div>
+  <a class="c-screen" data-c="screen" href="https://jeildang.lumipomi.com/">
+    <span class="c-top"><span class="c-badge">LUMI CONSOLE</span><span class="c-count" data-c="count">1 / 4</span></span>
+    <span class="c-title" data-c="title">제1당</span>
+    <span class="c-desc" data-c="desc">정당을 세워 총선 300석을 겨루는 정치 전략 게임</span>
+    <span class="c-dots" data-c="dots" aria-hidden="true"><i class="on"></i><i></i><i></i><i></i></span>
+  </a>
+  <div class="c-btns">
+    <a class="c-start" data-c="start" href="https://jeildang.lumipomi.com/" aria-label="고른 게임 시작">A<small>START</small></a>
+  </div>
+  <script type="application/json" data-c="games">[
+    {"t":"제1당","d":"정당을 세워 총선 300석을 겨루는 정치 전략 게임","u":"https://jeildang.lumipomi.com/","c":"#ff9fb7"},
+    {"t":"금배지","d":"초선 의원에서 대통령까지, 국회의원 인생 시뮬레이션","u":"/games/geumbaeji/","c":"#ffd36e"},
+    {"t":"길드","d":"용사를 고용해 무너진 길드를 일으키는 판타지 RPG","u":"/games/guild/","c":"#c9b6ff"},
+    {"t":"포켓몬 도감 도우미","d":"3·5세대 도감을 두 세이브로 채우는 도우미","u":"/games/pokemon/","c":"#bfe6ff"}
+  ]</script>
+</div></li>
       <li><a class="card" style="--accent:var(--rose)" href="https://jeildang.lumipomi.com/"><span class="tag">전략 게임</span><h3>제1당</h3><p>정당을 세워 총선 300석을 겨루는 정치 전략 게임입니다. 웹과 안드로이드 앱으로 할 수 있습니다.</p><span class="go">jeildang.lumipomi.com</span></a></li>
       <li><a class="card" style="--accent:var(--gold)" href="/games/geumbaeji/"><span class="tag">시뮬레이션</span><h3>금배지</h3><p>초선 의원으로 시작해 당대표, 총리, 대통령까지 오르는 국회의원 인생 시뮬레이션입니다.</p><span class="go">하러 가기</span></a></li>
       <li><a class="card" style="--accent:var(--lilac)" href="/games/guild/"><span class="tag">판타지 RPG</span><h3>길드</h3><p>용사를 고용하고 파견해 무너진 길드를 다시 일으키는 판타지 RPG입니다.</p><span class="go">하러 가기</span></a></li>
@@ -140,25 +171,28 @@ page("/", "LUMI company", "LUMI company(lumipomi)는 핀란드어로 눈을 뜻�
   </div>
 </section>
 
-<section class="chapter" id="company">
-  <span class="no">06</span>
-  <div class="body">
-    <h2>회사</h2>
+<section class="slide" id="company" aria-labelledby="h-company">
+  <div class="wrap">
+    <p class="eyebrow">05 · 회사 · 문의</p>
+    <h2 id="h-company">회사</h2>
     <table class="info">
       <tr><th>상호</th><td>LUMI company</td></tr>
       <tr><th>대표</th><td>정채민</td></tr>
       <tr><th>사업자 형태</th><td>개인사업자</td></tr>
       <tr><th>사업자등록번호</th><td>216-09-19640</td></tr>
     </table>
-    <p class="note" style="margin-top:12px"><a href="/about/">회사 소개 더 보기</a></p>
+    <div class="closing" id="contact">
+      <h2>함께할 이야기가 있다면</h2>
+      <p>제휴, 과외, 서비스 문의는 메일로 받습니다. 만든 사람이 직접 답합니다.</p>
+      <a class="mail" href="mailto:contact@lumipomi.com">✉ contact@lumipomi.com</a>
+    </div>
+    <footer>
+  <div class="biz"><span>LUMI company</span><span>대표 정채민</span><span>사업자등록번호 216-09-19640</span></div>
+  <div class="links"><a href="mailto:contact@lumipomi.com">contact@lumipomi.com</a><a href="https://nihongodic.com/privacy">개인정보처리방침</a><a href="https://nihongodic.com/refund">환불 규정</a></div>
+</footer>
   </div>
 </section>
-
-<section class="closing" id="contact">
-  <h2>함께할 이야기가 있다면</h2>
-  <p>제휴, 과외, 서비스 문의는 메일로 받습니다. 만든 사람이 직접 답합니다.</p>
-  <a class="mail" href="mailto:contact@lumipomi.com">✉ contact@lumipomi.com</a>
-</section>""", "Organization")
+""", "Organization", home=True)
 
 page("/about/", "회사 소개", "LUMI company 소개: 일본어 학습 서비스와 게임, 과외를 운영하는 1인 개인사업자입니다.", """
 <header class="page-head"><p class="eyebrow">ABOUT</p><h1>회사 소개</h1><p>LUMI company는 공부와 놀이에 쓰는 작은 서비스를 직접 만들고 운영하는 1인 회사입니다.</p></header>
@@ -193,13 +227,16 @@ page("/games/", "게임", "LUMI company가 만든 게임: 정치 전략 게임 �
   </ul>
 </section>""", "CollectionPage")
 
-page("/tutoring/", "과외", "LUMI company 1:1 과외: 일본어, EJU·일본 유학 준비, 검정고시.", """
+page("/tutoring/", "과외", "LUMI company 1:1 과외: 일본어, EJU·일본 유학 준비, 검정고시. 신청은 신청서 하나로 받습니다.", """
 <header class="page-head"><p class="eyebrow">TUTORING</p><h1>과외</h1><p>대표가 직접 1:1로 가르칩니다.</p></header>
 <section>
-  <ul class="cards">
-    <li><a class="card" style="--accent:var(--sky)" href="https://nihongodic.com/tutoring/"><span class="tag">일본어</span><h3>일본어 · EJU · 일본 유학</h3><p>왕초보 일본어부터 JLPT, EJU, 일본 대학 입시 준비까지 다룹니다. 자세한 안내와 신청은 nihongodic.com에서 받습니다.</p><span class="go">일본어 과외 안내</span></a></li>
-    <li><a class="card" style="--accent:var(--mint)" href="mailto:contact@lumipomi.com?subject=%EA%B2%80%EC%A0%95%EA%B3%A0%EC%8B%9C%20%EA%B3%BC%EC%99%B8%20%EB%AC%B8%EC%9D%98"><span class="tag">검정고시</span><h3>검정고시</h3><p>고졸 검정고시 과목 공부를 돕습니다. 원하는 과목과 시험 일정을 메일로 알려 주세요.</p><span class="go">메일로 문의</span></a></li>
+  <ul class="pillars">
+    <li style="--accent:var(--sky)"><b>일본어</b><span>왕초보 일본어, 회화, JLPT</span></li>
+    <li style="--accent:var(--rose)"><b>EJU · 일본 유학</b><span>EJU 일본어·종합과목, 일본 대학 출원 서류·면접</span></li>
+    <li style="--accent:var(--mint)"><b>검정고시</b><span>고졸 검정고시 과목 공부</span></li>
   </ul>
+  <p class="tutor-cta"><a class="cta-btn" href="https://nihongodic.com/tutoring/">과외 신청하기 →</a></p>
+  <p class="note">신청서에 지금 수준과 목표, 가능한 시간을 남기면 확인 후 연락드립니다. 검정고시는 신청서의 ‘기타’에 과목과 시험 일정을 적어 주세요.</p>
 </section>""", "WebPage")
 
 page("/contact/", "문의", "LUMI company 문의 메일 안내.", """

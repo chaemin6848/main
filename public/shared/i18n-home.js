@@ -80,7 +80,7 @@ ND.add({
   "일본 정치": ["日本政治", "Japanese politics"],
   "모아 보기 →": ["一覧へ →", "View group →"],
   "개인정보처리방침": ["プライバシーポリシー", "Privacy policy"],
-  "과외 신청": ["個別指導の申し込み（韓国語）", "Tutoring request (Korean)"],
+  "과외 신청": ["個別指導の申し込み", "Tutoring"],
   "일본어 회화 과외": ["日本語会話の個別指導（韓国語）", "Japanese conversation tutoring (Korean)"],
   // 12월 18일 메인 개편(단어 한 장 중심, 게임·나가타초 노트는 lumipomi.com 으로)
   "nihongodic | 일본어 단어 퀴즈 단어 한 장·EJU·일본 유학": ["nihongodic | 単語クイズ・EJU・日本留学", "nihongodic | Vocabulary quizzes, the EJU and studying in Japan"],
@@ -89,7 +89,18 @@ ND.add({
   "다른 언어로 배우기": ["単語クイズ", "Vocabulary quizzes"],
   "환불 정책": ["返金ポリシー", "Refund policy"],
   "운영: LUMI company": ["運営: LUMI company", "Run by LUMI company"],
-  "회화 과외 신청하기": ["会話の個別指導を申し込む", "Request conversation tutoring"]
+  "회화 과외 신청하기": ["会話の個別指導を申し込む", "Request conversation tutoring"],
+  "일본어 단어 퀴즈 단어 한 장을 중심으로 EJU 종합과목 개념·플래시 카드, 일본 대학 유학생전형 일정표 일유알리미, EJU·일본어 과외 신청을 모은 일본어·일본 유학 사이트입니다.":
+    ["単語クイズを中心に、EJU総合科目の要点・フラッシュカード、日本の大学の留学生入試日程表「日留アラーム」、EJU・日本語の個別指導の申し込みを集めた日本語・日本留学サイトです。",
+     "A site for learning Japanese and studying in Japan: vocabulary quizzes, EJU General Subjects notes and flashcards, a Japan university admissions tracker, and EJU and Japanese tutoring."],
+  // 과외 카드는 하나로 합쳤다(주황 카드)
+  "과외 신청하기": ["個別指導を申し込む", "Request tutoring"],
+  "EJU 일본어·종합과목, JLPT, 출원 서류·면접 준비부터 취미로 배우는 일본어 회화까지 1:1로 가르칩니다. 신청서 하나로 받아요.":
+    ["EJU日本語・総合科目、JLPT、出願書類・面接対策から、趣味で学ぶ日本語会話まで、マンツーマンで教えます。申込書ひとつで受け付けます。",
+     "1:1 lessons for EJU Japanese and General Subjects, the JLPT, applications and interviews, and Japanese conversation just for fun. One form covers it all."],
+  "회화 · 왕초보": ["会話・超初心者", "Conversation · beginners"],
+  "온라인 · 대면": ["オンライン・対面", "Online · in person"],
+  "신청서 쓰기": ["申込書を書く", "Fill in the form"]
 });
 
 // 고른 언어를 지원하지 않는 도구 카드는 숨긴다 (공통 메뉴와 같은 기준)

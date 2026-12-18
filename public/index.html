@@ -27,12 +27,12 @@
 /* Layout: one narrow column — wordmark hero with a quick-jump strip, then tool cards grouped by purpose (단어 · EJU·유학 · 정치); borrows 단어 한 장's ink/paper/lime offset-shadow language */
 :root{
   --ink:#1c211d; --muted:#6c736b; --paper:#f8f7f2; --card:#ffffff; --line:#dcdcd3;
-  --lime:#dfff70; --sky:#9fd8ff; --coral:#ffb4a2; --lilac:#cdb9ff; --rose:#ffb3c6; --on-accent:#1c211d;
+  --lime:#dfff70; --sky:#9fd8ff; --coral:#ffb4a2; --lilac:#cdb9ff; --rose:#ffb3c6; --orange:#ff9a3d; --on-accent:#1c211d;
   --sans:"Noto Sans KR",system-ui,-apple-system,sans-serif; --jp:"Noto Sans JP","Noto Sans KR",sans-serif; --mono:"DM Mono",ui-monospace,monospace;
 }
 @media (prefers-color-scheme:dark){:root{
   --ink:#ecefe7; --muted:#9aa197; --paper:#151814; --card:#1d211c; --line:#343a32;
-  --lime:#8fa82e; --sky:#3b7aa3; --coral:#a95f4f; --lilac:#7a62b8; --rose:#a8516a; --on-accent:#f4f6ee; color-scheme:dark}}
+  --lime:#8fa82e; --sky:#3b7aa3; --coral:#a95f4f; --lilac:#7a62b8; --rose:#a8516a; --orange:#e07a1f; --on-accent:#f4f6ee; color-scheme:dark}}
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--sans);line-height:1.6}
@@ -96,6 +96,14 @@ footer a{color:var(--muted)}
   .glyph{width:48px;height:48px;font-size:23px;border-radius:8px}
   .tool h2{font-size:19px}
 }
+/* 과외 신청: 다른 카드와 달리 주황 바탕으로 눈에 띄게 (lumipomi.com 과외 버튼과 같은 역할) */
+.tool.cta{background:var(--orange);color:#1c211d;box-shadow:4px 4px 0 var(--ink)}
+.tool.cta:hover{box-shadow:6px 6px 0 var(--ink)}
+.tool.cta:active{box-shadow:2px 2px 0 var(--ink)}
+.tool.cta .glyph{background:#1c211d;color:#ff9a3d}
+.tool.cta p,.tool.cta .url{color:#1c211d;opacity:.82}
+.tool.cta .tags span{border-color:rgba(28,33,29,.45);color:#1c211d}
+.tool.cta .go{font-size:15px}
 @media (prefers-reduced-motion:reduce){.tool,.go span{transition:none}}
 </style>
 </head>
@@ -165,24 +173,13 @@ footer a{color:var(--muted)}
   <h2 class="group-label" id="g-tutor"><span>03</span>과외 신청</h2>
   <ul class="tools">
     <li>
-      <a class="tool" href="/tutoring/" style="--accent:var(--rose)">
+      <a class="tool cta" href="/tutoring/" style="--accent:var(--orange)">
         <span class="glyph" aria-hidden="true">教</span>
         <div class="body">
-          <div class="row"><h2>과외 신청</h2><span class="url">nihongodic.com/tutoring</span></div>
-          <p>EJU 일본어·종합과목, JLPT·일본어 회화, 출원 서류와 면접 준비를 1:1로. 목표와 가능한 시간을 남기면 확인 후 연락드려요.</p>
-          <span class="tags"><span>EJU</span><span>JLPT</span><span>서류 · 면접</span><span>온라인 · 대면</span></span>
-          <span class="go">과외 신청하기 <span aria-hidden="true">→</span></span>
-        </div>
-      </a>
-    </li>
-    <li>
-      <a class="tool" href="/tutoring/?track=hobby" style="--accent:var(--lime)">
-        <span class="glyph" aria-hidden="true">話</span>
-        <div class="body">
-          <div class="row"><h2>일본어 회화 과외</h2><span class="url">nihongodic.com/tutoring</span></div>
-          <p>시험 말고 취미로. 히라가나부터 여행 일본어, 애니·드라마·J-POP, 일상 회화까지 1:1로 배워요. 수준과 가능한 시간을 남기면 확인 후 연락드려요.</p>
-          <span class="tags"><span>왕초보 환영</span><span>여행 · 일상 회화</span><span>온라인 · 대면</span></span>
-          <span class="go">회화 과외 신청하기 <span aria-hidden="true">→</span></span>
+          <div class="row"><h2>과외 신청하기</h2><span class="url">nihongodic.com/tutoring</span></div>
+          <p>EJU 일본어·종합과목, JLPT, 출원 서류·면접 준비부터 취미로 배우는 일본어 회화까지 1:1로 가르칩니다. 신청서 하나로 받아요.</p>
+          <span class="tags"><span>EJU</span><span>JLPT</span><span>회화 · 왕초보</span><span>온라인 · 대면</span></span>
+          <span class="go">신청서 쓰기 <span aria-hidden="true">→</span></span>
         </div>
       </a>
     </li>

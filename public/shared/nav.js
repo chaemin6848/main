@@ -253,7 +253,7 @@
     { path: "/en/korean/", langs: ["en"] },
     { path: "/japanworld/", langs: ["ko"] },
     { path: "/alarm/", langs: ["ko", "en"] },
-    { path: "/tutoring/", langs: ["ko"] }
+    { path: "/tutoring/", langs: ["ko", "ja", "en"] }
   ];
   var toolOk = function (tl) { return tl.langs.indexOf(want) >= 0; };
   var LANG_NAME = { ko: "한국어", ja: "日本語", en: "English" };

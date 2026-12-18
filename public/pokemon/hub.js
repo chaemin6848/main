@@ -35,7 +35,7 @@ const lsGet=k=>{try{return localStorage.getItem(k)}catch(e){return null}};
 const lsSet=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 function detect(){const s=lsGet(LKEY);if(LANGS.includes(s))return s;if(/bot|crawl|spider|slurp|yeti|daum|facebookexternalhit|embedly|preview/i.test(navigator.userAgent||""))return"ko";const l=(navigator.language||"").toLowerCase();return l.startsWith("ko")?"ko":l.startsWith("ja")?"ja":"en"}
-let lang=detect();
+let lang=(window.ND&&LANGS.includes(ND.lang))?ND.lang:detect(); // 공통 메뉴(nav.js)의 언어를 따른다
 function counts(g){
   let s=null;try{s=JSON.parse(lsGet(g.key)||"null")}catch(e){}
   return g.vers.map(([k])=>{const o=s&&s[k]||{};let c=0;for(let n=1;n<=g.max;n++)if(o[n]&&!g.skip.includes(n))c++;return c});

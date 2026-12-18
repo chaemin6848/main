@@ -187,6 +187,8 @@ function fromCookie(){
 }
 if(!S||!S[K0]||!S[K1]){S=(consent==="yes"&&fromCookie())||fresh()}
 if(!LANGS.includes(S.lang))S.lang=detectLang();
+// 사이트 공통 메뉴(/shared/nav.js)가 있으면 그 언어를 따른다. 언어는 메뉴에서 고른다
+if(window.ND&&LANGS.includes(ND.lang))S.lang=ND.lang;
 if(S.save!==K0&&S.save!==K1)S.save=K0;
 if(!FILTERS.includes(S.f))S.f="all";
 if(S.tab!=="dex")S.tab="plan";

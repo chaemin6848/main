@@ -20,6 +20,16 @@ def ADMOB_REWARDED_ID = ''
 def ADMOB_NATIVE_ID = ''
 // Firebase 콘솔 → Authentication → 로그인 방법 → Google → 웹 SDK 구성의 '웹 클라이언트 ID'. 비어 있으면 앱에서는 이메일 로그인만 보인다
 def GOOGLE_WEB_CLIENT_ID = '838233679135-hp9gi9f2865pe3cka1oqqqs50uarudp2.apps.googleusercontent.com'
+// Firebase Analytics: com.nihongodic.tango 를 등록한 Firebase 프로젝트의 google-services.json 에서 옮겨 적는다.
+//   FIREBASE_APP_ID      = client[].client_info.mobilesdk_app_id   (1:숫자:android:… 모양)
+//   FIREBASE_API_KEY     = client[].api_key[].current_key
+//   FIREBASE_PROJECT_ID  = project_info.project_id
+//   FIREBASE_SENDER_ID   = project_info.project_number
+// 공개돼도 되는 값이다(사이트의 firebase-config.js 와 같은 종류). 비어 있으면 Analytics 는 꺼진 채로 빌드된다.
+def FIREBASE_APP_ID = '1:991679850537:android:2f56f73203c04ca026d438'
+def FIREBASE_API_KEY = 'AIzaSyAEdDXI3NMLXHWF2BKwdpmj7IPQ79C6OFg'
+def FIREBASE_PROJECT_ID = 'nihongodic'
+def FIREBASE_SENDER_ID = '991679850537'
 // ────────────────────────────────────────────────────────────
 
 def siteDir = layout.buildDirectory.dir('siteAssets')
@@ -38,13 +48,22 @@ android {
         applicationId 'com.nihongodic.tango'
         minSdk 24
         targetSdk 36
-        versionCode 15
-        versionName '1.0.14'
+        versionCode 16
+        versionName '1.0.15'
         manifestPlaceholders = [admobAppId: ADMOB_APP_ID]
         buildConfigField 'String', 'ADMOB_BANNER_ID', "\"${ADMOB_BANNER_ID}\""
         buildConfigField 'String', 'GOOGLE_WEB_CLIENT_ID', "\"${GOOGLE_WEB_CLIENT_ID}\""
+        // google-services 플러그인이 만들던 값을 직접 넣는다. Firebase 는 앱이 켜질 때 이 값으로 스스로 준비된다
+        def fbOn = !FIREBASE_APP_ID.isEmpty() && !FIREBASE_API_KEY.isEmpty()
+        buildConfigField 'boolean', 'ANALYTICS_ON', fbOn ? 'true' : 'false'
+        if (fbOn) {
+            resValue 'string', 'google_app_id', FIREBASE_APP_ID
+            resValue 'string', 'google_api_key', FIREBASE_API_KEY
+            resValue 'string', 'gcm_defaultSenderId', FIREBASE_SENDER_ID
+            resValue 'string', 'project_id', FIREBASE_PROJECT_ID
+        }
     }
-    buildFeatures { buildConfig true }
+    buildFeatures { buildConfig true; resValues true }
     sourceSets { main { assets.srcDirs += siteDir } }
     buildTypes {
         debug {
@@ -77,4 +96,7 @@ dependencies {
     implementation 'androidx.credentials:credentials:1.3.0'
     implementation 'androidx.credentials:credentials-play-services-auth:1.3.0'
     implementation 'com.google.android.libraries.identity.googleid:googleid:1.1.1'
+    // 사용 통계 (Analytics.java). 버전은 광고 라이브러리(23.6.0)와 같은 시기의 BoM
+    implementation platform('com.google.firebase:firebase-bom:33.7.0')
+    implementation 'com.google.firebase:firebase-analytics'
 }

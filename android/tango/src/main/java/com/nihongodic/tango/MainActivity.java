@@ -86,6 +86,7 @@ public class MainActivity extends Activity {
     private AdView adView;
     private FrameLayout nativeBox;
     private Ads ads;
+    private Analytics analytics;   // Firebase 사용 통계 (Analytics.java)
     private boolean wantNative = false;
     private ConsentInformation consent;
     private final AtomicBoolean adsReady = new AtomicBoolean(false);
@@ -129,6 +130,9 @@ public class MainActivity extends Activity {
             return insets;
         });
         setContentView(root);
+
+        analytics = new Analytics(this);
+        analytics.applyConsent();   // 지난번에 고른 광고 동의가 있으면 그대로
 
         billing = new Billing(this, new Billing.Listener() {
             @Override public void onAdFreeChanged(boolean on) { runOnUiThread(() -> applyAdFree(on)); }
@@ -188,7 +192,7 @@ public class MainActivity extends Activity {
             }
 
             @Override
-            public void doUpdateVisitedHistory(WebView v, String url, boolean reload) { syncBack(); }
+            public void doUpdateVisitedHistory(WebView v, String url, boolean reload) { syncBack(); analytics.screen(url); }
 
             @Override
             public void onPageFinished(WebView v, String url) { syncBack(); refreshPrivacy(); }
@@ -261,7 +265,7 @@ public class MainActivity extends Activity {
     private void startAds() {
         consent = UserMessagingPlatform.getConsentInformation(this);
         consent.requestConsentInfoUpdate(this, new ConsentRequestParameters.Builder().build(),
-                () -> UserMessagingPlatform.loadAndShowConsentFormIfRequired(this, err -> { initAds(); refreshPrivacy(); }),
+                () -> UserMessagingPlatform.loadAndShowConsentFormIfRequired(this, err -> { analytics.applyConsent(); initAds(); refreshPrivacy(); }),
                 err -> initAds());
         if (consent.canRequestAds()) initAds();
     }
@@ -464,6 +468,11 @@ public class MainActivity extends Activity {
         @JavascriptInterface public void reminderSettings() { runOnUiThread(MainActivity.this::reminderSettings); }
         @JavascriptInterface public boolean reminderOn() { return Reminder.enabled(MainActivity.this); }
         @JavascriptInterface public boolean privacyOptionsRequired() { return privacyRequired(); }
+        // 사용 통계 (Analytics.java). analyticsAvailable 이 거짓이면(설정값 없는 빌드) 설정 줄을 숨긴다
+        @JavascriptInterface public boolean analyticsAvailable() { return analytics != null && analytics.available(); }
+        @JavascriptInterface public boolean analyticsOn() { return analytics != null && analytics.enabled(); }
+        @JavascriptInterface public void setAnalytics(boolean on) { if (analytics != null) analytics.setEnabled(on); }
+        @JavascriptInterface public void logEvent(String name, String json) { if (analytics != null) analytics.event(name, json); }
         @JavascriptInterface public void privacyOptions() { runOnUiThread(MainActivity.this::showPrivacyOptions); }
         @JavascriptInterface public boolean adFree() { return MainActivity.this.adFree(); }
         @JavascriptInterface public String adFreePrice() { return billing == null ? "" : billing.price(); }
@@ -533,7 +542,7 @@ public class MainActivity extends Activity {
     }
 
     private void showPrivacyOptions() {
-        UserMessagingPlatform.showPrivacyOptionsForm(this, err -> { initAds(); refreshPrivacy(); });
+        UserMessagingPlatform.showPrivacyOptionsForm(this, err -> { analytics.applyConsent(); initAds(); refreshPrivacy(); });
     }
 
     private void refreshPrivacy() { runOnUiThread(() -> web.evaluateJavascript("window.__tgPrivacy&&window.__tgPrivacy()", null)); }

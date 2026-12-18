@@ -257,6 +257,8 @@
       showResult(false);
       paintChrome();
       cfg.onStart(session);
+      // 앱 사용 통계(tango.js → Firebase Analytics)가 듣는다. 웹에서는 아무도 듣지 않는다
+      try { window.dispatchEvent(new CustomEvent("nd:session-start", { detail: { kind: s.kind, unit: !!s.unit, level: s.level || "", lesson: s.lesson == null ? -1 : s.lesson, mode: s.mode || mode || "", count: queue.length } })); } catch (e) {}
       next();
       return true;
     }
@@ -755,6 +757,7 @@
       flash = { level, lesson: i, queue, index: 0, known: 0, again: [], history: [], flipped: false, done: false, note, enter: "" };
       view = "flash";
       paintChrome();
+      try { window.dispatchEvent(new CustomEvent("nd:session-start", { detail: { kind: "flash", unit: true, level, lesson: i, mode: "study", count: queue.length } })); } catch (e) {}
       return true;
     }
     function goFlash(level, i, full) { if (unitLocked(level, i, () => goFlash(level, i, full))) return false; go(studyHref(level, i)); const ok = startFlash(level, i, full); window.scrollTo({ top: 0 }); return ok; }
@@ -841,6 +844,7 @@
           btn(T.flashMore(f.again.length), true, () => { flash = { ...f, queue: shuffle(f.again), index: 0, known: 0, again: [], history: [], flipped: false, note: "", enter: "next" }; paintFlash(); window.scrollTo({ top: 0 }); });
         } else {
           f.done = true;
+          if (!f.told) { f.told = true; try { window.dispatchEvent(new CustomEvent("nd:session-done", { detail: { kind: "flash", unit: true, passed: true, level: f.level, lesson: f.lesson, mode: "study", correct: f.known, total } })); } catch (e) {} }
           end.append(el("p", { className: "reveal-label" }, ST.study), el("strong", { className: "flash-end-title" }, T.flashDone));
           const m = cfg.steps.summary(unitWords(f.level, f.lesson));
           const step = m.next && m.next !== "study" ? m.next : m.perfect ? "" : NDSteps.MODES[0];
@@ -1209,7 +1213,7 @@
       if (window.NDAds) window.NDAds.slot(box, "result");
       // 교재 추천(쿠팡 파트너스, 웹 무료 단계만): 이 결과의 급수 교재 (/shared/books.js)
       if (window.NDBooks) window.NDBooks.slot(box, s.level || prefs.level);
-      try { window.dispatchEvent(new CustomEvent("nd:session-done", { detail: { kind: s.kind, unit: !!s.unit, passed: ok } })); } catch (e) {}
+      try { window.dispatchEvent(new CustomEvent("nd:session-done", { detail: { kind: s.kind, unit: !!s.unit, passed: ok, level: s.level || "", lesson: s.lesson == null ? -1 : s.lesson, mode: s.mode || mode || "", correct: s.correct, total: s.queue.length } })); } catch (e) {}
       first.focus();
     }
     setupLayout();

@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
 
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
@@ -21,6 +22,13 @@
         android:label="@string/appName"
         android:supportsRtl="true"
         android:theme="@style/AppTheme">
+
+        <!-- 광고(play-services-ads)와 Analytics(measurement-api)가 같은 Ad Services 설정을
+             각자 선언해 병합이 충돌함 → 광고 쪽 설정을 씀(제1당 앱 f66f522와 같은 방법). -->
+        <property
+            android:name="android.adservices.AD_SERVICES_CONFIG"
+            android:resource="@xml/gma_ad_services_config"
+            tools:replace="android:resource" />
 
         <!-- AdMob 앱 ID (tango/build.gradle 의 ADMOB_APP_ID). 없으면 광고 라이브러리가 앱을 끈다 -->
         <meta-data

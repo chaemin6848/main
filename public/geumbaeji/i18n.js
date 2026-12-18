@@ -1,5 +1,1633 @@
-/* 자동 생성: tools/i18n-build.py jeildang.tsv geumbaeji.tsv — 직접 고치지 말고 번역표를 고친 뒤 다시 만든다 */
+/* 자동 생성: tools/i18n-build.py geumbaeji.tsv jeildang.tsv — 직접 고치지 말고 번역표를 고친 뒤 다시 만든다 */
 ND.add({
+"금배지 | 국회의원 인생 시뮬레이션": [
+"金バッジ | 国会議員人生シミュレーション",
+"Geumbaeji | A lawmaker's life simulation"
+],
+"변호사": [
+"弁護士",
+"Lawyer"
+],
+"법을 알아 법안을 잘 만듭니다.": [
+"法律に詳しく、法案づくりが得意です。",
+"Knows the law and drafts bills well."
+],
+"시민운동가": [
+"市民運動家",
+"Civic activist"
+],
+"깨끗하고 이름이 조금 알려져 있습니다.": [
+"クリーンで、名前も少し知られています。",
+"Clean record and a little name recognition."
+],
+"관료": [
+"官僚",
+"Bureaucrat"
+],
+"행정을 알고 당이 믿고 씁니다.": [
+"行政に通じ、党から頼りにされています。",
+"Knows government, and the party relies on you."
+],
+"기업인": [
+"企業家",
+"Businessperson"
+],
+"돈이 많지만 의심도 받습니다.": [
+"資金は豊富ですが、疑いの目も向けられます。",
+"Plenty of money, but also suspicion."
+],
+"방송인": [
+"タレント",
+"TV personality"
+],
+"얼굴이 알려져 있지만 정책은 약합니다.": [
+"顔は知られていますが、政策には弱いです。",
+"A familiar face, but weak on policy."
+],
+"지역 토박이": [
+"地元育ち",
+"Local native"
+],
+"지역구 기반이 탄탄합니다.": [
+"選挙区の基盤が盤石です。",
+"A solid base in the district."
+],
+"인지도": [
+"知名度",
+"Name recognition"
+],
+"지역 기반": [
+"地元基盤",
+"Local base"
+],
+"당내 입지": [
+"党内の立場",
+"Party standing"
+],
+"전문성": [
+"専門性",
+"Expertise"
+],
+"청렴": [
+"清廉さ",
+"Integrity"
+],
+"체력": [
+"体力",
+"Stamina"
+],
+"당대표": [
+"党代表",
+"Party leader"
+],
+"원내대표": [
+"院内代表",
+"Floor leader"
+],
+"장관": [
+"大臣",
+"Minister"
+],
+"상임위원장": [
+"常任委員長",
+"Committee chair"
+],
+"대변인": [
+"報道官",
+"Spokesperson"
+],
+"지역구 순회": [
+"選挙区回り",
+"Tour the district"
+],
+"지역 기반 +6. 기반이 두터울수록 덜 오릅니다.": [
+"地元基盤 +6。基盤が厚いほど上がりにくくなります。",
+"Local base +6. Rises less the stronger it already is."
+],
+"민원 해결·봉사": [
+"陳情対応・奉仕活動",
+"Constituent service"
+],
+"지역 기반 +3, 청렴 +2": [
+"地元基盤 +3、清廉さ +2",
+"Local base +3, Integrity +2"
+],
+"방송 출연": [
+"テレビ出演",
+"TV appearance"
+],
+"인지도 +5. 15% 확률로 설화(입지 −5)": [
+"知名度 +5。15%の確率で失言（立場 −5）",
+"Name recognition +5. 15% chance of a gaffe (standing −5)"
+],
+"상대 당 저격 논평": [
+"相手党を狙い撃つ談話",
+"Attack the other party"
+],
+"인지도 +3, 입지 +2, 상대 당 신뢰 −1. 20% 확률로 역풍(청렴 −3)": [
+"知名度 +3、立場 +2、相手党の信頼 −1。20%の確率で逆風（清廉さ −3）",
+"Name recognition +3, standing +2, rival party trust −1. 20% chance of backlash (Integrity −3)"
+],
+"정책 연구": [
+"政策研究",
+"Policy research"
+],
+"전문성 +5": [
+"専門性 +5",
+"Expertise +5"
+],
+"법안 대표발의": [
+"法案の代表発議",
+"Sponsor a bill"
+],
+"우리 당 몫으로 다음 분기 본회의에 법안을 올립니다. 가결되면 실적이 쌓입니다.": [
+"自党の枠で次の四半期の本会議に法案を出します。可決されれば実績になります。",
+"Puts a bill on next quarter's floor agenda in our party's slot. If it passes, it adds to your record."
+],
+"계파 모임": [
+"派閥の会合",
+"Faction meeting"
+],
+"당내 입지 +4, 같은 계파 의원 모두와 관계 +4 (무계파면 아무 의원 8명과 +3)": [
+"党内の立場 +4、同じ派閥の議員全員との関係 +4（無派閥なら任意の議員8人と +3）",
+"Party standing +4, relationship +4 with every lawmaker in your faction (if unaffiliated, +3 with 8 random lawmakers)"
+],
+"의원과 식사": [
+"議員と会食",
+"Dine with a lawmaker"
+],
+"고른 의원과 관계 +12. 이미 가까울수록 덜 오릅니다.": [
+"選んだ議員との関係 +12。すでに親しいほど上がりにくくなります。",
+"Relationship +12 with the chosen lawmaker. Rises less the closer you already are."
+],
+"의원 한 사람과 거래합니다: 동지 맺기, 다른 당 의원 영입, 계파 지지 거래, 내 계파로 영입.": [
+"議員一人と取引します：同志の契り、他党議員の引き抜き、派閥支持の取引、自分の派閥への勧誘。",
+"Make a deal with one lawmaker: become allies, recruit from another party, trade for faction support, or bring them into your faction."
+],
+"지지 선언 요청": [
+"支持表明の依頼",
+"Ask for an endorsement"
+],
+"관계가 좋을수록 잘 됩니다. 성공하면 다음 당내 선거에서 그 의원과 같은 계파 의원들이 우리 쪽으로 기웁니다.": [
+"関係が良いほど成功しやすくなります。成功すると、次の党内選挙でその議員と同じ派閥の議員たちがこちらに傾きます。",
+"The better your relationship, the likelier it works. If it does, that lawmaker's faction leans your way in the next party election."
+],
+"특별당비 납부": [
+"特別党費の納付",
+"Pay a special party levy"
+],
+"당 자금 +3, 입지 +4": [
+"党の資金 +3、立場 +4",
+"Party funds +3, standing +4"
+],
+"후원회 개최": [
+"後援会の開催",
+"Hold a fundraiser"
+],
+"정치자금 +(3 + 인지도/20), 청렴 −1": [
+"政治資金 +(3 + 知名度/20)、清廉さ −1",
+"Political funds +(3 + Name recognition/20), Integrity −1"
+],
+"휴식": [
+"休息",
+"Rest"
+],
+"체력 +35": [
+"体力 +35",
+"Stamina +35"
+],
+"김이박최정강조윤장임한오서신권황안송류전홍고문양손배백허유남심노하곽성차주우구민진나지엄채원천방공현함변염여추도소석선설마길연위표명기반왕금옥육인맹제모탁국어은편용예경봉사부황보": [
+"キム イ パク チェ チョン カン チョ ユン チャン イム ハン オ ソ シン クォン ファン アン ソン リュ チョン ホン コ ムン ヤン ソン ペ ペク ホ ユ ナム シム ノ ハ クァク ソン チャ チュ ウ ク ミン チン ナ チ オム チェ ウォン チョン パン コン ヒョン ハム ピョン ヨム ヨ チュ ト ソ ソク ソン ソル マ キル ヨン ウィ ピョ ミョン キ パン ワン クム オク ユク イン メン チェ モ タク クク オ ウン ピョン ヨン イェ キョン ポン サ プ ファン ポ",
+"Kim Lee Park Choi Jeong Kang Jo Yoon Jang Lim Han Oh Seo Shin Kwon Hwang Ahn Song Ryu Jeon Hong Ko Moon Yang Son Bae Baek Heo Yoo Nam Shim Noh Ha Kwak Seong Cha Joo Woo Koo Min Jin Na Ji Eom Chae Won Cheon Bang Gong Hyun Ham Byun Yeom Yeo Choo Do So Seok Seon Seol Ma Gil Yeon Wi Pyo Myung Ki Ban Wang Geum Ok Yook In Maeng Je Mo Tak Kook Eo Eun Pyeon Yong Ye Kyung Bong Sa Boo Hwang Bo"
+],
+"민준 서연 도윤 지우 하준 서윤 시우 지민 주원 수아 예준 하은 건우 윤서 현우 지유 우진 채원 선우 지아 정훈 은정 상철 미경 영수 혜진 동현 수진 재석 경희 태호 나연 성민 유나 진호 소영 준혁 다은 석진 보람": [
+"ミンジュン ソヨン ドユン ジウ ハジュン ソユン シウ ジミン ジュウォン スア イェジュン ハウン ゴヌ ユンソ ヒョヌ ジユ ウジン チェウォン ソヌ ジア ジョンフン ウンジョン サンチョル ミギョン ヨンス ヘジン ドンヒョン スジン ジェソク キョンヒ テホ ナヨン ソンミン ユナ ジノ ソヨン ジュニョク ダウン ソクチン ボラム",
+"Min-jun Seo-yeon Do-yun Ji-u Ha-jun Seo-yun Si-u Ji-min Ju-won Su-a Ye-jun Ha-eun Geon-u Yun-seo Hyeon-u Ji-yu U-jin Chae-won Seon-u Ji-a Jeong-hun Eun-jeong Sang-cheol Mi-gyeong Yeong-su Hye-jin Dong-hyeon Su-jin Jae-seok Gyeong-hui Tae-ho Na-yeon Seong-min Yu-na Jin-ho So-yeong Jun-hyeok Da-eun Seok-jin Bo-ram"
+],
+"대통령제": [
+"大統領制",
+"Presidential system"
+],
+"이원집정부제": [
+"半大統領制",
+"Semi-presidential system"
+],
+"초선 의원": [
+"1期目の議員",
+"First-term lawmaker"
+],
+"원외 인사": [
+"院外の政治家",
+"Out of parliament"
+],
+"무소속 출마": [
+"無所属で出馬",
+"Run as an independent"
+],
+"공천 확정": [
+"公認確定",
+"Nomination confirmed"
+],
+"공천 탈락": [
+"公認漏れ",
+"Denied the nomination"
+],
+"승복하고 이번 총선은 쉰다": [
+"結果を受け入れ、今回の総選挙は見送る",
+"Accept it and sit out this election"
+],
+"입지 +8, 청렴 +2. 총선 뒤 원외 인사가 됩니다.": [
+"立場 +8、清廉さ +2。総選挙後は院外の政治家になります。",
+"Standing +8, Integrity +2. You'll be out of parliament after the election."
+],
+"탈당하고 무소속으로 출마한다": [
+"離党して無所属で出馬する",
+"Quit the party and run as an independent"
+],
+"당 지지 없이 개인 기반으로만 싸웁니다. 동지가 따라 나올 수 있습니다.": [
+"党の支援なしに個人の基盤だけで戦います。同志がついてくることがあります。",
+"You fight on your personal base alone, without party support. Allies may follow you out."
+],
+"탈당해 다른 당 공천을 받는다": [
+"離党して他党の公認を得る",
+"Quit and run for another party"
+],
+"노선이 가까운 당으로 옮깁니다.": [
+"路線が近い党に移ります。",
+"Move to a party close to your line."
+],
+"대변인 제안": [
+"報道官の打診",
+"Spokesperson offer"
+],
+"당 지도부가 대변인을 맡아 달라고 합니다. 분기마다 이름이 알려지지만 체력이 듭니다.": [
+"党指導部から報道官を務めてほしいと頼まれました。四半期ごとに名前が売れますが、体力を使います。",
+"Party leadership wants you as spokesperson. It raises your profile every quarter but costs stamina."
+],
+"맡는다": [
+"引き受ける",
+"Accept"
+],
+"분기마다 인지도 +2, 체력 −4": [
+"四半期ごとに知名度 +2、体力 −4",
+"Name recognition +2, Stamina −4 each quarter"
+],
+"사양한다": [
+"辞退する",
+"Decline"
+],
+"상임위원장 제안": [
+"常任委員長の打診",
+"Committee chair offer"
+],
+"상임위원장 자리가 비었습니다. 법안 대표발의가 당 일정에 반드시 오르고 전문성이 쌓입니다.": [
+"常任委員長の席が空きました。代表発議した法案が必ず党の日程に載り、専門性が身につきます。",
+"A committee chair is open. Your sponsored bills always make the party's agenda, and you build expertise."
+],
+"분기마다 전문성 +1": [
+"四半期ごとに専門性 +1",
+"Expertise +1 each quarter"
+],
+"입각 제안": [
+"入閣の打診",
+"Cabinet offer"
+],
+"정부가 장관 자리를 제안했습니다. 분기마다 행정 조치 하나를 직접 고릅니다.": [
+"政府から大臣ポストの打診がありました。四半期ごとに行政措置を一つ自分で選べます。",
+"The government offers you a ministry. Each quarter you choose one executive action yourself."
+],
+"입각한다": [
+"入閣する",
+"Join the cabinet"
+],
+"인지도 +2/분기, 체력 −6/분기": [
+"知名度 +2/四半期、体力 −6/四半期",
+"Name recognition +2/quarter, Stamina −6/quarter"
+],
+"의혹 보도": [
+"疑惑報道",
+"Scandal report"
+],
+"정치자금 사용처를 두고 의혹이 보도됐습니다.": [
+"政治資金の使い道をめぐる疑惑が報じられました。",
+"Reports question how you spent political funds."
+],
+"보좌진 채용을 둘러싼 의혹이 터졌습니다.": [
+"秘書の採用をめぐる疑惑が浮上しました。",
+"A scandal broke over how you hired your staff."
+],
+"지역 개발 사업과 얽힌 땅 문제가 보도됐습니다.": [
+"地域開発事業がらみの土地問題が報じられました。",
+"A land deal tied to a local development project made the news."
+],
+"후원자 기업의 민원을 들어줬다는 의혹이 나왔습니다.": [
+"後援企業の陳情を聞き入れたという疑惑が出ました。",
+"Allegations surfaced that you did favors for a donor company."
+],
+"사과하고 고개를 숙인다": [
+"謝罪して頭を下げる",
+"Apologize and bow your head"
+],
+"인지도 −3, 입지 −5, 지역 −4, 청렴 +5": [
+"知名度 −3、立場 −5、地元 −4、清廉さ +5",
+"Name recognition −3, standing −5, local −4, Integrity +5"
+],
+"정면으로 반박한다": [
+"真っ向から反論する",
+"Push back hard"
+],
+"반반 확률: 넘기면 인지도 +2, 아니면 크게 다칩니다.": [
+"五分五分：切り抜ければ知名度 +2、だめなら大きな痛手です。",
+"50/50: get through it for Name recognition +2, or take a heavy hit."
+],
+"당 윤리위 경고": [
+"党倫理委の警告",
+"Party ethics warning"
+],
+"당론과 다른 표가 잦아 윤리위원회가 경고했습니다. 입지 −6.": [
+"党議拘束に反する票が多く、倫理委員会から警告を受けました。立場 −6。",
+"You've broken the party line too often, and the ethics committee warned you. Standing −6."
+],
+"로비스트의 접근": [
+"ロビイストの接近",
+"A lobbyist calls"
+],
+"한 업계 단체가 넉넉한 후원을 약속하며 법안 하나를 부탁합니다.": [
+"ある業界団体が手厚い献金を約束し、法案を一つ頼んできました。",
+"An industry group promises generous donations in exchange for a bill."
+],
+"받는다": [
+"受け取る",
+"Accept"
+],
+"정치자금 +8, 청렴 −10. 나중에 문제가 될 수 있습니다.": [
+"政治資金 +8、清廉さ −10。後で問題になるかもしれません。",
+"Political funds +8, Integrity −10. It may come back to bite you."
+],
+"정중히 거절한다": [
+"丁重に断る",
+"Politely decline"
+],
+"청렴 +3": [
+"清廉さ +3",
+"Integrity +3"
+],
+"지역 숙원 사업": [
+"地元の悲願事業",
+"Local pet project"
+],
+"꼭 따오겠다고 약속한다": [
+"必ず取ってくると約束する",
+"Promise to deliver"
+],
+"지역 기반 +7, 당내 입지 −3": [
+"地元基盤 +7、党内の立場 −3",
+"Local base +7, Party standing −3"
+],
+"원칙대로 검토하겠다고 답한다": [
+"原則どおり検討すると答える",
+"Say you'll review it by the rules"
+],
+"청렴 +2, 지역 기반 −2": [
+"清廉さ +2、地元基盤 −2",
+"Integrity +2, Local base −2"
+],
+"계파 수장의 부탁": [
+"派閥領袖の頼み",
+"A faction head asks a favor"
+],
+"당내 계파 수장이 다음 전당대회에서 줄을 서 달라고 합니다.": [
+"党内派閥の領袖が、次の党大会で自分の側につくよう求めています。",
+"A faction head wants you to line up behind them at the next party convention."
+],
+"따른다": [
+"従う",
+"Go along"
+],
+"입지 +8, 인지도 −1": [
+"立場 +8、知名度 −1",
+"Standing +8, Name recognition −1"
+],
+"독자 노선을 걷는다": [
+"独自路線を歩む",
+"Go your own way"
+],
+"입지 −4, 인지도 +3": [
+"立場 −4、知名度 +3",
+"Standing −4, Name recognition +3"
+],
+"시사 프로그램 출연": [
+"報道番組への出演",
+"Current-affairs show"
+],
+"인기 시사 프로그램이 생방송 토론에 불렀습니다.": [
+"人気の報道番組から生放送の討論に呼ばれました。",
+"A popular current-affairs show invites you to a live debate."
+],
+"소신대로 세게 말한다": [
+"信念どおり強く言う",
+"Speak your mind forcefully"
+],
+"인지도 +7. 30% 확률로 설화(입지 −7)": [
+"知名度 +7。30%の確率で失言（立場 −7）",
+"Name recognition +7. 30% chance of a gaffe (standing −7)"
+],
+"토론 발언이 설화로 번졌습니다.": [
+"討論での発言が失言騒ぎになりました。",
+"Your debate remarks turned into a gaffe."
+],
+"무난하게 넘긴다": [
+"無難にこなす",
+"Play it safe"
+],
+"인지도 +2": [
+"知名度 +2",
+"Name recognition +2"
+],
+"출판기념회": [
+"出版記念会",
+"Book launch party"
+],
+"보좌진이 출판기념회를 열자고 합니다. 책값 봉투가 들어올 겁니다.": [
+"秘書たちが出版記念会を開こうと言います。本代の封筒が集まるでしょう。",
+"Your staff suggest a book launch. Envelopes of \"book money\" will roll in."
+],
+"연다": [
+"開く",
+"Hold it"
+],
+"정치자금 +5, 청렴 −4, 인지도 +2": [
+"政治資金 +5、清廉さ −4、知名度 +2",
+"Political funds +5, Integrity −4, Name recognition +2"
+],
+"열지 않는다": [
+"開かない",
+"Don't hold it"
+],
+"청렴 +1": [
+"清廉さ +1",
+"Integrity +1"
+],
+"SNS 논란": [
+"SNSでの炎上",
+"Social media storm"
+],
+"몇 년 전 올린 글이 다시 퍼지며 논란이 됐습니다.": [
+"数年前の投稿が再び拡散し、炎上しました。",
+"A post from years ago resurfaced and sparked a backlash."
+],
+"바로 사과한다": [
+"すぐに謝罪する",
+"Apologize at once"
+],
+"인지도 −1, 청렴 +1": [
+"知名度 −1、清廉さ +1",
+"Name recognition −1, Integrity +1"
+],
+"대응하지 않는다": [
+"対応しない",
+"Ignore it"
+],
+"반반 확률: 잦아들거나 인지도 −5·입지 −3": [
+"五分五分：沈静化するか、知名度 −5・立場 −3",
+"50/50: it blows over, or Name recognition −5 and standing −3"
+],
+"논란이 더 커졌습니다.": [
+"騒ぎがさらに大きくなりました。",
+"The controversy grew."
+],
+"지역 행사와 국회 일정": [
+"地元行事と国会日程",
+"Local event vs. Assembly duty"
+],
+"지역 축제와 상임위 일정이 겹쳤습니다.": [
+"地元の祭りと常任委の日程が重なりました。",
+"A local festival clashes with a committee session."
+],
+"지역 축제에 간다": [
+"地元の祭りに行く",
+"Go to the festival"
+],
+"지역 기반 +4, 전문성 −2": [
+"地元基盤 +4、専門性 −2",
+"Local base +4, Expertise −2"
+],
+"국회를 지킨다": [
+"国会に残る",
+"Stay at the Assembly"
+],
+"전문성 +3, 지역 기반 −2": [
+"専門性 +3、地元基盤 −2",
+"Expertise +3, Local base −2"
+],
+"동료 의원의 도움 요청": [
+"同僚議員からの頼み",
+"A colleague needs help"
+],
+"같은 당 동료가 자기 법안에 공동발의해 달라고 합니다.": [
+"同じ党の同僚が、自分の法案に共同発議者として名を連ねてほしいと言います。",
+"A colleague in your party asks you to co-sponsor their bill."
+],
+"이름을 올린다": [
+"名を連ねる",
+"Sign on"
+],
+"입지 +3": [
+"立場 +3",
+"Standing +3"
+],
+"내용이 맞지 않아 거절한다": [
+"中身が合わないので断る",
+"Decline; you disagree with it"
+],
+"전문성 +1, 입지 −1": [
+"専門性 +1、立場 −1",
+"Expertise +1, standing −1"
+],
+"후원자 기업의 위기": [
+"後援企業の危機",
+"Donor company in trouble"
+],
+"오래 후원해 온 지역 기업이 규제 완화를 도와 달라고 합니다.": [
+"長年支援してくれた地元企業が、規制緩和に力を貸してほしいと頼んできました。",
+"A local company that has long backed you asks for help with deregulation."
+],
+"힘을 써 준다": [
+"力を貸す",
+"Pull strings"
+],
+"지역 기반 +4, 정치자금 +3, 청렴 −6": [
+"地元基盤 +4、政治資金 +3、清廉さ −6",
+"Local base +4, Political funds +3, Integrity −6"
+],
+"거리를 둔다": [
+"距離を置く",
+"Keep your distance"
+],
+"청렴 +2, 정치자금 −1": [
+"清廉さ +2、政治資金 −1",
+"Integrity +2, Political funds −1"
+],
+"영입 제안": [
+"引き抜きの誘い",
+"Defection offer"
+],
+"당적을 옮긴다": [
+"党籍を移す",
+"Switch parties"
+],
+"남는다": [
+"残る",
+"Stay"
+],
+"무계파": [
+"無派閥",
+"No faction"
+],
+"분배": [
+"分配",
+"Redistribution"
+],
+"시장": [
+"市場",
+"Market"
+],
+"개방": [
+"開放",
+"Openness"
+],
+"전통": [
+"伝統",
+"Tradition"
+],
+"당 노선 그대로": [
+"党の路線どおり",
+"Same as party line"
+],
+"당선": [
+"当選",
+"Elected"
+],
+"후보": [
+"候補",
+"Candidate"
+],
+"수장": [
+"領袖",
+"Head"
+],
+", 현 대표": [
+"、現代表",
+", current leader"
+],
+", 나의 동지": [
+"、私の同志",
+", my ally"
+],
+"전당대회 예고": [
+"党大会の予告",
+"Convention ahead"
+],
+"연임에 도전한다": [
+"再任に挑む",
+"Run for another term"
+],
+"당대표에 출마한다": [
+"党代表に出馬する",
+"Run for party leader"
+],
+"체력 −10. 이번 분기에 의원을 만나 표를 모으세요.": [
+"体力 −10。この四半期のうちに議員と会って票を集めてください。",
+"Stamina −10. Meet lawmakers this quarter to gather votes."
+],
+"이기면 입지와 관계가 오르고, 지면 깎입니다. 나와 가까운 의원들이 따라 움직입니다.": [
+"勝てば立場と関係が上がり、負ければ下がります。親しい議員たちもついてきます。",
+"Win and your standing and relationships rise; lose and they fall. Lawmakers close to you follow your lead."
+],
+"불출마하고 중립을 지킨다": [
+"出馬せず中立を守る",
+"Stay out and remain neutral"
+],
+"중립을 지킨다": [
+"中立を守る",
+"Stay neutral"
+],
+"의원 표": [
+"議員票",
+"Lawmaker votes"
+],
+"의원 %": [
+"議員 %",
+"Lawmakers %"
+],
+"당원 %": [
+"党員 %",
+"Members %"
+],
+"합산 %": [
+"合計 %",
+"Combined %"
+],
+"1차 투표": [
+"第1回投票",
+"First round"
+],
+"결선": [
+"決選",
+"Run-off"
+],
+"당대표 연임에 성공했습니다.": [
+"党代表の再任に成功しました。",
+"You were re-elected party leader."
+],
+"연임에 성공했습니다.": [
+"再任に成功しました。",
+"Re-elected."
+],
+"당대표에 선출됐습니다!": [
+"党代表に選ばれました！",
+"You're the new party leader!"
+],
+"전당대회에서 패해 당대표에서 물러났습니다.": [
+"党大会で敗れ、党代表を退きました。",
+"You lost at the convention and stepped down as party leader."
+],
+"당대표에서 물러났습니다.": [
+"党代表を退きました。",
+"You stepped down as party leader."
+],
+"전당대회 결과": [
+"党大会の結果",
+"Convention result"
+],
+"연임": [
+"再任",
+"re-elected"
+],
+"당대표 선출": [
+"党代表に選出",
+"elected leader"
+],
+"원내대표 선거": [
+"院内代表選挙",
+"Floor leader election"
+],
+"원내대표 임기가 끝났습니다. 의원들이 다시 뽑습니다.": [
+"院内代表の任期が終わりました。議員たちが改めて選びます。",
+"The floor leader's term is up. Lawmakers vote again."
+],
+"의원들이 새 원내대표를 뽑습니다. 의원만 투표합니다.": [
+"議員たちが新しい院内代表を選びます。投票は議員のみです。",
+"Lawmakers choose a new floor leader. Only lawmakers vote."
+],
+"출마한다": [
+"出馬する",
+"Run"
+],
+"체력 −8. 같은 계파와 나와 가까운 의원이 표를 줍니다.": [
+"体力 −8。同じ派閥の議員と親しい議員が票を入れてくれます。",
+"Stamina −8. Your faction and lawmakers close to you will vote for you."
+],
+"나서지 않는다": [
+"出ない",
+"Stay out"
+],
+"원내대표에 선출됐습니다.": [
+"院内代表に選ばれました。",
+"You were elected floor leader."
+],
+"원내대표에 선출됐습니다. 당의 표결 방침을 정합니다.": [
+"院内代表に選ばれました。党の採決方針を決めます。",
+"You were elected floor leader. You now set the party's voting line."
+],
+"원내대표 선거에서 졌습니다.": [
+"院内代表選挙で敗れました。",
+"You lost the floor leader election."
+],
+"사토 스즈키 다카하시 다나카 와타나베 이토 야마모토 나카무라 고바야시 가토 요시다 야마다 사사키 야마구치 마쓰모토 이노우에 기무라 하야시 시미즈 야마자키 모리 이케다 하시모토 이시카와 오가와 후지타 오카다 마에다 곤도 무라카미 엔도 아오키 사카모토 니시무라 후쿠다 오타 미우라 후지이 오카모토 마쓰다 나카가와 나카노 하라다 오노 다무라 다케우치 가네코 와다 나카야마 이시이 우에다 모리타 시바타 구도 노무라 스기야마": [
+"佐藤 鈴木 高橋 田中 渡辺 伊藤 山本 中村 小林 加藤 吉田 山田 佐々木 山口 松本 井上 木村 林 清水 山崎 森 池田 橋本 石川 小川 藤田 岡田 前田 近藤 村上 遠藤 青木 坂本 西村 福田 太田 三浦 藤井 岡本 松田 中川 中野 原田 小野 田村 竹内 金子 和田 中山 石井 上田 森田 柴田 工藤 野村 杉山",
+"Sato Suzuki Takahashi Tanaka Watanabe Ito Yamamoto Nakamura Kobayashi Kato Yoshida Yamada Sasaki Yamaguchi Matsumoto Inoue Kimura Hayashi Shimizu Yamazaki Mori Ikeda Hashimoto Ishikawa Ogawa Fujita Okada Maeda Kondo Murakami Endo Aoki Sakamoto Nishimura Fukuda Ota Miura Fujii Okamoto Matsuda Nakagawa Nakano Harada Ono Tamura Takeuchi Kaneko Wada Nakayama Ishii Ueda Morita Shibata Kudo Nomura Sugiyama"
+],
+"히로시 다케시 겐지 마코토 이치로 쇼타 다이스케 유키 아키라 도모코 요코 게이코 나오미 미호 사토시 류지 가즈오 히데키 마사오 다로 유코 에미 마유미 레이코 신이치 고지 데쓰야 아야코 하루카 사키 겐타 준코 마사히로 노리코 슌스케 가오리": [
+"浩 武 健二 誠 一郎 翔太 大輔 由紀 明 智子 洋子 恵子 直美 美穂 聡 竜二 和夫 秀樹 正夫 太郎 裕子 恵美 真由美 玲子 真一 浩二 哲也 綾子 遥 咲 健太 順子 正弘 典子 俊介 香織",
+"Hiroshi Takeshi Kenji Makoto Ichiro Shota Daisuke Yuki Akira Tomoko Yoko Keiko Naomi Miho Satoshi Ryuji Kazuo Hideki Masao Taro Yuko Emi Mayumi Reiko Shinichi Koji Tetsuya Ayako Haruka Saki Kenta Junko Masahiro Noriko Shunsuke Kaori"
+],
+"존 마이클 데이비드 제임스 로버트 윌리엄 리처드 토머스 크리스토퍼 대니얼 매슈 앤서니 마크 스티븐 폴 앤드루 조슈아 케빈 브라이언 메리 퍼트리샤 제니퍼 린다 엘리자베스 바버라 수전 제시카 세라 캐런 낸시 리사 마거릿 샌드라 애슐리 에밀리 미셸 로라 레이철 마리아 카를로스 호세 루이스 타마라 드숀": [
+"ジョン マイケル デイビッド ジェームズ ロバート ウィリアム リチャード トーマス クリストファー ダニエル マシュー アンソニー マーク スティーブン ポール アンドリュー ジョシュア ケビン ブライアン メアリー パトリシア ジェニファー リンダ エリザベス バーバラ スーザン ジェシカ サラ カレン ナンシー リサ マーガレット サンドラ アシュリー エミリー ミシェル ローラ レイチェル マリア カルロス ホセ ルイス タマラ ディショーン",
+"John Michael David James Robert William Richard Thomas Christopher Daniel Matthew Anthony Mark Steven Paul Andrew Joshua Kevin Brian Mary Patricia Jennifer Linda Elizabeth Barbara Susan Jessica Sarah Karen Nancy Lisa Margaret Sandra Ashley Emily Michelle Laura Rachel Maria Carlos José Luis Tamara DeShawn"
+],
+"스미스 존슨 윌리엄스 브라운 존스 가르시아 밀러 데이비스 로드리게스 마르티네스 에르난데스 로페스 윌슨 앤더슨 테일러 무어 잭슨 마틴 톰프슨 화이트 해리스 클라크 루이스 로빈슨 워커 영 앨런 킹 라이트 스콧 그린 베이커 애덤스 넬슨 힐 캠벨 미첼 로버츠 카터 필립스 에번스 터너 파커 콜린스 에드워즈 스튜어트 모리스 머피 쿡 로저스 모건 쿠퍼 피터슨 리드 베일리 벨 켈리 하워드 콕스 리처드슨 우드 왓슨 브룩스 베넷 그레이 휴스 프라이스 샌더스 포스터 오코너 나카무라 카푸르": [
+"スミス ジョンソン ウィリアムズ ブラウン ジョーンズ ガルシア ミラー デイビス ロドリゲス マルティネス エルナンデス ロペス ウィルソン アンダーソン テイラー ムーア ジャクソン マーティン トンプソン ホワイト ハリス クラーク ルイス ロビンソン ウォーカー ヤング アレン キング ライト スコット グリーン ベイカー アダムズ ネルソン ヒル キャンベル ミッチェル ロバーツ カーター フィリップス エバンズ ターナー パーカー コリンズ エドワーズ スチュワート モリス マーフィー クック ロジャース モーガン クーパー ピーターソン リード ベイリー ベル ケリー ハワード コックス リチャードソン ウッド ワトソン ブルックス ベネット グレイ ヒューズ プライス サンダース フォスター オコナー ナカムラ カプール",
+"Smith Johnson Williams Brown Jones Garcia Miller Davis Rodriguez Martinez Hernandez Lopez Wilson Anderson Taylor Moore Jackson Martin Thompson White Harris Clark Lewis Robinson Walker Young Allen King Wright Scott Green Baker Adams Nelson Hill Campbell Mitchell Roberts Carter Phillips Evans Turner Parker Collins Edwards Stewart Morris Murphy Cook Rogers Morgan Cooper Peterson Reed Bailey Bell Kelly Howard Cox Richardson Wood Watson Brooks Bennett Gray Hughes Price Sanders Foster O'Connor Nakamura Kapoor"
+],
+"제임스 올리버 해리 잭 조지 찰리 토머스 윌리엄 대니얼 매슈 앤드루 피터 사이먼 데이비드 리처드 에마 소피 샬럿 에밀리 해나 루시 앨리스 케이트 레이철 세라 레베카 클레어 니컬라 헬렌 조애나 앵거스 이언 개러스 리스 오웬 프리야 이므란": [
+"ジェームズ オリバー ハリー ジャック ジョージ チャーリー トーマス ウィリアム ダニエル マシュー アンドリュー ピーター サイモン デイビッド リチャード エマ ソフィー シャーロット エミリー ハンナ ルーシー アリス ケイト レイチェル サラ レベッカ クレア ニコラ ヘレン ジョアンナ アンガス イアン ギャレス リース オーウェン プリヤ イムラン",
+"James Oliver Harry Jack George Charlie Thomas William Daniel Matthew Andrew Peter Simon David Richard Emma Sophie Charlotte Emily Hannah Lucy Alice Kate Rachel Sarah Rebecca Claire Nicola Helen Joanna Angus Ian Gareth Rhys Owen Priya Imran"
+],
+"스미스 존스 윌리엄스 테일러 브라운 데이비스 에번스 윌슨 토머스 존슨 로버츠 로빈슨 톰프슨 라이트 워커 화이트 에드워즈 휴스 그린 홀 루이스 해리스 클라크 패텔 잭슨 우드 터너 마틴 쿠퍼 힐 워드 모리스 무어 리 킹 베이커 해리슨 모건 앨런 스콧 필립스 왓슨 파커 프라이스 베넷 영 그리피스 미첼 켈리 쿡 맥도널드 캠벨 스튜어트 머리 칸 알리 후세인 오브라이언 맥그리거": [
+"スミス ジョーンズ ウィリアムズ テイラー ブラウン デイヴィス エバンズ ウィルソン トーマス ジョンソン ロバーツ ロビンソン トンプソン ライト ウォーカー ホワイト エドワーズ ヒューズ グリーン ホール ルイス ハリス クラーク パテル ジャクソン ウッド ターナー マーティン クーパー ヒル ウォード モリス ムーア リー キング ベイカー ハリソン モーガン アレン スコット フィリップス ワトソン パーカー プライス ベネット ヤング グリフィス ミッチェル ケリー クック マクドナルド キャンベル スチュワート マレー カーン アリ フセイン オブライエン マクレガー",
+"Smith Jones Williams Taylor Brown Davies Evans Wilson Thomas Johnson Roberts Robinson Thompson Wright Walker White Edwards Hughes Green Hall Lewis Harris Clarke Patel Jackson Wood Turner Martin Cooper Hill Ward Morris Moore Lee King Baker Harrison Morgan Allen Scott Phillips Watson Parker Price Bennett Young Griffiths Mitchell Kelly Cook Macdonald Campbell Stewart Murray Khan Ali Hussain O'Brien McGregor"
+],
+"장 피에르 미셸 필리프 알랭 니콜라 프랑수아 크리스토프 올리비에 로랑 세바스티앵 쥘리앵 앙투안 마티외 토마 뱅자맹 마리 나탈리 이자벨 실비 카트린 소피 상드린 나디아 오렐리 쥘리 카미유 셀린 엘로디 클레르 마농 레아 야니크 카림 사미르": [
+"ジャン ピエール ミシェル フィリップ アラン ニコラ フランソワ クリストフ オリヴィエ ローラン セバスチャン ジュリアン アントワーヌ マチュー トマ バンジャマン マリー ナタリー イザベル シルヴィ カトリーヌ ソフィー サンドリーヌ ナディア オレリー ジュリー カミーユ セリーヌ エロディ クレール マノン レア ヤニック カリム サミール",
+"Jean Pierre Michel Philippe Alain Nicolas François Christophe Olivier Laurent Sébastien Julien Antoine Mathieu Thomas Benjamin Marie Nathalie Isabelle Sylvie Catherine Sophie Sandrine Nadia Aurélie Julie Camille Céline Élodie Claire Manon Léa Yannick Karim Samir"
+],
+"마르탱 베르나르 뒤부아 토마 로베르 리샤르 프티 뒤랑 르루아 모로 시몽 로랑 르페브르 미셸 가르시아 다비드 베르트랑 루 뱅상 푸르니에 모렐 지라르 앙드레 메르시에 뒤퐁 랑베르 보네 프랑수아 마르티네즈 르그랑 가르니에 포르 루소 블랑 게랭 뮐레르 앙리 루셀 니콜라 페랭 모랭 클레망 고티에 뒤몽 로페즈 퐁텐 슈발리에 로비네 벤아메드 디알로": [
+"マルタン ベルナール デュボワ トマ ロベール リシャール プティ デュラン ルロワ モロー シモン ローラン ルフェーヴル ミシェル ガルシア ダヴィッド ベルトラン ルー ヴァンサン フルニエ モレル ジラール アンドレ メルシエ デュポン ランベール ボネ フランソワ マルティネス ルグラン ガルニエ フォール ルソー ブラン ゲラン ミュレール アンリ ルセル ニコラ ペラン モラン クレマン ゴーティエ デュモン ロペス フォンテーヌ シュヴァリエ ロビネ ベナメッド ディアロ",
+"Martin Bernard Dubois Thomas Robert Richard Petit Durand Leroy Moreau Simon Laurent Lefebvre Michel Garcia David Bertrand Roux Vincent Fournier Morel Girard André Mercier Dupont Lambert Bonnet François Martinez Legrand Garnier Faure Rousseau Blanc Guérin Muller Henry Roussel Nicolas Perrin Morin Clément Gauthier Dumont Lopez Fontaine Chevalier Robinet Benahmed Diallo"
+],
+"개혁연대": [
+"改革連帯",
+"Reform Alliance"
+],
+"민주광장": [
+"民主広場",
+"Democracy Square"
+],
+"청년혁신모임": [
+"青年革新の会",
+"Young Innovators"
+],
+"진보미래포럼": [
+"進歩未来フォーラム",
+"Progressive Future Forum"
+],
+"평화와 공존": [
+"平和と共存",
+"Peace and Coexistence"
+],
+"시민정치연구회": [
+"市民政治研究会",
+"Civic Politics Study Group"
+],
+"새길포럼": [
+"新しい道フォーラム",
+"New Path Forum"
+],
+"노동정치포럼": [
+"労働政治フォーラム",
+"Labour Politics Forum"
+],
+"농어촌의 힘": [
+"農漁村の力",
+"Rural Power"
+],
+"공정분배모임": [
+"公正分配の会",
+"Fair Share Group"
+],
+"서민경제연구회": [
+"庶民経済研究会",
+"Everyday Economy Study Group"
+],
+"풀뿌리연대": [
+"草の根連帯",
+"Grassroots Alliance"
+],
+"일하는 사람들": [
+"働く人々",
+"Working People"
+],
+"혁신경제포럼": [
+"革新経済フォーラム",
+"Innovation Economy Forum"
+],
+"미래성장연구회": [
+"未来成長研究会",
+"Future Growth Study Group"
+],
+"자유시장모임": [
+"自由市場の会",
+"Free Market Group"
+],
+"디지털전환포럼": [
+"デジタル転換フォーラム",
+"Digital Transition Forum"
+],
+"개방과 도전": [
+"開放と挑戦",
+"Openness and Ambition"
+],
+"청년창업연대": [
+"青年起業連帯",
+"Young Founders Alliance"
+],
+"열린경제모임": [
+"開かれた経済の会",
+"Open Economy Group"
+],
+"국가미래연구회": [
+"国家未来研究会",
+"National Future Study Group"
+],
+"원조보수": [
+"元祖保守",
+"True Conservatives"
+],
+"안보우선모임": [
+"安保優先の会",
+"Security First Group"
+],
+"보수혁신연대": [
+"保守革新連帯",
+"Conservative Renewal Alliance"
+],
+"전통과 질서": [
+"伝統と秩序",
+"Tradition and Order"
+],
+"국민통합포럼": [
+"国民統合フォーラム",
+"National Unity Forum"
+],
+"바른정치모임": [
+"正しい政治の会",
+"Clean Politics Group"
+],
+"실용정치모임": [
+"実用政治の会",
+"Pragmatic Politics Group"
+],
+"중도개혁포럼": [
+"中道改革フォーラム",
+"Centrist Reform Forum"
+],
+"통합과 협치": [
+"統合と協治",
+"Unity and Cooperation"
+],
+"합리주의연구회": [
+"合理主義研究会",
+"Rationalist Study Group"
+],
+"민생실용연대": [
+"民生実用連帯",
+"Livelihoods First Alliance"
+],
+"새정치포럼": [
+"新政治フォーラム",
+"New Politics Forum"
+],
+"상식과 균형": [
+"常識と均衡",
+"Common Sense and Balance"
+],
+"를 떠나": [
+"を離れ",
+"left"
+],
+"같은 이름의 계파가 이미 있습니다.": [
+"同じ名前の派閥がすでにあります。",
+"A faction with that name already exists."
+],
+"동지 맺기": [
+"同志の契り",
+"Become allies"
+],
+"어느 당 의원과도 맺습니다. 동지는 당내 선거에서 나를 밀고, 탈당·창당 때 따라옵니다.": [
+"どの党の議員とも結べます。同志は党内選挙で自分を推し、離党・結党の際についてきます。",
+"Works with lawmakers from any party. Allies back you in party elections and follow you when you leave or found a party."
+],
+"우리 당으로 영입": [
+"自党へ引き抜く",
+"Recruit to our party"
+],
+"다른 당·무소속 의원을 데려옵니다. 계파 수장이면 계파원 일부가 함께 옵니다.": [
+"他党・無所属の議員を連れてきます。派閥の領袖なら派閥メンバーの一部も一緒に来ます。",
+"Bring over a lawmaker from another party or an independent. A faction head brings some members along."
+],
+"계파 지지 거래": [
+"派閥支持の取引",
+"Faction support deal"
+],
+"우리 당 계파 수장에게 원내대표 자리를 약속하고 다음 당내 선거에서 그 계파의 표를 받습니다.": [
+"自党の派閥領袖に院内代表のポストを約束し、次の党内選挙でその派閥の票をもらいます。",
+"Promise a faction head in your party the floor leader post in return for their faction's votes in the next party election."
+],
+"내 계파로 영입": [
+"自分の派閥に勧誘",
+"Bring into my faction"
+],
+"내가 만든 계파에 우리 당 의원을 들입니다.": [
+"自分が立ち上げた派閥に自党の議員を迎え入れます。",
+"Bring a lawmaker from your party into the faction you founded."
+],
+"탈당": [
+"離党",
+"Leave party"
+],
+"입당": [
+"入党",
+"Join party"
+],
+"창당": [
+"結党",
+"Found party"
+],
+"대통령 임기 중에는 당적을 바꿀 수 없습니다.": [
+"大統領の任期中は党籍を変えられません。",
+"You can't change parties while serving as president."
+],
+"이번 분기에는 이미 당적을 바꿨습니다.": [
+"この四半期はすでに党籍を変えました。",
+"You've already changed parties this quarter."
+],
+"무소속은 당론·공천·당내 선거가 없습니다. 총선은 개인 기반으로만 치르고, 법안 대표발의를 할 수 없습니다.": [
+"無所属には党議拘束・公認・党内選挙がありません。総選挙は個人の基盤だけで戦い、法案の代表発議はできません。",
+"Independents have no party line, nominations or party elections. You fight elections on your personal base alone and can't sponsor bills."
+],
+"입당할 정당": [
+"入党する政党",
+"Party to join"
+],
+"입당 신청": [
+"入党申請",
+"Apply to join"
+],
+"예: 새미래당": [
+"例：新未来党",
+"e.g. New Future Party"
+],
+"당적": [
+"党籍",
+"Party membership"
+],
+"새 당 이름": [
+"新党名",
+"New party name"
+],
+"창당 (정치자금 8)": [
+"結党（政治資金 8）",
+"Found party (Political funds 8)"
+],
+"을 떠나": [
+"を離れ",
+"left"
+],
+"무소속에서": [
+"無所属から",
+"From independent"
+],
+"이 됐습니다": [
+"になりました",
+"became"
+],
+"에 입당했습니다": [
+"に入党しました",
+"joined"
+],
+"이번 총선에는 나서지 않습니다.": [
+"今回の総選挙には出ません。",
+"You're sitting out this election."
+],
+"무소속으로 출마합니다.": [
+"無所属で出馬します。",
+"You're running as an independent."
+],
+"출마를 선언했습니다. 표결 전까지 의원들을 만나 표를 모으세요.": [
+"出馬を表明しました。採決までに議員と会って票を集めてください。",
+"You've declared your candidacy. Meet lawmakers before the vote to gather support."
+],
+"불출마를 선언했습니다. 전당대회까지 대표직을 지킵니다.": [
+"不出馬を表明しました。党大会までは代表職を務めます。",
+"You've announced you won't run. You stay leader until the convention."
+],
+"중립을 지킵니다.": [
+"中立を守ります。",
+"You're staying neutral."
+],
+"사과로 수습했습니다.": [
+"謝罪で事態を収めました。",
+"An apology contained the damage."
+],
+"반박이 먹혀 의혹이 잦아들었습니다.": [
+"反論が功を奏し、疑惑は沈静化しました。",
+"Your rebuttal worked and the allegations faded."
+],
+"반박이 거짓으로 드러나 역풍을 맞았습니다.": [
+"反論が嘘だと判明し、逆風を受けました。",
+"Your rebuttal was exposed as false and it backfired."
+],
+"검찰 수사 끝에 기소돼 의원직을 잃었습니다.": [
+"検察の捜査の末に起訴され、議員職を失いました。",
+"Prosecutors indicted you, and you lost your seat."
+],
+"검찰이 수사에 나섰고 결국 기소됐습니다.": [
+"検察が捜査に乗り出し、ついに起訴されました。",
+"Prosecutors opened an investigation and eventually indicted you."
+],
+"당에 남았습니다.": [
+"党に残りました。",
+"You stayed with the party."
+],
+"총선 패배의 책임을 지고 당대표에서 물러났습니다.": [
+"総選挙敗北の責任を取り、党代表を退きました。",
+"You took responsibility for the election defeat and stepped down as party leader."
+],
+"의원이 권한대행을 맡고,": [
+"議員が代行を務め、",
+"is acting leader."
+],
+"버티기로 했습니다. 곧 조기 전당대회가 열립니다.": [
+"居座ることにしました。まもなく前倒しの党大会が開かれます。",
+"You decided to hang on. An early party convention is coming."
+],
+"방송에서 한 말이 설화로 번졌습니다.": [
+"放送での発言が失言騒ぎになりました。",
+"Something you said on air turned into a gaffe."
+],
+"논평이 지나쳤다는 역풍을 맞았습니다.": [
+"談話が行き過ぎだと逆風を受けました。",
+"Your attack went too far and backfired."
+],
+"· 다른 당 의원과 어울린다는 눈총에 입지 −1": [
+"· 他党議員と親しくしていると白い目で見られ、立場 −1",
+"· Your party frowns on socializing with rivals: standing −1"
+],
+"지지 선언은 우리 당 의원에게만 요청할 수 있습니다.": [
+"支持表明は自党の議員にしか頼めません。",
+"You can only ask lawmakers in your own party for an endorsement."
+],
+"당이 이번 분기 발의 몫을 다른 법안에 줬습니다. 대표발의가 밀렸습니다.": [
+"党は今期の発議枠を別の法案に回しました。代表発議は見送られました。",
+"The party gave this quarter's bill slot to another bill. Your bill was bumped."
+],
+"정권이 바뀌어 장관에서 물러났습니다.": [
+"政権交代で大臣を退きました。",
+"The government changed, and you left the ministry."
+],
+"장관에서 물러났습니다.": [
+"大臣を退きました。",
+"You left the ministry."
+],
+"대통령에 당선됐습니다.": [
+"大統領に当選しました。",
+"You were elected president."
+],
+"대통령 선거에서 당선됐습니다!": [
+"大統領選挙で当選しました！",
+"You won the presidential election!"
+],
+"대통령 임기를 마쳤습니다.": [
+"大統領の任期を終えました。",
+"Your presidential term is over."
+],
+"대통령 선거에서 우리 당이 정권을 지켰습니다. 대통령 임기를 이어 갑니다.": [
+"大統領選挙で自党が政権を守りました。大統領の任期は続きます。",
+"Our party held power in the presidential election. Your presidency continues."
+],
+"총리로 지명됐습니다.": [
+"首相に指名されました。",
+"You were named prime minister."
+],
+"총리로 지명됐습니다!": [
+"首相に指名されました！",
+"You've been named prime minister!"
+],
+"총리 자리를 잃었습니다.": [
+"首相の座を失いました。",
+"You lost the premiership."
+],
+"이번 총선에 나서지 않아 원외 인사가 됐습니다.": [
+"今回の総選挙に出なかったため、院外の政治家になりました。",
+"You didn't run this time and are now out of parliament."
+],
+"총선에 불출마해 원외로 물러났습니다.": [
+"総選挙に出馬せず、院外に退きました。",
+"You sat out the election and left parliament."
+],
+"무소속으로 살아남았습니다.": [
+"無所属で生き残りました。",
+"You survived as an independent."
+],
+"총선에서 낙선했습니다.": [
+"総選挙で落選しました。",
+"You lost the general election."
+],
+"총선 패배 책임론": [
+"総選挙敗北の責任論",
+"Blame for the defeat"
+],
+"책임지고 사퇴한다": [
+"責任を取って辞任する",
+"Take responsibility and resign"
+],
+"청렴 +4, 입지 −4. 당대표에서 물러납니다.": [
+"清廉さ +4、立場 −4。党代表を退きます。",
+"Integrity +4, standing −4. You step down as party leader."
+],
+"버틴다": [
+"居座る",
+"Hang on"
+],
+"입지 −12. 다음 분기 조기 전당대회가 열립니다.": [
+"立場 −12。次の四半期に前倒しの党大会が開かれます。",
+"Standing −12. An early convention is held next quarter."
+],
+"과로로 쓰러져 한동안 일정을 줄였습니다. 지역 기반 −3": [
+"過労で倒れ、しばらく日程を減らしました。地元基盤 −3",
+"You collapsed from overwork and cut back for a while. Local base −3"
+],
+"정치자금": [
+"政治資金",
+"Political funds"
+],
+"재보궐 선거": [
+"補欠選挙",
+"By-elections"
+],
+"다른 당 소식": [
+"他党のニュース",
+"Other parties"
+],
+"우리 당 소식": [
+"自党のニュース",
+"Our party"
+],
+"정가 소식": [
+"政界のニュース",
+"Political news"
+],
+"경력 정리 보기": [
+"経歴のまとめを見る",
+"View career summary"
+],
+"다음 분기로": [
+"次の四半期へ",
+"Next quarter"
+],
+"분기 결과": [
+"四半期の結果",
+"Quarter results"
+],
+"가상 공화국 해람": [
+"架空の共和国ヘラム",
+"Haeram, a fictional republic"
+],
+"경력 끝": [
+"経歴終了",
+"Career over"
+],
+"임기 종료 · 한 임기 더 할 수 있음": [
+"任期終了 · もう1期続けられます",
+"Term ended · one more term available"
+],
+"진행 중": [
+"進行中",
+"In progress"
+],
+"지우기": [
+"削除",
+"Delete"
+],
+"가상 국회 400석": [
+"架空の国会 400議席",
+"Fictional assembly, 400 seats"
+],
+"12분기 · 3년": [
+"12四半期 · 3年",
+"12 quarters · 3 years"
+],
+"24분기 · 6년": [
+"24四半期 · 6年",
+"24 quarters · 6 years"
+],
+"36분기 · 9년": [
+"36四半期 · 9年",
+"36 quarters · 9 years"
+],
+"비우면 무작위": [
+"空欄ならランダム",
+"Leave blank for random"
+],
+"금배지": [
+"金バッジ",
+"Geumbaeji"
+],
+"초선 의원으로 시작해 대변인, 원내대표, 당대표를 거쳐 총리·대통령까지.": [
+"1期目の議員から始めて、報道官、院内代表、党代表を経て首相・大統領まで。",
+"Start as a first-term lawmaker and rise through spokesperson, floor leader and party leader to prime minister or president."
+],
+"과 같은 세계에서 이번에는 정당이 아니라 정치인 한 사람을 키웁니다.": [
+"と同じ世界で、今度は政党ではなく政治家一人を育てます。",
+" shares this world, but this time you raise one politician instead of a party."
+],
+"1. 정치인": [
+"1. 政治家",
+"1. Politician"
+],
+"이름": [
+"名前",
+"Name"
+],
+"출신 배경": [
+"経歴",
+"Background"
+],
+"2. 무대": [
+"2. 舞台",
+"2. Setting"
+],
+"게임 길이": [
+"ゲームの長さ",
+"Game length"
+],
+"3. 소속 정당": [
+"3. 所属政党",
+"3. Party"
+],
+"4. 계열": [
+"4. 系統",
+"4. Bloc"
+],
+"당은 두 계열로 나뉘고, 계열마다 이름 있는 계파가 여럿 있습니다. 고른 계열에서 가장 큰 계파에 들어가 시작합니다. 같은 계파 의원들은 당내 선거에서 우리 편이 되기 쉽고, 게임 중에 계파를 옮기거나 직접 만들 수도 있습니다.": [
+"党は二つの系統に分かれ、系統ごとに名のある派閥がいくつもあります。選んだ系統で最大の派閥に入って始めます。同じ派閥の議員は党内選挙で味方になりやすく、ゲーム中に派閥を移ったり自分で作ったりもできます。",
+"The party splits into two blocs, each with several named factions. You start in the largest faction of the bloc you pick. Lawmakers in your faction tend to side with you in party elections, and you can switch factions or found your own during the game."
+],
+"어느 쪽에도 빚지지 않습니다.": [
+"どちらにも借りを作りません。",
+"You owe no one."
+],
+"5. 지역구": [
+"5. 選挙区",
+"5. District"
+],
+"우리 당이 강한 곳일수록 다음 총선에서 살아남기 쉽습니다.": [
+"自党が強い地域ほど、次の総選挙で生き残りやすくなります。",
+"The stronger our party is there, the easier it is to survive the next election."
+],
+"국회의원 배지 달기": [
+"議員バッジをつける",
+"Pin on the badge"
+],
+"먼저 위의 사건에 답하세요.": [
+"まず上の出来事に答えてください。",
+"Respond to the event above first."
+],
+"준비가 끝나면 분기를 마칩니다.": [
+"準備ができたら四半期を終えます。",
+"End the quarter when you're ready."
+],
+"분기 마치기": [
+"四半期を終える",
+"End quarter"
+],
+"경력": [
+"経歴",
+"Career"
+],
+"정계 은퇴": [
+"政界引退",
+"Retire from politics"
+],
+"내가 만든 계파": [
+"自分が作った派閥",
+"Founded by you"
+],
+"내 계파": [
+"自分の派閥",
+"My faction"
+],
+"거래 중": [
+"取引中",
+"Deal in place"
+],
+"무소속·군소 의원 묶음이라 계파와 지도부가 없습니다.": [
+"無所属・少数党議員のまとまりなので、派閥も指導部もありません。",
+"A group of independents and minor-party lawmakers, with no factions or leadership."
+],
+"계파 없음": [
+"派閥なし",
+"No factions"
+],
+"계파에서 나오기": [
+"派閥を抜ける",
+"Leave faction"
+],
+"예: 미래정치포럼": [
+"例：未来政治フォーラム",
+"e.g. Future Politics Forum"
+],
+"새 계파 이름": [
+"新しい派閥名",
+"New faction name"
+],
+"계파를 만들면 내가 수장이 됩니다. 정치자금 2. 협상의 '내 계파로 영입'으로 의원을 모으세요.": [
+"派閥を作ると自分が領袖になります。政治資金 2。交渉の「自分の派閥に勧誘」で議員を集めてください。",
+"Founding a faction makes you its head. Costs 2 political funds. Use \"Bring into my faction\" in deals to recruit lawmakers."
+],
+"계파를 만들려면 재선 이상이거나 당내 입지 50 이상, 정치자금 2가 필요합니다.": [
+"派閥を作るには、2期目以上か党内の立場50以上、それに政治資金2が必要です。",
+"To found a faction you need a second term or Party standing of at least 50, plus 2 political funds."
+],
+"동지": [
+"同志",
+"Ally"
+],
+"나를 지지": [
+"自分を支持",
+"Backs me"
+],
+"식사": [
+"会食",
+"Dine"
+],
+"공석": [
+"空席",
+"Vacant"
+],
+"· 내 계파": [
+"· 自分の派閥",
+"· my faction"
+],
+"· 원내대표": [
+"· 院内代表",
+"· floor leader"
+],
+"다른 당 의원과 식사하면 관계가 오르지만, 연맹 밖이면 우리 당에서 눈총을 받습니다(입지 −1). 그 당에 가까운 의원이 많을수록 영입 제안이 잦아집니다.": [
+"他党の議員と会食すると関係は上がりますが、連盟の外なら自党から白い目で見られます（立場 −1）。その党に親しい議員が多いほど、引き抜きの誘いが増えます。",
+"Dining with other parties' lawmakers builds relationships, but outside your federation your party frowns on it (standing −1). The more friends you have in a party, the more often it will try to recruit you."
+],
+"전체": [
+"すべて",
+"All"
+],
+"가까운 의원·동지": [
+"親しい議員・同志",
+"Friends & allies"
+],
+"껄끄러운 의원": [
+"関係の悪い議員",
+"Strained ties"
+],
+"해당하는 의원이 없습니다.": [
+"該当する議員はいません。",
+"No matching lawmakers."
+],
+"접기": [
+"折りたたむ",
+"Show less"
+],
+"의원 명부": [
+"議員名簿",
+"Lawmaker roster"
+],
+"의원": [
+"議員",
+"Lawmaker"
+],
+"영향력": [
+"影響力",
+"Influence"
+],
+"관계": [
+"関係",
+"Relationship"
+],
+"아래에서 활동을 고르세요.": [
+"下から活動を選んでください。",
+"Choose an activity below."
+],
+"· 동지": [
+"· 同志",
+"· ally"
+],
+"맺을 거래 없음": [
+"結べる取引なし",
+"No deals available"
+],
+"협상 내용": [
+"交渉内容",
+"Deal terms"
+],
+"당 노선": [
+"党の路線",
+"Party line"
+],
+"노선 반대": [
+"路線に反する",
+"Against our line"
+],
+"체력 +": [
+"体力 +",
+"Stamina +"
+],
+"· 자금": [
+"· 資金",
+"· funds"
+],
+"이번 분기 활동": [
+"この四半期の活動",
+"This quarter's activities"
+],
+"연맹 합의 법안": [
+"連盟合意法案",
+"Federation bill"
+],
+"이 이 안건에": [
+"がこの議案に",
+" wants a vote of"
+],
+"을 요구합니다. 따르면 그 계파와 가까워지고, 거스르면 멀어집니다.": [
+"を求めています。従えばその派閥と近づき、逆らえば遠ざかります。",
+" on this item. Go along and you grow closer to that faction; defy it and you drift apart."
+],
+"당론": [
+"党議拘束",
+"Party line"
+],
+"무소속 · 내 표": [
+"無所属 · 自分の票",
+"Independent · my vote"
+],
+"반란표: 입지 −5, 인지도 +2": [
+"造反票：立場 −5、知名度 +2",
+"Rebel vote: standing −5, Name recognition +2"
+],
+"· 내 표": [
+"· 自分の票",
+"· my vote"
+],
+"대상": [
+"対象",
+"Target"
+],
+"분야": [
+"分野",
+"Area"
+],
+"규모": [
+"規模",
+"Scale"
+],
+"당 행동": [
+"党の行動",
+"Party actions"
+],
+"빼기": [
+"外す",
+"Remove"
+],
+"당 행동 더하기": [
+"党の行動を追加",
+"Add party action"
+],
+"원외라 총리는 맡을 수 없습니다. 우리 당이 지명되면 원내 의원이 총리가 됩니다.": [
+"院外のため首相にはなれません。自党が指名されれば院内の議員が首相になります。",
+"You can't be prime minister from outside parliament. If our party is nominated, a sitting lawmaker becomes PM."
+],
+"연맹 결성": [
+"連盟の結成",
+"Found a federation"
+],
+"결성": [
+"結成",
+"founding offer"
+],
+"가입": [
+"加盟",
+"join request"
+],
+"초대": [
+"招待",
+"invitation"
+],
+"합병": [
+"合併",
+"merger offer"
+],
+"수반 후보": [
+"首班候補",
+"Head-of-government candidate"
+],
+"연맹 제안 상대": [
+"連盟の提案相手",
+"Send federation offer to"
+],
+"보내지 않음": [
+"送らない",
+"Don't send"
+],
+"당 운영": [
+"党運営",
+"Party management"
+],
+"당대표로서 이번 분기 당 행동을 정합니다. 처음 채워진 안은 참모진의 건의입니다.": [
+"党代表として今期の党の行動を決めます。最初に入っている案はスタッフの提案です。",
+"As party leader, you set this quarter's party actions. The pre-filled picks are your staff's suggestions."
+],
+"고르지 않음": [
+"選ばない",
+"None"
+],
+"다음 분기 정부 법안": [
+"次の四半期の政府法案",
+"Next quarter's government bill"
+],
+"연립 정부 몫 행정": [
+"連立政府枠の行政",
+"Coalition share of executive actions"
+],
+"장관 업무": [
+"大臣の業務",
+"Ministry duties"
+],
+"정국": [
+"政局",
+"Political situation"
+],
+"지지": [
+"支持",
+"Support"
+],
+"법정에 선 정치인": [
+"法廷に立った政治家",
+"The politician in the dock"
+],
+"다선 중진": [
+"多選のベテラン",
+"Veteran lawmaker"
+],
+"재선 의원": [
+"2期目の議員",
+"Second-term lawmaker"
+],
+"초선으로 끝난 정치인": [
+"1期で終わった政治家",
+"The one-term politician"
+],
+"게임 기간이 끝났습니다.": [
+"ゲームの期間が終わりました。",
+"The game period is over."
+],
+"같은 정치인과 같은 세계로 이어 갑니다. 의석·직위·관계·계파가 그대로 남고, 다음 총선까지 다시 뜁니다.": [
+"同じ政治家・同じ世界で続けます。議席・役職・関係・派閥はそのまま残り、次の総選挙までもう一度走ります。",
+"Continue with the same politician in the same world. Seats, posts, relationships and factions carry over, and you run again until the next election."
+],
+"새 정치인으로 다시": [
+"新しい政治家でやり直す",
+"Start over with a new politician"
+],
+"탈당하면 입지를 잃고 맡은 자리를 내려놓습니다. 탈당할까요?": [
+"離党すると立場を失い、今の役職を手放します。離党しますか？",
+"Leaving the party costs your standing and your posts. Leave?"
+],
+"새 당 이름을 적어 주세요.": [
+"新党名を入力してください。",
+"Enter a name for the new party."
+],
+"같은 이름의 정당이 이미 있습니다.": [
+"同じ名前の政党がすでにあります。",
+"A party with that name already exists."
+],
+"정계를 떠나면 여기서 경력이 끝납니다. 은퇴할까요?": [
+"政界を去るとここで経歴が終わります。引退しますか？",
+"Leaving politics ends your career here. Retire?"
+],
+"스스로 정계를 떠났습니다.": [
+"自ら政界を去りました。",
+"You left politics of your own accord."
+],
 "제1당 | 정당 운영 멀티 전략 게임": [
 "第一党 | 政党運営マルチ戦略ゲーム",
 "First Party | Multiplayer party-management strategy game"
@@ -5484,1633 +7112,17 @@ ND.add({
 "非表示にしたチャットを再表示します。",
 "Hidden chat is shown again."
 ],
-"금배지 | 국회의원 인생 시뮬레이션": [
-"金バッジ | 国会議員人生シミュレーション",
-"Geumbaeji | A lawmaker's life simulation"
-],
-"변호사": [
-"弁護士",
-"Lawyer"
-],
-"법을 알아 법안을 잘 만듭니다.": [
-"法律に詳しく、法案づくりが得意です。",
-"Knows the law and drafts bills well."
-],
-"시민운동가": [
-"市民運動家",
-"Civic activist"
-],
-"깨끗하고 이름이 조금 알려져 있습니다.": [
-"クリーンで、名前も少し知られています。",
-"Clean record and a little name recognition."
-],
-"관료": [
-"官僚",
-"Bureaucrat"
-],
-"행정을 알고 당이 믿고 씁니다.": [
-"行政に通じ、党から頼りにされています。",
-"Knows government, and the party relies on you."
-],
-"기업인": [
-"企業家",
-"Businessperson"
-],
-"돈이 많지만 의심도 받습니다.": [
-"資金は豊富ですが、疑いの目も向けられます。",
-"Plenty of money, but also suspicion."
-],
-"방송인": [
-"タレント",
-"TV personality"
-],
-"얼굴이 알려져 있지만 정책은 약합니다.": [
-"顔は知られていますが、政策には弱いです。",
-"A familiar face, but weak on policy."
-],
-"지역 토박이": [
-"地元育ち",
-"Local native"
-],
-"지역구 기반이 탄탄합니다.": [
-"選挙区の基盤が盤石です。",
-"A solid base in the district."
-],
-"인지도": [
-"知名度",
-"Name recognition"
-],
-"지역 기반": [
-"地元基盤",
-"Local base"
-],
-"당내 입지": [
-"党内の立場",
-"Party standing"
-],
-"전문성": [
-"専門性",
-"Expertise"
-],
-"청렴": [
-"清廉さ",
-"Integrity"
-],
-"체력": [
-"体力",
-"Stamina"
-],
-"당대표": [
-"党代表",
-"Party leader"
-],
-"원내대표": [
-"院内代表",
-"Floor leader"
-],
-"장관": [
-"大臣",
-"Minister"
-],
-"상임위원장": [
-"常任委員長",
-"Committee chair"
-],
-"대변인": [
-"報道官",
-"Spokesperson"
-],
-"지역구 순회": [
-"選挙区回り",
-"Tour the district"
-],
-"지역 기반 +6. 기반이 두터울수록 덜 오릅니다.": [
-"地元基盤 +6。基盤が厚いほど上がりにくくなります。",
-"Local base +6. Rises less the stronger it already is."
-],
-"민원 해결·봉사": [
-"陳情対応・奉仕活動",
-"Constituent service"
-],
-"지역 기반 +3, 청렴 +2": [
-"地元基盤 +3、清廉さ +2",
-"Local base +3, Integrity +2"
-],
-"방송 출연": [
-"テレビ出演",
-"TV appearance"
-],
-"인지도 +5. 15% 확률로 설화(입지 −5)": [
-"知名度 +5。15%の確率で失言（立場 −5）",
-"Name recognition +5. 15% chance of a gaffe (standing −5)"
-],
-"상대 당 저격 논평": [
-"相手党を狙い撃つ談話",
-"Attack the other party"
-],
-"인지도 +3, 입지 +2, 상대 당 신뢰 −1. 20% 확률로 역풍(청렴 −3)": [
-"知名度 +3、立場 +2、相手党の信頼 −1。20%の確率で逆風（清廉さ −3）",
-"Name recognition +3, standing +2, rival party trust −1. 20% chance of backlash (Integrity −3)"
-],
-"정책 연구": [
-"政策研究",
-"Policy research"
-],
-"전문성 +5": [
-"専門性 +5",
-"Expertise +5"
-],
-"법안 대표발의": [
-"法案の代表発議",
-"Sponsor a bill"
-],
-"우리 당 몫으로 다음 분기 본회의에 법안을 올립니다. 가결되면 실적이 쌓입니다.": [
-"自党の枠で次の四半期の本会議に法案を出します。可決されれば実績になります。",
-"Puts a bill on next quarter's floor agenda in our party's slot. If it passes, it adds to your record."
-],
-"계파 모임": [
-"派閥の会合",
-"Faction meeting"
-],
-"당내 입지 +4, 같은 계파 의원 모두와 관계 +4 (무계파면 아무 의원 8명과 +3)": [
-"党内の立場 +4、同じ派閥の議員全員との関係 +4（無派閥なら任意の議員8人と +3）",
-"Party standing +4, relationship +4 with every lawmaker in your faction (if unaffiliated, +3 with 8 random lawmakers)"
-],
-"의원과 식사": [
-"議員と会食",
-"Dine with a lawmaker"
-],
-"고른 의원과 관계 +12. 이미 가까울수록 덜 오릅니다.": [
-"選んだ議員との関係 +12。すでに親しいほど上がりにくくなります。",
-"Relationship +12 with the chosen lawmaker. Rises less the closer you already are."
-],
-"의원 한 사람과 거래합니다: 동지 맺기, 다른 당 의원 영입, 계파 지지 거래, 내 계파로 영입.": [
-"議員一人と取引します：同志の契り、他党議員の引き抜き、派閥支持の取引、自分の派閥への勧誘。",
-"Make a deal with one lawmaker: become allies, recruit from another party, trade for faction support, or bring them into your faction."
-],
-"지지 선언 요청": [
-"支持表明の依頼",
-"Ask for an endorsement"
-],
-"관계가 좋을수록 잘 됩니다. 성공하면 다음 당내 선거에서 그 의원과 같은 계파 의원들이 우리 쪽으로 기웁니다.": [
-"関係が良いほど成功しやすくなります。成功すると、次の党内選挙でその議員と同じ派閥の議員たちがこちらに傾きます。",
-"The better your relationship, the likelier it works. If it does, that lawmaker's faction leans your way in the next party election."
-],
-"특별당비 납부": [
-"特別党費の納付",
-"Pay a special party levy"
-],
-"당 자금 +3, 입지 +4": [
-"党の資金 +3、立場 +4",
-"Party funds +3, standing +4"
-],
-"후원회 개최": [
-"後援会の開催",
-"Hold a fundraiser"
-],
-"정치자금 +(3 + 인지도/20), 청렴 −1": [
-"政治資金 +(3 + 知名度/20)、清廉さ −1",
-"Political funds +(3 + Name recognition/20), Integrity −1"
-],
-"휴식": [
-"休息",
-"Rest"
-],
-"체력 +35": [
-"体力 +35",
-"Stamina +35"
-],
-"김이박최정강조윤장임한오서신권황안송류전홍고문양손배백허유남심노하곽성차주우구민진나지엄채원천방공현함변염여추도소석선설마길연위표명기반왕금옥육인맹제모탁국어은편용예경봉사부황보": [
-"キム イ パク チェ チョン カン チョ ユン チャン イム ハン オ ソ シン クォン ファン アン ソン リュ チョン ホン コ ムン ヤン ソン ペ ペク ホ ユ ナム シム ノ ハ クァク ソン チャ チュ ウ ク ミン チン ナ チ オム チェ ウォン チョン パン コン ヒョン ハム ピョン ヨム ヨ チュ ト ソ ソク ソン ソル マ キル ヨン ウィ ピョ ミョン キ パン ワン クム オク ユク イン メン チェ モ タク クク オ ウン ピョン ヨン イェ キョン ポン サ プ ファン ポ",
-"Kim Lee Park Choi Jeong Kang Jo Yoon Jang Lim Han Oh Seo Shin Kwon Hwang Ahn Song Ryu Jeon Hong Ko Moon Yang Son Bae Baek Heo Yoo Nam Shim Noh Ha Kwak Seong Cha Joo Woo Koo Min Jin Na Ji Eom Chae Won Cheon Bang Gong Hyun Ham Byun Yeom Yeo Choo Do So Seok Seon Seol Ma Gil Yeon Wi Pyo Myung Ki Ban Wang Geum Ok Yook In Maeng Je Mo Tak Kook Eo Eun Pyeon Yong Ye Kyung Bong Sa Boo Hwang Bo"
-],
-"민준 서연 도윤 지우 하준 서윤 시우 지민 주원 수아 예준 하은 건우 윤서 현우 지유 우진 채원 선우 지아 정훈 은정 상철 미경 영수 혜진 동현 수진 재석 경희 태호 나연 성민 유나 진호 소영 준혁 다은 석진 보람": [
-"ミンジュン ソヨン ドユン ジウ ハジュン ソユン シウ ジミン ジュウォン スア イェジュン ハウン ゴヌ ユンソ ヒョヌ ジユ ウジン チェウォン ソヌ ジア ジョンフン ウンジョン サンチョル ミギョン ヨンス ヘジン ドンヒョン スジン ジェソク キョンヒ テホ ナヨン ソンミン ユナ ジノ ソヨン ジュニョク ダウン ソクチン ボラム",
-"Min-jun Seo-yeon Do-yun Ji-u Ha-jun Seo-yun Si-u Ji-min Ju-won Su-a Ye-jun Ha-eun Geon-u Yun-seo Hyeon-u Ji-yu U-jin Chae-won Seon-u Ji-a Jeong-hun Eun-jeong Sang-cheol Mi-gyeong Yeong-su Hye-jin Dong-hyeon Su-jin Jae-seok Gyeong-hui Tae-ho Na-yeon Seong-min Yu-na Jin-ho So-yeong Jun-hyeok Da-eun Seok-jin Bo-ram"
-],
-"대통령제": [
-"大統領制",
-"Presidential system"
-],
-"이원집정부제": [
-"半大統領制",
-"Semi-presidential system"
-],
-"초선 의원": [
-"1期目の議員",
-"First-term lawmaker"
-],
-"원외 인사": [
-"院外の政治家",
-"Out of parliament"
-],
-"무소속 출마": [
-"無所属で出馬",
-"Run as an independent"
-],
-"공천 확정": [
-"公認確定",
-"Nomination confirmed"
-],
-"공천 탈락": [
-"公認漏れ",
-"Denied the nomination"
-],
-"승복하고 이번 총선은 쉰다": [
-"結果を受け入れ、今回の総選挙は見送る",
-"Accept it and sit out this election"
-],
-"입지 +8, 청렴 +2. 총선 뒤 원외 인사가 됩니다.": [
-"立場 +8、清廉さ +2。総選挙後は院外の政治家になります。",
-"Standing +8, Integrity +2. You'll be out of parliament after the election."
-],
-"탈당하고 무소속으로 출마한다": [
-"離党して無所属で出馬する",
-"Quit the party and run as an independent"
-],
-"당 지지 없이 개인 기반으로만 싸웁니다. 동지가 따라 나올 수 있습니다.": [
-"党の支援なしに個人の基盤だけで戦います。同志がついてくることがあります。",
-"You fight on your personal base alone, without party support. Allies may follow you out."
-],
-"탈당해 다른 당 공천을 받는다": [
-"離党して他党の公認を得る",
-"Quit and run for another party"
-],
-"노선이 가까운 당으로 옮깁니다.": [
-"路線が近い党に移ります。",
-"Move to a party close to your line."
-],
-"대변인 제안": [
-"報道官の打診",
-"Spokesperson offer"
-],
-"당 지도부가 대변인을 맡아 달라고 합니다. 분기마다 이름이 알려지지만 체력이 듭니다.": [
-"党指導部から報道官を務めてほしいと頼まれました。四半期ごとに名前が売れますが、体力を使います。",
-"Party leadership wants you as spokesperson. It raises your profile every quarter but costs stamina."
-],
-"맡는다": [
-"引き受ける",
-"Accept"
-],
-"분기마다 인지도 +2, 체력 −4": [
-"四半期ごとに知名度 +2、体力 −4",
-"Name recognition +2, Stamina −4 each quarter"
-],
-"사양한다": [
-"辞退する",
-"Decline"
-],
-"상임위원장 제안": [
-"常任委員長の打診",
-"Committee chair offer"
-],
-"상임위원장 자리가 비었습니다. 법안 대표발의가 당 일정에 반드시 오르고 전문성이 쌓입니다.": [
-"常任委員長の席が空きました。代表発議した法案が必ず党の日程に載り、専門性が身につきます。",
-"A committee chair is open. Your sponsored bills always make the party's agenda, and you build expertise."
-],
-"분기마다 전문성 +1": [
-"四半期ごとに専門性 +1",
-"Expertise +1 each quarter"
-],
-"입각 제안": [
-"入閣の打診",
-"Cabinet offer"
-],
-"정부가 장관 자리를 제안했습니다. 분기마다 행정 조치 하나를 직접 고릅니다.": [
-"政府から大臣ポストの打診がありました。四半期ごとに行政措置を一つ自分で選べます。",
-"The government offers you a ministry. Each quarter you choose one executive action yourself."
-],
-"입각한다": [
-"入閣する",
-"Join the cabinet"
-],
-"인지도 +2/분기, 체력 −6/분기": [
-"知名度 +2/四半期、体力 −6/四半期",
-"Name recognition +2/quarter, Stamina −6/quarter"
-],
-"의혹 보도": [
-"疑惑報道",
-"Scandal report"
-],
-"정치자금 사용처를 두고 의혹이 보도됐습니다.": [
-"政治資金の使い道をめぐる疑惑が報じられました。",
-"Reports question how you spent political funds."
-],
-"보좌진 채용을 둘러싼 의혹이 터졌습니다.": [
-"秘書の採用をめぐる疑惑が浮上しました。",
-"A scandal broke over how you hired your staff."
-],
-"지역 개발 사업과 얽힌 땅 문제가 보도됐습니다.": [
-"地域開発事業がらみの土地問題が報じられました。",
-"A land deal tied to a local development project made the news."
-],
-"후원자 기업의 민원을 들어줬다는 의혹이 나왔습니다.": [
-"後援企業の陳情を聞き入れたという疑惑が出ました。",
-"Allegations surfaced that you did favors for a donor company."
-],
-"사과하고 고개를 숙인다": [
-"謝罪して頭を下げる",
-"Apologize and bow your head"
-],
-"인지도 −3, 입지 −5, 지역 −4, 청렴 +5": [
-"知名度 −3、立場 −5、地元 −4、清廉さ +5",
-"Name recognition −3, standing −5, local −4, Integrity +5"
-],
-"정면으로 반박한다": [
-"真っ向から反論する",
-"Push back hard"
-],
-"반반 확률: 넘기면 인지도 +2, 아니면 크게 다칩니다.": [
-"五分五分：切り抜ければ知名度 +2、だめなら大きな痛手です。",
-"50/50: get through it for Name recognition +2, or take a heavy hit."
-],
-"당 윤리위 경고": [
-"党倫理委の警告",
-"Party ethics warning"
-],
-"당론과 다른 표가 잦아 윤리위원회가 경고했습니다. 입지 −6.": [
-"党議拘束に反する票が多く、倫理委員会から警告を受けました。立場 −6。",
-"You've broken the party line too often, and the ethics committee warned you. Standing −6."
-],
-"로비스트의 접근": [
-"ロビイストの接近",
-"A lobbyist calls"
-],
-"한 업계 단체가 넉넉한 후원을 약속하며 법안 하나를 부탁합니다.": [
-"ある業界団体が手厚い献金を約束し、法案を一つ頼んできました。",
-"An industry group promises generous donations in exchange for a bill."
-],
-"받는다": [
-"受け取る",
-"Accept"
-],
-"정치자금 +8, 청렴 −10. 나중에 문제가 될 수 있습니다.": [
-"政治資金 +8、清廉さ −10。後で問題になるかもしれません。",
-"Political funds +8, Integrity −10. It may come back to bite you."
-],
-"정중히 거절한다": [
-"丁重に断る",
-"Politely decline"
-],
-"청렴 +3": [
-"清廉さ +3",
-"Integrity +3"
-],
-"지역 숙원 사업": [
-"地元の悲願事業",
-"Local pet project"
-],
-"꼭 따오겠다고 약속한다": [
-"必ず取ってくると約束する",
-"Promise to deliver"
-],
-"지역 기반 +7, 당내 입지 −3": [
-"地元基盤 +7、党内の立場 −3",
-"Local base +7, Party standing −3"
-],
-"원칙대로 검토하겠다고 답한다": [
-"原則どおり検討すると答える",
-"Say you'll review it by the rules"
-],
-"청렴 +2, 지역 기반 −2": [
-"清廉さ +2、地元基盤 −2",
-"Integrity +2, Local base −2"
-],
-"계파 수장의 부탁": [
-"派閥領袖の頼み",
-"A faction head asks a favor"
-],
-"당내 계파 수장이 다음 전당대회에서 줄을 서 달라고 합니다.": [
-"党内派閥の領袖が、次の党大会で自分の側につくよう求めています。",
-"A faction head wants you to line up behind them at the next party convention."
-],
-"따른다": [
-"従う",
-"Go along"
-],
-"입지 +8, 인지도 −1": [
-"立場 +8、知名度 −1",
-"Standing +8, Name recognition −1"
-],
-"독자 노선을 걷는다": [
-"独自路線を歩む",
-"Go your own way"
-],
-"입지 −4, 인지도 +3": [
-"立場 −4、知名度 +3",
-"Standing −4, Name recognition +3"
-],
-"시사 프로그램 출연": [
-"報道番組への出演",
-"Current-affairs show"
-],
-"인기 시사 프로그램이 생방송 토론에 불렀습니다.": [
-"人気の報道番組から生放送の討論に呼ばれました。",
-"A popular current-affairs show invites you to a live debate."
-],
-"소신대로 세게 말한다": [
-"信念どおり強く言う",
-"Speak your mind forcefully"
-],
-"인지도 +7. 30% 확률로 설화(입지 −7)": [
-"知名度 +7。30%の確率で失言（立場 −7）",
-"Name recognition +7. 30% chance of a gaffe (standing −7)"
-],
-"토론 발언이 설화로 번졌습니다.": [
-"討論での発言が失言騒ぎになりました。",
-"Your debate remarks turned into a gaffe."
-],
-"무난하게 넘긴다": [
-"無難にこなす",
-"Play it safe"
-],
-"인지도 +2": [
-"知名度 +2",
-"Name recognition +2"
-],
-"출판기념회": [
-"出版記念会",
-"Book launch party"
-],
-"보좌진이 출판기념회를 열자고 합니다. 책값 봉투가 들어올 겁니다.": [
-"秘書たちが出版記念会を開こうと言います。本代の封筒が集まるでしょう。",
-"Your staff suggest a book launch. Envelopes of \"book money\" will roll in."
-],
-"연다": [
-"開く",
-"Hold it"
-],
-"정치자금 +5, 청렴 −4, 인지도 +2": [
-"政治資金 +5、清廉さ −4、知名度 +2",
-"Political funds +5, Integrity −4, Name recognition +2"
-],
-"열지 않는다": [
-"開かない",
-"Don't hold it"
-],
-"청렴 +1": [
-"清廉さ +1",
-"Integrity +1"
-],
-"SNS 논란": [
-"SNSでの炎上",
-"Social media storm"
-],
-"몇 년 전 올린 글이 다시 퍼지며 논란이 됐습니다.": [
-"数年前の投稿が再び拡散し、炎上しました。",
-"A post from years ago resurfaced and sparked a backlash."
-],
-"바로 사과한다": [
-"すぐに謝罪する",
-"Apologize at once"
-],
-"인지도 −1, 청렴 +1": [
-"知名度 −1、清廉さ +1",
-"Name recognition −1, Integrity +1"
-],
-"대응하지 않는다": [
-"対応しない",
-"Ignore it"
-],
-"반반 확률: 잦아들거나 인지도 −5·입지 −3": [
-"五分五分：沈静化するか、知名度 −5・立場 −3",
-"50/50: it blows over, or Name recognition −5 and standing −3"
-],
-"논란이 더 커졌습니다.": [
-"騒ぎがさらに大きくなりました。",
-"The controversy grew."
-],
-"지역 행사와 국회 일정": [
-"地元行事と国会日程",
-"Local event vs. Assembly duty"
-],
-"지역 축제와 상임위 일정이 겹쳤습니다.": [
-"地元の祭りと常任委の日程が重なりました。",
-"A local festival clashes with a committee session."
-],
-"지역 축제에 간다": [
-"地元の祭りに行く",
-"Go to the festival"
-],
-"지역 기반 +4, 전문성 −2": [
-"地元基盤 +4、専門性 −2",
-"Local base +4, Expertise −2"
-],
-"국회를 지킨다": [
-"国会に残る",
-"Stay at the Assembly"
-],
-"전문성 +3, 지역 기반 −2": [
-"専門性 +3、地元基盤 −2",
-"Expertise +3, Local base −2"
-],
-"동료 의원의 도움 요청": [
-"同僚議員からの頼み",
-"A colleague needs help"
-],
-"같은 당 동료가 자기 법안에 공동발의해 달라고 합니다.": [
-"同じ党の同僚が、自分の法案に共同発議者として名を連ねてほしいと言います。",
-"A colleague in your party asks you to co-sponsor their bill."
-],
-"이름을 올린다": [
-"名を連ねる",
-"Sign on"
-],
-"입지 +3": [
-"立場 +3",
-"Standing +3"
-],
-"내용이 맞지 않아 거절한다": [
-"中身が合わないので断る",
-"Decline; you disagree with it"
-],
-"전문성 +1, 입지 −1": [
-"専門性 +1、立場 −1",
-"Expertise +1, standing −1"
-],
-"후원자 기업의 위기": [
-"後援企業の危機",
-"Donor company in trouble"
-],
-"오래 후원해 온 지역 기업이 규제 완화를 도와 달라고 합니다.": [
-"長年支援してくれた地元企業が、規制緩和に力を貸してほしいと頼んできました。",
-"A local company that has long backed you asks for help with deregulation."
-],
-"힘을 써 준다": [
-"力を貸す",
-"Pull strings"
-],
-"지역 기반 +4, 정치자금 +3, 청렴 −6": [
-"地元基盤 +4、政治資金 +3、清廉さ −6",
-"Local base +4, Political funds +3, Integrity −6"
-],
-"거리를 둔다": [
-"距離を置く",
-"Keep your distance"
-],
-"청렴 +2, 정치자금 −1": [
-"清廉さ +2、政治資金 −1",
-"Integrity +2, Political funds −1"
-],
-"영입 제안": [
-"引き抜きの誘い",
-"Defection offer"
-],
-"당적을 옮긴다": [
-"党籍を移す",
-"Switch parties"
-],
-"남는다": [
-"残る",
-"Stay"
-],
-"무계파": [
-"無派閥",
-"No faction"
-],
-"분배": [
-"分配",
-"Redistribution"
-],
-"시장": [
-"市場",
-"Market"
-],
-"개방": [
-"開放",
-"Openness"
-],
-"전통": [
-"伝統",
-"Tradition"
-],
-"당 노선 그대로": [
-"党の路線どおり",
-"Same as party line"
-],
-"당선": [
-"当選",
-"Elected"
-],
-"후보": [
-"候補",
-"Candidate"
-],
-"수장": [
-"領袖",
-"Head"
-],
-", 현 대표": [
-"、現代表",
-", current leader"
-],
-", 나의 동지": [
-"、私の同志",
-", my ally"
-],
-"전당대회 예고": [
-"党大会の予告",
-"Convention ahead"
-],
-"연임에 도전한다": [
-"再任に挑む",
-"Run for another term"
-],
-"당대표에 출마한다": [
-"党代表に出馬する",
-"Run for party leader"
-],
-"체력 −10. 이번 분기에 의원을 만나 표를 모으세요.": [
-"体力 −10。この四半期のうちに議員と会って票を集めてください。",
-"Stamina −10. Meet lawmakers this quarter to gather votes."
-],
-"이기면 입지와 관계가 오르고, 지면 깎입니다. 나와 가까운 의원들이 따라 움직입니다.": [
-"勝てば立場と関係が上がり、負ければ下がります。親しい議員たちもついてきます。",
-"Win and your standing and relationships rise; lose and they fall. Lawmakers close to you follow your lead."
-],
-"불출마하고 중립을 지킨다": [
-"出馬せず中立を守る",
-"Stay out and remain neutral"
-],
-"중립을 지킨다": [
-"中立を守る",
-"Stay neutral"
-],
-"의원 표": [
-"議員票",
-"Lawmaker votes"
-],
-"의원 %": [
-"議員 %",
-"Lawmakers %"
-],
-"당원 %": [
-"党員 %",
-"Members %"
-],
-"합산 %": [
-"合計 %",
-"Combined %"
-],
-"1차 투표": [
-"第1回投票",
-"First round"
-],
-"결선": [
-"決選",
-"Run-off"
-],
-"당대표 연임에 성공했습니다.": [
-"党代表の再任に成功しました。",
-"You were re-elected party leader."
-],
-"연임에 성공했습니다.": [
-"再任に成功しました。",
-"Re-elected."
-],
-"당대표에 선출됐습니다!": [
-"党代表に選ばれました！",
-"You're the new party leader!"
-],
-"전당대회에서 패해 당대표에서 물러났습니다.": [
-"党大会で敗れ、党代表を退きました。",
-"You lost at the convention and stepped down as party leader."
-],
-"당대표에서 물러났습니다.": [
-"党代表を退きました。",
-"You stepped down as party leader."
-],
-"전당대회 결과": [
-"党大会の結果",
-"Convention result"
-],
-"연임": [
-"再任",
-"re-elected"
-],
-"당대표 선출": [
-"党代表に選出",
-"elected leader"
-],
-"원내대표 선거": [
-"院内代表選挙",
-"Floor leader election"
-],
-"원내대표 임기가 끝났습니다. 의원들이 다시 뽑습니다.": [
-"院内代表の任期が終わりました。議員たちが改めて選びます。",
-"The floor leader's term is up. Lawmakers vote again."
-],
-"의원들이 새 원내대표를 뽑습니다. 의원만 투표합니다.": [
-"議員たちが新しい院内代表を選びます。投票は議員のみです。",
-"Lawmakers choose a new floor leader. Only lawmakers vote."
-],
-"출마한다": [
-"出馬する",
-"Run"
-],
-"체력 −8. 같은 계파와 나와 가까운 의원이 표를 줍니다.": [
-"体力 −8。同じ派閥の議員と親しい議員が票を入れてくれます。",
-"Stamina −8. Your faction and lawmakers close to you will vote for you."
-],
-"나서지 않는다": [
-"出ない",
-"Stay out"
-],
-"원내대표에 선출됐습니다.": [
-"院内代表に選ばれました。",
-"You were elected floor leader."
-],
-"원내대표에 선출됐습니다. 당의 표결 방침을 정합니다.": [
-"院内代表に選ばれました。党の採決方針を決めます。",
-"You were elected floor leader. You now set the party's voting line."
-],
-"원내대표 선거에서 졌습니다.": [
-"院内代表選挙で敗れました。",
-"You lost the floor leader election."
-],
-"사토 스즈키 다카하시 다나카 와타나베 이토 야마모토 나카무라 고바야시 가토 요시다 야마다 사사키 야마구치 마쓰모토 이노우에 기무라 하야시 시미즈 야마자키 모리 이케다 하시모토 이시카와 오가와 후지타 오카다 마에다 곤도 무라카미 엔도 아오키 사카모토 니시무라 후쿠다 오타 미우라 후지이 오카모토 마쓰다 나카가와 나카노 하라다 오노 다무라 다케우치 가네코 와다 나카야마 이시이 우에다 모리타 시바타 구도 노무라 스기야마": [
-"佐藤 鈴木 高橋 田中 渡辺 伊藤 山本 中村 小林 加藤 吉田 山田 佐々木 山口 松本 井上 木村 林 清水 山崎 森 池田 橋本 石川 小川 藤田 岡田 前田 近藤 村上 遠藤 青木 坂本 西村 福田 太田 三浦 藤井 岡本 松田 中川 中野 原田 小野 田村 竹内 金子 和田 中山 石井 上田 森田 柴田 工藤 野村 杉山",
-"Sato Suzuki Takahashi Tanaka Watanabe Ito Yamamoto Nakamura Kobayashi Kato Yoshida Yamada Sasaki Yamaguchi Matsumoto Inoue Kimura Hayashi Shimizu Yamazaki Mori Ikeda Hashimoto Ishikawa Ogawa Fujita Okada Maeda Kondo Murakami Endo Aoki Sakamoto Nishimura Fukuda Ota Miura Fujii Okamoto Matsuda Nakagawa Nakano Harada Ono Tamura Takeuchi Kaneko Wada Nakayama Ishii Ueda Morita Shibata Kudo Nomura Sugiyama"
-],
-"히로시 다케시 겐지 마코토 이치로 쇼타 다이스케 유키 아키라 도모코 요코 게이코 나오미 미호 사토시 류지 가즈오 히데키 마사오 다로 유코 에미 마유미 레이코 신이치 고지 데쓰야 아야코 하루카 사키 겐타 준코 마사히로 노리코 슌스케 가오리": [
-"浩 武 健二 誠 一郎 翔太 大輔 由紀 明 智子 洋子 恵子 直美 美穂 聡 竜二 和夫 秀樹 正夫 太郎 裕子 恵美 真由美 玲子 真一 浩二 哲也 綾子 遥 咲 健太 順子 正弘 典子 俊介 香織",
-"Hiroshi Takeshi Kenji Makoto Ichiro Shota Daisuke Yuki Akira Tomoko Yoko Keiko Naomi Miho Satoshi Ryuji Kazuo Hideki Masao Taro Yuko Emi Mayumi Reiko Shinichi Koji Tetsuya Ayako Haruka Saki Kenta Junko Masahiro Noriko Shunsuke Kaori"
-],
-"존 마이클 데이비드 제임스 로버트 윌리엄 리처드 토머스 크리스토퍼 대니얼 매슈 앤서니 마크 스티븐 폴 앤드루 조슈아 케빈 브라이언 메리 퍼트리샤 제니퍼 린다 엘리자베스 바버라 수전 제시카 세라 캐런 낸시 리사 마거릿 샌드라 애슐리 에밀리 미셸 로라 레이철 마리아 카를로스 호세 루이스 타마라 드숀": [
-"ジョン マイケル デイビッド ジェームズ ロバート ウィリアム リチャード トーマス クリストファー ダニエル マシュー アンソニー マーク スティーブン ポール アンドリュー ジョシュア ケビン ブライアン メアリー パトリシア ジェニファー リンダ エリザベス バーバラ スーザン ジェシカ サラ カレン ナンシー リサ マーガレット サンドラ アシュリー エミリー ミシェル ローラ レイチェル マリア カルロス ホセ ルイス タマラ ディショーン",
-"John Michael David James Robert William Richard Thomas Christopher Daniel Matthew Anthony Mark Steven Paul Andrew Joshua Kevin Brian Mary Patricia Jennifer Linda Elizabeth Barbara Susan Jessica Sarah Karen Nancy Lisa Margaret Sandra Ashley Emily Michelle Laura Rachel Maria Carlos José Luis Tamara DeShawn"
-],
-"스미스 존슨 윌리엄스 브라운 존스 가르시아 밀러 데이비스 로드리게스 마르티네스 에르난데스 로페스 윌슨 앤더슨 테일러 무어 잭슨 마틴 톰프슨 화이트 해리스 클라크 루이스 로빈슨 워커 영 앨런 킹 라이트 스콧 그린 베이커 애덤스 넬슨 힐 캠벨 미첼 로버츠 카터 필립스 에번스 터너 파커 콜린스 에드워즈 스튜어트 모리스 머피 쿡 로저스 모건 쿠퍼 피터슨 리드 베일리 벨 켈리 하워드 콕스 리처드슨 우드 왓슨 브룩스 베넷 그레이 휴스 프라이스 샌더스 포스터 오코너 나카무라 카푸르": [
-"スミス ジョンソン ウィリアムズ ブラウン ジョーンズ ガルシア ミラー デイビス ロドリゲス マルティネス エルナンデス ロペス ウィルソン アンダーソン テイラー ムーア ジャクソン マーティン トンプソン ホワイト ハリス クラーク ルイス ロビンソン ウォーカー ヤング アレン キング ライト スコット グリーン ベイカー アダムズ ネルソン ヒル キャンベル ミッチェル ロバーツ カーター フィリップス エバンズ ターナー パーカー コリンズ エドワーズ スチュワート モリス マーフィー クック ロジャース モーガン クーパー ピーターソン リード ベイリー ベル ケリー ハワード コックス リチャードソン ウッド ワトソン ブルックス ベネット グレイ ヒューズ プライス サンダース フォスター オコナー ナカムラ カプール",
-"Smith Johnson Williams Brown Jones Garcia Miller Davis Rodriguez Martinez Hernandez Lopez Wilson Anderson Taylor Moore Jackson Martin Thompson White Harris Clark Lewis Robinson Walker Young Allen King Wright Scott Green Baker Adams Nelson Hill Campbell Mitchell Roberts Carter Phillips Evans Turner Parker Collins Edwards Stewart Morris Murphy Cook Rogers Morgan Cooper Peterson Reed Bailey Bell Kelly Howard Cox Richardson Wood Watson Brooks Bennett Gray Hughes Price Sanders Foster O'Connor Nakamura Kapoor"
-],
-"제임스 올리버 해리 잭 조지 찰리 토머스 윌리엄 대니얼 매슈 앤드루 피터 사이먼 데이비드 리처드 에마 소피 샬럿 에밀리 해나 루시 앨리스 케이트 레이철 세라 레베카 클레어 니컬라 헬렌 조애나 앵거스 이언 개러스 리스 오웬 프리야 이므란": [
-"ジェームズ オリバー ハリー ジャック ジョージ チャーリー トーマス ウィリアム ダニエル マシュー アンドリュー ピーター サイモン デイビッド リチャード エマ ソフィー シャーロット エミリー ハンナ ルーシー アリス ケイト レイチェル サラ レベッカ クレア ニコラ ヘレン ジョアンナ アンガス イアン ギャレス リース オーウェン プリヤ イムラン",
-"James Oliver Harry Jack George Charlie Thomas William Daniel Matthew Andrew Peter Simon David Richard Emma Sophie Charlotte Emily Hannah Lucy Alice Kate Rachel Sarah Rebecca Claire Nicola Helen Joanna Angus Ian Gareth Rhys Owen Priya Imran"
-],
-"스미스 존스 윌리엄스 테일러 브라운 데이비스 에번스 윌슨 토머스 존슨 로버츠 로빈슨 톰프슨 라이트 워커 화이트 에드워즈 휴스 그린 홀 루이스 해리스 클라크 패텔 잭슨 우드 터너 마틴 쿠퍼 힐 워드 모리스 무어 리 킹 베이커 해리슨 모건 앨런 스콧 필립스 왓슨 파커 프라이스 베넷 영 그리피스 미첼 켈리 쿡 맥도널드 캠벨 스튜어트 머리 칸 알리 후세인 오브라이언 맥그리거": [
-"スミス ジョーンズ ウィリアムズ テイラー ブラウン デイヴィス エバンズ ウィルソン トーマス ジョンソン ロバーツ ロビンソン トンプソン ライト ウォーカー ホワイト エドワーズ ヒューズ グリーン ホール ルイス ハリス クラーク パテル ジャクソン ウッド ターナー マーティン クーパー ヒル ウォード モリス ムーア リー キング ベイカー ハリソン モーガン アレン スコット フィリップス ワトソン パーカー プライス ベネット ヤング グリフィス ミッチェル ケリー クック マクドナルド キャンベル スチュワート マレー カーン アリ フセイン オブライエン マクレガー",
-"Smith Jones Williams Taylor Brown Davies Evans Wilson Thomas Johnson Roberts Robinson Thompson Wright Walker White Edwards Hughes Green Hall Lewis Harris Clarke Patel Jackson Wood Turner Martin Cooper Hill Ward Morris Moore Lee King Baker Harrison Morgan Allen Scott Phillips Watson Parker Price Bennett Young Griffiths Mitchell Kelly Cook Macdonald Campbell Stewart Murray Khan Ali Hussain O'Brien McGregor"
-],
-"장 피에르 미셸 필리프 알랭 니콜라 프랑수아 크리스토프 올리비에 로랑 세바스티앵 쥘리앵 앙투안 마티외 토마 뱅자맹 마리 나탈리 이자벨 실비 카트린 소피 상드린 나디아 오렐리 쥘리 카미유 셀린 엘로디 클레르 마농 레아 야니크 카림 사미르": [
-"ジャン ピエール ミシェル フィリップ アラン ニコラ フランソワ クリストフ オリヴィエ ローラン セバスチャン ジュリアン アントワーヌ マチュー トマ バンジャマン マリー ナタリー イザベル シルヴィ カトリーヌ ソフィー サンドリーヌ ナディア オレリー ジュリー カミーユ セリーヌ エロディ クレール マノン レア ヤニック カリム サミール",
-"Jean Pierre Michel Philippe Alain Nicolas François Christophe Olivier Laurent Sébastien Julien Antoine Mathieu Thomas Benjamin Marie Nathalie Isabelle Sylvie Catherine Sophie Sandrine Nadia Aurélie Julie Camille Céline Élodie Claire Manon Léa Yannick Karim Samir"
-],
-"마르탱 베르나르 뒤부아 토마 로베르 리샤르 프티 뒤랑 르루아 모로 시몽 로랑 르페브르 미셸 가르시아 다비드 베르트랑 루 뱅상 푸르니에 모렐 지라르 앙드레 메르시에 뒤퐁 랑베르 보네 프랑수아 마르티네즈 르그랑 가르니에 포르 루소 블랑 게랭 뮐레르 앙리 루셀 니콜라 페랭 모랭 클레망 고티에 뒤몽 로페즈 퐁텐 슈발리에 로비네 벤아메드 디알로": [
-"マルタン ベルナール デュボワ トマ ロベール リシャール プティ デュラン ルロワ モロー シモン ローラン ルフェーヴル ミシェル ガルシア ダヴィッド ベルトラン ルー ヴァンサン フルニエ モレル ジラール アンドレ メルシエ デュポン ランベール ボネ フランソワ マルティネス ルグラン ガルニエ フォール ルソー ブラン ゲラン ミュレール アンリ ルセル ニコラ ペラン モラン クレマン ゴーティエ デュモン ロペス フォンテーヌ シュヴァリエ ロビネ ベナメッド ディアロ",
-"Martin Bernard Dubois Thomas Robert Richard Petit Durand Leroy Moreau Simon Laurent Lefebvre Michel Garcia David Bertrand Roux Vincent Fournier Morel Girard André Mercier Dupont Lambert Bonnet François Martinez Legrand Garnier Faure Rousseau Blanc Guérin Muller Henry Roussel Nicolas Perrin Morin Clément Gauthier Dumont Lopez Fontaine Chevalier Robinet Benahmed Diallo"
-],
-"개혁연대": [
-"改革連帯",
-"Reform Alliance"
-],
-"민주광장": [
-"民主広場",
-"Democracy Square"
-],
-"청년혁신모임": [
-"青年革新の会",
-"Young Innovators"
-],
-"진보미래포럼": [
-"進歩未来フォーラム",
-"Progressive Future Forum"
-],
-"평화와 공존": [
-"平和と共存",
-"Peace and Coexistence"
-],
-"시민정치연구회": [
-"市民政治研究会",
-"Civic Politics Study Group"
-],
-"새길포럼": [
-"新しい道フォーラム",
-"New Path Forum"
-],
-"노동정치포럼": [
-"労働政治フォーラム",
-"Labour Politics Forum"
-],
-"농어촌의 힘": [
-"農漁村の力",
-"Rural Power"
-],
-"공정분배모임": [
-"公正分配の会",
-"Fair Share Group"
-],
-"서민경제연구회": [
-"庶民経済研究会",
-"Everyday Economy Study Group"
-],
-"풀뿌리연대": [
-"草の根連帯",
-"Grassroots Alliance"
-],
-"일하는 사람들": [
-"働く人々",
-"Working People"
-],
-"혁신경제포럼": [
-"革新経済フォーラム",
-"Innovation Economy Forum"
-],
-"미래성장연구회": [
-"未来成長研究会",
-"Future Growth Study Group"
-],
-"자유시장모임": [
-"自由市場の会",
-"Free Market Group"
-],
-"디지털전환포럼": [
-"デジタル転換フォーラム",
-"Digital Transition Forum"
-],
-"개방과 도전": [
-"開放と挑戦",
-"Openness and Ambition"
-],
-"청년창업연대": [
-"青年起業連帯",
-"Young Founders Alliance"
-],
-"열린경제모임": [
-"開かれた経済の会",
-"Open Economy Group"
-],
-"국가미래연구회": [
-"国家未来研究会",
-"National Future Study Group"
-],
-"원조보수": [
-"元祖保守",
-"True Conservatives"
-],
-"안보우선모임": [
-"安保優先の会",
-"Security First Group"
-],
-"보수혁신연대": [
-"保守革新連帯",
-"Conservative Renewal Alliance"
-],
-"전통과 질서": [
-"伝統と秩序",
-"Tradition and Order"
-],
-"국민통합포럼": [
-"国民統合フォーラム",
-"National Unity Forum"
-],
-"바른정치모임": [
-"正しい政治の会",
-"Clean Politics Group"
-],
-"실용정치모임": [
-"実用政治の会",
-"Pragmatic Politics Group"
-],
-"중도개혁포럼": [
-"中道改革フォーラム",
-"Centrist Reform Forum"
-],
-"통합과 협치": [
-"統合と協治",
-"Unity and Cooperation"
-],
-"합리주의연구회": [
-"合理主義研究会",
-"Rationalist Study Group"
-],
-"민생실용연대": [
-"民生実用連帯",
-"Livelihoods First Alliance"
-],
-"새정치포럼": [
-"新政治フォーラム",
-"New Politics Forum"
-],
-"상식과 균형": [
-"常識と均衡",
-"Common Sense and Balance"
-],
-"를 떠나": [
-"を離れ",
-"left"
-],
-"같은 이름의 계파가 이미 있습니다.": [
-"同じ名前の派閥がすでにあります。",
-"A faction with that name already exists."
-],
-"동지 맺기": [
-"同志の契り",
-"Become allies"
-],
-"어느 당 의원과도 맺습니다. 동지는 당내 선거에서 나를 밀고, 탈당·창당 때 따라옵니다.": [
-"どの党の議員とも結べます。同志は党内選挙で自分を推し、離党・結党の際についてきます。",
-"Works with lawmakers from any party. Allies back you in party elections and follow you when you leave or found a party."
-],
-"우리 당으로 영입": [
-"自党へ引き抜く",
-"Recruit to our party"
-],
-"다른 당·무소속 의원을 데려옵니다. 계파 수장이면 계파원 일부가 함께 옵니다.": [
-"他党・無所属の議員を連れてきます。派閥の領袖なら派閥メンバーの一部も一緒に来ます。",
-"Bring over a lawmaker from another party or an independent. A faction head brings some members along."
-],
-"계파 지지 거래": [
-"派閥支持の取引",
-"Faction support deal"
-],
-"우리 당 계파 수장에게 원내대표 자리를 약속하고 다음 당내 선거에서 그 계파의 표를 받습니다.": [
-"自党の派閥領袖に院内代表のポストを約束し、次の党内選挙でその派閥の票をもらいます。",
-"Promise a faction head in your party the floor leader post in return for their faction's votes in the next party election."
-],
-"내 계파로 영입": [
-"自分の派閥に勧誘",
-"Bring into my faction"
-],
-"내가 만든 계파에 우리 당 의원을 들입니다.": [
-"自分が立ち上げた派閥に自党の議員を迎え入れます。",
-"Bring a lawmaker from your party into the faction you founded."
-],
-"탈당": [
-"離党",
-"Leave party"
-],
-"입당": [
-"入党",
-"Join party"
-],
-"창당": [
-"結党",
-"Found party"
-],
-"대통령 임기 중에는 당적을 바꿀 수 없습니다.": [
-"大統領の任期中は党籍を変えられません。",
-"You can't change parties while serving as president."
-],
-"이번 분기에는 이미 당적을 바꿨습니다.": [
-"この四半期はすでに党籍を変えました。",
-"You've already changed parties this quarter."
-],
-"무소속은 당론·공천·당내 선거가 없습니다. 총선은 개인 기반으로만 치르고, 법안 대표발의를 할 수 없습니다.": [
-"無所属には党議拘束・公認・党内選挙がありません。総選挙は個人の基盤だけで戦い、法案の代表発議はできません。",
-"Independents have no party line, nominations or party elections. You fight elections on your personal base alone and can't sponsor bills."
-],
-"입당할 정당": [
-"入党する政党",
-"Party to join"
-],
-"입당 신청": [
-"入党申請",
-"Apply to join"
-],
-"예: 새미래당": [
-"例：新未来党",
-"e.g. New Future Party"
-],
-"당적": [
-"党籍",
-"Party membership"
-],
-"새 당 이름": [
-"新党名",
-"New party name"
-],
-"창당 (정치자금 8)": [
-"結党（政治資金 8）",
-"Found party (Political funds 8)"
-],
-"을 떠나": [
-"を離れ",
-"left"
-],
-"무소속에서": [
-"無所属から",
-"From independent"
-],
-"이 됐습니다": [
-"になりました",
-"became"
-],
-"에 입당했습니다": [
-"に入党しました",
-"joined"
-],
-"이번 총선에는 나서지 않습니다.": [
-"今回の総選挙には出ません。",
-"You're sitting out this election."
-],
-"무소속으로 출마합니다.": [
-"無所属で出馬します。",
-"You're running as an independent."
-],
-"출마를 선언했습니다. 표결 전까지 의원들을 만나 표를 모으세요.": [
-"出馬を表明しました。採決までに議員と会って票を集めてください。",
-"You've declared your candidacy. Meet lawmakers before the vote to gather support."
-],
-"불출마를 선언했습니다. 전당대회까지 대표직을 지킵니다.": [
-"不出馬を表明しました。党大会までは代表職を務めます。",
-"You've announced you won't run. You stay leader until the convention."
-],
-"중립을 지킵니다.": [
-"中立を守ります。",
-"You're staying neutral."
-],
-"사과로 수습했습니다.": [
-"謝罪で事態を収めました。",
-"An apology contained the damage."
-],
-"반박이 먹혀 의혹이 잦아들었습니다.": [
-"反論が功を奏し、疑惑は沈静化しました。",
-"Your rebuttal worked and the allegations faded."
-],
-"반박이 거짓으로 드러나 역풍을 맞았습니다.": [
-"反論が嘘だと判明し、逆風を受けました。",
-"Your rebuttal was exposed as false and it backfired."
-],
-"검찰 수사 끝에 기소돼 의원직을 잃었습니다.": [
-"検察の捜査の末に起訴され、議員職を失いました。",
-"Prosecutors indicted you, and you lost your seat."
-],
-"검찰이 수사에 나섰고 결국 기소됐습니다.": [
-"検察が捜査に乗り出し、ついに起訴されました。",
-"Prosecutors opened an investigation and eventually indicted you."
-],
-"당에 남았습니다.": [
-"党に残りました。",
-"You stayed with the party."
-],
-"총선 패배의 책임을 지고 당대표에서 물러났습니다.": [
-"総選挙敗北の責任を取り、党代表を退きました。",
-"You took responsibility for the election defeat and stepped down as party leader."
-],
-"의원이 권한대행을 맡고,": [
-"議員が代行を務め、",
-"is acting leader."
-],
-"버티기로 했습니다. 곧 조기 전당대회가 열립니다.": [
-"居座ることにしました。まもなく前倒しの党大会が開かれます。",
-"You decided to hang on. An early party convention is coming."
-],
-"방송에서 한 말이 설화로 번졌습니다.": [
-"放送での発言が失言騒ぎになりました。",
-"Something you said on air turned into a gaffe."
-],
-"논평이 지나쳤다는 역풍을 맞았습니다.": [
-"談話が行き過ぎだと逆風を受けました。",
-"Your attack went too far and backfired."
-],
-"· 다른 당 의원과 어울린다는 눈총에 입지 −1": [
-"· 他党議員と親しくしていると白い目で見られ、立場 −1",
-"· Your party frowns on socializing with rivals: standing −1"
-],
-"지지 선언은 우리 당 의원에게만 요청할 수 있습니다.": [
-"支持表明は自党の議員にしか頼めません。",
-"You can only ask lawmakers in your own party for an endorsement."
-],
-"당이 이번 분기 발의 몫을 다른 법안에 줬습니다. 대표발의가 밀렸습니다.": [
-"党は今期の発議枠を別の法案に回しました。代表発議は見送られました。",
-"The party gave this quarter's bill slot to another bill. Your bill was bumped."
-],
-"정권이 바뀌어 장관에서 물러났습니다.": [
-"政権交代で大臣を退きました。",
-"The government changed, and you left the ministry."
-],
-"장관에서 물러났습니다.": [
-"大臣を退きました。",
-"You left the ministry."
-],
-"대통령에 당선됐습니다.": [
-"大統領に当選しました。",
-"You were elected president."
-],
-"대통령 선거에서 당선됐습니다!": [
-"大統領選挙で当選しました！",
-"You won the presidential election!"
-],
-"대통령 임기를 마쳤습니다.": [
-"大統領の任期を終えました。",
-"Your presidential term is over."
-],
-"대통령 선거에서 우리 당이 정권을 지켰습니다. 대통령 임기를 이어 갑니다.": [
-"大統領選挙で自党が政権を守りました。大統領の任期は続きます。",
-"Our party held power in the presidential election. Your presidency continues."
-],
-"총리로 지명됐습니다.": [
-"首相に指名されました。",
-"You were named prime minister."
-],
-"총리로 지명됐습니다!": [
-"首相に指名されました！",
-"You've been named prime minister!"
-],
-"총리 자리를 잃었습니다.": [
-"首相の座を失いました。",
-"You lost the premiership."
-],
-"이번 총선에 나서지 않아 원외 인사가 됐습니다.": [
-"今回の総選挙に出なかったため、院外の政治家になりました。",
-"You didn't run this time and are now out of parliament."
-],
-"총선에 불출마해 원외로 물러났습니다.": [
-"総選挙に出馬せず、院外に退きました。",
-"You sat out the election and left parliament."
-],
-"무소속으로 살아남았습니다.": [
-"無所属で生き残りました。",
-"You survived as an independent."
-],
-"총선에서 낙선했습니다.": [
-"総選挙で落選しました。",
-"You lost the general election."
-],
-"총선 패배 책임론": [
-"総選挙敗北の責任論",
-"Blame for the defeat"
-],
-"책임지고 사퇴한다": [
-"責任を取って辞任する",
-"Take responsibility and resign"
-],
-"청렴 +4, 입지 −4. 당대표에서 물러납니다.": [
-"清廉さ +4、立場 −4。党代表を退きます。",
-"Integrity +4, standing −4. You step down as party leader."
-],
-"버틴다": [
-"居座る",
-"Hang on"
-],
-"입지 −12. 다음 분기 조기 전당대회가 열립니다.": [
-"立場 −12。次の四半期に前倒しの党大会が開かれます。",
-"Standing −12. An early convention is held next quarter."
-],
-"과로로 쓰러져 한동안 일정을 줄였습니다. 지역 기반 −3": [
-"過労で倒れ、しばらく日程を減らしました。地元基盤 −3",
-"You collapsed from overwork and cut back for a while. Local base −3"
-],
-"정치자금": [
-"政治資金",
-"Political funds"
-],
-"재보궐 선거": [
-"補欠選挙",
-"By-elections"
-],
-"다른 당 소식": [
-"他党のニュース",
-"Other parties"
-],
-"우리 당 소식": [
-"自党のニュース",
-"Our party"
-],
-"정가 소식": [
-"政界のニュース",
-"Political news"
-],
-"경력 정리 보기": [
-"経歴のまとめを見る",
-"View career summary"
-],
-"다음 분기로": [
-"次の四半期へ",
-"Next quarter"
-],
-"분기 결과": [
-"四半期の結果",
-"Quarter results"
-],
-"가상 공화국 해람": [
-"架空の共和国ヘラム",
-"Haeram, a fictional republic"
-],
-"경력 끝": [
-"経歴終了",
-"Career over"
-],
-"임기 종료 · 한 임기 더 할 수 있음": [
-"任期終了 · もう1期続けられます",
-"Term ended · one more term available"
-],
-"진행 중": [
-"進行中",
-"In progress"
-],
-"지우기": [
-"削除",
-"Delete"
-],
-"가상 국회 400석": [
-"架空の国会 400議席",
-"Fictional assembly, 400 seats"
-],
-"12분기 · 3년": [
-"12四半期 · 3年",
-"12 quarters · 3 years"
-],
-"24분기 · 6년": [
-"24四半期 · 6年",
-"24 quarters · 6 years"
-],
-"36분기 · 9년": [
-"36四半期 · 9年",
-"36 quarters · 9 years"
-],
-"비우면 무작위": [
-"空欄ならランダム",
-"Leave blank for random"
-],
-"금배지": [
-"金バッジ",
-"Geumbaeji"
-],
-"초선 의원으로 시작해 대변인, 원내대표, 당대표를 거쳐 총리·대통령까지.": [
-"1期目の議員から始めて、報道官、院内代表、党代表を経て首相・大統領まで。",
-"Start as a first-term lawmaker and rise through spokesperson, floor leader and party leader to prime minister or president."
-],
-"과 같은 세계에서 이번에는 정당이 아니라 정치인 한 사람을 키웁니다.": [
-"と同じ世界で、今度は政党ではなく政治家一人を育てます。",
-" shares this world, but this time you raise one politician instead of a party."
-],
-"1. 정치인": [
-"1. 政治家",
-"1. Politician"
-],
-"이름": [
-"名前",
-"Name"
-],
-"출신 배경": [
-"経歴",
-"Background"
-],
-"2. 무대": [
-"2. 舞台",
-"2. Setting"
-],
-"게임 길이": [
-"ゲームの長さ",
-"Game length"
-],
-"3. 소속 정당": [
-"3. 所属政党",
-"3. Party"
-],
-"4. 계열": [
-"4. 系統",
-"4. Bloc"
-],
-"당은 두 계열로 나뉘고, 계열마다 이름 있는 계파가 여럿 있습니다. 고른 계열에서 가장 큰 계파에 들어가 시작합니다. 같은 계파 의원들은 당내 선거에서 우리 편이 되기 쉽고, 게임 중에 계파를 옮기거나 직접 만들 수도 있습니다.": [
-"党は二つの系統に分かれ、系統ごとに名のある派閥がいくつもあります。選んだ系統で最大の派閥に入って始めます。同じ派閥の議員は党内選挙で味方になりやすく、ゲーム中に派閥を移ったり自分で作ったりもできます。",
-"The party splits into two blocs, each with several named factions. You start in the largest faction of the bloc you pick. Lawmakers in your faction tend to side with you in party elections, and you can switch factions or found your own during the game."
-],
-"어느 쪽에도 빚지지 않습니다.": [
-"どちらにも借りを作りません。",
-"You owe no one."
-],
-"5. 지역구": [
-"5. 選挙区",
-"5. District"
-],
-"우리 당이 강한 곳일수록 다음 총선에서 살아남기 쉽습니다.": [
-"自党が強い地域ほど、次の総選挙で生き残りやすくなります。",
-"The stronger our party is there, the easier it is to survive the next election."
-],
-"국회의원 배지 달기": [
-"議員バッジをつける",
-"Pin on the badge"
-],
-"먼저 위의 사건에 답하세요.": [
-"まず上の出来事に答えてください。",
-"Respond to the event above first."
-],
-"준비가 끝나면 분기를 마칩니다.": [
-"準備ができたら四半期を終えます。",
-"End the quarter when you're ready."
-],
-"분기 마치기": [
-"四半期を終える",
-"End quarter"
-],
-"경력": [
-"経歴",
-"Career"
-],
-"정계 은퇴": [
-"政界引退",
-"Retire from politics"
-],
-"내가 만든 계파": [
-"自分が作った派閥",
-"Founded by you"
-],
-"내 계파": [
-"自分の派閥",
-"My faction"
-],
-"거래 중": [
-"取引中",
-"Deal in place"
-],
-"무소속·군소 의원 묶음이라 계파와 지도부가 없습니다.": [
-"無所属・少数党議員のまとまりなので、派閥も指導部もありません。",
-"A group of independents and minor-party lawmakers, with no factions or leadership."
-],
-"계파 없음": [
-"派閥なし",
-"No factions"
-],
-"계파에서 나오기": [
-"派閥を抜ける",
-"Leave faction"
-],
-"예: 미래정치포럼": [
-"例：未来政治フォーラム",
-"e.g. Future Politics Forum"
-],
-"새 계파 이름": [
-"新しい派閥名",
-"New faction name"
-],
-"계파를 만들면 내가 수장이 됩니다. 정치자금 2. 협상의 '내 계파로 영입'으로 의원을 모으세요.": [
-"派閥を作ると自分が領袖になります。政治資金 2。交渉の「自分の派閥に勧誘」で議員を集めてください。",
-"Founding a faction makes you its head. Costs 2 political funds. Use \"Bring into my faction\" in deals to recruit lawmakers."
-],
-"계파를 만들려면 재선 이상이거나 당내 입지 50 이상, 정치자금 2가 필요합니다.": [
-"派閥を作るには、2期目以上か党内の立場50以上、それに政治資金2が必要です。",
-"To found a faction you need a second term or Party standing of at least 50, plus 2 political funds."
-],
-"동지": [
-"同志",
-"Ally"
-],
-"나를 지지": [
-"自分を支持",
-"Backs me"
-],
-"식사": [
-"会食",
-"Dine"
-],
-"공석": [
-"空席",
-"Vacant"
-],
-"· 내 계파": [
-"· 自分の派閥",
-"· my faction"
-],
-"· 원내대표": [
-"· 院内代表",
-"· floor leader"
-],
-"다른 당 의원과 식사하면 관계가 오르지만, 연맹 밖이면 우리 당에서 눈총을 받습니다(입지 −1). 그 당에 가까운 의원이 많을수록 영입 제안이 잦아집니다.": [
-"他党の議員と会食すると関係は上がりますが、連盟の外なら自党から白い目で見られます（立場 −1）。その党に親しい議員が多いほど、引き抜きの誘いが増えます。",
-"Dining with other parties' lawmakers builds relationships, but outside your federation your party frowns on it (standing −1). The more friends you have in a party, the more often it will try to recruit you."
-],
-"전체": [
-"すべて",
-"All"
-],
-"가까운 의원·동지": [
-"親しい議員・同志",
-"Friends & allies"
-],
-"껄끄러운 의원": [
-"関係の悪い議員",
-"Strained ties"
-],
-"해당하는 의원이 없습니다.": [
-"該当する議員はいません。",
-"No matching lawmakers."
-],
-"접기": [
-"折りたたむ",
-"Show less"
-],
-"의원 명부": [
-"議員名簿",
-"Lawmaker roster"
-],
-"의원": [
-"議員",
-"Lawmaker"
-],
-"영향력": [
-"影響力",
-"Influence"
-],
-"관계": [
-"関係",
-"Relationship"
-],
-"아래에서 활동을 고르세요.": [
-"下から活動を選んでください。",
-"Choose an activity below."
-],
-"· 동지": [
-"· 同志",
-"· ally"
-],
-"맺을 거래 없음": [
-"結べる取引なし",
-"No deals available"
-],
-"협상 내용": [
-"交渉内容",
-"Deal terms"
-],
-"당 노선": [
-"党の路線",
-"Party line"
-],
-"노선 반대": [
-"路線に反する",
-"Against our line"
-],
-"체력 +": [
-"体力 +",
-"Stamina +"
-],
-"· 자금": [
-"· 資金",
-"· funds"
-],
-"이번 분기 활동": [
-"この四半期の活動",
-"This quarter's activities"
-],
-"연맹 합의 법안": [
-"連盟合意法案",
-"Federation bill"
-],
-"이 이 안건에": [
-"がこの議案に",
-" wants a vote of"
-],
-"을 요구합니다. 따르면 그 계파와 가까워지고, 거스르면 멀어집니다.": [
-"を求めています。従えばその派閥と近づき、逆らえば遠ざかります。",
-" on this item. Go along and you grow closer to that faction; defy it and you drift apart."
-],
-"당론": [
-"党議拘束",
-"Party line"
-],
-"무소속 · 내 표": [
-"無所属 · 自分の票",
-"Independent · my vote"
-],
-"반란표: 입지 −5, 인지도 +2": [
-"造反票：立場 −5、知名度 +2",
-"Rebel vote: standing −5, Name recognition +2"
-],
-"· 내 표": [
-"· 自分の票",
-"· my vote"
-],
-"대상": [
-"対象",
-"Target"
-],
-"분야": [
-"分野",
-"Area"
-],
-"규모": [
-"規模",
-"Scale"
-],
-"당 행동": [
-"党の行動",
-"Party actions"
-],
-"빼기": [
-"外す",
-"Remove"
-],
-"당 행동 더하기": [
-"党の行動を追加",
-"Add party action"
-],
-"원외라 총리는 맡을 수 없습니다. 우리 당이 지명되면 원내 의원이 총리가 됩니다.": [
-"院外のため首相にはなれません。自党が指名されれば院内の議員が首相になります。",
-"You can't be prime minister from outside parliament. If our party is nominated, a sitting lawmaker becomes PM."
-],
-"연맹 결성": [
-"連盟の結成",
-"Found a federation"
-],
-"결성": [
-"結成",
-"founding offer"
-],
-"가입": [
-"加盟",
-"join request"
-],
-"초대": [
-"招待",
-"invitation"
-],
-"합병": [
-"合併",
-"merger offer"
-],
-"수반 후보": [
-"首班候補",
-"Head-of-government candidate"
-],
-"연맹 제안 상대": [
-"連盟の提案相手",
-"Send federation offer to"
-],
-"보내지 않음": [
-"送らない",
-"Don't send"
-],
-"당 운영": [
-"党運営",
-"Party management"
-],
-"당대표로서 이번 분기 당 행동을 정합니다. 처음 채워진 안은 참모진의 건의입니다.": [
-"党代表として今期の党の行動を決めます。最初に入っている案はスタッフの提案です。",
-"As party leader, you set this quarter's party actions. The pre-filled picks are your staff's suggestions."
-],
-"고르지 않음": [
-"選ばない",
-"None"
-],
-"다음 분기 정부 법안": [
-"次の四半期の政府法案",
-"Next quarter's government bill"
-],
-"연립 정부 몫 행정": [
-"連立政府枠の行政",
-"Coalition share of executive actions"
-],
-"장관 업무": [
-"大臣の業務",
-"Ministry duties"
-],
-"정국": [
-"政局",
-"Political situation"
-],
-"지지": [
-"支持",
-"Support"
-],
-"법정에 선 정치인": [
-"法廷に立った政治家",
-"The politician in the dock"
-],
-"다선 중진": [
-"多選のベテラン",
-"Veteran lawmaker"
-],
-"재선 의원": [
-"2期目の議員",
-"Second-term lawmaker"
-],
-"초선으로 끝난 정치인": [
-"1期で終わった政治家",
-"The one-term politician"
-],
-"게임 기간이 끝났습니다.": [
-"ゲームの期間が終わりました。",
-"The game period is over."
-],
-"같은 정치인과 같은 세계로 이어 갑니다. 의석·직위·관계·계파가 그대로 남고, 다음 총선까지 다시 뜁니다.": [
-"同じ政治家・同じ世界で続けます。議席・役職・関係・派閥はそのまま残り、次の総選挙までもう一度走ります。",
-"Continue with the same politician in the same world. Seats, posts, relationships and factions carry over, and you run again until the next election."
-],
-"새 정치인으로 다시": [
-"新しい政治家でやり直す",
-"Start over with a new politician"
-],
-"탈당하면 입지를 잃고 맡은 자리를 내려놓습니다. 탈당할까요?": [
-"離党すると立場を失い、今の役職を手放します。離党しますか？",
-"Leaving the party costs your standing and your posts. Leave?"
-],
-"새 당 이름을 적어 주세요.": [
-"新党名を入力してください。",
-"Enter a name for the new party."
-],
-"같은 이름의 정당이 이미 있습니다.": [
-"同じ名前の政党がすでにあります。",
-"A party with that name already exists."
-],
-"정계를 떠나면 여기서 경력이 끝납니다. 은퇴할까요?": [
-"政界を去るとここで経歴が終わります。引退しますか？",
-"Leaving politics ends your career here. Retire?"
-],
-"스스로 정계를 떠났습니다.": [
-"自ら政界を去りました。",
-"You left politics of your own accord."
+"다른 당 의원과 어울린다는 눈총에 입지 −1": [
+"他党議員と親しくしていると白い目で見られ、立場 −1",
+"Your party frowns on socializing with rivals: standing −1"
+],
+"자금": [
+"資金",
+"funds"
+],
+"내 표": [
+"自分の票",
+"my vote"
 ],
 "단독 내각": [
 "単独内閣",
@@ -7139,18 +7151,6 @@ ND.add({
 "우리 연맹": [
 "自党の連盟",
 "our federation"
-],
-"다른 당 의원과 어울린다는 눈총에 입지 −1": [
-"他党議員と親しくしていると白い目で見られ、立場 −1",
-"Your party frowns on socializing with rivals: standing −1"
-],
-"자금": [
-"資金",
-"funds"
-],
-"내 표": [
-"自分の票",
-"my vote"
 ]
 });
 ND.pat([
@@ -7181,8 +7181,8 @@ ND.pat([
 [/^(.*?)의\ 요구:\ 「(.*?)」에\ 반대\.\ 들어주면\ 결속\ \+4,\ 무시하면\ 결속\ −5\.\ 불만이\ 3번\ 쌓이면\ 그\ 계파가\ 대표\ 경선을\ 겁니다\.$/,"$1の要求: 「$2」に反対。応じれば結束 +4、無視すれば結束 −5。不満が3回たまるとその派閥が代表選を仕掛けます。","$1 demands a NO on \"$2\". Comply: unity +4. Ignore: unity −5. Three grievances and that wing forces a leadership race."],
 [/^탄핵소추안\ 가결\((.*?)석,\ 재적\ 3분의\ 2\ (.*?)석\)\.\ (.*?)\ 출신\ 대통령이\ 파면돼\ 이번\ 분기\ 말\ 대통령\ 선거를\ 다시\ 치릅니다\.$/,"弾劾訴追案可決($1議席、在籍3分の2 $2議席)。$3出身の大統領は罷免され、今四半期末に大統領選挙をやり直します。","Impeachment passes ($1 seats; two-thirds is $2). The $3 president is removed and a new presidential election is held this quarter."],
 [/^(.*?)\ 수장\ (.*?)\ 의원과\ 거래했습니다\.\ 다음\ 당내\ 선거에서\ 그\ 계파가\ 우리를\ 밀고,\ 이기면\ 원내대표\ 자리를\ 줍니다\.$/,"$1の領袖、$2議員と取引しました。次の党内選挙でその派閥が自分たちを推し、勝てば院内代表のポストを渡します。","Deal struck with $2, head of $1. Their faction backs us in the next party election; if we win, they get the floor leader post."],
-[/^한\ 임기\ 더\ 하면\ 지금\ 의석과\ 승점을\ 그대로\ 이어\ (.*?)분기를\ 더\ 합니다(.*?)\.\ 몇\ 번이든\ 이어\ 갈\ 수\ 있습니다\.$/,"もう1期続けると、いまの議席と勝ち点をそのまま引き継いで$1四半期さらに遊びます$2。何度でも続けられます。","Play another term to continue for $1 more quarters, keeping your seats and points$2. You can keep going as long as you like."],
 [/^탈당하고\ 무소속이\ 됩니다\.\ 동지\((.*?)명\)는\ 따라\ 나올\ 수\ 있습니다\.\ 입지를\ 잃고\ 맡은\ 자리를\ 내려놓습니다\.$/,"離党して無所属になります。同志（$1人）がついてくることがあります。立場を失い、今の役職は手放します。","You leave the party and become an independent. Your allies ($1) may follow. You lose standing and give up your posts."],
+[/^한\ 임기\ 더\ 하면\ 지금\ 의석과\ 승점을\ 그대로\ 이어\ (.*?)분기를\ 더\ 합니다(.*?)\.\ 몇\ 번이든\ 이어\ 갈\ 수\ 있습니다\.$/,"もう1期続けると、いまの議席と勝ち点をそのまま引き継いで$1四半期さらに遊びます$2。何度でも続けられます。","Play another term to continue for $1 more quarters, keeping your seats and points$2. You can keep going as long as you like."],
 [/^재적\ 3분의\ 2\((.*?)석\)\ 이상이\ 찬성하면\ 대통령이\ 파면되고\ 이번\ 분기\ 말\ 대통령\ 선거를\ 다시\ 치릅니다\.$/,"在籍3分の2($1議席)以上が賛成すれば大統領は罷免され、今四半期末に大統領選挙をやり直します。","If at least two-thirds of all seats ($1) vote yes, the president is removed and a new presidential election follows this quarter."],
 [/^마지막\ 총선\ 뒤\ (.*?)석\ 이상이면\ 승점\ \+(.*?)\.\ 순위는\ 승점에서\ 기준\ 승점\ (.*?)을\ 뺀\ 목표\ 대비로\ 매깁니다\.$/,"最後の総選挙で$1議席以上なら勝ち点 +$2。順位は勝ち点から基準勝ち点 $3 を引いた目標比で決まります。","$1+ seats after the final general election earns +$2 points. Ranking is points minus your par of $3."],
 [/^창당하면\ 동지\ (.*?)명(.*?)이\ 높은\ 확률로,\ 아주\ 가까운\ 의원\ 일부가\ 따라옵니다\.\ 내가\ 당대표가\ 됩니다\.$/,"結党すると、同志$1人$2が高い確率で、ごく親しい議員の一部もついてきます。自分が党代表になります。","If you found a party, your $1 allies$2 will likely follow, along with some lawmakers very close to you. You become party leader."],
@@ -7199,11 +7199,11 @@ ND.pat([
 [/^헌법\ 개정안\ 「(.*?)」\ 국민투표\ 부결\(찬성\ (.*?)%\)\.\ 발의한\ 정부가\ 큰\ 타격을\ 입었습니다\.$/,"憲法改正案「$1」は国民投票で否決(賛成 $2%)。発議した政府は大きな打撃を受けました。","Constitutional amendment \"$1\" is rejected in the referendum ($2% yes). A heavy blow to the government that proposed it."],
 [/^(.*?)\ 정부가\ 선포한\ 계엄을\ 풀라고\ 요구합니다\.\ 의석\ 과반이\ 찬성하면\ 계엄이\ 풀립니다\.$/,"$1政府が宣布した戒厳の解除を求めます。議席の過半数が賛成すれば戒厳は解けます。","Demands that the $1 government lift martial law. It ends if a majority of seats vote yes."],
 [/^시민\ 혁명\.\ (.*?)의\ 비상\ 체제가\ 무너졌습니다\.\ 이번\ 분기\ 말\ 조기\ 총선을\ 치릅니다\.$/,"市民革命。$1の非常体制が崩壊しました。今期末に繰り上げ総選挙を行います。","Popular revolution. $1's emergency rule has collapsed. An early general election is held at the end of this quarter."],
-[/^시작\ 의석은\ (.*?)\ 기준\ 실제\ 의석입니다\.\ 이후\ 전개와\ 뉴스는\ 게임\ 속\ 허구입니다\.$/,"開始議席は$1時点の実際の議席です。その後の展開やニュースはゲーム内のフィクションです。","Starting seats are the real counts as of $1. Everything after that, including the news, is fiction."],
 [/^우리\ 당이\ (.*?)석에서\ (.*?)석으로\ 줄었습니다\.\ 당\ 안에서\ 사퇴하라는\ 목소리가\ 높습니다\.$/,"自党は$1議席から$2議席に減りました。党内で辞任を求める声が高まっています。","Our party fell from $1 to $2 seats. Calls for your resignation are growing inside the party."],
+[/^시작\ 의석은\ (.*?)\ 기준\ 실제\ 의석입니다\.\ 이후\ 전개와\ 뉴스는\ 게임\ 속\ 허구입니다\.$/,"開始議席は$1時点の実際の議席です。その後の展開やニュースはゲーム内のフィクションです。","Starting seats are the real counts as of $1. Everything after that, including the news, is fiction."],
+[/^당\ 공천관리위원회가\ (.*?)에\ 다른\ 후보를\ 냈습니다\.\ 당내\ 입지가\ 약했던\ 탓입니다\.$/,"党の公認管理委員会は$1に別の候補を立てました。党内の立場が弱かったためです。","The party's nominating committee picked another candidate for $1. Your party standing was too weak."],
 [/^노선을\ 바꾸면\ 신뢰\ −5,\ 분기에\ 한\ 번만\ 바꿀\ 수\ 있습니다\.\ 지금\ 노선:\ (.*?)$/,"路線を変えると信頼 −5、四半期に1回だけ変更できます。現在の路線：$1","Changing your line costs trust −5 and is allowed once per quarter. Current line: $1"],
 [/^헌법\ 개정안\ 「(.*?)」\ 부결\.\ 찬성\ (.*?)석으로\ 재적\ 3분의\ 2\((.*?)석\)에\ 못\ 미쳤습니다\.$/,"憲法改正案「$1」否決。賛成$2議席で在籍3分の2（$3議席）に届きませんでした。","Constitutional amendment \"$1\" failed: $2 seats in favour, short of two-thirds ($3)."],
-[/^당\ 공천관리위원회가\ (.*?)에\ 다른\ 후보를\ 냈습니다\.\ 당내\ 입지가\ 약했던\ 탓입니다\.$/,"党の公認管理委員会は$1に別の候補を立てました。党内の立場が弱かったためです。","The party's nominating committee picked another candidate for $1. Your party standing was too weak."],
 [/^막대는\ 지역\ 지지율,\ 아래\ 숫자는\ 지금\ 선거를\ 치를\ 때의\ 예상\ 의석입니다\.(.*?)$/,"棒は地域の支持率、下の数字はいま選挙をした場合の予想議席です。$1","Bars show regional support; the numbers below are projected seats if the election were held now.$1"],
 [/^노선과\ 어긋나는\ 법:\ 찬성해서\ 가결되면\ (.*?),\ 반대했는데\ 가결되면\ \+(.*?)\ \(소신\)$/,"路線に反する法：賛成して可決されると $1、反対したのに可決されると +$2（信念）","Clashes with our line: yes and it passes $1; no and it passes anyway +$2 (conviction)"],
 [/^(.*?)\ 정부,\ 비상계엄\ 선포\.\ 다음\ 분기\ 본회의에\ 계엄\ 해제\ 요구안이\ 오릅니다\.$/,"$1政府、非常戒厳を宣布。翌四半期の本会議に戒厳解除要求案が上程されます。","The $1 government declares martial law. A motion to lift it comes to the chamber next quarter."],
@@ -7212,64 +7212,65 @@ ND.pat([
 [/^(.*?)이\ 낸\ 「(.*?)」\ 수정안이\ 부결됐습니다\(수정안\ 지지\ (.*?)석\ ·\ 원안\ 지지\ (.*?)석\)\.$/,"$1の「$2」修正案は否決されました(修正案支持 $3議席・原案支持 $4議席)。","$1's amendment to \"$2\" fails ($3 seats for it, $4 for the original)."],
 [/^헌법\ 개정안\ 「(.*?)」\ 가결\.\ 성문\ 헌법이\ 없어\ 의회\ 의결로\ 바로\ 바뀝니다\.$/,"憲法改正案「$1」可決。成文憲法がないため、議会の議決で即座に変わります。","Constitutional amendment \"$1\" passes. With no written constitution, Parliament's vote settles it."],
 [/^헌법\ 개정안\ 「(.*?)」\ 주\ 비준\ 통과\((.*?)\/(.*?)\ 권역,\ 필요\ (.*?)\)\.\ 헌법이\ 바뀝니다\.$/,"憲法改正案「$1」が州の批准を通過($2/$3圏域、必要 $4)。憲法が変わります。","Constitutional amendment \"$1\" is ratified ($2/$3 regions, $4 needed). The constitution changes."],
+[/^우리\ 당이\ 총리를\ 냈지만\ 당대표가\ 원외라\ (.*?)\ 의원이\ 총리를\ 맡습니다\.$/,"自党が首相を出しましたが、党代表が院外のため$1議員が首相を務めます。","Our party won the premiership, but the leader is out of parliament, so $1 becomes prime minister."],
 [/^가입·제명\ (.*?)\ ·\ 표결\ 구속\ (.*?)\ ·\ 정원\ (.*?)개\ 당\ ·\ 탈퇴\ 벌점\ 신뢰\ −(.*?)$/,"加入・除名 $1 · 党議拘束 $2 · 定員$3党 · 脱退ペナルティ 信頼 −$4","Admission/expulsion: $1 · Voting bind: $2 · Capacity $3 parties · Leave penalty: trust −$4"],
 [/^(.*?)\ (.*?)가\ 대표\ 경선에서\ 지고\ 지역구\ 의원\ (.*?)명이\ (.*?)으로\ 집단\ 탈당했습니다\.$/,"$1の$2が代表選に敗れ、選挙区議員$3人が$4へ集団離党しました。","$1's $2 loses a leadership race; $3 district members defect to $4."],
 [/^「(.*?)」에\ (.*?)\ 수정안이\ 채택됐습니다\(수정안\ 지지\ (.*?)석\ ·\ 원안\ 지지\ (.*?)석\)\.$/,"「$1」に$2の修正案が採択されました(修正案支持 $3議席・原案支持 $4議席)。","$2's amendment to \"$1\" is adopted ($3 seats for it, $4 for the original)."],
-[/^우리\ 당이\ 총리를\ 냈지만\ 당대표가\ 원외라\ (.*?)\ 의원이\ 총리를\ 맡습니다\.$/,"自党が首相を出しましたが、党代表が院外のため$1議員が首相を務めます。","Our party won the premiership, but the leader is out of parliament, so $1 becomes prime minister."],
-[/^(.*?)\ (.*?)가\ 대표\ 경선에서\ 지고\ 지역구\ 의원\ (.*?)명이\ (.*?)로\ 집단\ 탈당했습니다\.$/,"$1の$2が代表選に敗れ、選挙区議員$3人が$4へ集団離党しました。","$1's $2 loses a leadership race; $3 district members defect to $4."],
 [/^(.*?)으로\ 갑니다\.\ 입지는\ 새로\ 쌓아야\ 하고\ 맡은\ 자리를\ 내려놓습니다\.$/,"$1へ移ります。立場は一から築き直しで、今の役職は手放します。","You move to $1. You'll rebuild your standing from scratch and give up your posts."],
-[/^(.*?)\ 대표\ 경선에서\ 밀어준\ (.*?)\ 후보가\ 지고\ (.*?)\ 후보가\ 대표가\ 됐습니다\.$/,"$1の代表選で推した$2の候補が敗れ、$3の候補が代表になりました。","In $1's leadership race the backed $2 candidate lost; the $3 candidate is the new leader."],
-[/^계엄\ 해제\ 요구안\ 부결\(찬성\ (.*?)석\)\.\ (.*?)\ 정부의\ 계엄이\ 이어집니다\.$/,"戒厳解除要求案否決(賛成 $1議席)。$2政府の戒厳が続きます。","Motion to lift martial law fails ($1 seats in favour). The $2 government's martial law continues."],
+[/^(.*?)\ (.*?)가\ 대표\ 경선에서\ 지고\ 지역구\ 의원\ (.*?)명이\ (.*?)로\ 집단\ 탈당했습니다\.$/,"$1の$2が代表選に敗れ、選挙区議員$3人が$4へ集団離党しました。","$1's $2 loses a leadership race; $3 district members defect to $4."],
 [/^(.*?)\ (.*?)\ 의원\(관계\ (.*?)\)이\ 좋은\ 자리를\ 약속하며\ 당을\ 옮기라고\ 합니다\.$/,"$1の$2議員（関係 $3）が、良いポストを約束して党を移るよう誘っています。","$2 of $1 (relationship $3) promises you a good post if you switch parties."],
 [/^「(.*?)」을\ 대표발의했습니다\.\ 다음\ 분기\ 본회의에\ 오를지\ 지켜봅니다\.$/,"「$1」を代表発議しました。次の四半期の本会議に上がるか見守ります。","You sponsored \"$1\". We'll see if it reaches next quarter's floor vote."],
+[/^(.*?)\ 대표\ 경선에서\ 밀어준\ (.*?)\ 후보가\ 지고\ (.*?)\ 후보가\ 대표가\ 됐습니다\.$/,"$1の代表選で推した$2の候補が敗れ、$3の候補が代表になりました。","In $1's leadership race the backed $2 candidate lost; the $3 candidate is the new leader."],
+[/^계엄\ 해제\ 요구안\ 부결\(찬성\ (.*?)석\)\.\ (.*?)\ 정부의\ 계엄이\ 이어집니다\.$/,"戒厳解除要求案否決(賛成 $1議席)。$2政府の戒厳が続きます。","Motion to lift martial law fails ($1 seats in favour). The $2 government's martial law continues."],
+[/^최고\ 직위\ (.*?)\ \+\ 선수\ (.*?)×8\ \+\ 가결\ 법안\ (.*?)×4\ \+\ 인지도·청렴$/,"最高役職 $1 + 当選回数 $2×8 + 可決法案 $3×4 + 知名度・清廉さ","Top post $1 + terms $2×8 + bills passed $3×4 + Name recognition & Integrity"],
 [/^일반\ 행동과\ 별도로\ (.*?)건\ 집행합니다\.\ 비용은\ 국고에서\ 나갑니다\.$/,"通常の行動とは別に$1件執行します。費用は国庫から出ます。","Carry out $1 on top of regular actions. Costs come from the treasury."],
 [/^헌법\ 개정안\ 「(.*?)」\ 국민투표\ 가결\(찬성\ (.*?)%\)\.\ 헌법이\ 바뀝니다\.$/,"憲法改正案「$1」が国民投票で可決(賛成 $2%)。憲法が変わります。","Constitutional amendment \"$1\" wins the referendum ($2% yes). The constitution changes."],
-[/^최고\ 직위\ (.*?)\ \+\ 선수\ (.*?)×8\ \+\ 가결\ 법안\ (.*?)×4\ \+\ 인지도·청렴$/,"最高役職 $1 + 当選回数 $2×8 + 可決法案 $3×4 + 知名度・清廉さ","Top post $1 + terms $2×8 + bills passed $3×4 + Name recognition & Integrity"],
 [/^내각\ 불신임안\ 가결\.\ (.*?)\ 내각이\ 무너져\ 조기\ 총선을\ 치릅니다\.$/,"内閣不信任案が可決。$1内閣が倒れ、解散総選挙になります。","No-confidence motion passed. The $1 cabinet falls and a snap election is called."],
 [/^헌법\ 개정안\ 「(.*?)」\ 가결\.\ 재적\ 3분의\ 2\((.*?)석\)를\ 넘겼습니다\.$/,"憲法改正案「$1」可決。在籍3分の2（$2議席）を超えました。","Constitutional amendment \"$1\" passed, clearing two-thirds of all seats ($2)."],
+[/^당대표로서\ (.*?)\ 공천을\ 받았습니다\.\ 이번\ 분기\ 말\ 총선입니다\.$/,"党代表として$1の公認を得ました。この四半期末に総選挙です。","As party leader, you have the nomination for $1. The general election is at the end of this quarter."],
 [/^「(.*?)」\ 합의\ ·\ (.*?)\.\ 연맹\ 소속\ 당은\ 모두\ 찬성으로\ 묶입니다\.$/,"「$1」の合意 · $2。連盟の加盟党はすべて賛成で縛られます。","“$1” agreement · $2. Every member party is bound to vote yes."],
 [/^계엄\ 해제\ 요구안\ 가결\((.*?)석\)\.\ (.*?)\ 정부의\ 계엄이\ 풀렸습니다\.$/,"戒厳解除要求案可決($1議席)。$2政府の戒厳が解かれました。","Motion to lift martial law passes ($1 seats). The $2 government's martial law is over."],
-[/^당대표로서\ (.*?)\ 공천을\ 받았습니다\.\ 이번\ 분기\ 말\ 총선입니다\.$/,"党代表として$1の公認を得ました。この四半期末に総選挙です。","As party leader, you have the nomination for $1. The general election is at the end of this quarter."],
+[/^(.*?)\ 의원은\ 전당대회\ 후보라\ 다른\ 사람을\ 지지하지\ 않습니다\.$/,"$1議員は党大会の候補なので、他の人を支持しません。","$1 is a convention candidate and won't endorse anyone else."],
 [/^(.*?)\ 발의\.\ 가결되면\ 내각이\ 물러나고\ 총리를\ 새로\ 뽑습니다\.$/,"$1提出。可決されると内閣は退陣し、首相を新たに選びます。","Moved by $1. If it passes the cabinet resigns and a new prime minister is chosen."],
 [/^정부가\ 제때\ 대응하지\ 않아\ 이번\ 분기\ 「(.*?)」로\ 번졌습니다\.$/,"政府が適切に対応しなかったため、今期「$1」に広がりました。","The government didn't respond in time, so it has turned into \"$1\" this quarter."],
 [/^(.*?),\ 노선을\ 「(.*?)」으로\ 급선회했습니다\.\ 신뢰\ −(.*?),\ 결속\ −(.*?)\.$/,"$1、路線を「$2」に急旋回しました。信頼 −$3、結束 −$4。","$1 makes a sharp turn to \"$2\". Trust −$3, unity −$4."],
 [/^다음\ 분기\ 본회의에\ (.*?)\ 출신\ 대통령\ 탄핵소추안이\ 오릅니다\.$/,"翌四半期の本会議に$1出身の大統領の弾劾訴追案が上程されます。","A motion to impeach the $1 president comes to the chamber next quarter."],
-[/^(.*?)\ 의원은\ 전당대회\ 후보라\ 다른\ 사람을\ 지지하지\ 않습니다\.$/,"$1議員は党大会の候補なので、他の人を支持しません。","$1 is a convention candidate and won't endorse anyone else."],
 [/^(.*?)\ 정부,\ (.*?)\ 강제\ 해산\ 명령\.\ 지역구\ (.*?)석을\ 빼앗았습니다\.$/,"$1政府、$2に強制解散命令。選挙区$3議席を奪いました。","$1 government orders $2 dissolved, seizing $3 district seats."],
 [/^재적\ 3분의\ 2\((.*?)석\)\.\ 헌법\ 개정안을\ 낼\ 수\ 있습니다\.$/,"在籍3分の2（$1議席）。憲法改正案を出せます。","Two-thirds of all seats ($1). Can table constitutional amendments."],
 [/^(.*?),\ 노선을\ 「(.*?)」로\ 급선회했습니다\.\ 신뢰\ −(.*?),\ 결속\ −(.*?)\.$/,"$1、路線を「$2」に急旋回しました。信頼 −$3、結束 −$4。","$1 makes a sharp turn to \"$2\". Trust −$3, unity −$4."],
+[/^(.*?)에\ 무소속으로\ 출마합니다\.\ 이번\ 분기\ 말\ 총선입니다\.$/,"$1に無所属で出馬します。この四半期末に総選挙です。","You're running as an independent in $1. The general election is at the end of this quarter."],
+[/^대표발의한\ 「(.*?)」이\ 가결됐습니다\.\ \(찬성\ (.*?)\ ·\ 반대\ (.*?)\)$/,"代表発議した「$1」が可決されました。（賛成 $2 · 反対 $3）","Your bill \"$1\" passed. (Yes $2 · No $3)"],
 [/^대통령은\ 임기\ 중\ 물러나지\ 않습니다\.\ 대통령\ 선거는\ (.*?)$/,"大統領は任期中に退任しません。大統領選挙は$1","The president doesn't leave office mid-term. Presidential election: $1"],
 [/^(.*?)이\ 연맹\ 동료\ (.*?)을\ 공격해\ 「(.*?)」에서\ 떨어져\ 나갔습니다\.$/,"$1が連盟の仲間$2を攻撃し、「$3」から離脱しました。","$1 attacked fellow member $2 and has been cut loose from “$3”."],
 [/^(.*?)\ 정부,\ 비상\ 체제\ 선포\.\ 선거가\ 무기한\ 연기됩니다\.$/,"$1政府、非常体制を宣布。選挙は無期限に延期されます。","$1 government declares emergency rule. Elections are postponed indefinitely."],
 [/^헌법\ 개정안\ 「(.*?)」\ 주\ 비준\ 실패\((.*?)\/(.*?)\ 권역,\ 필요\ (.*?)\)\.$/,"憲法改正案「$1」は州の批准に失敗($2/$3圏域、必要 $4)。","Constitutional amendment \"$1\" fails ratification ($2/$3 regions, $4 needed)."],
-[/^(.*?)에\ 무소속으로\ 출마합니다\.\ 이번\ 분기\ 말\ 총선입니다\.$/,"$1に無所属で出馬します。この四半期末に総選挙です。","You're running as an independent in $1. The general election is at the end of this quarter."],
-[/^대표발의한\ 「(.*?)」이\ 가결됐습니다\.\ \(찬성\ (.*?)\ ·\ 반대\ (.*?)\)$/,"代表発議した「$1」が可決されました。（賛成 $2 · 反対 $3）","Your bill \"$1\" passed. (Yes $2 · No $3)"],
+[/^당대표\ 자리가\ 비어\ (.*?)\ 의원이\ 권한대행을\ 맡았습니다\.$/,"党代表が空席となり、$1議員が代行を務めます。","With the party leadership vacant, $1 is acting leader."],
+[/^선수\ (.*?)\ ·\ 대표발의\ (.*?)건\ ·\ 가결\ (.*?)건\ ·\ 최종\ 소속\ (.*?)$/,"当選$1回 · 代表発議$2件 · 可決$3件 · 最終所属 $4","Terms $1 · Bills sponsored $2 · Passed $3 · Final party $4"],
 [/^새\ 당을\ 연맹에\ 들이는\ 일은\ 대표\ 당\((.*?)\)이\ 합니다\.$/,"新しい党を連盟に迎え入れるのは代表党（$1）です。","Only the head party ($1) can bring new parties into the federation."],
 [/^연맹\ 당론에\ 따라\ 대표\ 당\ (.*?)과\ 같은\ 표를\ 던집니다\.$/,"連盟の党議拘束により、代表党の$1と同じ票を投じます。","Under the league whip, we vote the same way as the leader, $1."],
 [/^긴급\ 법안\ 「(.*?)」이\ 이번\ 분기\ 본회의에\ 올라왔습니다\.$/,"緊急法案「$1」が今期の本会議に提出されました。","Emergency bill \"$1\" is on this quarter's floor agenda."],
 [/^(.*?)\ 정부,\ 민정\ 이양\ 선언\.\ 비상\ 체제가\ 끝났습니다\.$/,"$1政府、民政移管を宣言。非常体制が終わりました。","$1 government restores civilian rule. Emergency rule is over."],
-[/^당대표\ 자리가\ 비어\ (.*?)\ 의원이\ 권한대행을\ 맡았습니다\.$/,"党代表が空席となり、$1議員が代行を務めます。","With the party leadership vacant, $1 is acting leader."],
-[/^선수\ (.*?)\ ·\ 대표발의\ (.*?)건\ ·\ 가결\ (.*?)건\ ·\ 최종\ 소속\ (.*?)$/,"当選$1回 · 代表発議$2件 · 可決$3件 · 最終所属 $4","Terms $1 · Bills sponsored $2 · Passed $3 · Final party $4"],
+[/^(.*?)\ 주민들이\ 숙원\ 사업\ 예산을\ 따와\ 달라고\ 합니다\.$/,"$1の住民が、悲願の事業の予算を取ってきてほしいと求めています。","Residents of $1 want you to secure funding for a long-awaited project."],
+[/^(.*?)이\ 좋은\ 자리를\ 약속하며\ 당적을\ 옮기라고\ 합니다\.$/,"$1が良いポストを約束し、党籍を移すよう誘っています。","$1 promises you a good post if you switch parties."],
 [/^(.*?)·(.*?)\ 연대\ 합의\ ·\ (.*?)\.\ 두\ 당은\ 찬성으로\ 묶입니다\.$/,"$1・$2連携の合意 · $3。両党は賛成で縛られます。","$1–$2 alliance deal · $3. Both parties are bound to vote yes."],
 [/^(.*?)승점\ 현황과\ 추이는\ 국회\ 탭에서\ 볼\ 수\ 있습니다\.$/,"$1勝ち点の状況と推移は国会タブで見られます。","$1Standings and trends are on the Parliament tab."],
 [/^「(.*?)」에서\ (.*?)\ 제명안이\ 회원\ 과반을\ 얻지\ 못했습니다\.$/,"「$1」で$2の除名案は加盟党の過半数を得られませんでした。","In \"$1\", the motion to expel $2 failed to win a majority of members."],
 [/^(.*?)을\ 믿을\ 수\ 없습니다\.\ 지난번\ 약속을\ 어겼습니다\.$/,"$1は信用できません。前回の約束を破りました。","We can't trust $1. They broke their last promise."],
 [/^개헌으로\ 재적\ 3분의\ 2\((.*?)석\)\ 찬성이\ 필요합니다\.$/,"改憲により在籍3分の2（$1議席）の賛成が必要です。","After the amendment, it needs two-thirds of all seats ($1)."],
 [/^(.*?)\ 내분\ 끝에\ 대표\ 경선\.\ (.*?)가\ 지도부를\ 잡았습니다\.$/,"$1、内紛の末に代表選。$2が執行部を握りました。","After infighting, $1 holds a leadership race; the $2 takes control."],
-[/^(.*?)\ 주민들이\ 숙원\ 사업\ 예산을\ 따와\ 달라고\ 합니다\.$/,"$1の住民が、悲願の事業の予算を取ってきてほしいと求めています。","Residents of $1 want you to secure funding for a long-awaited project."],
-[/^(.*?)이\ 좋은\ 자리를\ 약속하며\ 당적을\ 옮기라고\ 합니다\.$/,"$1が良いポストを約束し、党籍を移すよう誘っています。","$1 promises you a good post if you switch parties."],
 [/^(.*?)\ 공천을\ 받았습니다\.\ 이번\ 분기\ 말\ 총선입니다\.$/,"$1の公認を得ました。この四半期末に総選挙です。","You have $1's nomination. The general election is at the end of this quarter."],
 [/^지지한\ 후보가\ 지고\ (.*?)\ 후보가\ 당대표가\ 됐습니다\.$/,"支持した候補が敗れ、$1候補が党代表になりました。","Your candidate lost, and $1 became party leader."],
 [/^과반\ (.*?)석\ ·\ 우리\ 지역구\ (.*?)에서\ 우리\ 당\ 지지\ (.*?)%$/,"過半数 $1議席 · 自分の選挙区$2での自党支持 $3%","Majority $1 seats · our support in your district, $2: $3%"],
+[/^(.*?)\ 소속으로\ (.*?)에서\ 국회의원에\ 처음\ 당선됐습니다\.$/,"$1所属として$2で初めて国会議員に当選しました。","You won your first National Assembly seat in $2 for $1."],
+[/^「(.*?)」을\ 창당했습니다\.\ 의원\ (.*?)명이\ 함께했습니다\.$/,"「$1」を結成しました。議員$2人が加わりました。","You founded \"$1\". $2 lawmakers joined you."],
+[/^(.*?)\ 의원\((.*?)\)이\ 우리를\ 지지하겠다고\ 약속했습니다\.$/,"$1議員（$2）が支持を約束しました。","$1 ($2) promised to back you."],
 [/^(.*?)\ 수사\ 지시가\ 권력\ 남용\ 논란으로\ 번졌습니다\.$/,"$1への捜査指示が権力乱用の論争に発展しました。","The order to investigate $1 has turned into an abuse-of-power row."],
 [/^(.*?)\ 내분\.\ 지역구\ 의원\ (.*?)명이\ (.*?)으로\ 탈당했습니다\.$/,"$1で内紛。選挙区議員$2人が離党して$3へ移りました。","Infighting in $1: $2 district lawmakers quit for $3."],
 [/^(.*?)\ 대표가\ 최대\ 정당\ 대표로\ 총리에\ 취임합니다\.$/,"$1代表が最大政党の党首として首相に就任します。","$1's leader takes office as prime minister as head of the largest party."],
 [/^:\ 빼오기와\ 탈당은\ 지역구\ 의원만\ 가능합니다\.(.*?)$/,"：引き抜きと離党は選挙区議員だけ可能です。$1",": Only district lawmakers can be poached or defect.$1"],
 [/^우리\ 당\ 승점\ (.*?)점\ \((.*?)\)\ ·\ 목표\ 대비\ (.*?)\ ·\ (.*?)위$/,"自党の勝ち点 $1点（$2） · 目標比 $3 · $4位","Our points: $1 ($2) · vs goal $3 · rank $4"],
 [/^노선\ 급선회는\ (.*?)분기부터\ 다시\ 할\ 수\ 있습니다\.$/,"路線の急旋回は第$1四半期から再びできます。","You can make another sharp turn from Q$1."],
-[/^(.*?)\ 소속으로\ (.*?)에서\ 국회의원에\ 처음\ 당선됐습니다\.$/,"$1所属として$2で初めて国会議員に当選しました。","You won your first National Assembly seat in $2 for $1."],
-[/^「(.*?)」을\ 창당했습니다\.\ 의원\ (.*?)명이\ 함께했습니다\.$/,"「$1」を結成しました。議員$2人が加わりました。","You founded \"$1\". $2 lawmakers joined you."],
-[/^(.*?)\ 의원\((.*?)\)이\ 우리를\ 지지하겠다고\ 약속했습니다\.$/,"$1議員（$2）が支持を約束しました。","$1 ($2) promised to back you."],
+[/^임기를\ 이어\ 갑니다\((.*?)번째\ 임기,\ (.*?)분기까지\)\.$/,"任期を続けます（$1期目、第$2四半期まで）。","Your term continues (term $1, through Q$2)."],
 [/^내각\ 불신임안\ 가결\.\ (.*?)\ 내각이\ 총사퇴합니다\.$/,"内閣不信任案が可決。$1内閣が総辞職します。","No-confidence motion passed. The $1 cabinet resigns en masse."],
 [/^정부\ 법안\ 「(.*?)」\ 부결\.\ (.*?)\ 내각에\ 타격입니다\.$/,"政府法案「$1」否決。$2内閣に打撃です。","Government bill \"$1\" defeated. A blow to the $2 cabinet."],
 [/^(.*?),\ 의회\ 해산\ 선언\.\ 조기\ 총선을\ 치릅니다\.$/,"$1、議会の解散を宣言。解散総選挙を行います。","$1 dissolves parliament. A snap election will be held."],
@@ -7277,35 +7278,37 @@ ND.pat([
 [/^60석까지\ 1석마다\ 승점\ \+(.*?)을\ 더\ 받습니다\.$/,"60議席までは1議席ごとに勝ち点 +$1が加わります。","Up to 60 seats, each seat earns an extra +$1 points."],
 [/^(.*?)번째\ 총선\ 결과\ ·\ 승점은\ 첫\ 분기부터\ 누적$/,"第$1回総選挙の結果 · 勝ち点は最初の四半期から累計","Result of general election #$1 · points accumulate from the first quarter"],
 [/^(.*?)\ (.*?)가\ 대표\ 경선을\ 걸어\ 지도부를\ 바꿨습니다\.$/,"$1の$2が代表選を仕掛け、執行部を交代させました。","$1's $2 forces a leadership race and takes over."],
-[/^임기를\ 이어\ 갑니다\((.*?)번째\ 임기,\ (.*?)분기까지\)\.$/,"任期を続けます（$1期目、第$2四半期まで）。","Your term continues (term $1, through Q$2)."],
+[/^의원\ (.*?)명\ ·\ 수장\ (.*?)\ ·\ 나와의\ 관계\ 평균\ (.*?)$/,"議員$1人 · 領袖 $2 · 私との関係 平均 $3","$1 lawmakers · head $2 · avg. relationship with you $3"],
+[/^다음\ 전당대회\ (.*?)분기\ ·\ 원내대표\ 선거\ (.*?)분기$/,"次の党大会 第$1四半期 · 院内代表選挙 第$2四半期","Next convention Q$1 · floor leader election Q$2"],
+[/^원외라\ 표결에\ 참여하지\ 않습니다\.\ 당론\ (.*?)\.$/,"院外のため採決に加わりません。党議拘束 $1。","You're out of parliament and don't vote. Party line: $1."],
+[/^「(.*?)」을\ 창당할까요\?\ 정치자금\ 8이\ 듭니다\.$/,"「$1」を結成しますか？政治資金8がかかります。","Found \"$1\"? It costs 8 political funds."],
 [/^(.*?)\ (.*?)\ 정당\ 고르기\ \((.*?)\ 기준\ (.*?)석\ \/\ 정원\ (.*?)석\)$/,"$1 $2の政党を選ぶ（$3時点 $4議席 / 定数 $5議席）","Choose a party in $1's $2 ($4 seats as of $3 / $5 total)"],
 [/^:\ 지역구는\ 지역별\ 1위에\ 표가\ 몰립니다\.(.*?)$/,"：選挙区は地域ごとの1位に票が集まります。$1",": District seats go to the regional front-runner.$1"],
 [/^(.*?)분기째\ 재보궐,\ (.*?)분기째\ 총선이\ 돌아옵니다\.$/,"$1四半期目に補欠選挙、$2四半期目に総選挙が来ます。","By-elections come in Q$1 and the general election in Q$2."],
 [/^(.*?)\ 대통령\ 선거는\ 중간\ 분기\ 말에\ 치릅니다\.$/,"$1 大統領選挙は中間の四半期末に行います。","$1 The presidential election is held at the end of the middle quarter."],
 [/^두\ 연맹을\ 합치면\ 정원\ (.*?)개\ 당을\ 넘습니다\.$/,"両連盟を合わせると定員$1党を超えます。","Merging the two federations would exceed the $1-party limit."],
 [/^「(.*?)」·「(.*?)」\ 합병,\ 새\ 연맹은\ 「(.*?)」입니다\.\ (.*?)$/,"「$1」と「$2」が合併、新しい連盟は「$3」です。$4","“$1” and “$2” merge; the new federation is “$3”. $4"],
-[/^의원\ (.*?)명\ ·\ 수장\ (.*?)\ ·\ 나와의\ 관계\ 평균\ (.*?)$/,"議員$1人 · 領袖 $2 · 私との関係 平均 $3","$1 lawmakers · head $2 · avg. relationship with you $3"],
-[/^다음\ 전당대회\ (.*?)분기\ ·\ 원내대표\ 선거\ (.*?)분기$/,"次の党大会 第$1四半期 · 院内代表選挙 第$2四半期","Next convention Q$1 · floor leader election Q$2"],
-[/^원외라\ 표결에\ 참여하지\ 않습니다\.\ 당론\ (.*?)\.$/,"院外のため採決に加わりません。党議拘束 $1。","You're out of parliament and don't vote. Party line: $1."],
-[/^「(.*?)」을\ 창당할까요\?\ 정치자금\ 8이\ 듭니다\.$/,"「$1」を結成しますか？政治資金8がかかります。","Found \"$1\"? It costs 8 political funds."],
+[/^(.*?)\ —\ (.*?)(.*?),\ (.*?)선,\ 영향력\ (.*?)(.*?)(.*?)\ ·\ 나와의\ 관계\ (.*?)$/,"$1 — $2$3、$4期、影響力 $5$6$7 · 私との関係 $8","$1 — $2$3, $4 terms, influence $5$6$7 · relationship with you $8"],
+[/^(.*?)\ —\ (.*?),\ (.*?)선,\ 영향력\ (.*?)\ ·\ 나와의\ 관계\ (.*?)$/,"$1 — $2、$3期、影響力 $4 · 私との関係 $5","$1 — $2, $3 terms, influence $4 · relationship with you $5"],
 [/^찬성해서\ 가결되면\ 승점\ \+(.*?)\ \(이념\ 실현\)$/,"賛成して可決されると勝ち点 +$1（理念の実現）","Vote yes and it passes: +$1 points (ideology)"],
 [/^「(.*?)」\ 대표\ (.*?)이\ (.*?)을\ 연맹에서\ 제명했습니다\.(.*?)$/,"「$1」の代表党$2が$3を連盟から除名しました。$4","$2, head of “$1”, has expelled $3 from the federation. $4"],
 [/^「(.*?)」·「(.*?)」\ 합병,\ 새\ 연맹은\ 「(.*?)」입니다\.$/,"「$1」と「$2」が合併、新しい連盟は「$3」です。","“$1” and “$2” merge; the new federation is “$3”."],
 [/^(.*?),\ 노선을\ 「(.*?)」(.*?)\ 바꿨습니다\.\ 신뢰\ −5\.$/,"$1、路線を「$2」に変更しました。信頼 −5。","$1 has switched its line to \"$2\". Trust −5."],
 [/^계엄\ 당국이\ (.*?)의\ 폭로\ 보도를\ 막았습니다\.$/,"戒厳当局が$1の暴露報道を差し止めました。","Martial-law authorities suppress $1's exposé."],
-[/^(.*?)\ —\ (.*?)(.*?),\ (.*?)선,\ 영향력\ (.*?)(.*?)(.*?)\ ·\ 나와의\ 관계\ (.*?)$/,"$1 — $2$3、$4期、影響力 $5$6$7 · 私との関係 $8","$1 — $2$3, $4 terms, influence $5$6$7 · relationship with you $8"],
-[/^(.*?)\ —\ (.*?),\ (.*?)선,\ 영향력\ (.*?)\ ·\ 나와의\ 관계\ (.*?)$/,"$1 — $2、$3期、影響力 $4 · 私との関係 $5","$1 — $2, $3 terms, influence $4 · relationship with you $5"],
+[/^약속대로\ (.*?)\ 의원이\ 원내대표를\ 맡습니다\.$/,"約束どおり$1議員が院内代表を務めます。","As promised, $1 becomes floor leader."],
+[/^(.*?)\ 의원이\ 동지\ 제안에\ 선을\ 그었습니다\.$/,"$1議員は同志の申し出を断りました。","$1 turned down your offer of alliance."],
+[/^(.*?)\ (.*?)\ 의원(.*?)이\ 우리\ 당으로\ 옮겨\ 왔습니다\.$/,"$1の$2議員$3が自党に移ってきました。","$2 of $1$3 crossed over to our party."],
+[/^(.*?)에서\ 당선됐습니다!\ \(당선\ 가능성\ (.*?)%\)$/,"$1で当選しました！（当選可能性 $2%）","You won in $1! (Win chance $2%)"],
+[/^(.*?)에서\ 낙선했습니다\.\ \(당선\ 가능성\ (.*?)%\)$/,"$1で落選しました。（当選可能性 $2%）","You lost in $1. (Win chance $2%)"],
 [/^(.*?)이\ 동맹\ (.*?)을\ 공격해\ 연대가\ 깨졌습니다\.$/,"$1が同盟相手の$2を攻撃し、連携が壊れました。","$1 attacked its ally $2; the alliance has collapsed."],
 [/^대통령\ 선거에서\ (.*?)\ 후보가\ 당선됐습니다\.$/,"大統領選挙で$1候補が当選しました。","$1's candidate wins the presidential election."],
 [/^(.*?)에서\ (.*?)이\ 우리에게\ 후보를\ 양보했습니다\.$/,"$1で$2が自党に候補を譲りました。","In $1, $2 stood down for us."],
 [/^(.*?)\ 내각이\ 무너져\ 조기\ 총선을\ 치릅니다\.$/,"$1内閣が崩れ、解散総選挙を行います。","The $1 cabinet collapses; a snap election follows."],
 [/^탄핵소추안\ 부결\(찬성\ (.*?)석,\ 필요\ (.*?)석\)\.$/,"弾劾訴追案否決(賛成 $1議席、必要 $2議席)。","Impeachment fails ($1 seats in favour, $2 needed)."],
 [/^계엄군이\ (.*?)의\ (.*?)\ 비판\ 활동을\ 막았습니다\.$/,"戒厳軍が$1による$2批判活動を阻みました。","Martial-law troops block $1's campaign against $2."],
-[/^약속대로\ (.*?)\ 의원이\ 원내대표를\ 맡습니다\.$/,"約束どおり$1議員が院内代表を務めます。","As promised, $1 becomes floor leader."],
-[/^(.*?)\ 의원이\ 동지\ 제안에\ 선을\ 그었습니다\.$/,"$1議員は同志の申し出を断りました。","$1 turned down your offer of alliance."],
-[/^(.*?)\ (.*?)\ 의원(.*?)이\ 우리\ 당으로\ 옮겨\ 왔습니다\.$/,"$1の$2議員$3が自党に移ってきました。","$2 of $1$3 crossed over to our party."],
-[/^(.*?)에서\ 당선됐습니다!\ \(당선\ 가능성\ (.*?)%\)$/,"$1で当選しました！（当選可能性 $2%）","You won in $1! (Win chance $2%)"],
-[/^(.*?)에서\ 낙선했습니다\.\ \(당선\ 가능성\ (.*?)%\)$/,"$1で落選しました。（当選可能性 $2%）","You lost in $1. (Win chance $2%)"],
+[/^(.*?)\ 전당대회:\ (.*?)\ 의원\((.*?)\)\ (.*?)\ ·\ 합산\ (.*?)%$/,"$1党大会：$2議員（$3）$4 · 合計 $5%","$1 convention: $2 ($3) $4 · combined $5%"],
+[/^(.*?)\ 의원과는\ 더\ 맺을\ 거래가\ 없습니다\.$/,"$1議員とはこれ以上結べる取引がありません。","No more deals to make with $1."],
+[/^「(.*?)」은\ 의사일정에\ 오르지\ 못했습니다\.$/,"「$1」は議事日程に載りませんでした。","\"$1\" never made it onto the agenda."],
 [/^(.*?)이\ (.*?)의\ 연대\ 제안을\ 받지\ 않았습니다\.$/,"$1は$2の連携提案を受けませんでした。","$1 turned down $2's alliance offer."],
 [/^(.*?)이\ 낸\ 내각\ 불신임안이\ 부결됐습니다\.$/,"$1が出した内閣不信任案は否決されました。","$1's no-confidence motion was defeated."],
 [/^(.*?)\ 지역구\ 의원\ (.*?)명이\ (.*?)으로\ 옮겼습니다\.$/,"$1の選挙区議員$2人が$3に移りました。","$2 district lawmakers from $1 defected to $3."],
@@ -7315,9 +7318,11 @@ ND.pat([
 [/^(.*?),\ 「(.*?)」\ 공약을\ 「(.*?)」으로\ 지켰습니다\.$/,"$1、「$2」の公約を「$3」で果たしました。","$1 keeps its \"$2\" pledge with \"$3\"."],
 [/^(.*?)\ 대표\ 경선에서\ (.*?)\ 후보가\ 이겼습니다\.$/,"$1の代表選で$2の候補が勝ちました。","The $2 candidate wins $1's leadership race."],
 [/^(.*?),\ 국민\ 경선으로\ 후보를\ 뽑았습니다\.$/,"$1、国民予備選で候補を選びました。","$1 picks its candidates in open primaries."],
-[/^(.*?)\ 전당대회:\ (.*?)\ 의원\((.*?)\)\ (.*?)\ ·\ 합산\ (.*?)%$/,"$1党大会：$2議員（$3）$4 · 合計 $5%","$1 convention: $2 ($3) $4 · combined $5%"],
-[/^(.*?)\ 의원과는\ 더\ 맺을\ 거래가\ 없습니다\.$/,"$1議員とはこれ以上結べる取引がありません。","No more deals to make with $1."],
-[/^「(.*?)」은\ 의사일정에\ 오르지\ 못했습니다\.$/,"「$1」は議事日程に載りませんでした。","\"$1\" never made it onto the agenda."],
+[/^(.*?)\ 의원이\ 영입\ 제안을\ 거절했습니다\.$/,"$1議員は引き抜きの誘いを断りました。","$1 turned down the recruitment offer."],
+[/^(.*?)\ 의원이\ 계파\ 합류를\ 거절했습니다\.$/,"$1議員は派閥への合流を断りました。","$1 declined to join your faction."],
+[/^(.*?)\ 의원이\ 지지\ 요청을\ 거절했습니다\.$/,"$1議員は支持の依頼を断りました。","$1 declined to endorse you."],
+[/^선수\ (.*?)\ ·\ 대표발의\ (.*?)건\ ·\ 가결\ (.*?)건$/,"当選$1回 · 代表発議$2件 · 可決$3件","Terms $1 · Bills sponsored $2 · Passed $3"],
+[/^(.*?)로서\ 우리\ 당\ (.*?)석의\ 표를\ 정합니다\.$/,"$1として自党$2議席の票を決めます。","As $1, you decide how our $2 seats vote."],
 [/^(.*?)의\ 폭로로\ (.*?)\ 대표\ 의혹이\ 번집니다\.$/,"$1の暴露で$2代表の疑惑が広がります。","$1's revelations spread suspicion about $2's leader."],
 [/^시간\ 안에\ 내지\ 않아\ 자동\ 처리:\ (.*?)$/,"時間内に提出しなかったため自動処理：$1","Not submitted in time, handled automatically: $1"],
 [/^본회의\ 안건\ (.*?)건에\ 찬반을\ 정하세요\.$/,"本会議の議案$1件に賛否を決めてください。","Vote on $1 floor items."],
@@ -7327,29 +7332,32 @@ ND.pat([
 [/^(.*?),\ 「(.*?)」\ 공약을\ 「(.*?)」로\ 지켰습니다\.$/,"$1、「$2」の公約を「$3」で果たしました。","$1 keeps its \"$2\" pledge with \"$3\"."],
 [/^(.*?),\ 「(.*?)」\ 공약을\ 지키지\ 못했습니다\.$/,"$1、「$2」の公約を果たせませんでした。","$1 fails to keep its \"$2\" pledge."],
 [/^긴급\ 후원으로\ 자금\ (.*?)을\ 받았습니다\.$/,"緊急献金で資金$1を受け取りました。","You received $1 in emergency donations."],
-[/^(.*?)\ 의원이\ 영입\ 제안을\ 거절했습니다\.$/,"$1議員は引き抜きの誘いを断りました。","$1 turned down the recruitment offer."],
-[/^(.*?)\ 의원이\ 계파\ 합류를\ 거절했습니다\.$/,"$1議員は派閥への合流を断りました。","$1 declined to join your faction."],
-[/^(.*?)\ 의원이\ 지지\ 요청을\ 거절했습니다\.$/,"$1議員は支持の依頼を断りました。","$1 declined to endorse you."],
-[/^선수\ (.*?)\ ·\ 대표발의\ (.*?)건\ ·\ 가결\ (.*?)건$/,"当選$1回 · 代表発議$2件 · 可決$3件","Terms $1 · Bills sponsored $2 · Passed $3"],
-[/^(.*?)로서\ 우리\ 당\ (.*?)석의\ 표를\ 정합니다\.$/,"$1として自党$2議席の票を決めます。","As $1, you decide how our $2 seats vote."],
+[/^(.*?)이\ 입당을\ 받아\ 주지\ 않았습니다\.$/,"$1は入党を受け入れませんでした。","$1 turned down your membership."],
+[/^(.*?)\ 의원은\ 이미\ 우리를\ 지지합니다\.$/,"$1議員はすでに自分たちを支持しています。","$1 already backs you."],
+[/^(.*?)\ (.*?)(.*?)\ ·\ (.*?)\ ·\ (.*?)\ 출신\ ·\ 정치자금\ (.*?)$/,"$1 $2$3 · $4 · $5出身 · 政治資金 $6","$1 $2$3 · $4 · $5 background · Political funds $6"],
 [/^다음\ 분기에\ 「(.*?)」을\ 함께\ 냅니다\.$/,"次の四半期に「$1」を共同で提出します。","They will jointly introduce \"$1\" next quarter."],
 [/^(.*?)의\ (.*?)\ 폭로가\ 허위로\ 드러났습니다\.$/,"$1による$2の暴露は虚偽と判明しました。","$1's exposé of $2 turned out to be false."],
 [/^가결되면\ 찬성\ 정당\ 기반\ 변화:\ (.*?)(.*?)$/,"可決されると賛成政党の基盤変化：$1$2","If it passes, base change for yes voters: $1$2"],
 [/^연맹\ 정원\ (.*?)개\ 당이\ 다\ 찼습니다\.$/,"連盟の定員$1党に達しています。","The federation is full ($1 parties)."],
 [/^의\ 개정안\ ·\ 찬성\ (.*?)\/(.*?)\ \(과반\ (.*?)\)$/,"の改正案 · 賛成 $1/$2（過半数 $3）","'s amendment · yes $1/$2 (majority $3)"],
 [/^급선회\(당\ 정보\ 바꾸기\)\ (.*?)분기부터$/,"急旋回(党の情報を変更)は第$1四半期から","Sharp turn (Edit party info) from Q$1"],
-[/^(.*?)이\ 입당을\ 받아\ 주지\ 않았습니다\.$/,"$1は入党を受け入れませんでした。","$1 turned down your membership."],
-[/^(.*?)\ 의원은\ 이미\ 우리를\ 지지합니다\.$/,"$1議員はすでに自分たちを支持しています。","$1 already backs you."],
-[/^(.*?)\ (.*?)(.*?)\ ·\ (.*?)\ ·\ (.*?)\ 출신\ ·\ 정치자금\ (.*?)$/,"$1 $2$3 · $4 · $5出身 · 政治資金 $6","$1 $2$3 · $4 · $5 background · Political funds $6"],
-[/^(.*?)\ 대표가\ (.*?)을\ 공개\ 지지했습니다\.$/,"$1代表が$2を公に支持しました。","$1's leader publicly endorsed $2."],
-[/^(.*?)의\ (.*?)\ 의원\ 영입이\ 무산됐습니다\.$/,"$1による$2議員の引き抜きは失敗しました。","$1's attempt to poach $2 lawmakers failed."],
-[/^\((.*?)분기째\ 재보궐,\ (.*?)분기째\ 총선\)$/,"（$1四半期目に補欠選挙、$2四半期目に総選挙）","(by-elections in Q$1, general election in Q$2)"],
-[/^(.*?),\ 당\ 이름을\ 「(.*?)」(.*?)\ 바꿨습니다\.$/,"$1、党名を「$2」に変更しました。","$1 has renamed itself \"$2\"."],
 [/^(.*?)\ \((.*?)석\)\ ·\ 받아\ 줄\ 가능성\ (.*?)%$/,"$1（$2議席） · 受け入れの可能性 $3%","$1 ($2 seats) · $3% chance of acceptance"],
 [/^「(.*?)」에\ 당론과\ 다르게\ (.*?)했습니다\.$/,"「$1」に党議拘束と異なり$2しました。","You voted $2 on \"$1\", against the party line."],
 [/^대표발의한\ 「(.*?)」이\ 부결됐습니다\.$/,"代表発議した「$1」は否決されました。","Your bill \"$1\" was defeated."],
 [/^무계파\ 의원\ (.*?)명\ ·\ 관계\ 평균\ (.*?)(.*?)$/,"無派閥議員$1人 · 関係 平均 $2$3","$1 unaffiliated lawmakers · avg. relationship $2$3"],
 [/^당\ 자금\ (.*?)(.*?)\ ·\ 신뢰\ (.*?)\ ·\ 결속\ (.*?)$/,"党の資金 $1$2 · 信頼 $3 · 結束 $4","Party funds $1$2 · Trust $3 · Unity $4"],
+[/^(.*?)\ 대표가\ (.*?)을\ 공개\ 지지했습니다\.$/,"$1代表が$2を公に支持しました。","$1's leader publicly endorsed $2."],
+[/^(.*?)의\ (.*?)\ 의원\ 영입이\ 무산됐습니다\.$/,"$1による$2議員の引き抜きは失敗しました。","$1's attempt to poach $2 lawmakers failed."],
+[/^\((.*?)분기째\ 재보궐,\ (.*?)분기째\ 총선\)$/,"（$1四半期目に補欠選挙、$2四半期目に総選挙）","(by-elections in Q$1, general election in Q$2)"],
+[/^(.*?),\ 당\ 이름을\ 「(.*?)」(.*?)\ 바꿨습니다\.$/,"$1、党名を「$2」に変更しました。","$1 has renamed itself \"$2\"."],
+[/^(.*?)\ 의원이\ 원내대표가\ 됐습니다\.$/,"$1議員が院内代表になりました。","$1 became floor leader."],
+[/^(.*?)\ 의원이\ 거래를\ 거절했습니다\.$/,"$1議員は取引を断りました。","$1 turned down the deal."],
+[/^(.*?)\ 의원이\ 「(.*?)」에\ 들어왔습니다\.$/,"$1議員が「$2」に加わりました。","$1 joined \"$2\"."],
+[/^(.*?)을\ 탈당해\ 무소속이\ 됐습니다\.(.*?)$/,"$1を離党し、無所属になりました。$2","You left $1 and became an independent.$2"],
+[/^(.*?)을\ 탈당해\ 무소속이\ 됐습니다\.$/,"$1を離党し、無所属になりました。","You left $1 and became an independent."],
+[/^(.*?)\ 의원과\ 식사했습니다\.\ 관계\ (.*?)$/,"$1議員と会食しました。関係 $2","You dined with $1. Relationship $2"],
+[/^(.*?)(.*?)\ 의원과\ 식사했습니다\.\ 관계\ (.*?)(.*?)$/,"$1$2議員と会食しました。関係 $3$4","You dined with $1$2. Relationship $3$4"],
+[/^전당대회\ (.*?)분기\ 표결\ ·\ 후보\ (.*?)$/,"党大会 第$1四半期に投票 · 候補 $2","Convention vote in Q$1 · candidates $2"],
 [/^(.*?),\ (.*?)과의\ 연대를\ 파기했습니다\.$/,"$1、$2との連携を破棄しました。","$1 has broken off its alliance with $2."],
 [/^(.*?)에서는\ (.*?)이\ 후보를\ 양보합니다\.$/,"$1では$2が候補を譲ります。","In $1, $2 stands its candidates down."],
 [/^우리\ 당\ 승점\ (.*?)점\ \((.*?)\)\ ·\ (.*?)위$/,"自党の勝ち点 $1点（$2） · $3位","Our points: $1 ($2) · rank $3"],
@@ -7359,14 +7367,13 @@ ND.pat([
 [/^(.*?)\ (.*?)가\ 대표\ 경선에서\ 졌습니다\.$/,"$1の$2が代表選に敗れました。","$1's $2 loses a leadership race."],
 [/^예상\ 찬성\ 권역\ (.*?)\/(.*?)\ \(필요\ (.*?)\)$/,"賛成見込みの圏域 $1/$2(必要 $3)","Projected yes regions $1/$2 ($3 needed)"],
 [/^(.*?)\ 정부,\ 계엄을\ 해제했습니다\.$/,"$1政府、戒厳を解除しました。","The $1 government lifts martial law."],
-[/^(.*?)\ 의원이\ 원내대표가\ 됐습니다\.$/,"$1議員が院内代表になりました。","$1 became floor leader."],
-[/^(.*?)\ 의원이\ 거래를\ 거절했습니다\.$/,"$1議員は取引を断りました。","$1 turned down the deal."],
-[/^(.*?)\ 의원이\ 「(.*?)」에\ 들어왔습니다\.$/,"$1議員が「$2」に加わりました。","$1 joined \"$2\"."],
-[/^(.*?)을\ 탈당해\ 무소속이\ 됐습니다\.(.*?)$/,"$1を離党し、無所属になりました。$2","You left $1 and became an independent.$2"],
-[/^(.*?)을\ 탈당해\ 무소속이\ 됐습니다\.$/,"$1を離党し、無所属になりました。","You left $1 and became an independent."],
-[/^(.*?)\ 의원과\ 식사했습니다\.\ 관계\ (.*?)$/,"$1議員と会食しました。関係 $2","You dined with $1. Relationship $2"],
-[/^(.*?)(.*?)\ 의원과\ 식사했습니다\.\ 관계\ (.*?)(.*?)$/,"$1$2議員と会食しました。関係 $3$4","You dined with $1$2. Relationship $3$4"],
-[/^전당대회\ (.*?)분기\ 표결\ ·\ 후보\ (.*?)$/,"党大会 第$1四半期に投票 · 候補 $2","Convention vote in Q$1 · candidates $2"],
+[/^지지한\ (.*?)\ 후보가\ 이겼습니다\.$/,"支持した$1候補が勝ちました。","$1, whom you backed, won."],
+[/^(.*?)\ 후보가\ 당대표가\ 됐습니다\.$/,"$1候補が党代表になりました。","$1 became party leader."],
+[/^지지한\ (.*?)\ 의원이\ 이겼습니다\.$/,"支持した$1議員が勝ちました。","$1, whom you backed, won."],
+[/^(.*?)\ 의원과\ 동지를\ 맺었습니다\.$/,"$1議員と同志の契りを結びました。","You and $1 are now allies."],
+[/^(.*?)에서\ (.*?)\ 의원(.*?)을\ 영입했습니다\.$/,"$1から$2議員$3を引き抜きました。","Recruited $2$3 from $1."],
+[/^동지\ (.*?)명이\ 함께\ 나왔습니다\.$/,"同志$1人が一緒に離党しました。","$1 allies left with you."],
+[/^(.*?)\ 후보\ 지지를\ 선언했습니다\.$/,"$1候補への支持を表明しました。","You endorsed $1."],
 [/^(.*?),\ 후원금\ 불법\ 의혹\ 보도\.$/,"$1、献金の違法疑惑が報道される。","$1 hit by reports of illegal donations."],
 [/^데려올\ 의원\ 수\ \((.*?)\ (.*?)석\ 중\)$/,"連れてくる議員数（$1 $2議席中）","Lawmakers to bring ($1, of $2 seats)"],
 [/^(.*?)\ 이름·노선\ 바꾸기\ \(선택\)$/,"$1の名前・路線を変える（任意）","Rename $1 / change its line (optional)"],
@@ -7375,13 +7382,11 @@ ND.pat([
 [/^우리가\ (.*?)에\ (.*?)을\ 약속했습니다\.$/,"自党は$1に$2を約束しました。","We promised $1 a $2 vote."],
 [/^비상\ 체제\ ·\ (.*?)\ ·\ 저항\ (.*?)%$/,"非常体制 · $1 · 抵抗 $2%","Emergency rule · $1 · resistance $2%"],
 [/^(.*?)\ 계정으로\ 멀티플레이합니다\.$/,"$1のアカウントでマルチプレイします。","Playing multiplayer as $1."],
-[/^지지한\ (.*?)\ 후보가\ 이겼습니다\.$/,"支持した$1候補が勝ちました。","$1, whom you backed, won."],
-[/^(.*?)\ 후보가\ 당대표가\ 됐습니다\.$/,"$1候補が党代表になりました。","$1 became party leader."],
-[/^지지한\ (.*?)\ 의원이\ 이겼습니다\.$/,"支持した$1議員が勝ちました。","$1, whom you backed, won."],
-[/^(.*?)\ 의원과\ 동지를\ 맺었습니다\.$/,"$1議員と同志の契りを結びました。","You and $1 are now allies."],
-[/^(.*?)에서\ (.*?)\ 의원(.*?)을\ 영입했습니다\.$/,"$1から$2議員$3を引き抜きました。","Recruited $2$3 from $1."],
-[/^동지\ (.*?)명이\ 함께\ 나왔습니다\.$/,"同志$1人が一緒に離党しました。","$1 allies left with you."],
-[/^(.*?)\ 후보\ 지지를\ 선언했습니다\.$/,"$1候補への支持を表明しました。","You endorsed $1."],
+[/^계파\ 「(.*?)」을\ 만들었습니다\.$/,"派閥「$1」を立ち上げました。","You founded the faction \"$1\"."],
+[/^(.*?)(.*?)\ 의원과\ 동지가\ 됐습니다\.$/,"$1$2議員と同志になりました。","You and $1$2 are now allies."],
+[/^(.*?)\ 공천을\ 받아\ 출마합니다\.$/,"$1の公認で出馬します。","You're running with $1's nomination."],
+[/^다음\ 총선\ 당선\ 가능성\ (.*?)%$/,"次の総選挙の当選可能性 $1%","Next election win chance $1%"],
+[/^한\ 임기\ 더\ 하기\ \((.*?)분기\)$/,"もう1期続ける（$1四半期）","Play one more term ($1 quarters)"],
 [/^검찰,\ (.*?)\ 관련\ 수사\ 착수\.$/,"検察、$1関連の捜査に着手。","Prosecutors open an investigation into $1."],
 [/^(.*?),\ 외부\ 인재\ 영입\ 발표\.$/,"$1、外部人材の登用を発表。","$1 announces new outside recruits."],
 [/^지금은\ 총리가\ 없습니다\.\ (.*?)$/,"いまは首相がいません。$1","There is no prime minister right now. $1"],
@@ -7394,11 +7399,11 @@ ND.pat([
 [/^계파\ 요구:\ (.*?)의\ 찬성\ 요구$/,"派閥の要求: $1が賛成を要求","Faction demand: $1 wants YES"],
 [/^계파\ 요구:\ (.*?)의\ 반대\ 요구$/,"派閥の要求: $1が反対を要求","Faction demand: $1 wants NO"],
 [/^\[제1당\ 신고\]\ 방\ (.*?)\ ·\ (.*?)$/,"[第一党 通報] 部屋 $1 · $2","[First Party report] Room $1 · $2"],
-[/^계파\ 「(.*?)」을\ 만들었습니다\.$/,"派閥「$1」を立ち上げました。","You founded the faction \"$1\"."],
-[/^(.*?)(.*?)\ 의원과\ 동지가\ 됐습니다\.$/,"$1$2議員と同志になりました。","You and $1$2 are now allies."],
-[/^(.*?)\ 공천을\ 받아\ 출마합니다\.$/,"$1の公認で出馬します。","You're running with $1's nomination."],
-[/^다음\ 총선\ 당선\ 가능성\ (.*?)%$/,"次の総選挙の当選可能性 $1%","Next election win chance $1%"],
-[/^한\ 임기\ 더\ 하기\ \((.*?)분기\)$/,"もう1期続ける（$1四半期）","Play one more term ($1 quarters)"],
+[/^(.*?)\ 당대표에\ 선출됐습니다\.$/,"$1の党代表に選ばれました。","You were elected leader of $1."],
+[/^(.*?)에서\ (.*?)으로\ 입당했습니다\.$/,"$1から$2に入党しました。","You moved from $1 to $2."],
+[/^(.*?)곧\ 전당대회가\ 열립니다\.$/,"$1まもなく党大会が開かれます。","$1A party convention will be held soon."],
+[/^(.*?)\ 계열\ ·\ 세력\ (.*?)%\ ·\ (.*?)$/,"$1系 · 勢力 $2% · $3","$1 bloc · strength $2% · $3"],
+[/^(.*?)석\ ·\ 우리\ 당\ 예상\ (.*?)%$/,"$1議席 · 自党の予想 $2%","$1 seats · our party projected $2%"],
 [/^연립\ 합의\ 법안\ 「(.*?)」\ (.*?)\.$/,"連立合意法案「$1」$2。","Coalition bill \"$1\" $2."],
 [/^(.*?)가\ 총리로\ 지명됐습니다\.$/,"$1が首相に指名されました。","$1 has been named prime minister."],
 [/^·\ 대통령\ 선거\ (.*?)분기\ 말$/,"· 大統領選挙 $1四半期末","· Presidential election end of Q$1"],
@@ -7407,11 +7412,10 @@ ND.pat([
 [/^(.*?),\ 노선을\ (.*?)\ 옮겼습니다\.$/,"$1、路線を$2移しました。","$1 shifts its line $2."],
 [/^(.*?)\ 출신\ 대통령\ 탄핵소추안$/,"$1出身の大統領の弾劾訴追案","Motion to impeach the $1 president"],
 [/^광고\ 보고\ 긴급\ 후원\ \+(.*?)$/,"広告を見て緊急献金 +$1","Watch an ad: emergency donation +$1"],
-[/^(.*?)\ 당대표에\ 선출됐습니다\.$/,"$1の党代表に選ばれました。","You were elected leader of $1."],
-[/^(.*?)에서\ (.*?)으로\ 입당했습니다\.$/,"$1から$2に入党しました。","You moved from $1 to $2."],
-[/^(.*?)곧\ 전당대회가\ 열립니다\.$/,"$1まもなく党大会が開かれます。","$1A party convention will be held soon."],
-[/^(.*?)\ 계열\ ·\ 세력\ (.*?)%\ ·\ (.*?)$/,"$1系 · 勢力 $2% · $3","$1 bloc · strength $2% · $3"],
-[/^(.*?)석\ ·\ 우리\ 당\ 예상\ (.*?)%$/,"$1議席 · 自党の予想 $2%","$1 seats · our party projected $2%"],
+[/^(.*?)\ ·\ 무소속\ 초선\ 의원$/,"$1 · 無所属・1期目の議員","$1 · independent first-term lawmaker"],
+[/^(.*?)\ ·\ 무소속\ 원외\ 인사$/,"$1 · 無所属・院外の政治家","$1 · independent, out of parliament"],
+[/^(.*?)선\ 고지에\ 올랐습니다\.$/,"$1期目の当選を果たしました。","You've now won $1 terms."],
+[/^(.*?)에\ 입당을\ 신청할까요\?$/,"$1に入党を申請しますか？","Apply to join $1?"],
 [/^정부,\ (.*?)에\ 예산\ 배정\.$/,"政府、$1に予算を配分。","Government allocates budget to $1."],
 [/^(.*?),\ (.*?)에서\ (.*?)\ 비난\ 광고\.$/,"$1、$2で$3を非難する広告。","$1 runs attack ads against $3 in $2."],
 [/^(.*?)\ 발의\ ·\ (.*?)\ ·\ (.*?)\ 지원$/,"$1提出 · $2 · $3支援","Moved by $1 · $2 · supports $3"],
@@ -7424,8 +7428,12 @@ ND.pat([
 [/^(.*?)\ ·\ 지역구\ 약\ (.*?)석\ 몫$/,"$1 · 選挙区 約$2議席分","$1 · about $2 district seats"],
 [/^이루면\ 하나에\ 승점\ \+(.*?)$/,"ひとつ達成ごとに勝ち点 +$1","+$1 score for each"],
 [/^(.*?)\ 신고·숨기기·내보내기$/,"$1を通報・非表示・退出","Report, hide or remove $1"],
-[/^(.*?)선\ 고지에\ 올랐습니다\.$/,"$1期目の当選を果たしました。","You've now won $1 terms."],
-[/^(.*?)에\ 입당을\ 신청할까요\?$/,"$1に入党を申請しますか？","Apply to join $1?"],
+[/^(.*?)\ ·\ 무소속\ (.*?)선\ 의원$/,"$1 · 無所属・$2期目の議員","$1 · independent $2-term lawmaker"],
+[/^(.*?)\ 후보에게\ 졌습니다\.$/,"$1候補に敗れました。","You lost to $1."],
+[/^(.*?)\ 의원에게\ 졌습니다\.$/,"$1議員に敗れました。","You lost to $1."],
+[/^과\ 내\ 계파\ 의원\ (.*?)명$/,"と自分の派閥の議員$1人","and $1 lawmakers from your faction"],
+[/^(.*?)「(.*?)」을\ 창당했습니다\.$/,"$1「$2」を結成しました。","$1You founded \"$2\"."],
+[/^\(찬성\ (.*?)\ ·\ 반대\ (.*?)\)$/,"（賛成 $1 · 反対 $2）","(Yes $1 · No $2)"],
 [/^수반\ 후보는\ (.*?)입니다\.$/,"首班候補は$1です。","The head-of-government candidate is $1."],
 [/^(.*?),\ 내각\ 개편\ 단행\.$/,"$1、内閣改造を断行。","$1 reshuffles the cabinet."],
 [/^\(지역구\ (.*?),\ 비례\ (.*?)\)$/,"（選挙区$1、比例$2）","(district $1, PR $2)"],
@@ -7438,11 +7446,9 @@ ND.pat([
 [/^「(.*?)」\ 규칙\ 개정:\ (.*?)\.$/,"「$1」規則改正：$2。","\"$1\" rules amended: $2."],
 [/^(.*?)이\ (.*?)을\ 약속했습니다\.$/,"$1が$2を約束しました。","$1 promised a $2 vote."],
 [/^신고한\ 사람\ ID:\ (.*?)$/,"通報者ID: $1","Reporter ID: $1"],
-[/^(.*?)\ 후보에게\ 졌습니다\.$/,"$1候補に敗れました。","You lost to $1."],
-[/^(.*?)\ 의원에게\ 졌습니다\.$/,"$1議員に敗れました。","You lost to $1."],
-[/^과\ 내\ 계파\ 의원\ (.*?)명$/,"と自分の派閥の議員$1人","and $1 lawmakers from your faction"],
-[/^(.*?)「(.*?)」을\ 창당했습니다\.$/,"$1「$2」を結成しました。","$1You founded \"$2\"."],
-[/^\(찬성\ (.*?)\ ·\ 반대\ (.*?)\)$/,"（賛成 $1 · 反対 $2）","(Yes $1 · No $2)"],
+[/^(.*?)무계파가\ 됐습니다\.$/,"$1無派閥になりました。","$1You no longer belong to a faction."],
+[/^(.*?)\ 소속이\ 됐습니다\.$/,"$1所属になりました。","You're now with $1."],
+[/^(.*?)\ ·\ 엔진\ 세력\ (.*?)%$/,"$1 · エンジン上の勢力 $2%","$1 · engine strength $2%"],
 [/^(.*?)\ 발의\ 「(.*?)」\ 가결\.$/,"$1提出の「$2」可決。","$1's \"$2\" passed."],
 [/^(.*?)\ 발의\ 「(.*?)」\ 부결\.$/,"$1提出の「$2」否決。","$1's \"$2\" defeated."],
 [/^지역구\ (.*?)\ ·\ 비례\ (.*?)$/,"選挙区 $1 · 比例 $2","District $1 · PR $2"],
@@ -7462,9 +7468,12 @@ ND.pat([
 [/^(.*?),\ (.*?)에\ 「(.*?)」\ 공약\.$/,"$1、$2で「$3」を公約。","$1 pledges \"$3\" in $2."],
 [/^긴급\ 후원\ 받기\ \+(.*?)$/,"緊急献金を受け取る +$1","Get emergency donation +$1"],
 [/^신고\ 대상\ 정당:\ (.*?)$/,"通報対象の政党: $1","Reported party: $1"],
-[/^(.*?)무계파가\ 됐습니다\.$/,"$1無派閥になりました。","$1You no longer belong to a faction."],
-[/^(.*?)\ 소속이\ 됐습니다\.$/,"$1所属になりました。","You're now with $1."],
-[/^(.*?)\ ·\ 엔진\ 세력\ (.*?)%$/,"$1 · エンジン上の勢力 $2%","$1 · engine strength $2%"],
+[/^(.*?)\ 후보를\ 지지한다$/,"$1候補を支持する","Back $1"],
+[/^(.*?)\ 의원을\ 지지한다$/,"$1議員を支持する","Back $1"],
+[/^(.*?)에\ 들어갔습니다\.$/,"$1に加わりました。","You joined $1."],
+[/^(.*?)\ ·\ (.*?)\ ·\ 관계\ (.*?)$/,"$1 · $2 · 関係 $3","$1 · $2 · relationship $3"],
+[/^(.*?)(.*?)\ ·\ (.*?)\ ·\ 관계\ (.*?)(.*?)$/,"$1$2 · $3 · 関係 $4$5","$1$2 · $3 · relationship $4$5"],
+[/^(.*?)까지\ 오른\ 정치인$/,"$1まで上り詰めた政治家","The politician who rose to $1"],
 [/^(.*?)·(.*?)\ 연대\ 성사\.\ (.*?)$/,"$1・$2の連携が成立。$3","$1–$2 alliance formed. $3"],
 [/^(.*?)\ (.*?)\ ·\ 연\ 수입\ (.*?)(.*?)$/,"$1 $2 · 年間収入 $3$4","$1 $2 · annual income $3$4"],
 [/^다른\ 당\ 변동:\ (.*?)$/,"他党の変動：$1","Other parties: $1"],
@@ -7479,12 +7488,11 @@ ND.pat([
 [/^지난\ 총선\ 1위\ (.*?)$/,"前回総選挙1位 $1","Won last election: $1"],
 [/^(.*?)\ ·\ 지역구\ 1석$/,"$1 · 選挙区 1議席","$1 · 1 district seat"],
 [/^(.*?)\ \(우리\ (.*?)%,\ (.*?)\)$/,"$1（自党 $2%、$3）","$1 (us $2%, $3)"],
-[/^(.*?)\ 후보를\ 지지한다$/,"$1候補を支持する","Back $1"],
-[/^(.*?)\ 의원을\ 지지한다$/,"$1議員を支持する","Back $1"],
-[/^(.*?)에\ 들어갔습니다\.$/,"$1に加わりました。","You joined $1."],
-[/^(.*?)\ ·\ (.*?)\ ·\ 관계\ (.*?)$/,"$1 · $2 · 関係 $3","$1 · $2 · relationship $3"],
-[/^(.*?)(.*?)\ ·\ (.*?)\ ·\ 관계\ (.*?)(.*?)$/,"$1$2 · $3 · 関係 $4$5","$1$2 · $3 · relationship $4$5"],
-[/^(.*?)까지\ 오른\ 정치인$/,"$1まで上り詰めた政治家","The politician who rose to $1"],
+[/^(.*?)\ ·\ 원외\ 인사$/,"$1 · 院外の政治家","$1 · out of parliament"],
+[/^(.*?)\ ·\ 초선\ 의원$/,"$1 · 1期目の議員","$1 · first-term lawmaker"],
+[/^(.*?)을\ 맡았습니다\.$/,"$1に就きました。","You became $1."],
+[/^:\ (.*?)\ (.*?)석\ →\ (.*?)석$/,"：$1 $2議席 → $3議席",": $1 $2 → $3 seats"],
+[/^·\ 수반\ 후보\ (.*?)$/,"· 首班候補 $1","· head-of-government candidate $1"],
 [/^(.*?)\ 내각\ 불신임안$/,"$1内閣不信任案","No confidence in the $1 cabinet"],
 [/^지역구\ 판세\ (.*?)석$/,"選挙区情勢 $1議席","District outlook: $1 seats"],
 [/^(.*?)분기\ 결과\ 보고$/,"$1四半期の結果報告","Q$1 report"],
@@ -7502,9 +7510,15 @@ ND.pat([
 [/^헌법\ 개정안:\ (.*?)$/,"憲法改正案: $1","Constitutional amendment: $1"],
 [/^개헌선\ 확보:\ (.*?)$/,"改憲ライン確保: $1","Two-thirds majority: $1"],
 [/^승점\ (.*?)위\ →\ (.*?)위$/,"勝ち点 $1位 → $2位","Score rank $1 → $2"],
-[/^(.*?)을\ 맡았습니다\.$/,"$1に就きました。","You became $1."],
-[/^:\ (.*?)\ (.*?)석\ →\ (.*?)석$/,"：$1 $2議席 → $3議席",": $1 $2 → $3 seats"],
-[/^·\ 수반\ 후보\ (.*?)$/,"· 首班候補 $1","· head-of-government candidate $1"],
+[/^(.*?)\ ·\ (.*?)선\ 의원$/,"$1 · $2期目の議員","$1 · $2-term lawmaker"],
+[/^(.*?)\ 계열로\ 창설$/,"$1系で立ち上げ","Found in the $1 bloc"],
+[/^(.*?)\ 의원과\ 식사$/,"$1議員と会食","Dine with $1"],
+[/^(.*?)\ 의원과\ 협상$/,"$1議員と交渉","Negotiate with $1"],
+[/^(.*?)명\ 모두\ 보기$/,"$1人すべて表示","Show all $1"],
+[/^(.*?)\ (.*?)\ ·\ 관계\ (.*?)$/,"$1 $2 · 関係 $3","$1 $2 · relationship $3"],
+[/^(.*?)의\ 국정\ 운영$/,"$1の国政運営","Running the country as $1"],
+[/^대통령:\ (.*?)\ ·$/,"大統領：$1 ·","President: $1 ·"],
+[/^경력\ 점수\ (.*?)점$/,"経歴スコア $1点","Career score $1"],
 [/^의석\ 배치:\ (.*?)$/,"議席配置：$1","Seat map: $1"],
 [/^AI\ 정당\ (.*?)곳$/,"AI政党 $1党","$1 AI parties"],
 [/^총선까지\ (.*?)분기$/,"総選挙まで$1四半期","$1 quarters to the election"],
@@ -7525,14 +7539,9 @@ ND.pat([
 [/^예상\ 의석\ −(.*?)$/,"予想議席 −$1","Projected seats −$1"],
 [/^(.*?)\ 신고·숨기기$/,"$1を通報・非表示","Report or hide $1"],
 [/^대상\ ID:\ (.*?)$/,"対象ID: $1","Reported ID: $1"],
-[/^(.*?)\ 계열로\ 창설$/,"$1系で立ち上げ","Found in the $1 bloc"],
-[/^(.*?)\ 의원과\ 식사$/,"$1議員と会食","Dine with $1"],
-[/^(.*?)\ 의원과\ 협상$/,"$1議員と交渉","Negotiate with $1"],
-[/^(.*?)명\ 모두\ 보기$/,"$1人すべて表示","Show all $1"],
-[/^(.*?)\ (.*?)\ ·\ 관계\ (.*?)$/,"$1 $2 · 関係 $3","$1 $2 · relationship $3"],
-[/^(.*?)의\ 국정\ 운영$/,"$1の国政運営","Running the country as $1"],
-[/^대통령:\ (.*?)\ ·$/,"大統領：$1 ·","President: $1 ·"],
-[/^경력\ 점수\ (.*?)점$/,"経歴スコア $1点","Career score $1"],
+[/^「(.*?)」\ 가결\.$/,"「$1」可決。","\"$1\" passed."],
+[/^(.*?)에\ 들어가기$/,"$1に入る","Join $1"],
+[/^(.*?)\ \(국고\ (.*?)(.*?)\)$/,"$1（国庫 $2$3）","$1 (Treasury $2$3)"],
 [/^그대로\ \((.*?)\)$/,"そのまま（$1）","Keep ($1)"],
 [/^(.*?)\ 정부\ 형태$/,"$1の政府形態","$1's system of government"],
 [/^(.*?)\ 모드\ 시작$/,"$1モードで開始","Start $1 mode"],
@@ -7568,10 +7577,10 @@ ND.pat([
 [/^광고\ 제거\ (.*?)$/,"広告を削除 $1","Remove ads $1"],
 [/^방\ 코드:\ (.*?)$/,"部屋コード: $1","Room code: $1"],
 [/^앱\ 버전:\ (.*?)$/,"アプリのバージョン: $1","App version: $1"],
-[/^「(.*?)」\ 가결\.$/,"「$1」可決。","\"$1\" passed."],
-[/^(.*?)에\ 들어가기$/,"$1に入る","Join $1"],
-[/^(.*?)\ \(국고\ (.*?)(.*?)\)$/,"$1（国庫 $2$3）","$1 (Treasury $2$3)"],
 [/^대선\ 후보\ (.*?)$/,"大統領候補 $1","Presidential candidate: $1"],
+[/^(.*?)분기\ 결과$/,"第$1四半期の結果","Q$1 results"],
+[/^(.*?)분기\ ·\ (.*?)$/,"第$1四半期 · $2","Q$1 · $2"],
+[/^대통령:\ (.*?)(.*?)$/,"大統領：$1$2","President: $1$2"],
 [/^지역구\ (.*?)석$/,"選挙区$1議席","$1 district seats"],
 [/^(.*?)\ \/\ (.*?)분기$/,"$1 / $2四半期","Q$1 / $2"],
 [/^멀티\ 방\ (.*?)$/,"マルチルーム $1","Room $1"],
@@ -7590,9 +7599,9 @@ ND.pat([
 [/^(.*?)\ 신뢰\ −(.*?)$/,"$1 信頼 −$2","$1 trust −$2"],
 [/^(.*?)\ ·\ (.*?)분기$/,"$1 · $2四半期","$1 · $2 quarters"],
 [/^(.*?)\ 세력\ (.*?)%$/,"$1 勢力 $2%","$1 · strength $2%"],
-[/^(.*?)분기\ 결과$/,"第$1四半期の結果","Q$1 results"],
-[/^(.*?)분기\ ·\ (.*?)$/,"第$1四半期 · $2","Q$1 · $2"],
-[/^대통령:\ (.*?)(.*?)$/,"大統領：$1$2","President: $1$2"],
+[/^(.*?)선\ 의원$/,"$1期目の議員","$1-term lawmaker"],
+[/^(.*?)\ \((.*?)석\)(.*?)$/,"$1（$2議席）$3","$1 ($2 seats)$3"],
+[/^총리:\ (.*?)(.*?)$/,"首相：$1$2","Prime minister: $1$2"],
 [/^과반\ (.*?)석$/,"過半数 $1議席","Majority $1 seats"],
 [/^(.*?)석\ ·\ (.*?)$/,"$1議席 · $2","$1 seats · $2"],
 [/^찬성:\ (.*?)$/,"賛成：$1","In favour: $1"],
@@ -7612,10 +7621,12 @@ ND.pat([
 [/^승점\ (.*?)위$/,"勝ち点 $1位","Score rank $1"],
 [/^구호:\ (.*?)$/,"スローガン: $1","Slogan: $1"],
 [/^대표:\ (.*?)$/,"代表: $1","Leader: $1"],
-[/^(.*?)선\ 의원$/,"$1期目の議員","$1-term lawmaker"],
-[/^(.*?)\ \((.*?)석\)(.*?)$/,"$1（$2議席）$3","$1 ($2 seats)$3"],
-[/^총리:\ (.*?)(.*?)$/,"首相：$1$2","Prime minister: $1$2"],
 [/^연맹:\ (.*?)(.*?)$/,"連盟：$1$2","Federation: $1$2"],
+[/^등\ (.*?)명$/,"ら$1人","and others ($1 in all)"],
+[/^(.*?)\ 계열$/,"$1系","$1 bloc"],
+[/^체력\ (.*?)$/,"体力 $1","Stamina $1"],
+[/^(.*?)\ (.*?)의\ (.*?)(.*?)$/,"$1 $2の$3$4","$1 $2's $3$4"],
+[/^국고\ (.*?)(.*?)$/,"国庫 $1$2","Treasury $1$2"],
 [/^(.*?)만\ 명$/,"$1万人",null],
 [/^(.*?)\ 모드$/,"$1モード","$1 mode"],
 [/^(.*?)\ (.*?)\ (.*?)석$/,"$1 $2 $3議席","$1 $2 $3 seats"],
@@ -7645,11 +7656,8 @@ ND.pat([
 [/^자금\ (.*?)$/,"資金 $1","money $1"],
 [/^(.*?)분기째$/,"$1四半期目","quarter $1"],
 [/^(.*?)\ 지도$/,"$1の地図","Map of $1"],
-[/^등\ (.*?)명$/,"ら$1人","and others ($1 in all)"],
-[/^(.*?)\ 계열$/,"$1系","$1 bloc"],
-[/^체력\ (.*?)$/,"体力 $1","Stamina $1"],
-[/^(.*?)\ (.*?)의\ (.*?)(.*?)$/,"$1 $2の$3$4","$1 $2's $3$4"],
-[/^국고\ (.*?)(.*?)$/,"国庫 $1$2","Treasury $1$2"],
+[/^(.*?)분기$/,"第$1四半期","Q$1"],
+[/^(.*?)\ (.*?)명$/,"$1 $2人","$1 $2"],
 [/^(.*?)\ (.*?)석(.*?)$/,"$1 $2議席$3","$1 $2 seats$3"],
 [/^(.*?)\ (.*?)석$/,"$1 $2議席","$1 $2 seats"],
 [/^색\ (.*?)$/,"色 $1","Colour $1"],
@@ -7660,15 +7668,13 @@ ND.pat([
 [/^(.*?)→(.*?)석$/,"$1→$2議席","$1→$2 seats"],
 [/^:\ (.*?)$/,"：$1",": $1"],
 [/^의\ (.*?)(.*?)$/,"の$1$2","'s $1$2"],
-[/^(.*?)분기$/,"第$1四半期","Q$1"],
-[/^(.*?)\ (.*?)명$/,"$1 $2人","$1 $2"],
+[/^(.*?)선$/,"$1期","$1-term"],
 [/^(.*?)명$/,"$1人","$1"],
 [/^(.*?)석$/,"$1議席","$1 seats"],
 [/^(.*?)건$/,"$1件","$1"],
 [/^(.*?)석(.*?)$/,"$1議席$2","$1 seats$2"],
 [/^(.*?)개$/,"$1党","$1"],
-[/^(.*?)에$/,"$1に","for $1"],
-[/^(.*?)선$/,"$1期","$1-term"]
+[/^(.*?)에$/,"$1に","for $1"]
 ]);
 /* ---- 손으로 쓴 부분 (tools/i18n/jeildang-extra.js) ---- */
 ND.terms();

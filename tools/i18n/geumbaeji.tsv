@@ -1,4 +1,5 @@
 # 금배지 번역표 (한국어\t日本語\tEnglish) — tools/i18n-build.py 로 public/geumbaeji/i18n.js 를 만든다
+# 만들기: python3 tools/i18n-build.py tools/i18n/geumbaeji.tsv tools/i18n/jeildang.tsv tools/i18n/jeildang-extra.js > public/geumbaeji/i18n.js (금배지 표가 먼저: 금배지 전용 패턴이 앞선다. 제1당 표가 바뀌면 이것도 다시)
 금배지 | 국회의원 인생 시뮬레이션	金バッジ | 国会議員人生シミュレーション	Geumbaeji | A lawmaker's life simulation
 변호사	弁護士	Lawyer
 법을 알아 법안을 잘 만듭니다.	法律に詳しく、法案づくりが得意です。	Knows the law and drafts bills well.
@@ -53,6 +54,12 @@
 대통령제	大統領制	Presidential system
 이원집정부제	半大統領制	Semi-presidential system
 초선 의원	1期目の議員	First-term lawmaker
+{0} · 무소속 초선 의원	{0} · 無所属・1期目の議員	{0} · independent first-term lawmaker
+{0} · 무소속 {1}선 의원	{0} · 無所属・{1}期目の議員	{0} · independent {1}-term lawmaker
+{0} · 원외 인사	{0} · 院外の政治家	{0} · out of parliament
+{0} · 무소속 원외 인사	{0} · 無所属・院外の政治家	{0} · independent, out of parliament
+{0} · 초선 의원	{0} · 1期目の議員	{0} · first-term lawmaker
+{0} · {1}선 의원	{0} · {1}期目の議員	{0} · {1}-term lawmaker
 {0}선 의원	{0}期目の議員	{0}-term lawmaker
 원외 인사	院外の政治家	Out of parliament
 {0} 소속으로 {1}에서 국회의원에 처음 당선됐습니다.	{0}所属として{1}で初めて国会議員に当選しました。	You won your first National Assembly seat in {1} for {0}.

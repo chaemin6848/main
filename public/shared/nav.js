@@ -108,11 +108,17 @@
     return unknown;
   }
   // 맞는 패턴의 결과와 순번(작을수록 고정 글자가 많은 구체적 패턴)을 돌려준다
+  function fixedHangul(re) {
+    if (re._fh == null) re._fh = (re.source.replace(/\(\.\*\?\)/g, "").match(/[가-힣]/g) || []).length;
+    return re._fh;
+  }
   function matchPats(s) {
     var p = pats[lang];
     for (var i = 0; i < p.length; i++) {
       var m = s.match(p[i][0]), ok = m ? capsOk(m) : false;
       if (ok === false) continue;
+      // 고정 글자가 한글 한 자뿐인 패턴("{0}석{1}" 등)은 낯선 이름을 그 글자에서 자르기 쉽다("구석진" → "구 seats진"). 이름이 낀 글에는 쓰지 않는다
+      if (ok && fixedHangul(p[i][0]) < 2) continue;
       var r = p[i][1], score = i + (ok ? 100000 : 0);
       if (typeof r === "function") return { r: r.apply(null, m), i: score };
       return { r: r.replace(/\$(\d)/g, function (_, n) { var v = m[+n]; return v == null ? "" : t(v); }), i: score };

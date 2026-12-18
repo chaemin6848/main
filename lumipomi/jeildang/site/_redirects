@@ -1,3 +1,5 @@
+# 네이버 소유확인 파일은 .html 주소 그대로 (자동으로 .html 을 떼는 이동 없이) 보여 준다
+/naver7ab5568c199d1cf4bc520b5a0a8b844f.html  /naver7ab5568c199d1cf4bc520b5a0a8b844f  200
 # nihongodic.com/jeildang/... 모양 주소로 들어와도 새 자리로
 /jeildang  /  301
 /jeildang/*  /:splat  301

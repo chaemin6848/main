@@ -6,7 +6,7 @@ ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "site")
 FAV = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%231f2433'/%3E%3Ctext x='16' y='22' font-size='17' text-anchor='middle' fill='%23fff'%3E%E2%9D%84%3C/text%3E%3C/svg%3E"
 FOOT = """<footer>
   <div class="biz"><span>LUMI company</span><span>대표 정채민</span><span>사업자등록번호 216-09-19640</span></div>
-  <div class="links"><a href="mailto:pepcy011@icloud.com">pepcy011@icloud.com</a><a href="https://nihongodic.com/privacy">개인정보처리방침</a><a href="https://nihongodic.com/refund">환불 규정</a></div>
+  <div class="links"><a href="mailto:contact@lumipomi.com">contact@lumipomi.com</a><a href="https://nihongodic.com/privacy">개인정보처리방침</a><a href="https://nihongodic.com/refund">환불 규정</a></div>
 </footer>"""
 def page(path, title, desc, body, ld_type="WebPage"):
     url = "https://lumipomi.com" + path
@@ -157,7 +157,7 @@ page("/", "LUMI company", "LUMI company(lumipomi)는 핀란드어로 눈을 뜻�
 <section class="closing" id="contact">
   <h2>함께할 이야기가 있다면</h2>
   <p>제휴, 과외, 서비스 문의는 메일로 받습니다. 만든 사람이 직접 답합니다.</p>
-  <a class="mail" href="mailto:pepcy011@icloud.com">✉ pepcy011@icloud.com</a>
+  <a class="mail" href="mailto:contact@lumipomi.com">✉ contact@lumipomi.com</a>
 </section>""", "Organization")
 
 page("/about/", "회사 소개", "LUMI company 소개: 일본어 학습 서비스와 게임, 과외를 운영하는 1인 개인사업자입니다.", """
@@ -178,7 +178,7 @@ page("/about/", "회사 소개", "LUMI company 소개: 일본어 학습 서비�
     <tr><th>대표</th><td>정채민</td></tr>
     <tr><th>사업자 형태</th><td>개인사업자</td></tr>
     <tr><th>사업자등록번호</th><td>216-09-19640</td></tr>
-    <tr><th>문의</th><td><a href="mailto:pepcy011@icloud.com">pepcy011@icloud.com</a></td></tr>
+    <tr><th>문의</th><td><a href="mailto:contact@lumipomi.com">contact@lumipomi.com</a></td></tr>
   </table>
 </section>""", "AboutPage")
 
@@ -198,14 +198,14 @@ page("/tutoring/", "과외", "LUMI company 1:1 과외: 일본어, EJU·일본 �
 <section>
   <ul class="cards">
     <li><a class="card" style="--accent:var(--sky)" href="https://nihongodic.com/tutoring/"><span class="tag">일본어</span><h3>일본어 · EJU · 일본 유학</h3><p>왕초보 일본어부터 JLPT, EJU, 일본 대학 입시 준비까지 다룹니다. 자세한 안내와 신청은 nihongodic.com에서 받습니다.</p><span class="go">일본어 과외 안내</span></a></li>
-    <li><a class="card" style="--accent:var(--mint)" href="mailto:pepcy011@icloud.com?subject=%EA%B2%80%EC%A0%95%EA%B3%A0%EC%8B%9C%20%EA%B3%BC%EC%99%B8%20%EB%AC%B8%EC%9D%98"><span class="tag">검정고시</span><h3>검정고시</h3><p>고졸 검정고시 과목 공부를 돕습니다. 원하는 과목과 시험 일정을 메일로 알려 주세요.</p><span class="go">메일로 문의</span></a></li>
+    <li><a class="card" style="--accent:var(--mint)" href="mailto:contact@lumipomi.com?subject=%EA%B2%80%EC%A0%95%EA%B3%A0%EC%8B%9C%20%EA%B3%BC%EC%99%B8%20%EB%AC%B8%EC%9D%98"><span class="tag">검정고시</span><h3>검정고시</h3><p>고졸 검정고시 과목 공부를 돕습니다. 원하는 과목과 시험 일정을 메일로 알려 주세요.</p><span class="go">메일로 문의</span></a></li>
   </ul>
 </section>""", "WebPage")
 
 page("/contact/", "문의", "LUMI company 문의 메일 안내.", """
 <header class="page-head"><p class="eyebrow">CONTACT</p><h1>문의</h1><p>서비스, 제휴, 과외 문의는 모두 메일로 받습니다.</p></header>
 <section>
-  <p><a class="mail" href="mailto:pepcy011@icloud.com">✉ pepcy011@icloud.com</a></p>
+  <p><a class="mail" href="mailto:contact@lumipomi.com">✉ contact@lumipomi.com</a></p>
   <p class="note">게임이나 서비스 오류를 알려 주실 때는 어느 페이지에서 무엇을 했는지 함께 적어 주시면 빨리 고칠 수 있습니다.</p>
 </section>""", "ContactPage")
 

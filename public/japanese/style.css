@@ -287,6 +287,9 @@ h1 em, .tutorial-dialog h2 em { padding:0 .08em; -webkit-box-decoration-break:cl
 .path-done { color:var(--red); font-family:var(--serif); font-weight:700; }
 .path-open { color:var(--muted); font-size:12px; white-space:nowrap; }
 .token-chip { border:1px solid var(--line); background:var(--card); color:inherit; border-radius:999px; padding:4px 11px; font:inherit; font-size:14px; font-weight:600; cursor:pointer; white-space:nowrap; }
+.path-head .token-chip { margin-left:auto; }
+.plus-btn { display:inline-flex; align-items:center; border:1px solid var(--on-accent, #222); background:var(--lime); color:var(--on-accent); border-radius:999px; padding:4px 12px; font:inherit; font-size:14px; font-weight:700; cursor:pointer; white-space:nowrap; text-decoration:none; }
+.plus-btn:hover { opacity:.88; }
 .unit-streak { color:var(--green, #2b8a3e); font-weight:600; }
 .unit-bar { margin:10px 0 14px; padding:12px 16px; border:1px solid var(--line); border-left:3px solid var(--ink); border-radius:6px; background:var(--card); }
 .unit-bar-top { display:flex; justify-content:space-between; align-items:center; gap:10px; }

@@ -61,7 +61,7 @@
       more: (n) => `남은 ${n}개 이어서 →`, perfect: "이 단원을 완벽하게 익혔어요!", studyNext: "다음 단원 외우기 →",
       passed: (s) => `${s} 통과!`, pathTitle: "단원 학습", pathLead: "단원마다 단어를 외우고, 세 가지 테스트로 완벽하게 익혀요.",
       pathResume: "이어서 하기", pathStart: (lv) => `${lv} 1단원부터 시작해요`, pathStudy: "단어 외우기 →", pathList: "단원 목록 →",
-      tokenCost: (n) => `단원당 🪙${n}`, tokenOpen: (h) => `열림 · ${h}시간`, tokenChip: (n) => `🪙 토큰 ${n}`, tokenWhat: "토큰 받는 법과 쓰는 법",
+      tokenCost: (n) => `단원당 🪙${n}`, tokenOpen: (h) => `열림 · ${h}시간`, tokenChip: (n) => `🪙 토큰 ${n}`, tokenWhat: "토큰 받는 법과 쓰는 법", plusBtn: "✨ 플러스", plusBtnPrice: (p) => `✨ 플러스 ${p}/월`, plusWhat: "플러스 멤버십: 토큰 없이 모든 단원·광고 없음",
       streakGain: (d, g) => `연속 ${d}일째 공부했어요! 토큰 ${g}개를 받았어요.`,
       pathDone: "완벽", unitNow: "단원 학습 중", stepsLabel: "학습 순서",
       progressTitle: "급수별 진도", progressRow: (p, n) => `${n}단원 중 ${p}단원 완벽`, progressNext: (i) => `다음 ${i}단원`, unitNo: (i) => `${i}단원`, unitsOf: (lv) => `${lv} 단원 목록`,
@@ -94,7 +94,7 @@
       more: (n) => `残り${n}語を続ける →`, perfect: "この課は完璧です！", studyNext: "次の課を覚える →",
       passed: (s) => `${s} 合格！`, pathTitle: "課で学ぶ", pathLead: "課ごとに単語を覚えて、3つのテストで完璧にしましょう。",
       pathResume: "続きから", pathStart: (lv) => `${lv} 第1課から始めましょう`, pathStudy: "単語を覚える →", pathList: "課の一覧 →",
-      tokenCost: (n) => `1課 🪙${n}`, tokenOpen: (h) => `解放中 · ${h}時間`, tokenChip: (n) => `🪙 トークン ${n}`, tokenWhat: "トークンのもらい方と使い方",
+      tokenCost: (n) => `1課 🪙${n}`, tokenOpen: (h) => `解放中 · ${h}時間`, tokenChip: (n) => `🪙 トークン ${n}`, tokenWhat: "トークンのもらい方と使い方", plusBtn: "✨ プラス", plusBtnPrice: (p) => `✨ プラス ${p}/月`, plusWhat: "プラス会員: トークンなしで全課・広告なし",
       streakGain: (d, g) => `${d}日連続の学習です！トークンを${g}個もらいました。`,
       pathDone: "完璧", unitNow: "課で学習中", stepsLabel: "学習の順番",
       progressTitle: "レベル別の進み具合", progressRow: (p, n) => `${n}課中 ${p}課 完璧`, progressNext: (i) => `次は第${i}課`, unitNo: (i) => `第${i}課`, unitsOf: (lv) => `${lv} の課の一覧`,
@@ -127,7 +127,7 @@
       more: (n) => `Continue with ${n} more →`, perfect: "You've mastered this lesson!", studyNext: "Study the next lesson →",
       passed: (s) => `${s} passed!`, pathTitle: "Learn by lesson", pathLead: "Study each lesson's words, then master them with three kinds of test.",
       pathResume: "Pick up where you left off", pathStart: (lv) => `Start with ${lv} lesson 1`, pathStudy: "Study the words →", pathList: "All lessons →",
-      tokenCost: (n) => `🪙${n} per lesson`, tokenOpen: (h) => `Open · ${h}h`, tokenChip: (n) => `🪙 ${n} tokens`, tokenWhat: "How tokens work",
+      tokenCost: (n) => `🪙${n} per lesson`, tokenOpen: (h) => `Open · ${h}h`, tokenChip: (n) => `🪙 ${n} tokens`, tokenWhat: "How tokens work", plusBtn: "✨ Plus", plusBtnPrice: (p) => `✨ Plus ${p}/mo`, plusWhat: "Plus: every lesson without tokens, no ads",
       streakGain: (d, g) => `${d}-day streak! You got ${g} ${g === 1 ? "token" : "tokens"}.`,
       pathDone: "Mastered", unitNow: "Lesson in progress", stepsLabel: "Steps",
       progressTitle: "Progress by level", progressRow: (p, n) => `${p} of ${n} lessons mastered`, progressNext: (i) => `Next: lesson ${i}`, unitNo: (i) => `Lesson ${i}`, unitsOf: (lv) => `${lv} lessons`,
@@ -705,7 +705,26 @@
         chip.addEventListener("click", () => PLUS().wallet());
         head.append(chip);
       }
+      // 멤버십 버튼 (12월 18일 채민 님 "멤버십 구매 버튼을 보기 쉬운 위치에"): 학습 진도 탭 맨 위, 토큰 옆.
+      // 웹 무료 → /japanese/plus/ (결제 키가 없으면 그 페이지가 "준비 중"), 무료 앱 → Play 구독 창(앱엔 웹 가격·링크 없음), 플러스면 없음
+      const plusBtn = plusButton();
+      if (plusBtn) head.append(plusBtn);
       box.replaceChildren(head, list);
+    }
+    function plusButton() {
+      const P = PLUS(), t = P && P.tier ? P.tier() : "none";
+      if (t !== "web" && t !== "app") return null;
+      const pay = window.NDPay;
+      let b;
+      if (t === "web") {
+        b = el("a", { className: "plus-btn", href: "/japanese/plus/", title: T.plusWhat },
+          pay && pay.ready && pay.ready() && pay.plans && pay.plans.monthly ? T.plusBtnPrice(pay.plans.monthly.price) : T.plusBtn);
+      } else {
+        b = el("button", { type: "button", className: "plus-btn", title: T.plusWhat }, T.plusBtn);
+        b.addEventListener("click", () => P.ask("plus"));
+      }
+      b.setAttribute("aria-label", `${b.textContent} · ${T.plusWhat}`);
+      return b;
     }
     // 단원 목록 (이어서 하기의 "단원 목록", 단원 학습의 "단원 목록으로"): 학습 진도 탭에서 그 급수를 펼치고 그 단원으로 내려간다
     function openUnits(level, lesson) {

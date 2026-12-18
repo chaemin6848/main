@@ -235,7 +235,7 @@
 <div data-reward></div>
 <table><thead><tr><th></th><th>웹</th><th>앱 (무료)</th><th>플러스</th></tr></thead><tbody>${rows}</tbody></table>
 <a class="b p" href="${PLAY}" target="_blank" rel="noopener">앱 받기 (무료)</a>
-${pay && pay.ready() ? `<a class="b" href="/japanese/plus/">웹 멤버십 ${pay.plans.monthly.price}/월부터 (앱에서도 사용)</a>` : `<button type="button" class="b" disabled>웹 멤버십 (준비 중)</button>`}
+${pay && pay.ready() ? `<a class="b" href="/japanese/plus/">웹 멤버십 ${pay.plans.monthly.price}/월부터 (앱에서도 사용)</a>` : `<a class="b" href="/japanese/plus/">웹 멤버십 알아보기 (결제 준비 중)</a>`}
 <button type="button" class="b" data-close>닫기</button></div>`;
     const close = () => { box.remove(); window.NDPlus.pending = ""; };
     box.addEventListener("click", (e) => { if (e.target === box || e.target.hasAttribute("data-close")) close(); });

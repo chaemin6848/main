@@ -211,6 +211,7 @@ def add_lumimove(dist, pages):
             fh.write(new)
 
 
+JD_DESC = '정당을 세워 정권을 잡고 총선 의석을 겨루는 무료 멀티 전략 게임. 한국·일본·미국 등 실제 의석으로도 즐길 수 있어요.'
 JD_NAVER = '<meta name="naver-site-verification" content="ddb5827505fa505ec0e74a539b4cfca3a8a4bd1a" />'
 
 
@@ -239,6 +240,11 @@ def build_jeildang():
     html, n = re.subn(r'(<meta charset="[^"]*">)', r'\1\n' + JD_NAVER, html, count=1, flags=re.I)
     if not n:
         fail('제1당 첫 화면에 네이버 확인 태그를 넣을 자리(<meta charset>)가 없습니다')
+    # 네이버 서치어드바이저 권장(설명 80자 이내): 사이트 첫 화면 설명만 짧게 (앱 원본 public/jeildang 은 그대로)
+    for attr in ('name="description"', 'property="og:description"', 'name="twitter:description"'):
+        html, n = re.subn(r'(<meta ' + re.escape(attr) + r' content=")[^"]*(")', r'\g<1>' + JD_DESC + r'\g<2>', html, count=1)
+        if not n:
+            fail(f'제1당 첫 화면에 설명 태그({attr})가 없습니다')
     with open(ip, 'w', encoding='utf-8') as fh:
         fh.write(html)
 

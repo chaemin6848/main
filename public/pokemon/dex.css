@@ -201,3 +201,7 @@ body.has-banner .wrap{padding-bottom:240px}
   .row2 .ctrl{order:2}
   .row2 .lbl{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 }
+
+/* 광고 칸 (ads.js) */
+.dex-ad{margin:22px 0 6px;min-height:60px}
+.dex-ad-label{margin:0 0 4px;font-size:11px;color:var(--muted);text-align:center}

@@ -139,6 +139,7 @@ def copy_shared(dist, base):
     with open(os.path.join(sh, 'nav.js'), 'w', encoding='utf-8') as fh:
         fh.write(make_nav(base))
     shutil.copy2(os.path.join(PUBLIC, 'app-ads.txt'), os.path.join(dist, 'app-ads.txt'))
+    shutil.copy2(os.path.join(PUBLIC, 'ads.txt'), os.path.join(dist, 'ads.txt'))  # AdSense (도감 도우미 광고)
 
 
 def build_lumi():

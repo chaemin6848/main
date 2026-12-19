@@ -404,7 +404,7 @@ for L in LANGS:
     t = tr(L)
     P = PRE[L]
     page(L, "/", "LUMI company", t(
-        "LUMI company(lumipomi)는 핀란드어로 눈을 뜻하는 lumi에서 이름을 따온 1인 회사입니다. 일본어 학습 서비스 nihongodic.com과 단어 한 장, 정치 전략 게임 제1당, 웹 게임과 과외를 만듭니다.",
+        "LUMI company는 일본어 학습 서비스 nihongodic.com과 단어 한 장, 정치 게임 제1당을 만드는 1인 회사입니다.",
         "LUMI company (lumipomi) is a one-person company named after lumi, Finnish for snow. We make the Japanese-learning site nihongodic.com, the vocabulary app Wordcard, the political strategy game First Party, web games and tutoring.",
         "LUMI company（lumipomi）は、フィンランド語で雪を意味するlumiから名づけた一人会社です。日本語学習サイトnihongodic.com、単語アプリ単語一枚、政治戦略ゲーム第一党、ウェブゲームと個別指導を手がけます。"),
         home(L), "Organization", home=True)

@@ -266,6 +266,8 @@ if __name__ == '__main__':
         'games/guild/index.html': 'guild', 'games/guild/play/index.html': 'guild',
         'games/pokemon/index.html': 'pokemon', 'games/pokemon/frlg/index.html': 'pokemon', 'games/pokemon/rs/index.html': 'pokemon',
         'games/pokemon/bw/index.html': 'pokemon', 'games/pokemon/b2w2/index.html': 'pokemon',
+        'games/pokemon/dp/index.html': 'pokemon', 'games/pokemon/hgss/index.html': 'pokemon',
+        'games/pokemon/xy/index.html': 'pokemon', 'games/pokemon/oras/index.html': 'pokemon',
     })
     add_lumimove(JD_DIST, {'index.html': 'jeildang', 'play/index.html': 'jeildang'})
     check(DIST)

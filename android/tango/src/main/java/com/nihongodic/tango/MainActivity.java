@@ -446,7 +446,7 @@ public class MainActivity extends Activity {
                     }
 
                     @Override
-                    public void onError(GetCredentialException e) { answerGoogle(null, e.getType()); }
+                    public void onError(GetCredentialException e) { answerGoogle(null, e.getType() + ": " + e.getMessage()); }
                 });
     }
 

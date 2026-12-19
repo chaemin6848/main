@@ -135,7 +135,8 @@ JLPT 단어 퀴즈(`public/japanese/`)와 단어장(`public/wordbook/`)을 **앱
 | `ADMOB_BANNER_ID` | AdMob → 이 앱 → 광고 단위 → 배너 | 실제 ID로 채워 둠(`…/1075636184`) |
 | `GOOGLE_WEB_CLIENT_ID` | Firebase 웹 클라이언트 ID | 채워 둠. 비우면 이메일 로그인만 보인다 |
 
-Google 로그인을 켤 때는 Firebase 콘솔 → 내 앱에 Android 앱 `com.nihongodic.tango`를 추가하고 업로드 키·앱 서명 키 SHA-1을 넣는다.
+Google 로그인을 켤 때는 Firebase 콘솔(**nihongodic** 프로젝트) → 내 앱에 Android 앱 `com.nihongodic.tango`를 추가하고 업로드 키·앱 서명 키 SHA-1을 넣는다.
+`GOOGLE_WEB_CLIENT_ID`도 같은 nihongodic 프로젝트의 웹 클라이언트(`991679850537-…`)여야 한다. 따로 만든 nihongodic-tango 프로젝트(`838233679135-…`)의 ID를 넣었을 때 앱에서 auth/internal-error 가 났다.
 
 ### 빌드
 

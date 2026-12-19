@@ -12,6 +12,8 @@ LANG_SHORT = {"ko": "KO", "en": "EN", "ja": "JA"}
 LANG_NAME = {"ko": "한국어", "en": "English", "ja": "日本語"}
 # 네이버 서치어드바이저 소유확인 (12월 18일 채민 님이 보낸 태그)
 NAVER = '<meta name="naver-site-verification" content="2a69cb3a9a7d1a8eec26c419f739200f69319704" />'
+# AdSense 사이트 확인용 코드 (첫 화면 <head>). 광고 칸 자체는 도감 도우미의 public/pokemon/ads.js 가 만든다
+ADSENSE = '<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4141948233538670" crossorigin="anonymous"></script>'
 # 과외 신청은 이 한 곳(nihongodic.com 신청서)으로 모은다
 TUTOR_FORM = "https://nihongodic.com/tutoring/"
 SNOW = '''<div class="snow" aria-hidden="true"><i style="left:43%;font-size:12px;animation-duration:15s;animation-delay:-1s">❄</i><i style="left:11%;font-size:18px;animation-duration:10s;animation-delay:-11s">❄</i><i style="left:76%;font-size:10px;animation-duration:17s;animation-delay:-6s">❄</i><i style="left:6%;font-size:11px;animation-duration:15s;animation-delay:-13s">❄</i><i style="left:10%;font-size:13px;animation-duration:10s;animation-delay:-13s">❄</i><i style="left:9%;font-size:19px;animation-duration:10s;animation-delay:-7s">❄</i><i style="left:82%;font-size:20px;animation-duration:18s;animation-delay:-1s">❄</i><i style="left:75%;font-size:19px;animation-duration:15s;animation-delay:-1s">❄</i><i style="left:30%;font-size:10px;animation-duration:17s;animation-delay:-4s">❄</i><i style="left:39%;font-size:16px;animation-duration:11s;animation-delay:-3s">❄</i><i style="left:75%;font-size:14px;animation-duration:17s;animation-delay:-5s">❄</i><i style="left:15%;font-size:19px;animation-duration:18s;animation-delay:-6s">❄</i><i style="left:49%;font-size:11px;animation-duration:17s;animation-delay:-2s">❄</i><i style="left:74%;font-size:10px;animation-duration:18s;animation-delay:-6s">❄</i><i style="left:65%;font-size:20px;animation-duration:17s;animation-delay:-13s">❄</i><i style="left:42%;font-size:17px;animation-duration:18s;animation-delay:-14s">❄</i></div>'''
@@ -94,7 +96,7 @@ def page(L, path, title, desc, body, ld_type="WebPage", home=False):
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-{NAVER + chr(10) if home and L == "ko" else ""}{LANG_REDIRECT + chr(10) if L == "ko" and path != "/404" else ""}<title>{full}</title>
+{NAVER + chr(10) if home and L == "ko" else ""}{ADSENSE + chr(10) if home else ""}{LANG_REDIRECT + chr(10) if L == "ko" and path != "/404" else ""}<title>{full}</title>
 <meta name="description" content="{desc}">
 {canon}
 {alts}

@@ -139,6 +139,7 @@ def copy_shared(dist, base):
     with open(os.path.join(sh, 'nav.js'), 'w', encoding='utf-8') as fh:
         fh.write(make_nav(base))
     shutil.copy2(os.path.join(PUBLIC, 'app-ads.txt'), os.path.join(dist, 'app-ads.txt'))
+    shutil.copy2(os.path.join(PUBLIC, 'ads.txt'), os.path.join(dist, 'ads.txt'))  # AdSense (도감 도우미 광고)
 
 
 def build_lumi():
@@ -268,6 +269,18 @@ if __name__ == '__main__':
         'games/pokemon/bw/index.html': 'pokemon', 'games/pokemon/b2w2/index.html': 'pokemon',
         'games/pokemon/dp/index.html': 'pokemon', 'games/pokemon/hgss/index.html': 'pokemon',
         'games/pokemon/xy/index.html': 'pokemon', 'games/pokemon/oras/index.html': 'pokemon',
+        'games/pokemon/rb/index.html': 'pokemon',
+        'games/pokemon/yellow/index.html': 'pokemon',
+        'games/pokemon/gs/index.html': 'pokemon',
+        'games/pokemon/crystal/index.html': 'pokemon',
+        'games/pokemon/emerald/index.html': 'pokemon',
+        'games/pokemon/pt/index.html': 'pokemon',
+        'games/pokemon/sm/index.html': 'pokemon',
+        'games/pokemon/usum/index.html': 'pokemon',
+        'games/pokemon/lgpe/index.html': 'pokemon',
+        'games/pokemon/swsh/index.html': 'pokemon',
+        'games/pokemon/bdsp/index.html': 'pokemon',
+        'games/pokemon/sv/index.html': 'pokemon',
     })
     add_lumimove(JD_DIST, {'index.html': 'jeildang', 'play/index.html': 'jeildang'})
     check(DIST)

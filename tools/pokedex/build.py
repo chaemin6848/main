@@ -39,6 +39,9 @@ MODES = {
     "radar": (7, "포켓트레", "ポケトレ", "Poké Radar"),
     "radio": (7, "라디오 호연·신오 사운드", "ラジオ ホウエン・シンオウのおと", "radio Hoenn/Sinnoh Sound"),
     "contest": (7, "벌레잡기대회", "むしとりたいかい", "Bug-Catching Contest"),
+    "sos": (6, "난입(SOS)", "乱入（SOS）", "SOS battle"),
+    "scan": (7, "아일랜드 스캔", "アイランドスキャン", "Island Scan"),
+    "raid": (7, "맥스 레이드", "マックスレイドバトル", "Max Raid"),
     "npctrade": (8, "NPC 교환", "ゲーム内交換", "in-game trade"),
 }
 METHOD_MODE = {
@@ -53,10 +56,15 @@ METHOD_MODE = {
     "npc-trade": "npctrade", "roaming-grass": "roam", "roaming-water": "roam",
     "bush": "walk", "dust-cloud": "walk", "shadow": "walk", "ambush": "walk",
     "trash-can": "trash", "berry-trees": "berry", "trash-can-ambush": "trash",
+    "headbutt-high": "headbutt", "headbutt-low": "headbutt", "headbutt-normal": "headbutt",
+    "bubbling-spots": "fish", "sos": "sos", "sos-from-bubbling-spot": "sos", "island-scan": "scan",
+    "overworld": "walk", "overworld-special": "walk", "overworld-flying": "walk", "overworld-flying-special": "walk",
+    "overworld-dirt": "walk", "overworld-water": "surf", "overworld-water-special": "surf",
+    "wanderer": "walk", "wanderer-water": "surf", "max-raid": "raid",
     "ceiling-ambush": "walk", "ground-ambush": "walk", "rustling-bush-ambush": "walk", "sky-ambush": "walk",
 }
 SKIP_METHODS = {"pokemon-ranger"}
-SKIP_COND = re.compile(r"^(slot2-(?!none)|friend-safari|other-event-|other-correct-password)")
+SKIP_COND = re.compile(r"^(slot2-(?!none)|friend-safari|other-event-|other-correct-password|save-data)")
 
 ROAM = ["각지를 돌아다님 (배회)", "各地を徘徊", "roaming"]
 TPL_ROUTE = ("{n}번도로", "{n}番道路", "Route {n}")
@@ -204,13 +212,18 @@ def evo_cond(api, g, sid):
 
 # ---------- 입수처 ----------
 def route_no(api, locid):
-    m = re.fullmatch(r"(?:sinnoh-|kalos-|hoenn-|kanto-|johto-)?(?:sea-)?route-(\d+)", api.loc[locid]["identifier"])
+    if locid not in api.loc:
+        return None  # games.py 가 직접 만든 장소 키
+    m = re.fullmatch(r"(?:[a-z]+-)?(?:sea-)?route-(\d+)", api.loc[locid]["identifier"])
     return int(m.group(1)) if m else None
 
 
 def place_base(api, g, locid):
     if locid in g["places"]:
         return list(g["places"][locid])
+    if locid not in api.loc:
+        print(f"  ! 장소 이름 없음 {locid}", file=sys.stderr)
+        return [locid, locid, locid]
     n = route_no(api, locid)
     if n is not None:
         return [TPL_ROUTE[0].format(n=n), zen(TPL_ROUTE[1].format(n=n)), TPL_ROUTE[2].format(n=n)]
@@ -256,7 +269,7 @@ def gather(api, g):
 
 
 def tokens_for(api, g, enc, place_keys, maxn=3):
-    items = sorted((6 if mode == "roam" else MODES[mode][0], g["order"].get(locid, 9999), int(locid), locid, mode)
+    items = sorted((6 if mode == "roam" else MODES[mode][0], g["order"].get(locid, 9999), int(locid) if locid.isdigit() else 0, locid, mode)
                    for (locid, mode) in enc)
     toks = []
     walked = {locid for (locid, mode) in enc if mode == "walk"}
@@ -290,6 +303,10 @@ def build(api, g):
         order += [sid for _, sid in sorted(api.dexnum[dex])]
     idx = {sid: i + 1 for i, sid in enumerate(order)}
     enc = gather(api, g)
+    # PokéAPI 에 없는 게임(SV 등)은 games.py 가 입수처를 직접 준다: {종: {(장소 키, 방법): {버전 태그}}}
+    for sid, extra in g.get("custom_enc", {}).items():
+        for k, vs in extra.items():
+            enc[sid][k] |= set(vs)
     for sid, extra in g.get("add_enc", {}).items():
         for (locid, mode), vs in extra.items():
             enc[sid][(locid, mode)] |= set(vs)
@@ -337,13 +354,22 @@ def build(api, g):
             loc = list(b[0])
         else:
             loc = tokens_for(api, g, enc[sid], place_keys) if enc.get(sid) else []
+        if not frn and not loc and not sp and g.get("auto_fill"):
+            # 입수처가 없는 기본형: 진화형을 얻을 수 있으면 교배, 아니면 다른 게임에서
+            kids = [k for k in order if api.species[k]["evolves_from_species_id"] == sid]
+            if g.get("breed", True) and any(enc.get(k) or g.get("loc", {}).get(k) for k in kids):
+                sp = "B"
+            else:
+                sp, loc = "X", ["external"]
         if sp == "B" and not loc:
             child = next(s for s in order if api.species[s]["evolves_from_species_id"] == sid)
             k = "breed" + str(no)
             ck, cj, ce = api.names(child)
             place_keys[k] = [f"{ck} 교배 (키우미집)", f"{cj}を預けてタマゴ", f"Breed {ce} at the Day Care"]
             loc = [k]
-        if sid in g.get("ver", {}):
+        if len(g["vers"]) == 1:
+            ver = ""  # 버전이 하나뿐인 게임
+        elif sid in g.get("ver", {}):
             ver = g["ver"][sid]
         elif b:
             ver = b[1]

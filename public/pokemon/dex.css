@@ -17,6 +17,18 @@
 [data-game="hgss"]{--v0:#a8790a; --v0-soft:#f3e7c6; --v1:#66717e; --v1-soft:#e3e7ec}
 [data-game="xy"]{--v0:#1f5fa8; --v0-soft:#dae5f3; --v1:#c0392b; --v1-soft:#f6dcd8}
 [data-game="oras"]{--v0:#b3203f; --v0-soft:#f6d9df; --v1:#2456a6; --v1-soft:#dae3f5}
+[data-game="rb"]{--v0:#c0392b; --v0-soft:#f4dbd9; --v1:#2456a6; --v1-soft:#d8e1ef}
+[data-game="yellow"]{--v0:#b38600; --v0-soft:#f1e9d1; --v1:#b38600; --v1-soft:#f1e9d1}
+[data-game="gs"]{--v0:#a8790a; --v0-soft:#efe7d3; --v1:#66717e; --v1-soft:#e3e5e8}
+[data-game="crystal"]{--v0:#2f86b0; --v0-soft:#dae9f1; --v1:#2f86b0; --v1-soft:#dae9f1}
+[data-game="emerald"]{--v0:#1f8a4c; --v0-soft:#d7eadf; --v1:#1f8a4c; --v1-soft:#d7eadf}
+[data-game="pt"]{--v0:#5d6470; --v0-soft:#e2e3e5; --v1:#5d6470; --v1-soft:#e2e3e5}
+[data-game="sm"]{--v0:#d07a1f; --v0-soft:#f7e7d7; --v1:#5b4fb3; --v1-soft:#e1dff1}
+[data-game="usum"]{--v0:#d9541e; --v0-soft:#f8e0d6; --v1:#7a3fb8; --v1-soft:#e7dcf2}
+[data-game="lgpe"]{--v0:#b38600; --v0-soft:#f1e9d1; --v1:#9a5f28; --v1-soft:#ede2d8}
+[data-game="swsh"]{--v0:#2f7fd1; --v0-soft:#dae8f7; --v1:#c2185b; --v1-soft:#f4d5e1}
+[data-game="bdsp"]{--v0:#3b6fb6; --v0-soft:#dce5f2; --v1:#c2558a; --v1-soft:#f4e0ea}
+[data-game="sv"]{--v0:#c8412f; --v0-soft:#f5ddda; --v1:#7b4bb8; --v1-soft:#e7dff2}
 html[lang="ja"]{--f-body:"Noto Sans JP","Noto Sans KR",system-ui,sans-serif}
 html[lang="en"]{--f-body:"Noto Sans KR",system-ui,-apple-system,sans-serif}
 @media (prefers-color-scheme:dark){
@@ -30,6 +42,18 @@ html[lang="en"]{--f-body:"Noto Sans KR",system-ui,-apple-system,sans-serif}
   :root:not([data-theme="light"]) [data-game="hgss"],html[data-game="hgss"]:not([data-theme="light"]){--v0:#f2c75c; --v0-soft:#3d3214; --v1:#b8c2cf; --v1-soft:#2a2f36}
   :root:not([data-theme="light"]) [data-game="xy"],html[data-game="xy"]:not([data-theme="light"]){--v0:#7fa8ff; --v0-soft:#1e2b47; --v1:#ff8a7a; --v1-soft:#45221d}
   :root:not([data-theme="light"]) [data-game="oras"],html[data-game="oras"]:not([data-theme="light"]){--v0:#ff7a93; --v0-soft:#43212b; --v1:#7fa8ff; --v1-soft:#1e2b47}
+  :root:not([data-theme="light"]) [data-game="rb"],html[data-game="rb"]:not([data-theme="light"]){--v0:#dc928a; --v0-soft:#46201c; --v1:#87a2ce; --v1-soft:#1a283e}
+  :root:not([data-theme="light"]) [data-game="yellow"],html[data-game="yellow"]:not([data-theme="light"]){--v0:#d5bc73; --v0-soft:#423510; --v1:#d5bc73; --v1-soft:#423510}
+  :root:not([data-theme="light"]) [data-game="gs"],html[data-game="gs"]:not([data-theme="light"]){--v0:#cfb578; --v0-soft:#3f3213; --v1:#abb1b8; --v1-soft:#2c2f33}
+  :root:not([data-theme="light"]) [data-game="crystal"],html[data-game="crystal"]:not([data-theme="light"]){--v0:#8dbcd4; --v0-soft:#1d3541; --v1:#8dbcd4; --v1-soft:#1d3541}
+  :root:not([data-theme="light"]) [data-game="emerald"],html[data-game="emerald"]:not([data-theme="light"]){--v0:#84bf9d; --v0-soft:#193625; --v1:#84bf9d; --v1-soft:#193625}
+  :root:not([data-theme="light"]) [data-game="pt"],html[data-game="pt"]:not([data-theme="light"]){--v0:#a6aab0; --v0-soft:#2a2c2f; --v1:#a6aab0; --v1-soft:#2a2c2f}
+  :root:not([data-theme="light"]) [data-game="sm"],html[data-game="sm"]:not([data-theme="light"]){--v0:#e5b684; --v0-soft:#4a3219; --v1:#a59ed5; --v1-soft:#292642}
+  :root:not([data-theme="light"]) [data-game="usum"],html[data-game="usum"]:not([data-theme="light"]){--v0:#eaa183; --v0-soft:#4d2718; --v1:#b695d8; --v1-soft:#322143}
+  :root:not([data-theme="light"]) [data-game="lgpe"],html[data-game="lgpe"]:not([data-theme="light"]){--v0:#d5bc73; --v0-soft:#423510; --v1:#c7a789; --v1-soft:#3b2a1b}
+  :root:not([data-theme="light"]) [data-game="swsh"],html[data-game="swsh"]:not([data-theme="light"]){--v0:#8db9e6; --v0-soft:#1d334a; --v1:#dd80a5; --v1-soft:#461729}
+  :root:not([data-theme="light"]) [data-game="bdsp"],html[data-game="bdsp"]:not([data-theme="light"]){--v0:#93b0d7; --v0-soft:#202f43; --v1:#dda2bf; --v1-soft:#462836}
+  :root:not([data-theme="light"]) [data-game="sv"],html[data-game="sv"]:not([data-theme="light"]){--v0:#e1968d; --v0-soft:#48221d; --v1:#b69cd8; --v1-soft:#322543}
 }
 :root[data-theme="dark"]{
   --ink:#eef1f8; --muted:#a3abbd; --paper:#141721; --card:#1c202c; --line:#323849; --accent:#3f8a68; --on-accent:#f4f6ee; --on:#141721;
@@ -41,6 +65,18 @@ html[lang="en"]{--f-body:"Noto Sans KR",system-ui,-apple-system,sans-serif}
 [data-theme="dark"] [data-game="hgss"],html[data-game="hgss"][data-theme="dark"]{--v0:#f2c75c; --v0-soft:#3d3214; --v1:#b8c2cf; --v1-soft:#2a2f36}
 [data-theme="dark"] [data-game="xy"],html[data-game="xy"][data-theme="dark"]{--v0:#7fa8ff; --v0-soft:#1e2b47; --v1:#ff8a7a; --v1-soft:#45221d}
 [data-theme="dark"] [data-game="oras"],html[data-game="oras"][data-theme="dark"]{--v0:#ff7a93; --v0-soft:#43212b; --v1:#7fa8ff; --v1-soft:#1e2b47}
+[data-theme="dark"] [data-game="rb"],html[data-game="rb"][data-theme="dark"]{--v0:#dc928a; --v0-soft:#46201c; --v1:#87a2ce; --v1-soft:#1a283e}
+[data-theme="dark"] [data-game="yellow"],html[data-game="yellow"][data-theme="dark"]{--v0:#d5bc73; --v0-soft:#423510; --v1:#d5bc73; --v1-soft:#423510}
+[data-theme="dark"] [data-game="gs"],html[data-game="gs"][data-theme="dark"]{--v0:#cfb578; --v0-soft:#3f3213; --v1:#abb1b8; --v1-soft:#2c2f33}
+[data-theme="dark"] [data-game="crystal"],html[data-game="crystal"][data-theme="dark"]{--v0:#8dbcd4; --v0-soft:#1d3541; --v1:#8dbcd4; --v1-soft:#1d3541}
+[data-theme="dark"] [data-game="emerald"],html[data-game="emerald"][data-theme="dark"]{--v0:#84bf9d; --v0-soft:#193625; --v1:#84bf9d; --v1-soft:#193625}
+[data-theme="dark"] [data-game="pt"],html[data-game="pt"][data-theme="dark"]{--v0:#a6aab0; --v0-soft:#2a2c2f; --v1:#a6aab0; --v1-soft:#2a2c2f}
+[data-theme="dark"] [data-game="sm"],html[data-game="sm"][data-theme="dark"]{--v0:#e5b684; --v0-soft:#4a3219; --v1:#a59ed5; --v1-soft:#292642}
+[data-theme="dark"] [data-game="usum"],html[data-game="usum"][data-theme="dark"]{--v0:#eaa183; --v0-soft:#4d2718; --v1:#b695d8; --v1-soft:#322143}
+[data-theme="dark"] [data-game="lgpe"],html[data-game="lgpe"][data-theme="dark"]{--v0:#d5bc73; --v0-soft:#423510; --v1:#c7a789; --v1-soft:#3b2a1b}
+[data-theme="dark"] [data-game="swsh"],html[data-game="swsh"][data-theme="dark"]{--v0:#8db9e6; --v0-soft:#1d334a; --v1:#dd80a5; --v1-soft:#461729}
+[data-theme="dark"] [data-game="bdsp"],html[data-game="bdsp"][data-theme="dark"]{--v0:#93b0d7; --v0-soft:#202f43; --v1:#dda2bf; --v1-soft:#462836}
+[data-theme="dark"] [data-game="sv"],html[data-game="sv"][data-theme="dark"]{--v0:#e1968d; --v0-soft:#48221d; --v1:#b69cd8; --v1-soft:#322543}
 *{box-sizing:border-box}
 [hidden]{display:none!important}
 html{-webkit-text-size-adjust:100%}
@@ -201,3 +237,10 @@ body.has-banner .wrap{padding-bottom:240px}
   .row2 .ctrl{order:2}
   .row2 .lbl{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 }
+
+/* 광고 칸 (ads.js) */
+.dex-ad{margin:22px 0 6px;min-height:60px}
+.dex-ad-label{margin:0 0 4px;font-size:11px;color:var(--muted);text-align:center}
+/* 버전이 하나뿐인 게임 (dex.js SOLO) */
+html.solo .pill.v1,html.solo .meter.v1,html.solo .row2 .ctrl,html.solo .chip[data-f="_"]{display:none}
+html.solo .meters{grid-template-columns:1fr}

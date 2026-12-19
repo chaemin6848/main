@@ -9,6 +9,9 @@
 (function(){
 "use strict";
 const G=window.GAME, D=G.D, V=G.vers;
+// 버전이 하나뿐인 게임(피카츄·크리스탈·에메랄드·플라티나): 보이지 않는 두 번째 칸을 둬서 저장·동기화 형식은 그대로
+const SOLO=V.length===1;
+if(SOLO){V.push({k:"_x",code:"",tag:"_",name:{ko:"",ja:"",en:""}});document.documentElement.classList.add("solo")}
 
 /* ===== 후원 링크 =====
    url을 채우면 버튼이 나타나요. 비워 두면 후원 영역 전체가 숨겨져요. */
@@ -71,6 +74,7 @@ const BASE={
   preT:"전 단계부터",preN:"전 단계가 양쪽 세이브 모두에 없어요. 아래 진행 순서대로 채우면 돼요.",
   preHow:(f,m,b,bl)=>`${f} ${m} · 시작: ${b}, ${bl}`,
   intro:(T,n,a,b)=>`${T}에 남은 ${n}종을 지금 할 수 있는 순서로 묶었어요. ${a}·${b} 버튼을 누르면 해당 세이브에 등록돼요.`,
+  introSolo:(T,n,a)=>`${T}에 남은 ${n}종을 지금 할 수 있는 순서로 묶었어요. ${a} 버튼을 누르면 등록돼요.`,
   count:n=>`${n}종`
  },
  ja:{
@@ -110,6 +114,7 @@ const BASE={
   preT:"進化前から",preN:"進化前がどちらのセーブにもいません。下の順番で埋めていきましょう。",
   preHow:(f,m,b,bl)=>`${f} ${m}・スタート：${b}／${bl}`,
   intro:(T,n,a,b)=>`${T}に残っている${n}匹を、今できる順にまとめました。${a}・${b}ボタンを押すとそのセーブに登録されます。`,
+  introSolo:(T,n,a)=>`${T}に残っている${n}匹を、今できる順にまとめました。${a}ボタンを押すと登録されます。`,
   count:n=>`${n}匹`
  },
  en:{
@@ -149,6 +154,7 @@ const BASE={
   preT:"Start from earlier stages",preN:"Neither save has the previous stage yet. Work through them in this order.",
   preHow:(f,m,b,bl)=>`${f} ${m} · start: ${b}, ${bl}`,
   intro:(T,n,a,b)=>`${n} Pokémon left in ${T}, grouped by what you can do now. Tap ${a} or ${b} to mark it in that save.`,
+  introSolo:(T,n,a)=>`${n} Pokémon left in ${T}, grouped by what you can do now. Tap ${a} to mark it.`,
   count:n=>`${n}`
  }
 };
@@ -291,7 +297,7 @@ function plan(){
   const total=groups.reduce((a,x)=>a+x.d.length,0);
   const el=document.getElementById("plan");
   if(!total){el.innerHTML=`<div class="empty">${esc(t.done(TN))}</div>`;return}
-  el.innerHTML=`<p class="note lead">${esc(t.intro(TN,total,V[0].code,V[1].code))}</p>`+
+  el.innerHTML=`<p class="note lead">${esc(SOLO?t.introSolo(TN,total,V[0].code):t.intro(TN,total,V[0].code,V[1].code))}</p>`+
     groups.filter(x=>x.d.length).map(x=>`<section><div class="gh"><h2>${esc(x.t)}</h2><span class="gc">${esc(t.count(x.d.length))}</span></div>${x.n?`<p class="note">${esc(x.n)}</p>`:""}<ul class="list">${x.d.map(([p,h])=>row(p,h)).join("")}</ul></section>`).join("");
 }
 
@@ -324,7 +330,7 @@ function applyLang(){
   document.querySelectorAll("[data-i]").forEach(el=>{const v=t[el.dataset.i];if(typeof v==="string")el.textContent=v});
   V.forEach((v,i)=>{
     document.querySelectorAll(`[data-vn="${i}"]`).forEach(el=>el.textContent=v.name[S.lang]);
-    document.querySelector(`#filt [data-f="${v.tag}"]`).textContent=t.tagV(v.code);
+    const chip=document.querySelector(`#filt [data-f="${v.tag}"]`);if(chip)chip.textContent=t.tagV(v.code);
   });
   document.getElementById("ckP").textContent=t.ckP(CNAME);
   document.getElementById("q").placeholder=t.q;

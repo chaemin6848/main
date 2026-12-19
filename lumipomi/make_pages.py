@@ -485,7 +485,7 @@ page("ko", "/404", "페이지를 찾을 수 없습니다", "요청한 페이지�
 
 # 사이트맵: 회사 페이지 세 언어 + 게임 페이지
 urls = [PRE[L] + p for p in ["/", "/about/", "/games/", "/tutoring/", "/contact/"] for L in LANGS]
-urls += ["/games/geumbaeji/", "/games/guild/", "/games/pokemon/", "/games/pokemon/frlg/", "/games/pokemon/rs/", "/games/pokemon/dp/", "/games/pokemon/hgss/", "/games/pokemon/bw/", "/games/pokemon/b2w2/", "/games/pokemon/xy/", "/games/pokemon/oras/"]
+urls += ["/games/geumbaeji/", "/games/guild/", "/games/pokemon/", "/games/pokemon/frlg/", "/games/pokemon/rs/", "/games/pokemon/dp/", "/games/pokemon/hgss/", "/games/pokemon/bw/", "/games/pokemon/b2w2/", "/games/pokemon/xy/", "/games/pokemon/oras/", "/games/pokemon/rb/", "/games/pokemon/yellow/", "/games/pokemon/gs/", "/games/pokemon/crystal/", "/games/pokemon/emerald/", "/games/pokemon/pt/", "/games/pokemon/sm/", "/games/pokemon/usum/", "/games/pokemon/lgpe/", "/games/pokemon/swsh/", "/games/pokemon/bdsp/", "/games/pokemon/sv/"]
 open(os.path.join(ROOT, "sitemap.xml"), "w", encoding="utf-8").write(
     '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
     + "".join(f"  <url><loc>{SITE}{u}</loc></url>\n" for u in urls) + "</urlset>\n")

@@ -134,7 +134,7 @@ service cloud.firestore {
     match /dexSaves/{uid} {
       allow read, delete: if isMe(uid) && realUser();
       allow create, update: if isMe(uid) && realUser()
-        && request.resource.data.keys().hasOnly(['frlg', 'rs', 'bw', 'b2w2']);
+        && request.resource.data.keys().hasOnly(['frlg', 'rs', 'dp', 'hgss', 'bw', 'b2w2', 'xy', 'oras']);
     }
 
     /* ---------- 단어 한 장 계열 · 일유알리미 ---------- */

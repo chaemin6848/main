@@ -9,26 +9,39 @@ const GAMES=[
  {id:"rs",key:"rs-dex-helper-v1",max:200,skip:[],vers:[["ru",{ko:"루비",ja:"ルビー",en:"Ruby"}],["sa",{ko:"사파이어",ja:"サファイア",en:"Sapphire"}]],
   region:{ko:"호연도감",ja:"ホウエン図鑑",en:"Hoenn Dex"},
   sub:{ko:"3세대 · 202종 중 200종 목표 (지라치·테오키스 제외)",ja:"第3世代・202匹中200匹が目標（ジラーチ・デオキシス除く）",en:"Gen 3 · 200 of 202 (Jirachi & Deoxys excluded)"}},
+ {id:"dp",key:"dp-dex-helper-v1",max:151,skip:[151],vers:[["d",{ko:"다이아몬드",ja:"ダイヤモンド",en:"Diamond"}],["p",{ko:"펄",ja:"パール",en:"Pearl"}]],
+  region:{ko:"신오도감",ja:"シンオウ図鑑",en:"Sinnoh Dex"},
+  sub:{ko:"4세대 · 151종 중 150종 목표 (마나피 제외)",ja:"第4世代・151匹中150匹が目標（マナフィ除く）",en:"Gen 4 · 150 of 151 (Manaphy excluded)"}},
+ {id:"hgss",key:"hgss-dex-helper-v1",max:256,skip:[255,256],vers:[["hg",{ko:"하트골드",ja:"ハートゴールド",en:"HeartGold"}],["ss",{ko:"소울실버",ja:"ソウルシルバー",en:"SoulSilver"}]],
+  region:{ko:"성도도감",ja:"ジョウト図鑑",en:"Johto Dex"},
+  sub:{ko:"4세대 · 256종 중 254종 목표 (뮤·세레비 제외)",ja:"第4世代・256匹中254匹が目標（ミュウ・セレビィ除く）",en:"Gen 4 · 254 of 256 (Mew & Celebi excluded)"}},
  // 5세대는 내부 번호 = 도감 번호 + 1 (비크티니 000번). skip = 이벤트 한정 (비크티니·케르디오·메로엣타·게노세크트)
  {id:"bw",key:"bw-dex-helper-v1",max:156,skip:[1,154,155,156],vers:[["b",{ko:"블랙",ja:"ブラック",en:"Black"}],["w",{ko:"화이트",ja:"ホワイト",en:"White"}]],
   region:{ko:"하나도감",ja:"イッシュ図鑑",en:"Unova Dex"},
   sub:{ko:"5세대 · 156종 중 152종 목표 (이벤트 한정 4종 제외)",ja:"第5世代・156匹中152匹が目標（配布限定4匹除く）",en:"Gen 5 · 152 of 156 (4 event-only excluded)"}},
  {id:"b2w2",key:"b2w2-dex-helper-v1",max:301,skip:[1,299,300,301],vers:[["b2",{ko:"블랙2",ja:"ブラック2",en:"Black 2"}],["w2",{ko:"화이트2",ja:"ホワイト2",en:"White 2"}]],
   region:{ko:"하나도감",ja:"イッシュ図鑑",en:"Unova Dex"},
-  sub:{ko:"5세대 · 301종 중 297종 목표 (이벤트 한정 4종 제외)",ja:"第5世代・301匹中297匹が目標（配布限定4匹除く）",en:"Gen 5 · 297 of 301 (4 event-only excluded)"}}
+  sub:{ko:"5세대 · 301종 중 297종 목표 (이벤트 한정 4종 제외)",ja:"第5世代・301匹中297匹が目標（配布限定4匹除く）",en:"Gen 5 · 297 of 301 (4 event-only excluded)"}},
+ // 칼로스는 센트럴·코스트·마운틴을 이어 붙여 내부 번호 1~457. skip = 디안시·후파·볼케니온
+ {id:"xy",key:"xy-dex-helper-v1",max:457,skip:[151,152,153],vers:[["x",{ko:"X",ja:"X",en:"X"}],["y",{ko:"Y",ja:"Y",en:"Y"}]],
+  region:{ko:"칼로스도감",ja:"カロス図鑑",en:"Kalos Dex"},
+  sub:{ko:"6세대 · 457종 중 454종 목표 (이벤트 한정 3종 제외)",ja:"第6世代・457匹中454匹が目標（配布限定3匹除く）",en:"Gen 6 · 454 of 457 (3 event-only excluded)"}},
+ {id:"oras",key:"oras-dex-helper-v1",max:211,skip:[210],vers:[["or",{ko:"오메가루비",ja:"オメガルビー",en:"Omega Ruby"}],["as",{ko:"알파사파이어",ja:"アルファサファイア",en:"Alpha Sapphire"}]],
+  region:{ko:"호연도감",ja:"ホウエン図鑑",en:"Hoenn Dex"},
+  sub:{ko:"6세대 · 211종 중 210종 목표 (지라치 제외)",ja:"第6世代・211匹中210匹が目標（ジラーチ除く）",en:"Gen 6 · 210 of 211 (Jirachi excluded)"}}
 ];
 const T={
- ko:{title:"포켓몬 도감 채우기 도우미 | 파이어레드·리프그린·루비·사파이어·블랙·화이트·블랙2·화이트2",h1:"도감 도우미",lead:"두 버전 세이브를 오가며 도감을 채우는 순서를 정리해 줘요. 게임을 고르세요.",
+ ko:{title:"포켓몬 도감 채우기 도우미 | FRLG·RS·DP·HGSS·BW·BW2·XY·ORAS",h1:"도감 도우미",lead:"두 버전 세이브를 오가며 도감을 채우는 순서를 정리해 줘요. 게임을 고르세요.",
   go:"도감 채우러 가기",fresh:"아직 기록 없음",howT:"이렇게 써요",
-  how:["버전마다 세이브 두 개를 함께 체크해요. 한쪽에만 있는 포켓몬은 교환할 목록으로 묶여요.","'할 일' 탭이 받기 · 교환 진화 · 진화 · 버전 전용 · 잡기 순으로 지금 할 일을 보여줘요.","기록은 이 기기 브라우저에 저장돼요. 오른쪽 위에서 Google 계정으로 로그인하면 다른 기기와 자동으로 동기화돼요. 로그인 없이 옮길 땐 각 화면 아래 백업 코드를 쓰세요."],login:"로그인",
+  how:["버전마다 세이브 두 개를 함께 체크해요. 한쪽에만 있는 포켓몬은 교환할 목록으로 묶여요.","'할 일' 탭이 받기 · 교환 진화 · 진화 · 버전 전용 · 잡기 순으로 지금 할 일을 보여줘요.","기록은 이 기기 브라우저에 저장돼요. 오른쪽 위에서 로그인하면 다른 기기와 자동으로 동기화돼요. 로그인 없이 옮길 땐 각 화면 아래 백업 코드를 쓰세요."],login:"로그인",
   site:"← nihongodic으로 돌아가기",privacy:"개인정보처리방침",credit:"비공식 팬 제작 도구입니다. 포켓몬 관련 권리는 Nintendo · Creatures · GAME FREAK에 있습니다."},
- ja:{title:"ポケモン図鑑埋めヘルパー | FRLG・ルビサファ・BW・BW2",h1:"図鑑ヘルパー",lead:"2つのバージョンのセーブを行き来して図鑑を埋める順番をまとめます。ゲームを選んでください。",
+ ja:{title:"ポケモン図鑑埋めヘルパー | FRLG・RS・DP・HGSS・BW・BW2・XY・ORAS",h1:"図鑑ヘルパー",lead:"2つのバージョンのセーブを行き来して図鑑を埋める順番をまとめます。ゲームを選んでください。",
   go:"図鑑を埋めに行く",fresh:"まだ記録なし",howT:"使い方",
-  how:["バージョンごとに2つのセーブをまとめてチェックします。片方にしかいないポケモンは交換リストにまとまります。","「やること」タブが 受け取る・通信進化・進化・バージョン限定・捕まえる の順に今できることを表示します。","記録はこの端末のブラウザに保存されます。右上からGoogleアカウントでログインすると、ほかの端末と自動で同期されます。ログインせずに移すときは各画面下のバックアップコードを使ってください。"],login:"ログイン",
+  how:["バージョンごとに2つのセーブをまとめてチェックします。片方にしかいないポケモンは交換リストにまとまります。","「やること」タブが 受け取る・通信進化・進化・バージョン限定・捕まえる の順に今できることを表示します。","記録はこの端末のブラウザに保存されます。右上からログインすると、ほかの端末と自動で同期されます。ログインせずに移すときは各画面下のバックアップコードを使ってください。"],login:"ログイン",
   site:"← nihongodicに戻る",privacy:"プライバシーポリシー",credit:"非公式のファン制作ツールです。ポケモンに関する権利は Nintendo・Creatures・GAME FREAK に帰属します。"},
- en:{title:"Pokédex Completion Helper | FireRed/LeafGreen, Ruby/Sapphire, Black/White, Black 2/White 2",h1:"Dex Helper",lead:"Plans the order for filling your Pokédex by trading between both versions. Pick a game.",
+ en:{title:"Pokédex Completion Helper | FRLG, RS, DP, HGSS, BW, B2W2, XY, ORAS",h1:"Dex Helper",lead:"Plans the order for filling your Pokédex by trading between both versions. Pick a game.",
   go:"Start filling the Dex",fresh:"No checks yet",howT:"How it works",
-  how:["Track both version saves side by side. Pokémon only one save has are grouped into a trade list.","The \"To do\" tab lists what you can do now: receive, trade evolutions, evolve, version exclusives, then catch.","Checks are stored in this browser. Sign in with Google at the top right to sync them across your devices automatically, or use the backup code at the bottom of each game page."],login:"Log in",
+  how:["Track both version saves side by side. Pokémon only one save has are grouped into a trade list.","The \"To do\" tab lists what you can do now: receive, trade evolutions, evolve, version exclusives, then catch.","Checks are stored in this browser. Sign in at the top right to sync them across your devices automatically, or use the backup code at the bottom of each game page."],login:"Log in",
   site:"← Back to nihongodic",privacy:"Privacy Policy",credit:"Unofficial fan-made tool. Pokémon and related names are trademarks of Nintendo, Creatures and GAME FREAK."}
 };
 const lsGet=k=>{try{return localStorage.getItem(k)}catch(e){return null}};

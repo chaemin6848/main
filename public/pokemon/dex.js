@@ -4,7 +4,8 @@
    진화: 숫자=레벨, 그 밖은 EVO 키 ("trade"로 시작하면 교환 진화)
    입수처 토큰: 숫자=도로 번호, 문자열=PLACE 키, "T:장소:주는번호"=게임 내 교환
    특수: S=스타팅 택1, C=화석 등 택1, B=교배로만 얻음, X=이 게임에서는 못 잡고 다른 게임에서 데려옴
-   numOffset: 화면에 보이는 번호 = 내부 번호 + numOffset (도감이 000번부터 시작하는 게임용) */
+   numOffset: 화면에 보이는 번호 = 내부 번호 + numOffset (도감이 000번부터 시작하는 게임용)
+   SUB: [[첫 내부 번호, 끝 내부 번호, {ko,ja,en}], ...] 도감이 여럿으로 나뉜 게임(칼로스)용. 번호는 그 안에서 다시 1부터, 아래에 도감 이름 */
 (function(){
 "use strict";
 const G=window.GAME, D=G.D, V=G.vers;
@@ -209,7 +210,10 @@ const nm=n=>P[n][S.lang];
 const secLang=()=>S.lang==="ja"?"en":"ja";
 const VN=k=>V[vi(k)].name[S.lang];
 const OFF=G.numOffset||0;
-const pad=n=>String(n+OFF).padStart(3,"0");
+const SUB=G.SUB||null;
+const subOf=n=>SUB&&SUB.find(s=>n>=s[0]&&n<=s[1]);
+const pad=n=>{const s=subOf(n);return String(s?n-s[0]+1:n+OFF).padStart(3,"0")};
+const noHtml=n=>{const s=subOf(n);return pad(n)+(s?`<small class="sub">${esc(s[2][S.lang])}</small>`:"")};
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const evoTxt=e=>typeof e==="number"?L().lv(e):EVO[e][li()];
 function locTxt(p){
@@ -241,7 +245,7 @@ function pills(n){
 }
 function row(p,how){
   const sl=secLang();
-  return `<li><span class="no">${pad(p.no)}</span><span class="nm"><span class="pn">${esc(p[S.lang])}</span><span class="sn" lang="${sl}">${esc(p[sl])}</span>${tagHtml(p)}<span class="how">${esc(how)}</span></span>${pills(p.no)}</li>`;
+  return `<li><span class="no">${noHtml(p.no)}</span><span class="nm"><span class="pn">${esc(p[S.lang])}</span><span class="sn" lang="${sl}">${esc(p[sl])}</span>${tagHtml(p)}<span class="how">${esc(how)}</span></span>${pills(p.no)}</li>`;
 }
 function baseOf(p){while(p.from&&!p.loc.length)p=P[p.from];return p}
 // 교환 진화에 지니게 할 도구 (예: 용의비늘) — GAME.ITEM 에 없으면 표시 없음

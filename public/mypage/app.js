@@ -108,8 +108,12 @@ const lvName = (t, l) => t.lv === "jlpt" ? l : "Lv." + (LV.indexOf(l) + 1);
 const GAMES = [
   { id: "frlg", key: "frlg-dex-helper-v1", max: 150, skip: [], path: "/pokemon/frlg/", vers: [["fr", ["파이어레드", "ファイアレッド", "FireRed"]], ["lg", ["리프그린", "リーフグリーン", "LeafGreen"]]] },
   { id: "rs", key: "rs-dex-helper-v1", max: 200, skip: [], path: "/pokemon/rs/", vers: [["ru", ["루비", "ルビー", "Ruby"]], ["sa", ["사파이어", "サファイア", "Sapphire"]]] },
+  { id: "dp", key: "dp-dex-helper-v1", max: 151, skip: [151], path: "/pokemon/dp/", vers: [["d", ["다이아몬드", "ダイヤモンド", "Diamond"]], ["p", ["펄", "パール", "Pearl"]]] },
+  { id: "hgss", key: "hgss-dex-helper-v1", max: 256, skip: [255, 256], path: "/pokemon/hgss/", vers: [["hg", ["하트골드", "ハートゴールド", "HeartGold"]], ["ss", ["소울실버", "ソウルシルバー", "SoulSilver"]]] },
   { id: "bw", key: "bw-dex-helper-v1", max: 156, skip: [1, 154, 155, 156], path: "/pokemon/bw/", vers: [["b", ["블랙", "ブラック", "Black"]], ["w", ["화이트", "ホワイト", "White"]]] },
   { id: "b2w2", key: "b2w2-dex-helper-v1", max: 301, skip: [1, 299, 300, 301], path: "/pokemon/b2w2/", vers: [["b2", ["블랙2", "ブラック2", "Black 2"]], ["w2", ["화이트2", "ホワイト2", "White 2"]]] },
+  { id: "xy", key: "xy-dex-helper-v1", max: 457, skip: [151, 152, 153], path: "/pokemon/xy/", vers: [["x", ["X", "X", "X"]], ["y", ["Y", "Y", "Y"]]] },
+  { id: "oras", key: "oras-dex-helper-v1", max: 211, skip: [210], path: "/pokemon/oras/", vers: [["or", ["오메가루비", "オメガルビー", "Omega Ruby"]], ["as", ["알파사파이어", "アルファサファイア", "Alpha Sapphire"]]] },
 ];
 // 계정(dexSaves)의 체크는 16진수 (번호 n 이 비트 n-1)
 const decHex = h => { const o = {}; if (typeof h !== "string") return o; for (let i = 0; i < h.length && i < 1024; i++) { const x = parseInt(h[i], 16); if (isNaN(x)) continue; for (let j = 0; j < 4; j++) if (x >> j & 1) o[i * 4 + j + 1] = 1; } return o; };

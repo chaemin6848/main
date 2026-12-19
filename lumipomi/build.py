@@ -269,6 +269,18 @@ if __name__ == '__main__':
         'games/pokemon/bw/index.html': 'pokemon', 'games/pokemon/b2w2/index.html': 'pokemon',
         'games/pokemon/dp/index.html': 'pokemon', 'games/pokemon/hgss/index.html': 'pokemon',
         'games/pokemon/xy/index.html': 'pokemon', 'games/pokemon/oras/index.html': 'pokemon',
+        'games/pokemon/rb/index.html': 'pokemon',
+        'games/pokemon/yellow/index.html': 'pokemon',
+        'games/pokemon/gs/index.html': 'pokemon',
+        'games/pokemon/crystal/index.html': 'pokemon',
+        'games/pokemon/emerald/index.html': 'pokemon',
+        'games/pokemon/pt/index.html': 'pokemon',
+        'games/pokemon/sm/index.html': 'pokemon',
+        'games/pokemon/usum/index.html': 'pokemon',
+        'games/pokemon/lgpe/index.html': 'pokemon',
+        'games/pokemon/swsh/index.html': 'pokemon',
+        'games/pokemon/bdsp/index.html': 'pokemon',
+        'games/pokemon/sv/index.html': 'pokemon',
     })
     add_lumimove(JD_DIST, {'index.html': 'jeildang', 'play/index.html': 'jeildang'})
     check(DIST)

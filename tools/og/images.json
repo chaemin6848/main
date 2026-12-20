@@ -29,6 +29,7 @@
  },
  "japanese": {
   "glyph": "あ",
+  "icon": "japanese/icon/icon-512.png",
   "accent": "#dfff70",
   "title": "단어 한 장",
   "sub": "JLPT N5–N1 일본어 단어 퀴즈",
@@ -57,6 +58,7 @@
  },
  "en-japanese": {
   "glyph": "あ",
+  "icon": "japanese/icon/icon-512.png",
   "accent": "#dfff70",
   "title": "Wordcard Japanese",
   "sub": "JLPT N5–N1 Japanese vocabulary quiz & dictionary",

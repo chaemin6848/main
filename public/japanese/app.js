@@ -402,7 +402,7 @@ window.addEventListener("nd:synced", () => { state.score = Math.max(state.score,
 (() => {
   const box = $("app-soon");
   if (!box || window.JDAndroid) return;
-  const KEY = "nd_app_soon_closed";
+  const KEY = "nd_app_soon_closed2"; // 위로 옮기면서 새 키: 예전에 닫은 사람에게도 한 번 더 보인다
   try { if (localStorage.getItem(KEY)) return; } catch (e) {}
   box.hidden = false;
   $("app-soon-close")?.addEventListener("click", () => {

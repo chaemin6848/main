@@ -1,5 +1,7 @@
 # 네이버 소유확인 파일은 .html 주소 그대로 (자동으로 .html 을 떼는 이동 없이) 보여 준다
 /naver9af0c2d34f101b8e8b4c26c7c21f649a.html  /naver9af0c2d34f101b8e8b4c26c7c21f649a  200
+/ai       /ai/       301
+/ai.html  /ai/       301
 # 제1당은 jeildang.lumipomi.com 에 있다
 /jeildang  https://jeildang.lumipomi.com/  301
 /jeildang/*  https://jeildang.lumipomi.com/:splat  301

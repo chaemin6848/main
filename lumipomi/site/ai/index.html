@@ -1,0 +1,833 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>단어 한 장 AI | lumipomi co.</title>
+  <meta name="description" content="lumipomi co.가 만든 AI 튜터와 챗으로 대화하며 JLPT N5부터 N1까지 일본어 단어를 배우는 학습 서비스입니다. 예문 대화, 뉘앙스·유의어 비교, 경어 표현, 단어 퀴즈와 내 단어장을 지원합니다." />
+  <link rel="canonical" href="https://lumipomi.com/ai/" />
+  <link rel="icon" type="image/png" href="./lumi-logo.png" />
+  <meta property="og:title" content="단어 한 장 AI | lumipomi co." />
+  <meta property="og:description" content="lumipomi co.가 만든 AI 튜터와 챗으로 대화하며 JLPT N5부터 N1까지 일본어 단어를 배우는 학습 서비스입니다. 예문 대화, 뉘앙스·유의어 비교, 경어 표현, 단어 퀴즈와 내 단어장을 지원합니다." />
+  <meta property="og:url" content="https://lumipomi.com/ai/" />
+  <meta property="og:image" content="https://lumipomi.com/ai/lumi-logo.png" />
+  <meta name="twitter:image" content="https://lumipomi.com/ai/lumi-logo.png" />
+  <meta property="og:type" content="website" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta property="og:site_name" content="LUMI company" />
+  <meta property="og:locale" content="ko_KR" />
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter, Noto Sans KR, Noto Sans JP -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+JP:wght@400;500;700&family=Noto+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script>
+    if (window.tailwind) {
+      tailwind.config = {
+        theme: {
+          extend: {
+            fontFamily: {
+              sans: ['Inter', 'Noto Sans KR', 'sans-serif'],
+              jp: ['Noto Sans JP', 'sans-serif'],
+            }
+          }
+        }
+      };
+    }
+  </script>
+  <style>
+    /* Smooth scrollbars */
+    .custom-scroll::-webkit-scrollbar {
+      width: 5px;
+      height: 4px;
+    }
+    .custom-scroll::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    .custom-scroll::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 9999px;
+    }
+
+    /* Hide scrollbar for horizontal chips on mobile */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    /* Typing indicator animation */
+    @keyframes bounceDot {
+      0%, 80%, 100% { transform: scale(0.75); opacity: 0.35; }
+      40% { transform: scale(1.1); opacity: 1; }
+    }
+    .typing-dot {
+      animation: bounceDot 1.3s infinite ease-in-out both;
+    }
+    .typing-dot:nth-child(2) { animation-delay: 0.16s; }
+    .typing-dot:nth-child(3) { animation-delay: 0.32s; }
+
+    /* Drawer slide transition */
+    .drawer-panel {
+      transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .drawer-panel.closed {
+      transform: translateX(100%);
+    }
+    .drawer-panel.open {
+      transform: translateX(0);
+    }
+
+    /* Backdrop transition */
+    .drawer-backdrop {
+      transition: opacity 0.25s ease;
+    }
+    .drawer-backdrop.hidden-fade {
+      opacity: 0;
+      pointer-events: none;
+    }
+    .drawer-backdrop.visible-fade {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    /* Message pop-in animation */
+    @keyframes msgIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .msg-animate {
+      animation: msgIn 0.25s ease-out forwards;
+    }
+
+    button {
+      touch-action: manipulation;
+    }
+
+    body {
+      margin: 0;
+      overflow-x: hidden;
+    }
+
+    #saved-drawer {
+      position: fixed;
+      top: 0;
+      right: 0;
+      bottom: 0;
+      width: 88%;
+      max-width: 360px;
+    }
+
+    #drawer-backdrop {
+      position: fixed;
+      inset: 0;
+    }
+  </style>
+</head>
+<body class="bg-slate-100 text-slate-800 h-[100dvh] flex flex-col overflow-hidden antialiased selection:bg-indigo-100 selection:text-indigo-900">
+
+  <!-- App Shell (centered mobile-friendly messenger frame on desktop) -->
+  <div class="flex flex-col h-full w-full max-w-2xl mx-auto bg-white sm:shadow-xl sm:border-x sm:border-slate-200/80 relative overflow-hidden">
+
+    <!-- 1. TOP HEADER -->
+    <header class="shrink-0 bg-white/95 backdrop-blur-md border-b border-slate-200/80 z-20 px-4 pt-3 pb-2.5 space-y-2.5">
+      <div class="flex items-center justify-between gap-3">
+        <!-- Brand / Title -->
+        <div class="flex items-center gap-2.5 min-w-0">
+          <a href="/" title="lumipomi co." class="w-10 h-10 rounded-2xl bg-white border border-slate-200/90 shadow-sm flex items-center justify-center overflow-hidden shrink-0 hover:border-indigo-300 transition-colors">
+            <img src="./lumi-logo.png" alt="lumipomi co." class="w-full h-full object-contain p-0.5" />
+          </a>
+          <div class="min-w-0">
+            <div class="flex items-center gap-1.5">
+              <h1 class="text-sm sm:text-base font-bold text-slate-900 tracking-tight truncate">단어 한 장 AI</h1>
+              <span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 text-[10px] font-semibold border border-emerald-100">
+                <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+                온라인
+              </span>
+            </div>
+            <p class="text-[11px] text-slate-500 font-medium truncate">
+              <a href="/" class="hover:text-indigo-600 transition-colors">lumipomi co.</a> · 챗으로 배우는 일본어 단어
+            </p>
+          </div>
+        </div>
+
+        <!-- Saved Words Drawer Trigger -->
+        <button
+          onclick="toggleDrawer(true)"
+          class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-100 hover:bg-indigo-50 text-slate-700 hover:text-indigo-700 text-xs font-semibold transition-colors shrink-0 border border-slate-200/70"
+          aria-label="내 단어장 열기"
+        >
+          <i data-lucide="bookmark" class="w-4 h-4 text-amber-500 fill-amber-500/20"></i>
+          <span>내 단어장</span>
+          <span id="saved-badge" class="inline-flex items-center justify-center min-w-[18px] h-[18px] px-1 text-[10px] font-bold rounded-full bg-indigo-600 text-white">0</span>
+        </button>
+      </div>
+
+      <!-- JLPT Level Selector Pills -->
+      <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
+        <span class="text-[11px] font-semibold text-slate-400 mr-1 shrink-0">급수</span>
+        <button onclick="selectLevel('N5')" data-level="N5" class="level-pill px-3 py-1 rounded-full text-xs font-bold transition-all bg-indigo-600 text-white shadow-sm shadow-indigo-200 shrink-0">N5</button>
+        <button onclick="selectLevel('N4')" data-level="N4" class="level-pill px-3 py-1 rounded-full text-xs font-semibold transition-all bg-slate-100 text-slate-600 hover:bg-slate-200 shrink-0">N4</button>
+        <button onclick="selectLevel('N3')" data-level="N3" class="level-pill px-3 py-1 rounded-full text-xs font-semibold transition-all bg-slate-100 text-slate-600 hover:bg-slate-200 shrink-0">N3</button>
+        <button onclick="selectLevel('N2')" data-level="N2" class="level-pill px-3 py-1 rounded-full text-xs font-semibold transition-all bg-slate-100 text-slate-600 hover:bg-slate-200 shrink-0">N2</button>
+        <button onclick="selectLevel('N1')" data-level="N1" class="level-pill px-3 py-1 rounded-full text-xs font-semibold transition-all bg-slate-100 text-slate-600 hover:bg-slate-200 shrink-0">N1</button>
+        <div class="ml-auto shrink-0 pl-2">
+          <span id="active-word-pill" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-indigo-50 text-indigo-700 text-[11px] font-medium border border-indigo-100/80 max-w-[140px] truncate">
+            현재: 없음
+          </span>
+        </div>
+      </div>
+    </header>
+
+    <!-- 2. MAIN CHAT AREA -->
+    <main id="chat-stream" class="flex-1 overflow-y-auto px-3.5 sm:px-5 py-4 space-y-4 bg-slate-50 custom-scroll">
+      <!-- Chat messages are injected dynamically -->
+    </main>
+
+    <!-- 3. QUICK-REPLY CHIPS & BOTTOM INPUT BAR -->
+    <footer class="shrink-0 bg-white border-t border-slate-200/80 z-20 px-3 pt-2.5 pb-3 space-y-2.5">
+      <!-- Quick-Reply Action Chips -->
+      <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
+        <button onclick="handleQuickAction('new')" class="whitespace-nowrap px-3 py-1.5 rounded-full bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200/70 text-xs font-semibold transition-all active:scale-95 shrink-0">
+          ✨ 새 단어 알려줘
+        </button>
+        <button onclick="handleQuickAction('dialogue')" class="whitespace-nowrap px-3 py-1.5 rounded-full bg-slate-50 hover:bg-slate-100 text-slate-700 border border-slate-200 text-xs font-medium transition-all active:scale-95 shrink-0">
+          🗣️ 예문으로 대화하기
+        </button>
+        <button onclick="handleQuickAction('quiz')" class="whitespace-nowrap px-3 py-1.5 rounded-full bg-slate-50 hover:bg-slate-100 text-slate-700 border border-slate-200 text-xs font-medium transition-all active:scale-95 shrink-0">
+          🧩 방금 단어 퀴즈
+        </button>
+        <button onclick="handleQuickAction('nuance')" class="whitespace-nowrap px-3 py-1.5 rounded-full bg-slate-50 hover:bg-slate-100 text-slate-700 border border-slate-200 text-xs font-medium transition-all active:scale-95 shrink-0">
+          🔍 뉘앙스·유의어
+        </button>
+        <button onclick="handleQuickAction('keigo')" class="whitespace-nowrap px-3 py-1.5 rounded-full bg-slate-50 hover:bg-slate-100 text-slate-700 border border-slate-200 text-xs font-medium transition-all active:scale-95 shrink-0">
+          📖 경어 표현
+        </button>
+      </div>
+
+      <!-- Message Input Form -->
+      <form onsubmit="handleUserSubmit(event)" class="flex items-end gap-2">
+        <div class="flex-1 bg-slate-100 border border-slate-200/80 focus-within:border-indigo-400 focus-within:bg-white rounded-2xl px-3.5 py-2 transition-all flex items-center">
+          <input
+            id="chat-input"
+            type="text"
+            placeholder="AI 튜터에게 뭐든 물어보세요 (예: 이 문장 맞나요?)"
+            class="w-full bg-transparent text-sm text-slate-800 placeholder:text-slate-400 outline-none"
+            autocomplete="off"
+          />
+        </div>
+        <button
+          id="send-btn"
+          type="submit"
+          aria-label="전송"
+          class="w-10 h-10 rounded-2xl bg-indigo-600 hover:bg-indigo-700 disabled:opacity-50 text-white flex items-center justify-center shadow-sm shadow-indigo-200 transition-all active:scale-95 shrink-0"
+        >
+          <i data-lucide="send" class="w-4 h-4"></i>
+        </button>
+      </form>
+    </footer>
+
+    <!-- 4. SAVED VOCABULARY SLIDE-OVER DRAWER -->
+    <div id="drawer-backdrop" onclick="toggleDrawer(false)" class="drawer-backdrop hidden-fade fixed inset-0 bg-slate-900/40 backdrop-blur-[1px] z-40"></div>
+    <aside id="saved-drawer" class="drawer-panel closed fixed top-0 right-0 bottom-0 w-[88%] max-w-[360px] bg-white shadow-2xl z-50 flex flex-col">
+      <!-- Drawer Header -->
+      <div class="px-4 py-4 border-b border-slate-200 flex items-center justify-between shrink-0">
+        <div class="flex items-center gap-2">
+          <div class="w-8 h-8 rounded-xl bg-amber-50 text-amber-500 flex items-center justify-center border border-amber-100">
+            <i data-lucide="bookmark" class="w-4 h-4 fill-amber-500"></i>
+          </div>
+          <div>
+            <h2 class="text-sm font-bold text-slate-900">내 단어장</h2>
+            <p class="text-[11px] text-slate-500">저장한 단어를 챗으로 다시 복습하세요</p>
+          </div>
+        </div>
+        <button onclick="toggleDrawer(false)" class="p-1.5 rounded-lg hover:bg-slate-100 text-slate-500 transition-colors" aria-label="닫기">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <!-- Drawer Body -->
+      <div id="drawer-list" class="flex-1 overflow-y-auto p-3.5 space-y-2.5 bg-slate-50 custom-scroll">
+        <!-- Saved words injected here -->
+      </div>
+
+      <!-- Drawer Footer -->
+      <div id="drawer-footer" class="hidden px-4 py-3 border-t border-slate-200 bg-white flex items-center justify-between shrink-0">
+        <span id="drawer-count-text" class="text-xs font-medium text-slate-500">총 0개 저장됨</span>
+        <button onclick="clearAllSaved()" class="text-xs font-semibold text-rose-600 hover:text-rose-700 px-2.5 py-1.5 rounded-lg hover:bg-rose-50 transition-colors">
+          전체 삭제
+        </button>
+      </div>
+    </aside>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="fixed top-20 left-1/2 -translate-x-1/2 z-50 bg-slate-900/90 text-white text-xs font-medium px-4 py-2 rounded-full shadow-lg opacity-0 pointer-events-none transition-all duration-250">
+      저장되었습니다
+    </div>
+
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. Curated JLPT N5 ~ N1 Sample Vocabulary Sets
+    // =========================================================================
+    const VOCAB_DATA = {
+      N5: [
+        { id: 'n5-1', level: 'N5', kanji: '食べる', reading: 'たべる', romaji: 'taberu', pos: '동사', meaning: '먹다', exampleJp: '朝ごはんを食べます。', exampleKo: '아침밥을 먹습니다.' },
+        { id: 'n5-2', level: 'N5', kanji: '飲む', reading: 'のむ', romaji: 'nomu', pos: '동사', meaning: '마시다', exampleJp: '毎日水を飲みます。', exampleKo: '매일 물을 마십니다.' },
+        { id: 'n5-3', level: 'N5', kanji: '電車', reading: 'でんしゃ', romaji: 'densha', pos: '명사', meaning: '전철', exampleJp: '電車で会社に行きます。', exampleKo: '전철로 회사에 갑니다.' },
+        { id: 'n5-4', level: 'N5', kanji: '静か', reading: 'しずか', romaji: 'shizuka', pos: 'な형용사', meaning: '조용하다', exampleJp: 'この図書館は静かです。', exampleKo: '이 도서관은 조용합니다.' },
+        { id: 'n5-5', level: 'N5', kanji: '約束', reading: 'やくそく', romaji: 'yakusoku', pos: '명사', meaning: '약속', exampleJp: '友達と約束があります。', exampleKo: '친구와 약속이 있습니다.' },
+        { id: 'n5-6', level: 'N5', kanji: '勉強する', reading: 'べんきょうする', romaji: 'benkyousuru', pos: '동사', meaning: '공부하다', exampleJp: '日本語を勉強しています。', exampleKo: '일본어를 공부하고 있습니다.' }
+      ],
+      N4: [
+        { id: 'n4-1', level: 'N4', kanji: '準備', reading: 'じゅんび', romaji: 'junbi', pos: '명사', meaning: '준비', exampleJp: '旅行の準備をしました。', exampleKo: '여행 준비를 했습니다.' },
+        { id: 'n4-2', level: 'N4', kanji: '経験', reading: 'けいけん', romaji: 'keiken', pos: '명사', meaning: '경험', exampleJp: 'いい経験になりました。', exampleKo: '좋은 경험이 되었습니다.' },
+        { id: 'n4-3', level: 'N4', kanji: '習慣', reading: 'しゅうかん', romaji: 'shuukan', pos: '명사', meaning: '습관', exampleJp: '早起きの習慣をつけたい。', exampleKo: '일찍 일어나는 습관을 들이고 싶다.' },
+        { id: 'n4-4', level: 'N4', kanji: '続ける', reading: 'つづける', romaji: 'tsuzukeru', pos: '동사', meaning: '계속하다', exampleJp: '毎日少しずつ続けます。', exampleKo: '매일 조금씩 계속합니다.' },
+        { id: 'n4-5', level: 'N4', kanji: '安心', reading: 'あんしん', romaji: 'anshin', pos: '명사', meaning: '안심', exampleJp: 'それを聞いて安心しました。', exampleKo: '그 말을 듣고 안심했습니다.' },
+        { id: 'n4-6', level: 'N4', kanji: '説明', reading: 'せつめい', romaji: 'setsumei', pos: '명사', meaning: '설명', exampleJp: 'わかりやすく説明してください。', exampleKo: '알기 쉽게 설명해 주세요.' }
+      ],
+      N3: [
+        { id: 'n3-1', level: 'N3', kanji: '確認', reading: 'かくにん', romaji: 'kakunin', pos: '명사', meaning: '확인', exampleJp: 'メールの内容を確認します。', exampleKo: '메일의 내용을 확인합니다.' },
+        { id: 'n3-2', level: 'N3', kanji: '解決', reading: 'かいけつ', romaji: 'kaiketsu', pos: '명사', meaning: '해결', exampleJp: '問題が無事に解決した。', exampleKo: '문제가 무사히 해결되었다.' },
+        { id: 'n3-3', level: 'N3', kanji: '表情', reading: 'ひょうじょう', romaji: 'hyoujou', pos: '명사', meaning: '표정', exampleJp: '彼女の表情が明るくなった。', exampleKo: '그녀의 표정이 밝아졌다.' },
+        { id: 'n3-4', level: 'N3', kanji: '影響', reading: 'えいきょう', romaji: 'eikyou', pos: '명사', meaning: '영향', exampleJp: '天気が予定に影響する。', exampleKo: '날씨가 일정에 영향을 미친다.' },
+        { id: 'n3-5', level: 'N3', kanji: '努力', reading: 'どりょく', romaji: 'doryoku', pos: '명사', meaning: '노력', exampleJp: '努力はきっと報われる。', exampleKo: '노력은 반드시 보답받는다.' },
+        { id: 'n3-6', level: 'N3', kanji: '感覚', reading: 'かんかく', romaji: 'kankaku', pos: '명사', meaning: '감각', exampleJp: '時間の感覚がなくなる。', exampleKo: '시간 감각이 없어진다.' }
+      ],
+      N2: [
+        { id: 'n2-1', level: 'N2', kanji: '把握', reading: 'はあく', romaji: 'haaku', pos: '명사', meaning: '파악', exampleJp: '全体の状況を把握する。', exampleKo: '전체의 상황을 파악하다.' },
+        { id: 'n2-2', level: 'N2', kanji: '検討', reading: 'けんとう', romaji: 'kentou', pos: '명사', meaning: '검토', exampleJp: '新しい案を検討しています。', exampleKo: '새로운 안건을 검토하고 있습니다.' },
+        { id: 'n2-3', level: 'N2', kanji: '矛盾', reading: 'むじゅん', romaji: 'mujun', pos: '명사', meaning: '모순', exampleJp: '言っていることに矛盾がある。', exampleKo: '말하는 내용에 모순이 있다.' },
+        { id: 'n2-4', level: 'N2', kanji: '傾向', reading: 'けいこう', romaji: 'keikou', pos: '명사', meaning: '경향', exampleJp: '最近はリモートワークの傾向がある。', exampleKo: '최근에는 재택근무 경향이 있다.' },
+        { id: 'n2-5', level: 'N2', kanji: '改善', reading: 'かいぜん', romaji: 'kaizen', pos: '명사', meaning: '개선', exampleJp: 'サービスの質を改善する。', exampleKo: '서비스의 질을 개선하다.' },
+        { id: 'n2-6', level: 'N2', kanji: '印象', reading: 'いんしょう', romaji: 'inshou', pos: '명사', meaning: '인상', exampleJp: '第一印象がとても良かった。', exampleKo: '첫인상이 매우 좋았다.' }
+      ],
+      N1: [
+        { id: 'n1-1', level: 'N1', kanji: '妥協', reading: 'だきょう', romaji: 'dakyou', pos: '명사', meaning: '타협', exampleJp: '品質については一切妥協しない。', exampleKo: '품질에 대해서는 일절 타협하지 않는다.' },
+        { id: 'n1-2', level: 'N1', kanji: '曖昧', reading: 'あいまい', romaji: 'aimai', pos: 'な형용사', meaning: '애매하다', exampleJp: '曖昧な表現は避けてください。', exampleKo: '애매한 표현은 피해 주세요.' },
+        { id: 'n1-3', level: 'N1', kanji: '懸念', reading: 'けねん', romaji: 'kenen', pos: '명사', meaning: '우려, 염려', exampleJp: '今後の影響が懸念される。', exampleKo: '향후의 영향이 우려된다.' },
+        { id: 'n1-4', level: 'N1', kanji: '遂行', reading: 'すいこう', romaji: 'suikou', pos: '명사', meaning: '수행', exampleJp: '任務を最後まで遂行する。', exampleKo: '임무를 끝까지 수행하다.' },
+        { id: 'n1-5', level: 'N1', kanji: '顕著', reading: 'けんちょ', romaji: 'kencho', pos: 'な형용사', meaning: '현저하다, 뚜렷하다', exampleJp: '顕著な成果が見られた。', exampleKo: '뚜렷한 성과가 나타났다.' },
+        { id: 'n1-6', level: 'N1', kanji: '網羅', reading: 'もうら', romaji: 'moura', pos: '명사', meaning: '망라, 빠짐없이 포함', exampleJp: '重要な単語を網羅している。', exampleKo: '중요한 단어를 모두 망라하고 있다.' }
+      ]
+    };
+
+    // =========================================================================
+    // 2. App State
+    // =========================================================================
+    let currentLevel = 'N5';
+    let currentWord = null;
+    let levelPointer = { N5: 0, N4: 0, N3: 0, N2: 0, N1: 0 };
+    let savedWords = JSON.parse(localStorage.getItem('onewordcard_chat_saved') || '[]');
+    let isBusy = false;
+
+    // Gemini API configuration (Leave apiKey empty; Canvas runtime injects it)
+    const apiKey = "";
+
+    // =========================================================================
+    // 3. Init
+    // =========================================================================
+    function renderIcons() {
+      if (window.lucide && typeof window.lucide.createIcons === 'function') {
+        window.lucide.createIcons();
+      }
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      renderIcons();
+      updateSavedBadge();
+      renderDrawerList();
+      showWelcomeMessage();
+    });
+
+    function showWelcomeMessage() {
+      const firstWord = pickNextWordForLevel('N5');
+      appendAiMessage(
+        `안녕하세요! <strong>단어 한 장 AI</strong> 튜터예요 😊<br>
+        딱딱한 암기장 대신, 저와 편하게 대화하면서 일본어 단어를 익혀봐요.<br><br>
+        먼저 <strong>N5</strong> 급수에서 오늘의 첫 단어를 꺼내볼게요! 궁금한 문법이나 경어, 유의어 차이가 있으면 아래에 편하게 물어보세요.`,
+        firstWord
+      );
+    }
+
+    // =========================================================================
+    // 4. JLPT Level & Active Word Management
+    // =========================================================================
+    function selectLevel(level) {
+      if (currentLevel === level) return;
+      currentLevel = level;
+
+      document.querySelectorAll('.level-pill').forEach(btn => {
+        const active = btn.dataset.level === level;
+        btn.className = active
+          ? 'level-pill px-3 py-1 rounded-full text-xs font-bold transition-all bg-indigo-600 text-white shadow-sm shadow-indigo-200 shrink-0'
+          : 'level-pill px-3 py-1 rounded-full text-xs font-semibold transition-all bg-slate-100 text-slate-600 hover:bg-slate-200 shrink-0';
+      });
+
+      const nextWord = pickNextWordForLevel(level);
+      appendAiMessage(
+        `<strong>${level}</strong> 급수로 변경했어요! 바로 이 단어부터 같이 볼까요?`,
+        nextWord
+      );
+    }
+
+    function pickNextWordForLevel(level) {
+      const list = VOCAB_DATA[level];
+      const idx = levelPointer[level] % list.length;
+      const word = list[idx];
+      levelPointer[level] = idx + 1;
+      setCurrentWord(word);
+      return word;
+    }
+
+    function setCurrentWord(word) {
+      currentWord = word;
+      const pill = document.getElementById('active-word-pill');
+      pill.textContent = `현재: ${word.kanji}`;
+      pill.title = `${word.kanji} (${word.reading}) - ${word.meaning}`;
+    }
+
+    // =========================================================================
+    // 5. Chat Stream Rendering
+    // =========================================================================
+    function scrollToBottom() {
+      const stream = document.getElementById('chat-stream');
+      requestAnimationFrame(() => {
+        stream.scrollTop = stream.scrollHeight;
+      });
+    }
+
+    function escapeHtml(str) {
+      const div = document.createElement('div');
+      div.textContent = str;
+      return div.innerHTML;
+    }
+
+    function formatSimpleMarkdown(text) {
+      return escapeHtml(text)
+        .replace(/\*\*(.*?)\*\*/g, '<strong class="font-semibold text-slate-900">$1</strong>')
+        .replace(/`(.*?)`/g, '<code class="px-1 py-0.5 rounded bg-slate-200/70 text-[12px] font-jp">$1</code>')
+        .replace(/\n/g, '<br>');
+    }
+
+    function buildWordCardHtml(word) {
+      const isSaved = savedWords.some(w => w.id === word.id);
+      const safeWordJson = escapeHtml(JSON.stringify(word));
+      return `
+        <div class="mt-2.5 bg-white rounded-2xl border border-indigo-100 shadow-sm p-3.5 space-y-2.5">
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <div class="flex items-center gap-1.5 mb-1">
+                <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-indigo-50 text-indigo-700 border border-indigo-100">${word.level}</span>
+                <span class="px-2 py-0.5 rounded-full text-[10px] font-medium bg-slate-100 text-slate-600">${word.pos}</span>
+              </div>
+              <div class="flex items-baseline gap-2 flex-wrap">
+                <span class="font-jp text-2xl font-bold text-slate-900 tracking-tight">${word.kanji}</span>
+                <span class="font-jp text-xs font-medium text-indigo-600">${word.reading}</span>
+              </div>
+              <p class="text-sm font-bold text-slate-800 mt-0.5">${word.meaning}</p>
+            </div>
+            <div class="flex items-center gap-1 shrink-0">
+              <button
+                onclick="speakJapanese('${word.reading.replace(/'/g, "\\'")}')"
+                title="발음 듣기"
+                class="p-2 rounded-xl bg-slate-50 hover:bg-indigo-50 text-slate-600 hover:text-indigo-600 border border-slate-200/70 transition-colors"
+              >
+                <i data-lucide="volume-2" class="w-4 h-4"></i>
+              </button>
+              <button
+                onclick='toggleBookmarkByCard(${safeWordJson})'
+                data-bookmark-id="${word.id}"
+                title="내 단어장에 저장"
+                class="bookmark-card-btn p-2 rounded-xl border transition-colors ${isSaved ? 'bg-amber-50 border-amber-200 text-amber-500' : 'bg-slate-50 border-slate-200/70 text-slate-400 hover:text-amber-500'}"
+              >
+                <i data-lucide="star" class="w-4 h-4 ${isSaved ? 'fill-amber-400' : ''}"></i>
+              </button>
+            </div>
+          </div>
+
+          <!-- Example sentence box -->
+          <div class="bg-slate-50 rounded-xl p-2.5 border border-slate-200/60 flex items-start justify-between gap-2">
+            <div class="min-w-0">
+              <p class="font-jp text-xs font-medium text-slate-800 leading-relaxed">${word.exampleJp}</p>
+              <p class="text-[11px] text-slate-500 mt-0.5">${word.exampleKo}</p>
+            </div>
+            <button
+              onclick="speakJapanese('${word.exampleJp.replace(/'/g, "\\'")}')"
+              title="예문 듣기"
+              class="p-1.5 rounded-lg hover:bg-indigo-100/70 text-slate-400 hover:text-indigo-600 shrink-0 transition-colors"
+            >
+              <i data-lucide="volume-2" class="w-3.5 h-3.5"></i>
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    function appendAiMessage(htmlText, wordCard = null) {
+      const stream = document.getElementById('chat-stream');
+      const wrapper = document.createElement('div');
+      wrapper.className = 'flex items-start gap-2.5 msg-animate';
+
+      wrapper.innerHTML = `
+        <div class="w-8 h-8 rounded-2xl bg-indigo-600 text-white flex items-center justify-center shrink-0 shadow-sm mt-0.5">
+          <i data-lucide="sparkles" class="w-4 h-4"></i>
+        </div>
+        <div class="max-w-[85%] sm:max-w-[78%]">
+          <div class="text-[11px] font-semibold text-slate-500 mb-1 ml-1">단어 한 장 AI</div>
+          <div class="bg-white text-slate-800 rounded-2xl rounded-tl-sm px-3.5 py-2.5 text-[13.5px] leading-relaxed border border-slate-200/80 shadow-sm">
+            <div>${htmlText}</div>
+            ${wordCard ? buildWordCardHtml(wordCard) : ''}
+          </div>
+        </div>
+      `;
+
+      stream.appendChild(wrapper);
+      renderIcons();
+      scrollToBottom();
+      return wrapper;
+    }
+
+    function appendUserMessage(text) {
+      const stream = document.getElementById('chat-stream');
+      const wrapper = document.createElement('div');
+      wrapper.className = 'flex justify-end msg-animate';
+      wrapper.innerHTML = `
+        <div class="max-w-[82%] bg-indigo-600 text-white rounded-2xl rounded-tr-sm px-3.5 py-2.5 text-[13.5px] leading-relaxed shadow-sm shadow-indigo-200">
+          ${escapeHtml(text)}
+        </div>
+      `;
+      stream.appendChild(wrapper);
+      scrollToBottom();
+    }
+
+    function appendTypingIndicator() {
+      const stream = document.getElementById('chat-stream');
+      const wrapper = document.createElement('div');
+      wrapper.className = 'flex items-start gap-2.5 msg-animate';
+      wrapper.innerHTML = `
+        <div class="w-8 h-8 rounded-2xl bg-indigo-600 text-white flex items-center justify-center shrink-0 shadow-sm mt-0.5">
+          <i data-lucide="sparkles" class="w-4 h-4"></i>
+        </div>
+        <div class="bg-white rounded-2xl rounded-tl-sm px-4 py-3 border border-slate-200/80 shadow-sm flex items-center gap-1.5">
+          <span class="typing-dot w-1.5 h-1.5 rounded-full bg-indigo-500"></span>
+          <span class="typing-dot w-1.5 h-1.5 rounded-full bg-indigo-500"></span>
+          <span class="typing-dot w-1.5 h-1.5 rounded-full bg-indigo-500"></span>
+        </div>
+      `;
+      stream.appendChild(wrapper);
+      renderIcons();
+      scrollToBottom();
+      return wrapper;
+    }
+
+    // Inline Interactive Quiz Bubble
+    function appendQuizBubble(word) {
+      const allWords = Object.values(VOCAB_DATA).flat().filter(w => w.id !== word.id);
+      const distractors = [...allWords].sort(() => Math.random() - 0.5).slice(0, 3);
+      const options = [word, ...distractors].sort(() => Math.random() - 0.5);
+      const quizId = 'qz-' + Date.now();
+
+      const optionsHtml = options.map(opt => `
+        <button
+          onclick="answerInlineQuiz('${quizId}', '${opt.id}', '${word.id}', '${escapeHtml(word.kanji)}', '${escapeHtml(word.reading)}', '${escapeHtml(word.meaning)}', this)"
+          data-opt-id="${opt.id}"
+          class="${quizId}-btn w-full text-left px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 hover:bg-indigo-50 hover:border-indigo-300 text-xs font-medium text-slate-800 transition-all"
+        >
+          ${opt.meaning}
+        </button>
+      `).join('');
+
+      appendAiMessage(`
+        방금 본 단어 <strong>${word.kanji}</strong>(${word.reading}), 기억나시나요? 알맞은 뜻을 골라보세요!
+        <div class="mt-2.5 grid grid-cols-1 gap-1.5" id="${quizId}">
+          ${optionsHtml}
+        </div>
+        <div id="${quizId}-feedback" class="hidden mt-2 text-xs font-semibold"></div>
+      `);
+    }
+
+    function answerInlineQuiz(quizId, selectedId, correctId, kanji, reading, meaning, btnEl) {
+      const buttons = document.querySelectorAll(`.${quizId}-btn`);
+      if (btnEl.disabled) return;
+      buttons.forEach(b => {
+        b.disabled = true;
+        if (b.dataset.optId === correctId) {
+          b.className = `${quizId}-btn w-full text-left px-3 py-2 rounded-xl border border-emerald-400 bg-emerald-50 text-emerald-800 text-xs font-bold`;
+        }
+      });
+
+      const fb = document.getElementById(`${quizId}-feedback`);
+      fb.classList.remove('hidden');
+      if (selectedId === correctId) {
+        fb.className = 'mt-2 text-xs font-semibold text-emerald-600';
+        fb.textContent = `정답이에요! 👏 ${kanji}(${reading}) = ${meaning}`;
+      } else {
+        btnEl.className = `${quizId}-btn w-full text-left px-3 py-2 rounded-xl border border-rose-300 bg-rose-50 text-rose-700 text-xs font-medium`;
+        fb.className = 'mt-2 text-xs font-semibold text-rose-600';
+        fb.textContent = `아쉬워요! 정답은 '${meaning}' 입니다.`;
+      }
+      scrollToBottom();
+    }
+
+    // =========================================================================
+    // 6. Quick Actions & Gemini API Integration
+    // =========================================================================
+    function handleQuickAction(action) {
+      if (isBusy) return;
+      if (!currentWord) pickNextWordForLevel(currentLevel);
+
+      if (action === 'new') {
+        appendUserMessage(`✨ ${currentLevel} 새 단어 알려줘`);
+        const nextWord = pickNextWordForLevel(currentLevel);
+        appendAiMessage(
+          `좋아요! 다음 <strong>${currentLevel}</strong> 단어는 이거예요. 발음(🔊)도 눌러서 같이 읽어보세요!`,
+          nextWord
+        );
+      } else if (action === 'quiz') {
+        appendUserMessage('🧩 방금 단어 퀴즈 내줘');
+        appendQuizBubble(currentWord);
+      } else if (action === 'dialogue') {
+        sendToGemini(`'${currentWord.kanji}(${currentWord.reading})' 단어를 넣어서 실제 일본인 친구와 나누는 짧은 대화(2~3턴)와 한국어 해석을 만들어줘.`);
+      } else if (action === 'nuance') {
+        sendToGemini(`'${currentWord.kanji}(${currentWord.reading}, ${currentWord.meaning})'의 뉘앙스와 비슷한 유의어와의 차이점을 쉽게 알려줘.`);
+      } else if (action === 'keigo') {
+        sendToGemini(`'${currentWord.kanji}(${currentWord.reading})'를 경어(존댓말/겸양어/정중어)나 직장/격식 있는 자리에서는 어떻게 표현하는지 알려줘.`);
+      }
+    }
+
+    function handleUserSubmit(e) {
+      e.preventDefault();
+      if (isBusy) return;
+      const input = document.getElementById('chat-input');
+      const text = input.value.trim();
+      if (!text) return;
+      input.value = '';
+      sendToGemini(text);
+    }
+
+    async function sendToGemini(userPrompt) {
+      isBusy = true;
+      document.getElementById('send-btn').disabled = true;
+      appendUserMessage(userPrompt);
+      const typingEl = appendTypingIndicator();
+
+      const wordCtx = currentWord
+        ? `- 급수: ${currentWord.level}\n- 한자: ${currentWord.kanji}\n- 히라가나: ${currentWord.reading}\n- 뜻: ${currentWord.meaning}\n- 예문: ${currentWord.exampleJp} (${currentWord.exampleKo})`
+        : '선택된 단어 없음';
+
+      const systemInstruction = `당신은 '단어 한 장 - AI 챗' 앱의 친절하고 다정한 개인 일본어 튜터입니다.
+마치 카카오톡/라인에서 친한 선생님에게 1:1로 배우는 것처럼 따뜻하고 자연스러운 한국어 반말/해요체(친근한 해요체)로 답변하세요.
+
+현재 학습 중인 단어:
+${wordCtx}
+
+규칙:
+1. 모바일 채팅 화면에서 읽기 좋게 핵심만 간결하고 깔끔하게 답변하세요.
+2. 일본어 단어와 예문에는 읽기(히라가나)와 한국어 해석을 함께 적어주세요.
+3. 문법, 경어(존댓말/겸양어), 유의어 뉘앙스, 한자 읽는 법을 물으면 이유까지 쉽게 설명하세요.
+4. 너무 길지 않게 3~7줄 내외로 답하고, 필요하면 다음 질문을 가볍게 유도해 주세요.`;
+
+      const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+      const payload = {
+        contents: [{ role: 'user', parts: [{ text: userPrompt }] }],
+        systemInstruction: { parts: [{ text: systemInstruction }] }
+      };
+
+      try {
+        const res = await fetch(url, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+
+        const data = await res.json();
+        const reply = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+
+        typingEl.remove();
+        if (reply) {
+          appendAiMessage(formatSimpleMarkdown(reply));
+        } else {
+          appendAiMessage('앗, 지금은 답변을 불러오지 못했어요. 잠시 후 다시 말씀해 주세요!');
+        }
+      } catch (err) {
+        typingEl.remove();
+        appendAiMessage('네트워크 연결에 문제가 생겼어요. 잠시 후 다시 시도해 주세요.');
+      } finally {
+        isBusy = false;
+        document.getElementById('send-btn').disabled = false;
+      }
+    }
+
+    // =========================================================================
+    // 7. Web Speech API Pronunciation (ja-JP)
+    // =========================================================================
+    function speakJapanese(text) {
+      if (!('speechSynthesis' in window)) {
+        showToast('이 브라우저는 음성 합성을 지원하지 않아요.');
+        return;
+      }
+      window.speechSynthesis.cancel();
+      const utter = new SpeechSynthesisUtterance(text);
+      utter.lang = 'ja-JP';
+      utter.rate = 0.92;
+      window.speechSynthesis.speak(utter);
+    }
+
+    // =========================================================================
+    // 8. Saved Vocabulary Drawer (localStorage)
+    // =========================================================================
+    function toggleDrawer(open) {
+      const panel = document.getElementById('saved-drawer');
+      const backdrop = document.getElementById('drawer-backdrop');
+      if (open) {
+        renderDrawerList();
+        panel.classList.remove('closed');
+        panel.classList.add('open');
+        backdrop.classList.remove('hidden-fade');
+        backdrop.classList.add('visible-fade');
+      } else {
+        panel.classList.remove('open');
+        panel.classList.add('closed');
+        backdrop.classList.remove('visible-fade');
+        backdrop.classList.add('hidden-fade');
+      }
+    }
+
+    function persistSaved() {
+      localStorage.setItem('onewordcard_chat_saved', JSON.stringify(savedWords));
+      updateSavedBadge();
+      syncAllCardBookmarkIcons();
+    }
+
+    function updateSavedBadge() {
+      document.getElementById('saved-badge').textContent = savedWords.length;
+    }
+
+    function syncAllCardBookmarkIcons() {
+      document.querySelectorAll('.bookmark-card-btn').forEach(btn => {
+        const id = btn.dataset.bookmarkId;
+        const saved = savedWords.some(w => w.id === id);
+        btn.className = `bookmark-card-btn p-2 rounded-xl border transition-colors ${saved ? 'bg-amber-50 border-amber-200 text-amber-500' : 'bg-slate-50 border-slate-200/70 text-slate-400 hover:text-amber-500'}`;
+        btn.innerHTML = `<i data-lucide="star" class="w-4 h-4 ${saved ? 'fill-amber-400' : ''}"></i>`;
+      });
+      renderIcons();
+    }
+
+    function toggleBookmarkByCard(word) {
+      const idx = savedWords.findIndex(w => w.id === word.id);
+      if (idx >= 0) {
+        savedWords.splice(idx, 1);
+        showToast('내 단어장에서 삭제했어요.');
+      } else {
+        savedWords.unshift(word);
+        showToast('⭐ 내 단어장에 저장했어요!');
+      }
+      persistSaved();
+      renderDrawerList();
+    }
+
+    function removeSavedWord(id) {
+      savedWords = savedWords.filter(w => w.id !== id);
+      persistSaved();
+      renderDrawerList();
+      showToast('단어를 삭제했어요.');
+    }
+
+    function clearAllSaved() {
+      savedWords = [];
+      persistSaved();
+      renderDrawerList();
+      showToast('내 단어장을 모두 비웠어요.');
+    }
+
+    function reviewInChat(id) {
+      const word = savedWords.find(w => w.id === id);
+      if (!word) return;
+      toggleDrawer(false);
+      setCurrentWord(word);
+      appendUserMessage(`📖 '${word.kanji}' 단어 다시 복습할래`);
+      appendAiMessage(
+        `저장해 두신 <strong>${word.kanji}</strong>(${word.reading}) 단어를 다시 꺼내왔어요! 예문을 함께 읽어보거나 뉘앙스·경어를 물어보세요.`,
+        word
+      );
+    }
+
+    function renderDrawerList() {
+      const container = document.getElementById('drawer-list');
+      const footer = document.getElementById('drawer-footer');
+      const countText = document.getElementById('drawer-count-text');
+
+      if (savedWords.length === 0) {
+        footer.classList.add('hidden');
+        container.innerHTML = `
+          <div class="h-full flex flex-col items-center justify-center text-center px-6 py-12 space-y-2.5">
+            <div class="w-12 h-12 rounded-2xl bg-slate-200/70 text-slate-400 flex items-center justify-center">
+              <i data-lucide="star" class="w-6 h-6"></i>
+            </div>
+            <p class="text-sm font-bold text-slate-700">아직 저장한 단어가 없어요</p>
+            <p class="text-xs text-slate-500 leading-relaxed">채팅 속 단어 카드의 ⭐ 버튼을 눌러<br>나만의 단어장을 모아보세요.</p>
+          </div>
+        `;
+        renderIcons();
+        return;
+      }
+
+      footer.classList.remove('hidden');
+      countText.textContent = `총 ${savedWords.length}개 저장됨`;
+
+      container.innerHTML = savedWords.map(w => `
+        <div class="bg-white rounded-2xl border border-slate-200/90 p-3 shadow-sm space-y-2">
+          <div class="flex items-start justify-between gap-2">
+            <div class="min-w-0">
+              <div class="flex items-center gap-1.5">
+                <span class="px-1.5 py-0.5 rounded-md text-[10px] font-bold bg-indigo-50 text-indigo-700">${w.level}</span>
+                <span class="font-jp text-base font-bold text-slate-900">${w.kanji}</span>
+                <span class="font-jp text-[11px] text-indigo-600 font-medium">${w.reading}</span>
+              </div>
+              <p class="text-xs font-semibold text-slate-700 mt-0.5">${w.meaning}</p>
+            </div>
+            <div class="flex items-center gap-1 shrink-0">
+              <button onclick="speakJapanese('${w.reading.replace(/'/g, "\\'")}')" title="발음 듣기" class="p-1.5 rounded-lg bg-slate-50 hover:bg-indigo-50 text-slate-500 hover:text-indigo-600 transition-colors">
+                <i data-lucide="volume-2" class="w-3.5 h-3.5"></i>
+              </button>
+              <button onclick="removeSavedWord('${w.id}')" title="삭제" class="p-1.5 rounded-lg bg-slate-50 hover:bg-rose-50 text-slate-400 hover:text-rose-600 transition-colors">
+                <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+              </button>
+            </div>
+          </div>
+          <button onclick="reviewInChat('${w.id}')" class="w-full py-1.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-[11px] font-semibold transition-colors flex items-center justify-center gap-1">
+            <i data-lucide="message-circle" class="w-3.5 h-3.5"></i>
+            챗으로 복습
+          </button>
+        </div>
+      `).join('');
+
+      renderIcons();
+    }
+
+    // =========================================================================
+    // 9. Toast Helper
+    // =========================================================================
+    let toastTimer = null;
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      toast.textContent = msg;
+      toast.classList.remove('opacity-0', 'pointer-events-none');
+      toast.classList.add('opacity-100');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.remove('opacity-100');
+        toast.classList.add('opacity-0', 'pointer-events-none');
+      }, 1900);
+    }
+  </script>
+</body>
+</html>

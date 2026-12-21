@@ -258,7 +258,14 @@ def home(L):
     ]
     # 그 언어 쓰는 사람에게 맞는 카드를 앞에
     order = {"ko": [0, 1, 2, 3], "en": [2, 3, 0, 1], "ja": [1, 0, 2, 3]}[L]
-    words = "\n      ".join(words[i] for i in order)
+    words_list = [words[i] for i in order]
+    words_list.append(
+        card("/ai/", "sky", t("AI 챗 · 한국어", "AI chat · Korean", "AIチャット・韓国語"), "단어 한 장 AI",
+             t("AI 튜터와 챗으로 대화하며 JLPT N5~N1 일본어 단어를 익히는 서비스입니다. 예문 대화, 뉘앙스·유의어 비교, 경어 표현을 연습해요.",
+               "Chat with an AI tutor to learn JLPT N5–N1 Japanese vocabulary: example dialogues, nuance, synonyms and keigo (Korean UI).",
+               "AIチューターとチャットで会話しながらJLPT N5〜N1の日本語単語を学ぶサービスです（韓国語UI）。"), "lumipomi.com/ai")
+    )
+    words = "\n      ".join(words_list)
     study = "\n      ".join([
         card(q(L, "https://nihongodic.com/alarm/"), "lilac", t("일본 유학", "Study in Japan", "日本留学"), "일유알리미",
              t("일본 대학 사비유학생전형의 출원·면접·합격발표 일정을 지망 학부별 캘린더로 봅니다.",
@@ -487,6 +494,7 @@ page("ko", "/404", "페이지를 찾을 수 없습니다", "요청한 페이지�
 
 # 사이트맵: 회사 페이지 세 언어 + 게임 페이지
 urls = [PRE[L] + p for p in ["/", "/about/", "/games/", "/tutoring/", "/contact/"] for L in LANGS]
+urls += ["/ai/"]
 urls += ["/games/geumbaeji/", "/games/guild/", "/games/pokemon/", "/games/pokemon/frlg/", "/games/pokemon/rs/", "/games/pokemon/dp/", "/games/pokemon/hgss/", "/games/pokemon/bw/", "/games/pokemon/b2w2/", "/games/pokemon/xy/", "/games/pokemon/oras/", "/games/pokemon/rb/", "/games/pokemon/yellow/", "/games/pokemon/gs/", "/games/pokemon/crystal/", "/games/pokemon/emerald/", "/games/pokemon/pt/", "/games/pokemon/sm/", "/games/pokemon/usum/", "/games/pokemon/lgpe/", "/games/pokemon/swsh/", "/games/pokemon/bdsp/", "/games/pokemon/sv/"]
 open(os.path.join(ROOT, "sitemap.xml"), "w", encoding="utf-8").write(
     '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'

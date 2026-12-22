@@ -71,7 +71,7 @@ code{font-family:"DM Mono",monospace;font-size:.86em;background:var(--head);padd
 <article data-l="ko" lang="ko" data-no-i18n>
 <p class="eyebrow">PRIVACY POLICY</p>
 <h1>개인정보처리방침</h1>
-<p class="date">시행일: 2026년 12월 18일</p>
+<p class="date">시행일: 2026년 12월 22일</p>
 <div class="summary"><p>nihongodic(이하 “이 사이트”)은 「개인정보 보호법」에 따라 이용자의 정보를 다음과 같이 처리합니다. 계정은 모든 페이지 위쪽 메뉴의 <b>Google 로그인</b>(선택)과 <b>나가타초 노트</b> 회원가입으로 만들 수 있으며, 그 밖의 도구의 학습·체크 기록은 이용자 기기 안에만 저장됩니다. 다만 포켓몬 도감 채우기 도우미는 로그인한 경우에만 체크 기록을 계정에 저장해 기기 사이에 동기화합니다.</p></div>
 <p>이 방침은 nihongodic.com의 다음 도구 모두에 적용됩니다.</p>
 <ul class="tools">
@@ -79,7 +79,7 @@ code{font-family:"DM Mono",monospace;font-size:.86em;background:var(--head);padd
 </ul>
 
 <h2>1. 수집하는 정보와 목적</h2>
-<p>아래 항목만 운영자 쪽 서버(Google Firebase)에 정보를 저장합니다. 그 밖의 도구는 이름·이메일·연락처 등 개인을 알아볼 수 있는 정보를 수집하지 않습니다.</p>
+<p>아래 항목만 운영자 쪽 서버(Google Firebase)에 정보를 저장합니다. 그 밖의 도구는 이름·이메일·연락처 등 개인을 알아볼 수 있는 정보를 운영자 쪽 서버에 저장하지 않습니다. Google의 통계·광고 태그가 다루는 정보는 3번에 적었습니다.</p>
 <div class="tbl"><table>
 <tr><th>도구</th><th>항목</th><th>목적</th><th>보유 기간</th></tr>
 <tr><td>사이트 공통 로그인(선택, Google 또는 이메일)</td><td>Google 계정의 이름, 이메일, 프로필 사진 주소, 계정 식별값 / 이메일로 가입하면 이메일, 비밀번호, 이름(입력한 경우)</td><td>로그인과 로그인 상태 유지, 메뉴에 계정 표시, 마이페이지의 이름 변경과 Google 계정 연동, 나가타초 노트 회원 식별·가입 승인</td><td>계정 삭제 요청 시까지</td></tr>
@@ -98,7 +98,7 @@ code{font-family:"DM Mono",monospace;font-size:.86em;background:var(--head);padd
 </ul>
 
 <h2>2. 기기에 저장하는 정보 (브라우저 저장소·쿠키)</h2>
-<p>아래 정보는 이용자의 브라우저에만 저장되며 운영자에게 전송되지 않습니다. 쿠키는 페이지를 불러올 때 이 사이트의 호스팅 서버로 함께 전송되지만 운영자는 이를 저장하거나 이용하지 않습니다.</p>
+<p>아래 정보는 이용자의 브라우저에 저장되며, 통계·광고 쿠키(값이 Google로 전송됨)를 빼면 다른 곳으로 전송되지 않습니다. 로그인한 경우의 기록 동기화는 1번에 적었습니다. 쿠키는 페이지를 불러올 때 이 사이트의 호스팅 서버로 함께 전송되지만 운영자는 이를 저장하거나 이용하지 않습니다.</p>
 <div class="tbl"><table>
 <tr><th>도구</th><th>이름</th><th>내용</th><th>보관 기간</th></tr>
 <tr><td>공통 메뉴</td><td><code>nd-lang</code></td><td>고른 화면 언어</td><td>지울 때까지</td></tr>
@@ -109,13 +109,17 @@ code{font-family:"DM Mono",monospace;font-size:.86em;background:var(--head);padd
 <tr><td>일유알리미</td><td><code>jw_consent</code>, <code>jw_sel</code>, <code>jw_disc</code> (쿠키, 동의한 경우에만)</td><td>쿠키 동의 여부, 고른 학부, 안내문 닫음</td><td>1년 (<code>jw_disc</code>는 30일)</td></tr>
 <tr><td>나가타초 노트</td><td>Firebase 인증 정보, <code>fold:*</code></td><td>로그인 상태 유지, 접어 둔 섹션</td><td>로그아웃하거나 지울 때까지</td></tr>
 <tr><td>제1당</td><td>Firebase 인증 정보, <code>party1:*</code>, <code>jd-house-view</code></td><td>로그인 유지, 정당 설정, 최근 참가한 방, 혼자 하기 게임 기록, 화면 설정</td><td>지울 때까지</td></tr>
+<tr><td>사이트 이용 통계 (nihongodic.com, lumipomi.com)</td><td><code>_ga</code>, <code>_ga_*</code> (쿠키)</td><td>방문자 구분과 세션(Google Analytics, 아래 3번). 이 쿠키의 값은 Google로 전송됩니다</td><td>2년</td></tr>
+<tr><td>광고 효과 측정 (nihongodic.com)</td><td><code>_gcl_au</code> 등 <code>_gcl_*</code> (쿠키)</td><td>Google 광고를 보고 온 방문인지 확인하고 광고 효과를 재는 값(Google Ads, 아래 3번). 이 쿠키의 값은 Google로 전송됩니다</td><td>90일</td></tr>
 <tr><td>제1당 웹판 이용 통계</td><td><code>_ga</code>, <code>_ga_*</code> (쿠키)</td><td>방문자 구분과 세션(Google Analytics, 아래 3번). 이 쿠키의 값은 Google로 전송됩니다</td><td>2년</td></tr>
 <tr><td>포켓몬 도감 채우기 도우미</td><td><code>frlg-dex-helper-v1</code>, <code>rs-dex-helper-v1</code>, <code>bw-dex-helper-v1</code>, <code>b2w2-dex-helper-v1</code>, <code>dp-dex-helper-v1</code>, <code>hgss-dex-helper-v1</code>, <code>xy-dex-helper-v1</code>, <code>oras-dex-helper-v1</code>, <code>rb-dex-helper-v1</code>, <code>yellow-dex-helper-v1</code>, <code>gs-dex-helper-v1</code>, <code>crystal-dex-helper-v1</code>, <code>emerald-dex-helper-v1</code>, <code>pt-dex-helper-v1</code>, <code>sm-dex-helper-v1</code>, <code>usum-dex-helper-v1</code>, <code>lgpe-dex-helper-v1</code>, <code>swsh-dex-helper-v1</code>, <code>bdsp-dex-helper-v1</code>, <code>sv-dex-helper-v1</code>, <code>dex-lang</code>, <code>dex-cookie-consent</code>, <code>frlg_dex</code>·<code>rs_dex</code>·<code>bw_dex</code>·<code>b2w2_dex</code>·<code>dp_dex</code>·<code>hgss_dex</code>·<code>xy_dex</code>·<code>oras_dex</code>·<code>rb_dex</code>·<code>yellow_dex</code>·<code>gs_dex</code>·<code>crystal_dex</code>·<code>emerald_dex</code>·<code>pt_dex</code>·<code>sm_dex</code>·<code>usum_dex</code>·<code>lgpe_dex</code>·<code>swsh_dex</code>·<code>bdsp_dex</code>·<code>sv_dex</code> (쿠키, 동의한 경우에만), <code>dex-cloud-base:*</code> (로그인한 경우), Firebase 인증 정보</td><td>도감 체크와 화면 설정, 쿠키 동의 여부, 체크 기록 백업, 계정과 마지막으로 맞춘 체크 상태</td><td>지울 때까지 (쿠키는 1년)</td></tr>
 </table></div>
-<p>일유알리미와 포켓몬 도감 채우기 도우미는 처음 방문할 때 쿠키 저장 여부를 묻고, 거부해도 모든 기능을 쓸 수 있습니다. 각 화면의 쿠키 설정에서 언제든 바꿀 수 있습니다.</p>
+<p>일유알리미와 포켓몬 도감 채우기 도우미는 처음 방문할 때 선택·체크 기록을 쿠키에 저장할지 묻고, 거부해도 모든 기능을 쓸 수 있습니다. 각 화면의 쿠키 설정에서 언제든 바꿀 수 있습니다. 이 선택은 기록용 쿠키에만 적용되며, 통계·광고 쿠키를 막는 방법은 3번에 적었습니다.</p>
 
 <h2>3. 광고와 이용 통계</h2>
-<p>단어 한 장, 単語一枚, Wordcard Japanese·Korean, 포켓몬 도감 채우기 도우미는 Google AdSense 광고를, 제1당·단어 한 장 안드로이드 앱은 Google AdMob 광고를 게재할 수 있습니다. 단어 한 장 웹에서는 하루 학습 한도에 닿았을 때 원하는 사람만 Google Ad Manager의 보상형 광고를 보고 그날 학습을 더 열 수 있습니다. 두 앱 모두 동의가 필요한 지역(유럽 등)에서는 처음 실행할 때 광고 동의를 묻고, 첫 화면 아래 '광고 개인정보 설정'에서 언제든 바꿀 수 있습니다. 앱 광고는 기기의 광고 ID를 쓸 수 있으며, 휴대폰 설정에서 광고 ID를 재설정하거나 삭제할 수 있습니다. Google과 광고 파트너는 광고 제공·측정·맞춤화를 위해 쿠키나 유사 기술을 쓸 수 있으며, 맞춤 광고는 <a href="https://adssettings.google.com/" target="_blank" rel="noopener">Google 광고 설정</a>에서 관리할 수 있습니다. 아래 제1당 이용 통계를 빼면, 그 밖의 도구는 광고·분석·추적 목적의 쿠키를 쓰지 않습니다.</p>
+<p>단어 한 장, 単語一枚, Wordcard Japanese·Korean, 포켓몬 도감 채우기 도우미는 Google AdSense 광고를, 제1당·단어 한 장 안드로이드 앱은 Google AdMob 광고를 게재할 수 있습니다. 단어 한 장 웹에서는 하루 학습 한도에 닿았을 때 원하는 사람만 Google Ad Manager의 보상형 광고를 보고 그날 학습을 더 열 수 있습니다. 두 앱 모두 동의가 필요한 지역(유럽 등)에서는 처음 실행할 때 광고 동의를 묻고, 첫 화면 아래 '광고 개인정보 설정'에서 언제든 바꿀 수 있습니다. 앱 광고는 기기의 광고 ID를 쓸 수 있으며, 휴대폰 설정에서 광고 ID를 재설정하거나 삭제할 수 있습니다. Google과 광고 파트너는 광고 제공·측정·맞춤화를 위해 쿠키나 유사 기술을 쓸 수 있으며, 맞춤 광고는 <a href="https://adssettings.google.com/" target="_blank" rel="noopener">Google 광고 설정</a>에서 관리할 수 있습니다.</p>
+<p>nihongodic.com과 lumipomi.com은 방문자 수와 이용 흐름을 알기 위해 Google 태그 관리자로 Google Analytics를 불러옵니다. Google에 보내는 것은 본 페이지의 주소와 제목, 들어온 경로, 스크롤·바깥 링크 클릭·파일 내려받기·양식 이용 같은 사용 기록, 쿠키 값, 브라우저·기기 정보와 언어, IP 주소로 추정한 대략적인 지역입니다. nihongodic.com은 여기에 더해 Google Ads 태그로 광고를 보고 온 사람이 단어 한 장을 여는지 같은 광고 효과를 재며, 이 정보는 Google의 맞춤 광고에 쓰일 수 있습니다.</p>
+<p>이 태그들에는 페이지에 입력한 이메일·전화번호·이름·주소를 자동으로 찾아 알아보기 어려운 값(해시)으로 바꿔 Google에 보내는 기능이 켜져 있어, 과외 신청서 등에 적은 연락처가 이 방식으로 광고 효과 측정에 쓰일 수 있습니다. 통계는 Google Analytics에 정한 보관 기간이 지나면 지워집니다. 원하지 않으면 브라우저 설정에서 쿠키를 막거나 지우고, 통계는 <a href="https://tools.google.com/dlpage/gaoptout" target="_blank" rel="noopener">Google Analytics 차단 부가 기능</a>으로, 맞춤 광고는 <a href="https://adssettings.google.com/" target="_blank" rel="noopener">Google 광고 설정</a>에서 끌 수 있습니다. 막아도 모든 도구를 그대로 쓸 수 있습니다. 판례 노트, 나가타초 노트, 과외 신청 관리 화면과 안드로이드 앱에는 이 태그들을 넣지 않았습니다.</p>
 <p>단어 한 장 안드로이드 앱은 앱을 고치고 나아지게 하려고 Google Firebase Analytics로 사용 통계를 모읍니다. 모으는 것은 앱 설치·실행, 본 화면, 단원·테스트·외우기 카드를 시작하고 마친 기록(급수, 단원 번호, 푸는 방식, 문제 수와 맞힌 수, 플러스 이용 여부), 앱 인스턴스 ID와 광고 ID, 기기 종류·OS·앱 버전, 대략적인 지역(IP 주소로 추정, IP 주소 자체는 저장하지 않음), Google Play 구매 이벤트입니다. 로그인 계정, 이름·이메일, 공부한 단어, 입력한 글은 보내지 않습니다. 통계는 Google Analytics에 정한 보관 기간이 지나면 지워지며, 앱 설정의 '사용 통계 보내기'를 끄면 그때부터 보내지 않고 이 기기의 앱 인스턴스 ID도 새로 바뀝니다. 동의가 필요한 지역(유럽 등)에서는 광고 동의 창에서 고른 내용에 따라 통계 저장과 광고용 사용 여부가 정해집니다.</p>
 <p>단어 한 장 안드로이드 앱에서는 Google Play 결제로 '광고 없애기'를 한 번 구매하거나 '단어 한 장 플러스'를 월·연 단위로 구독할 수 있습니다. 구독은 해지할 때까지 자동으로 갱신되며, Google Play의 정기 결제에서 언제든 해지할 수 있습니다. 결제는 Google Play가 처리하며, 카드 번호 등 결제 정보는 운영자에게 전달되지 않습니다. 앱은 Google Play에서 구매 상태만 받아 이 기기에 광고를 띄우지 않으며, 로그인한 경우 계정 식별값을 되돌릴 수 없는 값(해시)으로 바꿔 부정 결제 확인을 위해 Google Play에 함께 보냅니다. 운영자는 Google Play Console에서 주문 번호, 구매일, 금액, 환불 여부 등 주문 기록을 볼 수 있으며, 이 기록은 세금 신고 등 법령에 따라 필요한 기간 동안 보관됩니다. 다른 기기나 앱을 다시 설치한 뒤에는 같은 Google 계정으로 설정의 '구매 복원'을 누르면 됩니다.</p>
 <p>제1당 안드로이드 앱에서는 Google Play 결제로 광고 제거를 살 수 있습니다. 결제와 결제 수단은 Google Play가 처리하고, 앱은 결제 정보를 받지 않습니다. 앱은 Google Play에 구매 기록을 물어 광고를 끄고, 다음에 빨리 열기 위해 '광고 제거됨' 표시만 기기에 저장합니다. 환불되면 광고가 다시 나옵니다.</p>
@@ -129,6 +133,8 @@ code{font-family:"DM Mono",monospace;font-size:.86em;background:var(--head);padd
 <tr><td>Google LLC (AdSense)</td><td>단어 한 장·単語一枚·Wordcard·도감 도우미 광고</td><td>쿠키, IP 주소, 브라우저 정보</td></tr>
 <tr><td>Google LLC (Ad Manager)</td><td>단어 한 장 웹의 보상형 광고(원하는 사람만)</td><td>쿠키, IP 주소, 브라우저 정보</td></tr>
 <tr><td>Google LLC (AdMob)</td><td>제1당·단어 한 장 안드로이드 앱 광고</td><td>광고 ID, IP 주소, 기기 정보</td></tr>
+<tr><td>Google LLC (태그 관리자, Google Analytics)</td><td>nihongodic.com·lumipomi.com 이용 통계</td><td>통계 쿠키, 본 페이지와 사용 기록, 브라우저·기기 정보, IP 주소(대략적인 지역 추정), 페이지에 입력한 연락처의 해시(3번)</td></tr>
+<tr><td>Google LLC (Google Ads)</td><td>nihongodic.com 광고 효과 측정과 맞춤 광고</td><td>광고 쿠키, 본 페이지 주소, 브라우저·기기 정보, IP 주소, 페이지에 입력한 연락처의 해시(3번)</td></tr>
 <tr><td>Google LLC (Google Analytics for Firebase)</td><td>제1당 안드로이드 앱·웹판 이용 통계</td><td>앱 인스턴스 ID 또는 통계 쿠키, 사용 기록, 기기·앱·브라우저 정보, IP 주소(대략적인 지역 추정), 앱의 구매 이벤트</td></tr>
 <tr><td>Google LLC (Firebase Analytics)</td><td>단어 한 장 안드로이드 앱 사용 통계</td><td>앱 인스턴스 ID, 광고 ID, 본 화면과 학습 기록(3번), 기기 정보, IP 주소로 추정한 대략적인 지역</td></tr>
 <tr><td>Google LLC (Google Play 결제)</td><td>단어 한 장·제1당 안드로이드 앱의 광고 없애기(광고 제거) 구매, 단어 한 장 플러스 구독</td><td>구매 기록, 단어 한 장에서 로그인한 경우 해시로 바꾼 계정 식별값 (결제 정보는 Google이 직접 처리)</td></tr>
@@ -163,7 +169,7 @@ code{font-family:"DM Mono",monospace;font-size:.86em;background:var(--head);padd
 <article data-l="ja" lang="ja" data-no-i18n hidden>
 <p class="eyebrow">PRIVACY POLICY</p>
 <h1>プライバシーポリシー</h1>
-<p class="date">施行日：2026年12月18日</p>
+<p class="date">施行日：2026年12月22日</p>
 <div class="summary"><p>nihongodic（以下「本サイト」）における利用者情報の取り扱いを以下のとおり定めます。アカウントは各ページ上部メニューの<b>Googleログイン</b>（任意）と<b>나가타초 노트（永田町ノート）</b>の会員登録で作成でき、そのほかのツールの学習・チェック記録は利用者の端末内にのみ保存されます。ただし、ポケモン図鑑埋めヘルパーはログインした場合に限り、チェック記録をアカウントに保存して端末間で同期します。</p></div>
 <p>このポリシーは、nihongodic.com の次のツールすべてに適用されます。</p>
 <ul class="tools">
@@ -171,7 +177,7 @@ code{font-family:"DM Mono",monospace;font-size:.86em;background:var(--head);padd
 </ul>
 
 <h2>1. 取得する情報と目的</h2>
-<p>運営者側のサーバー（Google Firebase）に情報を保存するのは下の項目のみです。そのほかのツールでは、氏名・メールアドレス・連絡先など個人を特定できる情報を取得しません。</p>
+<p>運営者側のサーバー（Google Firebase）に情報を保存するのは下の項目のみです。そのほかのツールでは、氏名・メールアドレス・連絡先など個人を特定できる情報を運営者側のサーバーに保存しません。Googleの統計・広告タグが扱う情報は3に記載しています。</p>
 <div class="tbl"><table>
 <tr><th>ツール</th><th>項目</th><th>目的</th><th>保存期間</th></tr>
 <tr><td>サイト共通のログイン（任意、Googleまたはメール）</td><td>Googleアカウントの名前、メールアドレス、プロフィール写真のURL、アカウント識別子／メールで登録した場合はメールアドレス、パスワード、名前（入力した場合）</td><td>ログインとログイン状態の保持、メニューでのアカウント表示、マイページでの名前変更とGoogleアカウント連携、나가타초 노트の会員識別・登録承認</td><td>アカウント削除の申し出まで</td></tr>
@@ -190,7 +196,7 @@ code{font-family:"DM Mono",monospace;font-size:.86em;background:var(--head);padd
 </ul>
 
 <h2>2. 端末に保存する情報（ブラウザストレージ・Cookie）</h2>
-<p>以下の情報は利用者のブラウザにのみ保存され、運営者には送信されません。Cookieはページの読み込み時に本サイトのホスティングサーバーへ送信されますが、運営者がこれを保存・利用することはありません。</p>
+<p>以下の情報は利用者のブラウザに保存され、統計・広告のCookie（値がGoogleに送信されます）を除き、ほかへ送信されません。ログインした場合の記録の同期は1に記載しています。Cookieはページの読み込み時に本サイトのホスティングサーバーへ送信されますが、運営者がこれを保存・利用することはありません。</p>
 <div class="tbl"><table>
 <tr><th>ツール</th><th>名前</th><th>内容</th><th>保存期間</th></tr>
 <tr><td>共通メニュー</td><td><code>nd-lang</code></td><td>選んだ表示言語</td><td>削除するまで</td></tr>
@@ -201,13 +207,17 @@ code{font-family:"DM Mono",monospace;font-size:.86em;background:var(--head);padd
 <tr><td>日留アラーム</td><td><code>jw_consent</code>、<code>jw_sel</code>、<code>jw_disc</code>（Cookie、同意した場合のみ）</td><td>Cookieの同意状況、選んだ学部、お知らせを閉じた記録</td><td>1年（<code>jw_disc</code>は30日）</td></tr>
 <tr><td>나가타초 노트</td><td>Firebaseの認証情報、<code>fold:*</code></td><td>ログイン状態の保持、折りたたんだセクション</td><td>ログアウトまたは削除するまで</td></tr>
 <tr><td>第一党</td><td>Firebaseの認証情報、<code>party1:*</code>、<code>jd-house-view</code></td><td>ログインの保持、政党設定、最近参加したルーム、ひとりプレイの記録、表示設定</td><td>削除するまで</td></tr>
+<tr><td>サイトの利用統計（nihongodic.com、lumipomi.com）</td><td><code>_ga</code>、<code>_ga_*</code>（Cookie）</td><td>訪問者の区別とセッション（Google Analytics、下記3）。このCookieの値はGoogleに送信されます</td><td>2年</td></tr>
+<tr><td>広告効果の測定（nihongodic.com）</td><td><code>_gcl_au</code>など<code>_gcl_*</code>（Cookie）</td><td>Google広告からの訪問かどうかの確認と広告効果の測定（Google Ads、下記3）。このCookieの値はGoogleに送信されます</td><td>90日</td></tr>
 <tr><td>第一党 Web版の利用統計</td><td><code>_ga</code>、<code>_ga_*</code>（Cookie）</td><td>訪問者の区別とセッション（Google Analytics、下記3）。このCookieの値はGoogleに送信されます</td><td>2年</td></tr>
 <tr><td>ポケモン図鑑埋めヘルパー</td><td><code>frlg-dex-helper-v1</code>、<code>rs-dex-helper-v1</code>、<code>bw-dex-helper-v1</code>、<code>b2w2-dex-helper-v1</code>、<code>dp-dex-helper-v1</code>、<code>hgss-dex-helper-v1</code>、<code>xy-dex-helper-v1</code>、<code>oras-dex-helper-v1</code>、<code>rb-dex-helper-v1</code>、<code>yellow-dex-helper-v1</code>、<code>gs-dex-helper-v1</code>、<code>crystal-dex-helper-v1</code>、<code>emerald-dex-helper-v1</code>、<code>pt-dex-helper-v1</code>、<code>sm-dex-helper-v1</code>、<code>usum-dex-helper-v1</code>、<code>lgpe-dex-helper-v1</code>、<code>swsh-dex-helper-v1</code>、<code>bdsp-dex-helper-v1</code>、<code>sv-dex-helper-v1</code>、<code>dex-lang</code>、<code>dex-cookie-consent</code>、<code>frlg_dex</code>・<code>rs_dex</code>・<code>bw_dex</code>・<code>b2w2_dex</code>・<code>dp_dex</code>・<code>hgss_dex</code>・<code>xy_dex</code>・<code>oras_dex</code>・<code>rb_dex</code>・<code>yellow_dex</code>・<code>gs_dex</code>・<code>crystal_dex</code>・<code>emerald_dex</code>・<code>pt_dex</code>・<code>sm_dex</code>・<code>usum_dex</code>・<code>lgpe_dex</code>・<code>swsh_dex</code>・<code>bdsp_dex</code>・<code>sv_dex</code>（Cookie、同意した場合のみ）、<code>dex-cloud-base:*</code>（ログインした場合）、Firebaseの認証情報</td><td>図鑑のチェックと表示設定、Cookieの同意状況、チェック記録のバックアップ、アカウントと最後にそろえたチェック状態</td><td>削除するまで（Cookieは1年）</td></tr>
 </table></div>
-<p>日留アラームとポケモン図鑑埋めヘルパーは、初回訪問時にCookieを保存してよいか確認します。拒否してもすべての機能を利用できます。各画面のCookie設定からいつでも変更できます。</p>
+<p>日留アラームとポケモン図鑑埋めヘルパーは、初回訪問時に、選択・チェックの記録をCookieに保存してよいか確認します。拒否してもすべての機能を利用できます。各画面のCookie設定からいつでも変更できます。この選択は記録用のCookieにのみ適用されます。統計・広告のCookieを止める方法は3に記載しています。</p>
 
 <h2>3. 広告と利用統計</h2>
-<p>단어 한 장、単語一枚、Wordcard Japanese・Korean、ポケモン図鑑埋めヘルパーにはGoogle AdSenseの広告が、第一党と단어 한 장のAndroidアプリにはGoogle AdMobの広告が表示される場合があります。단어 한 장のWeb版では、1日の学習上限に達したとき、希望する人だけがGoogle Ad Managerのリワード広告を見て、その日の学習を追加で開けます。どちらのアプリも、同意が必要な地域（ヨーロッパなど）では初回起動時に広告への同意を確認し、最初の画面の下にある「광고 개인정보 설정（広告のプライバシー設定）」からいつでも変更できます。アプリの広告は端末の広告IDを使用することがあり、広告IDは端末の設定でリセット・削除できます。Googleおよび広告パートナーは、広告の配信・測定・パーソナライズのためにCookieなどの技術を使用することがあります。パーソナライズ広告は<a href="https://adssettings.google.com/" target="_blank" rel="noopener">Googleの広告設定</a>で管理できます。下記の第一党の利用統計を除き、そのほかのツールでは広告・分析・追跡目的のCookieは使用しません。</p>
+<p>단어 한 장、単語一枚、Wordcard Japanese・Korean、ポケモン図鑑埋めヘルパーにはGoogle AdSenseの広告が、第一党と단어 한 장のAndroidアプリにはGoogle AdMobの広告が表示される場合があります。단어 한 장のWeb版では、1日の学習上限に達したとき、希望する人だけがGoogle Ad Managerのリワード広告を見て、その日の学習を追加で開けます。どちらのアプリも、同意が必要な地域（ヨーロッパなど）では初回起動時に広告への同意を確認し、最初の画面の下にある「광고 개인정보 설정（広告のプライバシー設定）」からいつでも変更できます。アプリの広告は端末の広告IDを使用することがあり、広告IDは端末の設定でリセット・削除できます。Googleおよび広告パートナーは、広告の配信・測定・パーソナライズのためにCookieなどの技術を使用することがあります。パーソナライズ広告は<a href="https://adssettings.google.com/" target="_blank" rel="noopener">Googleの広告設定</a>で管理できます。</p>
+<p>nihongodic.comとlumipomi.comでは、訪問者数と利用の流れを把握するため、Googleタグマネージャーを通じてGoogle Analyticsを読み込みます。Googleに送信するのは、閲覧したページのURLとタイトル、参照元、スクロール・外部リンクのクリック・ファイルのダウンロード・フォームの利用などの利用記録、Cookieの値、ブラウザ・端末の情報と言語、IPアドレスから推定したおおよその地域です。nihongodic.comではさらに、Google Adsのタグで、広告から来た人が단어 한 장を開いたかどうかなどの広告効果を測定します。この情報はGoogleのパーソナライズ広告に使われることがあります。</p>
+<p>これらのタグでは、ページに入力されたメールアドレス・電話番号・氏名・住所を自動で検出し、判読しにくい値（ハッシュ）に変えてGoogleに送信する機能がオンになっているため、個別指導の申し込みなどに記入した連絡先が、この方法で広告効果の測定に使われることがあります。統計はGoogle Analyticsで定めた保存期間が過ぎると削除されます。希望しない場合は、ブラウザの設定でCookieをブロックまたは削除するか、統計は<a href="https://tools.google.com/dlpage/gaoptout" target="_blank" rel="noopener">Google アナリティクス オプトアウト アドオン</a>で、パーソナライズ広告は<a href="https://adssettings.google.com/" target="_blank" rel="noopener">Googleの広告設定</a>で止められます。止めてもすべてのツールをそのまま利用できます。판례 노트（判例ノート）、나가타초 노트、個別指導の申し込みの管理画面とAndroidアプリには、これらのタグを入れていません。</p>
 <p>단어 한 장 Androidアプリは、アプリの改善のためGoogle Firebase Analyticsで利用統計を取得します。取得するのは、アプリのインストール・起動、表示した画面、単元・テスト・暗記カードの開始と終了の記録（級、単元番号、解き方、問題数と正解数、プラス利用の有無）、アプリインスタンスIDと広告ID、端末の種類・OS・アプリのバージョン、おおよその地域（IPアドレスから推定し、IPアドレス自体は保存しません）、Google Playの購入イベントです。ログインアカウント、氏名・メールアドレス、学習した単語、入力した文は送信しません。統計はGoogle Analyticsで定めた保存期間が過ぎると削除されます。アプリの設定で「사용 통계 보내기（利用統計を送る）」をオフにすると、それ以降は送信せず、この端末のアプリインスタンスIDも新しくなります。同意が必要な地域（ヨーロッパなど）では、広告の同意画面で選んだ内容に従って統計の保存と広告への利用の可否が決まります。</p>
 <p>단어 한 장 Androidアプリでは、Google Playの決済で「광고 없애기（広告を消す）」を一度だけ購入するか、「단어 한 장 플러스（プラス）」を月・年単位で定期購入できます。定期購入は解約するまで自動で更新され、Google Playの定期購入からいつでも解約できます。決済はGoogle Playが処理し、カード番号などの決済情報は運営者に渡りません。アプリはGoogle Playから購入状態だけを受け取ってこの端末で広告を表示しなくなり、ログインしている場合はアカウント識別値を元に戻せない値（ハッシュ）に変えて、不正決済の確認のためGoogle Playに一緒に送ります。運営者はGoogle Play Consoleで注文番号、購入日、金額、返金の有無などの注文記録を確認でき、この記録は税務申告など法令に基づいて必要な期間保管されます。別の端末やアプリを入れ直した後は、同じGoogleアカウントで設定の「구매 복원（購入の復元）」を押してください。</p>
 <p>第一党のAndroidアプリでは、Google Playの決済で広告削除を購入できます。決済と支払い方法はGoogle Playが処理し、アプリが支払い情報を受け取ることはありません。アプリはGoogle Playに購入記録を問い合わせて広告を止め、次回すばやく開くために「広告削除済み」の印だけを端末に保存します。返金された場合は広告が再び表示されます。</p>
@@ -221,6 +231,8 @@ code{font-family:"DM Mono",monospace;font-size:.86em;background:var(--head);padd
 <tr><td>Google LLC（AdSense）</td><td>단어 한 장・単語一枚・Wordcard・図鑑ヘルパーの広告</td><td>Cookie、IPアドレス、ブラウザ情報</td></tr>
 <tr><td>Google LLC（Ad Manager）</td><td>단어 한 장 Web版のリワード広告（希望者のみ）</td><td>Cookie、IPアドレス、ブラウザ情報</td></tr>
 <tr><td>Google LLC（AdMob）</td><td>第一党・단어 한 장 Androidアプリの広告</td><td>広告ID、IPアドレス、端末情報</td></tr>
+<tr><td>Google LLC（タグマネージャー、Google Analytics）</td><td>nihongodic.com・lumipomi.comの利用統計</td><td>統計Cookie、閲覧したページと利用記録、ブラウザ・端末の情報、IPアドレス（おおよその地域の推定）、ページに入力した連絡先のハッシュ（3を参照）</td></tr>
+<tr><td>Google LLC（Google Ads）</td><td>nihongodic.comの広告効果の測定とパーソナライズ広告</td><td>広告Cookie、閲覧したページのURL、ブラウザ・端末の情報、IPアドレス、ページに入力した連絡先のハッシュ（3を参照）</td></tr>
 <tr><td>Google LLC（Google Analytics for Firebase）</td><td>第一党 Androidアプリ・Web版の利用統計</td><td>アプリインスタンスIDまたは統計Cookie、利用記録、端末・アプリ・ブラウザの情報、IPアドレス（おおよその地域の推定）、アプリの購入イベント</td></tr>
 <tr><td>Google LLC（Firebase Analytics）</td><td>단어 한 장 Androidアプリの利用統計</td><td>アプリインスタンスID、広告ID、表示した画面と学習の記録（3を参照）、端末情報、IPアドレスから推定したおおよその地域</td></tr>
 <tr><td>Google LLC（Google Playの決済）</td><td>단어 한 장・第一党 Androidアプリの広告削除の購入</td><td>購入記録、단어 한 장でログインしている場合はハッシュにしたアカウント識別値（決済情報はGoogleが直接処理）</td></tr>
@@ -255,7 +267,7 @@ code{font-family:"DM Mono",monospace;font-size:.86em;background:var(--head);padd
 <article data-l="en" lang="en" data-no-i18n hidden>
 <p class="eyebrow">PRIVACY POLICY</p>
 <h1>Privacy Policy</h1>
-<p class="date">Effective December 18, 2026</p>
+<p class="date">Effective December 22, 2026</p>
 <div class="summary"><p>This policy explains how nihongodic (“this site”) handles information about its users. You can create an account with the optional <b>Google sign-in</b> in the menu at the top of every page or by signing up for <b>나가타초 노트 (Nagatacho Notes)</b>; every other tool keeps your progress and checks on your own device. The Pokédex Completion Helper also saves your checks to your account to sync them between devices, but only while you are signed in.</p></div>
 <p>It applies to every tool on nihongodic.com:</p>
 <ul class="tools">
@@ -263,7 +275,7 @@ code{font-family:"DM Mono",monospace;font-size:.86em;background:var(--head);padd
 </ul>
 
 <h2>1. Information we collect and why</h2>
-<p>Only the items below store information on a server we use (Google Firebase). The other tools do not collect your name, email address, contact details or anything else that identifies you.</p>
+<p>Only the items below store information on a server we use (Google Firebase). The other tools do not store your name, email address, contact details or anything else that identifies you on our server. Section 3 covers the information handled by Google’s statistics and advertising tags.</p>
 <div class="tbl"><table>
 <tr><th>Tool</th><th>Data</th><th>Purpose</th><th>Kept until</th></tr>
 <tr><td>Site-wide sign-in (optional, Google or email)</td><td>Your Google account name, email address, profile photo URL and account ID / if you sign up with email: email, password and name (if given)</td><td>Signing in and staying signed in, showing your account in the menu, changing your name and linking a Google account on My page, identifying and approving 나가타초 노트 members</td><td>Until you ask us to delete your account</td></tr>
@@ -282,7 +294,7 @@ code{font-family:"DM Mono",monospace;font-size:.86em;background:var(--head);padd
 </ul>
 
 <h2>2. Data stored on your device (browser storage and cookies)</h2>
-<p>The following stays in your browser and is not sent to us. Cookies are sent to this site's hosting server when pages load, but we do not store or use them.</p>
+<p>The following is stored in your browser. Except for the statistics and advertising cookies, whose values are sent to Google, it is not sent anywhere else. Section 1 covers syncing when you are signed in. Cookies are sent to this site's hosting server when pages load, but we do not store or use them.</p>
 <div class="tbl"><table>
 <tr><th>Tool</th><th>Name</th><th>Contents</th><th>Kept for</th></tr>
 <tr><td>Site menu</td><td><code>nd-lang</code></td><td>Your display language</td><td>Until you clear it</td></tr>
@@ -293,13 +305,17 @@ code{font-family:"DM Mono",monospace;font-size:.86em;background:var(--head);padd
 <tr><td>Admissions Tracker</td><td><code>jw_consent</code>, <code>jw_sel</code>, <code>jw_disc</code> (cookies, only with consent)</td><td>Cookie choice, selected faculties, dismissed notice</td><td>1 year (<code>jw_disc</code>: 30 days)</td></tr>
 <tr><td>나가타초 노트</td><td>Firebase sign-in data, <code>fold:*</code></td><td>Keeping you signed in, collapsed sections</td><td>Until you sign out or clear it</td></tr>
 <tr><td>First Party</td><td>Firebase sign-in data, <code>party1:*</code>, <code>jd-house-view</code></td><td>Staying signed in, party settings, recent rooms, solo game, view setting</td><td>Until you clear it</td></tr>
+<tr><td>Site statistics (nihongodic.com, lumipomi.com)</td><td><code>_ga</code>, <code>_ga_*</code> (cookies)</td><td>Telling visitors and sessions apart (Google Analytics, section 3). These cookie values are sent to Google</td><td>2 years</td></tr>
+<tr><td>Ad measurement (nihongodic.com)</td><td><code>_gcl_au</code> and other <code>_gcl_*</code> (cookies)</td><td>Checking whether a visit came from a Google ad and measuring how well ads work (Google Ads, section 3). These cookie values are sent to Google</td><td>90 days</td></tr>
 <tr><td>First Party website statistics</td><td><code>_ga</code>, <code>_ga_*</code> (cookies)</td><td>Telling visitors and sessions apart (Google Analytics, section 3). These cookie values are sent to Google</td><td>2 years</td></tr>
 <tr><td>Pokédex Completion Helper</td><td><code>frlg-dex-helper-v1</code>, <code>rs-dex-helper-v1</code>, <code>bw-dex-helper-v1</code>, <code>b2w2-dex-helper-v1</code>, <code>dp-dex-helper-v1</code>, <code>hgss-dex-helper-v1</code>, <code>xy-dex-helper-v1</code>, <code>oras-dex-helper-v1</code>, <code>rb-dex-helper-v1</code>, <code>yellow-dex-helper-v1</code>, <code>gs-dex-helper-v1</code>, <code>crystal-dex-helper-v1</code>, <code>emerald-dex-helper-v1</code>, <code>pt-dex-helper-v1</code>, <code>sm-dex-helper-v1</code>, <code>usum-dex-helper-v1</code>, <code>lgpe-dex-helper-v1</code>, <code>swsh-dex-helper-v1</code>, <code>bdsp-dex-helper-v1</code>, <code>sv-dex-helper-v1</code>, <code>dex-lang</code>, <code>dex-cookie-consent</code>, <code>frlg_dex</code>/<code>rs_dex</code>/<code>bw_dex</code>/<code>b2w2_dex</code>/<code>dp_dex</code>/<code>hgss_dex</code>/<code>xy_dex</code>/<code>oras_dex</code> (cookies, only with consent), <code>dex-cloud-base:*</code> (when signed in), Firebase sign-in data</td><td>Dex checks and settings, cookie choice, backup of checks, the check state last synced with your account</td><td>Until you clear it (cookies: 1 year)</td></tr>
 </table></div>
-<p>The Admissions Tracker and the Pokédex Completion Helper ask before setting cookies on your first visit. Every feature works if you decline, and you can change your choice anytime in each tool's cookie settings.</p>
+<p>The Admissions Tracker and the Pokédex Completion Helper ask on your first visit before saving your selections and checks in cookies. Every feature works if you decline, and you can change your choice anytime in each tool's cookie settings. That choice covers only those record cookies; section 3 explains how to block statistics and advertising cookies.</p>
 
 <h2>3. Advertising and usage statistics</h2>
-<p>단어 한 장, 単語一枚, Wordcard Japanese/Korean and the Pokédex Completion Helper may show Google AdSense ads, and the 제1당 (First Party) and 단어 한 장 Android apps may show Google AdMob ads. On the 단어 한 장 website, when you reach the daily study limit you can choose to watch a Google Ad Manager rewarded ad to unlock a little more study that day. Where consent is required (such as in Europe), both apps ask for ad consent on first launch, and you can change it at any time with "광고 개인정보 설정" (ad privacy settings) at the bottom of the home screen. App ads may use your device's advertising ID, which you can reset or delete in your phone settings. Google and its partners may use cookies or similar technologies to serve, measure and personalise ads; you can manage personalised ads in <a href="https://adssettings.google.com/" target="_blank" rel="noopener">Google Ad Settings</a>. Apart from the First Party usage statistics below, no other tool uses advertising, analytics or tracking cookies.</p>
+<p>단어 한 장, 単語一枚, Wordcard Japanese/Korean and the Pokédex Completion Helper may show Google AdSense ads, and the 제1당 (First Party) and 단어 한 장 Android apps may show Google AdMob ads. On the 단어 한 장 website, when you reach the daily study limit you can choose to watch a Google Ad Manager rewarded ad to unlock a little more study that day. Where consent is required (such as in Europe), both apps ask for ad consent on first launch, and you can change it at any time with "광고 개인정보 설정" (ad privacy settings) at the bottom of the home screen. App ads may use your device's advertising ID, which you can reset or delete in your phone settings. Google and its partners may use cookies or similar technologies to serve, measure and personalise ads; you can manage personalised ads in <a href="https://adssettings.google.com/" target="_blank" rel="noopener">Google Ad Settings</a>.</p>
+<p>nihongodic.com and lumipomi.com load Google Analytics through Google Tag Manager to understand how many people visit and how they use the sites. Google receives the address and title of the pages you view, how you arrived, usage records such as scrolling, outbound link clicks, file downloads and form use, cookie values, browser and device information and language, and an approximate region estimated from your IP address. nihongodic.com also uses a Google Ads tag to measure how well our ads work, for example whether someone who came from an ad opens 단어 한 장. Google may use this information for personalised ads.</p>
+<p>These tags have a feature turned on that automatically detects an email address, phone number, name or postal address entered on a page, converts it into a hard-to-read value (a hash) and sends it to Google, so contact details you enter, for example in the tutoring request form, may be used in this way to measure ads. Statistics are deleted after the retention period set in Google Analytics. If you do not want this, you can block or delete cookies in your browser settings, stop statistics with the <a href="https://tools.google.com/dlpage/gaoptout" target="_blank" rel="noopener">Google Analytics Opt-out Browser Add-on</a>, and turn off personalised ads in <a href="https://adssettings.google.com/" target="_blank" rel="noopener">Google Ad Settings</a>. Every tool still works if you do. These tags are not used in 판례 노트 (Case Notes), 나가타초 노트, the tutoring admin page or the Android apps.</p>
 <p>The 단어 한 장 Android app collects usage statistics with Google Firebase Analytics so we can fix and improve the app. It collects app installs and launches, the screens you view, when you start and finish lessons, tests and flashcards (level, lesson number, quiz type, number of questions and correct answers, and whether you use Plus), the app instance ID and advertising ID, device model, OS and app version, approximate location (estimated from your IP address; the IP address itself is not stored), and Google Play purchase events. It does not send your sign-in account, name, email, the words you study or anything you type. Statistics are deleted after the retention period set in Google Analytics. If you turn off "사용 통계 보내기" (send usage statistics) in the app settings, the app stops sending them and resets the app instance ID on this device. Where consent is required (such as in Europe), the choices you make in the ad consent form decide whether statistics are stored and whether they may be used for ads.</p>
 <p>In the 단어 한 장 Android app you can buy "광고 없애기" (remove ads) once, or subscribe to "단어 한 장 플러스" (Plus) monthly or yearly, through Google Play billing. A subscription renews automatically until you cancel it, which you can do at any time in Google Play subscriptions. Google Play processes the payment, and payment details such as card numbers are not shared with us. The app receives only the purchase status from Google Play and stops showing ads on that device. If you are signed in, it also sends Google Play a one-way hash of your account identifier to help detect fraudulent payments. We can see order records in Google Play Console, such as the order number, purchase date, amount and whether it was refunded, and these records are kept for as long as the law requires, for example for tax reporting. On another device, or after reinstalling the app, tap "구매 복원" (restore purchase) in settings with the same Google account.</p>
 <p>In the 제1당 (First Party) Android app you can buy ad removal through Google Play billing. Google Play handles the payment and your payment method; the app never receives payment details. The app asks Google Play for your purchase record to turn ads off, and stores only an "ads removed" flag on the device so it opens quickly next time. If the purchase is refunded, ads come back.</p>
@@ -313,6 +329,8 @@ code{font-family:"DM Mono",monospace;font-size:.86em;background:var(--head);padd
 <tr><td>Google LLC (AdSense)</td><td>Ads on 단어 한 장, 単語一枚, Wordcard and the Pokédex Helper</td><td>Cookies, IP address, browser information</td></tr>
 <tr><td>Google LLC (Ad Manager)</td><td>Optional rewarded ads on the 단어 한 장 website</td><td>Cookies, IP address, browser information</td></tr>
 <tr><td>Google LLC (AdMob)</td><td>Ads in the 제1당 and 단어 한 장 Android apps</td><td>Advertising ID, IP address, device information</td></tr>
+<tr><td>Google LLC (Tag Manager, Google Analytics)</td><td>Usage statistics for nihongodic.com and lumipomi.com</td><td>Statistics cookies, pages viewed and usage records, browser and device information, IP address (to estimate an approximate region), hashes of contact details entered on a page (see section 3)</td></tr>
+<tr><td>Google LLC (Google Ads)</td><td>Ad measurement and personalised ads for nihongodic.com</td><td>Advertising cookies, page addresses, browser and device information, IP address, hashes of contact details entered on a page (see section 3)</td></tr>
 <tr><td>Google LLC (Google Analytics for Firebase)</td><td>Usage statistics for the First Party Android app and website</td><td>App instance ID or statistics cookies, usage records, device, app and browser information, IP address (to estimate an approximate region), in-app purchase events</td></tr>
 <tr><td>Google LLC (Firebase Analytics)</td><td>Usage statistics in the 단어 한 장 Android app</td><td>App instance ID, advertising ID, screens viewed and study records (see section 3), device information, approximate location estimated from IP address</td></tr>
 <tr><td>Google LLC (Google Play billing)</td><td>Ad removal purchase in the 단어 한 장 and 제1당 Android apps</td><td>Purchase record and, if signed in to 단어 한 장, a hashed account identifier (Google handles payment details directly)</td></tr>

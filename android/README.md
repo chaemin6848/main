@@ -27,9 +27,20 @@
 Google 로그인을 켤 때는 Firebase 콘솔 → 프로젝트 설정 → 내 앱에 **Android 앱**(`com.nihongodic.jeildang`)을 추가하고
 업로드 키와 Play 앱 서명 키의 **SHA-1** 지문을 넣는다(`keytool -list -v -keystore jeildang-upload.keystore -alias upload`, Play Console → 앱 무결성).
 
-광고 세 가지(1.1.16부터, 1.1.15는 시험 광고 단위): 게임 화면 하단 배너, 분기가 넘어갈 때 두 번에 한 번 나오는 전면 광고(앱을 연 뒤·지난 광고 뒤 3분 안에는 안 나옴,
-튜토리얼·개표 화면·제한 시간 있는 멀티 판에서는 안 나옴), 혼자 하기 '긴급 후원' 보상형 광고(분기마다 한 번, 끝까지 보면 후원금 모금 수입의 절반).
+광고 세 가지(1.1.16부터, 1.1.15는 시험 광고 단위): 게임 화면 하단 배너, 전면 광고(1.1.24부터 개표 화면을 닫은 직후와 끝난 판의 결과 화면을 떠날 때.
+앱을 연 뒤·지난 광고 뒤 3분 안에는 안 나오고, 튜토리얼 중과 제한 시간 있는 멀티 판 진행 중에도 안 나옴), 혼자 하기 '긴급 후원' 보상형 광고(분기마다 한 번, 끝까지 보면 후원금 모금 수입의 절반).
 광고 제거를 산 사람은 배너·전면 광고가 안 나오고 긴급 후원은 광고 없이 바로 받는다.
+
+이용 통계 이벤트(1.1.24부터, Firebase Analytics): 정당 이름·대화 같은 입력한 글은 보내지 않는다. 값(괄호)을 보고서에서 나눠 보려면 Analytics → 관리 → 맞춤 정의에 등록한다.
+
+| 이벤트 | 언제 |
+|---|---|
+| `tutorial_begin` · `tutorial_complete` · `tutorial_quit`(step) | 튜토리얼 시작 · 끝까지 봄 · 도중에 끝냄 |
+| `game_start` · `game_continue` · `game_over`(mode, country, rounds, scenario. 시작은 tutorial, 끝은 win) | 판 시작 · 한 임기 더 · 판 끝 |
+| `gift_offer`(round) · `gift_tap` · `gift_reward`(free) · `gift_cancel` · `gift_load_fail`(code) | 긴급 후원 버튼이 뜬 분기 · 누름 · 받음 · 못 받음 · 보상형 광고 못 받아 옴 |
+| `fullad_shown` · `fullad_skip`(reason: gap, not_loaded, not_ready) · `fullad_load_fail`(code) | 전면 광고 나옴 · 부탁했지만 건너뜀 · 못 받아 옴 |
+| `adfree_offer` · `adfree_tap`(from: home, gift, offer) · `adfree_bought` · `adfree_unavailable`(issue) | 광고 제거 권유 창 · 구매 버튼 누름 · 구매 · 결제 창을 못 엶 |
+| `webview_gone`(crash) | 게임 화면 프로세스가 종료돼 다시 띄움 |
 
 AdMob을 쓰면 사이트 루트에 `app-ads.txt`가 있어야 한다(AdMob 게시자 ID 한 줄). Play 스토어 등록 정보의 웹사이트는 `https://nihongodic.com`.
 
@@ -107,6 +118,7 @@ Actions 탭 → **Jeildang app build** → Run workflow. 업로드 키가 단어
 - 1.1.18(versionCode 30): 1.1.17과 같은 내용에 상품 ID를 Play Console에 만든 `no_ads`로 맞춤(1.1.13~1.1.17은 `remove_ads`를 찾아 가격을 못 받았다). 1.1.17은 올리지 않는다
 - 1.1.19(versionCode 40): 1.1.18과 같은 내용. Play가 versionCode 30은 이미 쓰였다고 해서 넉넉히 40으로 올림. 다음은 41부터
 - 1.1.20(versionCode 41): 좁은 화면에서 아래로 내려 위에 붙은 우리 당 줄은 당 이름만 보임. 다음은 42부터
+- 1.1.24(versionCode 52): 전면 광고를 새 분기 화면 위가 아니라 개표 화면을 닫은 뒤와 끝난 판을 떠날 때로 옮김, 이용 통계 이벤트(위 표), 게임 화면 프로세스가 종료돼도 앱이 꺼지지 않고 화면을 다시 띄워 저장된 판을 이어 엶. 다음은 53부터
 - 웹(`/jeildang/`)은 체험판, 1.0.x(TWA)용 앱 화면 `/jeildang/play/`는 업데이트하지 않은 테스터를 위해 당분간 둔다
 
 

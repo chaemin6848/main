@@ -155,12 +155,22 @@
     // 단어 사전의 ★과 같은 모양·동작: 누를 때마다 넣고 빼며, 상태는 ★/☆와 aria-pressed로만 알린다
     function updateSave() { const saved = readSet(KEYS.saved).has(wordKey(state.current)); els.save.hidden = false; els.save.setAttribute("aria-pressed", String(saved)); els.save.firstElementChild.textContent = saved ? "★" : "☆"; }
     /* Practice sets (lesson · missed words · My words): /shared/quizsession.js */
+    // The guide waits until the first card or question has been seen, then shows once on the way back to a tab
+    let studiedHere = false;
+    window.addEventListener("nd:session-start", () => { studiedHere = true; });
+    const openTutorial = () => { const d = $("tutorial-dialog"); if (d && !d.open && !get(KEYS.tutorial)) { d.showModal(); $("tutorial-start").focus(); } };
     const session = NDQuizSession.create({
       lang: "en", words, levelName: shortLevel, lessons: lessonsOf, wordKey,
       keys: { saved: KEYS.saved, wrong: KEYS.wrong, prefs: PREFIX + "test_prefs" }, store: { read: readSet, save: saveSet },
       wordbook: LIST_URL,
       steps: unitSteps(),
       wordList: listConfig,
+      // First visit: one word card (/shared/quizsession.js paintToday)
+      today: {
+        title: "Today's card", unit: (level) => `${level} · Lesson 1`, flip: "Tap the card to see the meaning", go: "Start today's card →", goNote: (n) => `Learn ${n} cards, starting with this one`,
+        free: () => "Free to start, no login needed"
+      },
+      onTab: () => { if (studiedHere) openTutorial(); },
       missed: (w) => (JA
         ? { head: w.word, headLang: "ja", sub: `${w.reading && w.reading !== w.word ? `${w.reading} · ` : ""}${w.english}` }
         : { head: koFirst(w.korean), headLang: "ko", sub: w.english }),
@@ -271,7 +281,6 @@
     window.addEventListener("nd:synced", () => { state.score = Math.max(state.score, readScore()); if (els.score) els.score.textContent = state.score; if (state.current && state.revealed) updateSave(); session.updateLink(); session.paintChrome(); });
     session.updateLink();
     if (!session.fromUrl() && session.urlLevel()) selectLevel(session.urlLevel(), true);
-    if (dialog && !get(KEYS.tutorial)) { dialog.showModal(); $("tutorial-start").focus(); }
   }
 
   /* ====================== 단어 사전 (퀴즈 첫 화면의 Word list 탭) ====================== */

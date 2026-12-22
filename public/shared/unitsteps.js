@@ -198,6 +198,7 @@
 
   // 사이트(웹 무료 단계)의 안내 창: 무엇이 잠겼는지, 세 단계 비교, 앱 받기·웹 구매. 앱에서는 tango.js 가 띄운다
   const PLAY = "https://play.google.com/store/apps/details?id=com.nihongodic.tango";
+  const APP_OUT = false;   // 앱이 Play 스토어에 나오면 true. 메인 index.html 의 "앱 곧 출시"와 japanese/index.html 의 #app-soon 도 함께 바꾼다
   const span = (list) => (list.length === ALL.length ? "전부" : list.length === 1 ? list[0] : `${list[0]}~${list[list.length - 1]}`);
   const WHY = {
     level: () => `단원은 토큰으로 열어요. 웹에서는 매일 토큰 ${TIERS.web.tokens}개를 받아요.`,
@@ -242,7 +243,7 @@
     box.innerHTML = `<div class="s"><h2 id="nd-tier-h">더 공부하려면</h2><p>${why}</p>
 <div data-reward></div>
 <table><thead><tr><th></th><th>웹</th><th>앱 (무료)</th><th>플러스</th></tr></thead><tbody>${rows}</tbody></table>
-<a class="b p" href="${PLAY}" target="_blank" rel="noopener">앱 받기 (무료)</a>
+${APP_OUT ? `<a class="b p" href="${PLAY}" target="_blank" rel="noopener">앱 받기 (무료)</a>` : `<button class="b" type="button" disabled>안드로이드 앱 (곧 출시)</button>`}
 ${pay && pay.ready() ? `<a class="b" href="/japanese/plus/">웹 멤버십 ${pay.plans.monthly.price}/월부터 (앱에서도 사용)</a>` : `<a class="b" href="/japanese/plus/">웹 멤버십 알아보기 (결제 준비 중)</a>`}
 <button type="button" class="b" data-close>닫기</button></div>`;
     const close = () => { box.remove(); window.NDPlus.pending = ""; };

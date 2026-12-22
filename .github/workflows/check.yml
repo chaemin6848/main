@@ -10,6 +10,8 @@ jobs:
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0 # sitemap.py 가 페이지별 고친 날을 본다
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
@@ -18,6 +20,8 @@ jobs:
           node-version: "22"
       - name: Internal links
         run: python3 tools/check/links.py
+      - name: Sitemap dates
+        run: python3 tools/check/sitemap.py --check
       - name: Jeildang app page is up to date
         run: python3 tools/jeildang/app/build_play.py --check
       - name: Install Playwright

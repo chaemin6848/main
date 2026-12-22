@@ -43,6 +43,7 @@ Cloudflare Workers(정적 자산)로 배포되는 사이트. `main`에 올라가
 ## 점검 (푸시 전에 돌리고, GitHub Actions도 같은 것을 돌린다)
 ```bash
 python3 tools/check/links.py     # 사이트 안 깨진 링크
+python3 tools/check/sitemap.py   # sitemap.xml 날짜를 고친 날에 맞춤(고쳐지면 함께 커밋). Actions 는 --check
 node tools/check/smoke.js        # 모든 페이지를 360px로 열어 JS 오류·가로 넘침·메뉴 확인
 ```
 
@@ -52,6 +53,7 @@ node tools/og/build.js <글꼴 폴더>            # 공유 이미지. 글꼴은 
 python3 tools/i18n-build.py <번역표.tsv>      # 번역표 → ND.add JS
 python3 tools/jeildang/app/build_play.py      # 제1당 index.html 을 고친 뒤: 앱 화면(jeildang/play/)
 node tools/kanji/build.js <KanjiVG kanji 폴더> # 한자 획 자료. KanjiVG 릴리스 main zip을 풀어 둔 kanji/ 폴더
+node tools/vocab/build.js                     # 단어 자료(japanese/vocabulary.js)를 고친 뒤: /japanese/ 가 여는 vocab-core.js·vocab-detail.js
 node tools/kanji/kana.js <KanjiVG 폴더>        # 가나 획 자료(kana.json). npm @madcat/kanjivg 의 dist/main 도 된다
 python3 tools/pokedex/build.py <PokéAPI csv 폴더> # 도감 도우미 data.js (FRLG·RS·BW·B2W2 빼고 전부. 설정은 tools/pokedex/games.py, ORAS·BDSP 는 rs·dp/data.js 를 바탕으로)
 ```

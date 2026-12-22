@@ -37,8 +37,9 @@
 .stage-card{grid-column:2;grid-row:1;position:relative;width:150px;margin:26px auto 6px;aspect-ratio:1/1.06;display:grid;place-items:center;border:3px solid var(--edge);border-radius:18px;background:var(--face);color:#14284a;font:700 46px/1 var(--round);transform:rotate(-6deg)}
 .stage-card span{position:absolute;top:-28px;right:-28px;padding:6px 15px;border:3px solid var(--edge);border-radius:20px;background:var(--pop);font:700 16px/1.35 var(--sans)}
 .stage-links{grid-column:1/-1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:20px 0 0}
-.stage-links a{display:grid;place-content:center;height:100%;min-height:48px;padding:8px 6px;border-radius:12px;background:#2b4a73;color:#fff;font-size:14.5px;font-weight:700;line-height:1.35;text-align:center;text-decoration:none}
+.stage-links :is(a,span){display:grid;place-content:center;height:100%;min-height:48px;padding:8px 6px;border-radius:12px;background:#2b4a73;color:#fff;font-size:14.5px;font-weight:700;line-height:1.35;text-align:center;text-decoration:none}
 .stage-links a:hover{background:#3a5f90}
+.stage-links span{background:none;border:1.5px dashed #5d7ba3;color:#c6d5e9}
 @media (max-width:560px){
   .stage{grid-template-columns:minmax(0,1fr) 104px;column-gap:14px;padding:22px 18px 18px}
   .stage-text{display:contents}
@@ -93,11 +94,11 @@ html:not([data-lang="ko"]) [aria-labelledby="g-lang"] .tool:hover{background:#2b
           </div>
           <a class="stage-go" href="/japanese/">단어 공부 시작하기</a>
         </div>
-        <div class="stage-card" lang="ja" aria-hidden="true">あめ<span lang="ko">비</span></div>
+        <div class="stage-card" lang="ja" aria-hidden="true">お茶<span lang="ko">차</span></div>
         <nav class="stage-links" aria-label="단어 한 장 바로 가기">
           <a href="/japanese/?tab=words">단어장</a>
           <a href="/japanese/?tab=write">한자 써 보기</a>
-          <a href="https://play.google.com/store/apps/details?id=com.nihongodic.tango">앱 받기</a>
+          <!-- 출시되면 https://play.google.com/store/apps/details?id=com.nihongodic.tango 링크(앱 받기)로 바꾼다 --><span>앱 곧 출시</span>
         </nav>
       </div>
     </li>
@@ -208,7 +209,7 @@ html:not([data-lang="ko"]) [aria-labelledby="g-lang"] .tool:hover{background:#2b
     </li>
     <li>
       <a class="tool lumi-home" href="https://lumipomi.com/" style="--accent:var(--cream);color:var(--ink)">
-        <span class="glyph" aria-hidden="true">❄</span>
+        <span class="glyph" style="color:var(--ink)" aria-hidden="true">❄</span>
         <div class="body">
           <h3>LUMI company</h3>
           <p>nihongodic.com을 운영하는 1인 회사. 단어 한 장, 정치 전략 게임 제1당, 웹 게임과 과외를 만들어요.</p>
@@ -222,6 +223,7 @@ html:not([data-lang="ko"]) [aria-labelledby="g-lang"] .tool:hover{background:#2b
     <span>© 2026 nihongodic</span>
     <a href="/privacy">개인정보처리방침</a>
     <a href="/refund">환불 정책</a>
+    <a href="/refund#seller">사업자 정보</a>
     <a class="lumi-link" href="https://lumipomi.com/">운영: LUMI company</a>
   </footer>
 </div>

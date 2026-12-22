@@ -55,6 +55,18 @@ async function startSignup(plan, me, user) {
 
 function paintLogin() {
   box.replaceChildren();
+  // 요금은 로그인하기 전에 먼저 보여 준다. 웹 결제가 열리기 전(P.ready()가 거짓)에는 로그인도 권하지 않는다
+  const plans = document.createElement("div");
+  plans.innerHTML = `<h2>요금</h2>${P.ready() ? "" : `<p class="soon"><b>웹 결제는 준비 중이에요.</b> 아직 웹에서 가입할 수 없어요.</p>`}<dl class="prices">` +
+    ["yearly", "monthly"].map((k) => { const x = P.plans[k]; return `<dt>${x.label}</dt><dd><b>${x.price}</b> ${x.every} 자동 결제${x.note ? " · " + x.note : ""}</dd>`; }).join("") + "</dl>";
+  box.append(plans);
+  if (!P.ready()) {
+    const have = document.createElement("p"); have.className = "fine"; have.textContent = "이미 앱에서 플러스를 쓰고 있다면 로그인해서 상태를 볼 수 있어요. ";
+    const link = document.createElement("button"); link.type = "button"; link.className = "linklike"; link.textContent = "로그인";
+    link.addEventListener("click", () => { if (window.ND && ND.openLogin) ND.openLogin(); });
+    have.append(link); box.append(have);
+    return;
+  }
   const p = document.createElement("p"); p.textContent = "멤버십은 계정에 기록돼요. 먼저 로그인해 주세요. 앱에서도 같은 계정으로 로그인하면 플러스가 켜져요.";
   // 로그인 상자는 위쪽 메뉴(nav.js)의 것을 그대로 연다. 로그인되면 onUser가 다시 그린다
   const b = document.createElement("button"); b.type = "button"; b.className = "btn primary"; b.textContent = "로그인하기";

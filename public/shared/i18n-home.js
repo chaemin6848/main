@@ -92,6 +92,8 @@ ND.add({
     ["単語クイズと、EJU総合科目・出願日程まで。語学と日本留学の準備に必要なページへすぐ移動できます。", "Vocabulary quizzes, EJU review and application dates. Jump straight to what you need for language study and studying in Japan."],
   "다른 언어로 배우기": ["単語クイズ", "Vocabulary quizzes"],
   "환불 정책": ["返金ポリシー", "Refund policy"],
+  "사업자 정보": ["事業者情報", "Business info"],
+  "앱 곧 출시": ["アプリ近日公開", "App coming soon"],
   "운영: LUMI company": ["運営: LUMI company", "Run by LUMI company"],
   // LUMI company 묶음 (lumipomi.com으로 가는 길)
   "LUMI company 게임": ["LUMI companyのゲーム", "Games by LUMI company"],

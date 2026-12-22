@@ -120,6 +120,18 @@ h2{font-size:17px;margin:22px 0 8px;font-weight:800;letter-spacing:-.02em}
 .tocg a,.src a,.mi a{color:var(--ink);text-decoration:underline;text-decoration-color:var(--accent);text-decoration-thickness:2px;text-underline-offset:3px}
 .clist{display:grid;grid-template-columns:minmax(0,1fr);gap:14px}
 .cc{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px 18px;scroll-margin-top:12px;font-size:14.5px}
+/* 제목만 보이다가 누르면 펼친다. 스크립트가 없으면 모두 펼쳐진 채로 보인다 */
+.fold .toc,.fold .cc:not(.open)>:not(header){display:none}
+.fold .clist{gap:8px}
+.fold .cc:not(.open){padding-block:10px}
+.fold .cc:not(.open) header{flex-wrap:nowrap;gap:8px;margin-bottom:0;cursor:pointer}
+.fold .cc:not(.open) header span{flex:none}
+.fold .cc:not(.open) h2{flex:1;width:auto;min-width:0;margin:0;font-size:16.5px}
+.cc h2 button{display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%;min-height:32px;padding:0;border:0;background:none;color:inherit;font:inherit;letter-spacing:inherit;text-align:left;cursor:pointer}
+.cc h2 button::after{content:"+";flex:none;font-weight:500;color:var(--muted)}
+.cc.open h2 button::after{content:"−"}
+.cc h2 button:focus-visible{outline:3px solid var(--fill);outline-offset:2px;border-radius:6px}
+.call{display:block;margin:12px 0 0 auto;padding:4px 0;border:0;background:none;font:700 13.5px var(--sans);color:var(--muted);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
 .cc.hit{animation:hit 1.6s ease-out}
 @keyframes hit{from{box-shadow:none}to{box-shadow:0 0 0 transparent}}
 .cc header{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-bottom:6px}
@@ -161,6 +173,7 @@ h2{font-size:17px;margin:22px 0 8px;font-weight:800;letter-spacing:-.02em}
     <div class="filt" role="group" aria-label="영역"><button type="button" class="fb2 on" data-a="전체">전체 <small>87</small></button><button type="button" class="fb2" data-a="정치">정치 <small>19</small></button><button type="button" class="fb2" data-a="경제">경제 <small>19</small></button><button type="button" class="fb2" data-a="국제">국제 <small>11</small></button><button type="button" class="fb2" data-a="지리">지리 <small>20</small></button><button type="button" class="fb2" data-a="역사">역사 <small>18</small></button></div>
     <details class="toc"><summary>목차</summary><div class="tocg"><b>정치</b><a href="#c-p-const">일본국헌법의 3원칙과 기본적 인권</a><a href="#c-p-thinkers">사상가 매칭</a><a href="#c-p-rule">법의 지배와 법치주의</a><a href="#c-p-rights">인권 문서 연표</a><a href="#c-p-newrights">새로운 인권</a><a href="#c-p-diet">국회·내각 숫자</a><a href="#c-p-courts">재판소와 위헌심사</a><a href="#c-p-local">지방자치와 직접청구</a><a href="#c-p-election">선거제도</a><a href="#c-p-system">의원내각제와 대통령제</a><a href="#c-p-culture">이문화 이해</a><a href="#c-p-peace">평화주의와 안전보장</a><a href="#c-p-parties">정당과 일본 정치사</a><a href="#c-p-world">주요국 정치 체제</a><a href="#c-p-unconst">최고재 법령위헌 판결</a><a href="#c-p-meiji">메이지 헌법과 일본국헌법 비교</a><a href="#c-p-ukparl">영국 의회민주주의의 발전</a><a href="#c-p-criminal">형사 절차와 인신의 자유</a><a href="#c-p-lawtype">법의 분류 (공법·사법·사회법)</a></div><div class="tocg"><b>경제</b><a href="#c-e-market">시장 메커니즘</a><a href="#c-e-income">플로·스톡과 국민소득</a><a href="#c-e-firm">기업과 자금 조달</a><a href="#c-e-cycle">경기순환 4종</a><a href="#c-e-boj">금융과 일본은행</a><a href="#c-e-fiscal">재정</a><a href="#c-e-social">사회보장</a><a href="#c-e-consumer">소비자 보호</a><a href="#c-e-labor">노동</a><a href="#c-e-jpecon">전후 일본 경제</a><a href="#c-e-money">통화와 신용창조</a><a href="#c-e-price">인플레이션과 디플레이션</a><a href="#c-e-bojpol">일본은행 정책 연표</a><a href="#c-e-thinkers">경제 사상가</a><a href="#c-e-smallbiz">중소기업과 이중구조</a><a href="#c-e-agri">전후 일본의 농업정책</a><a href="#c-e-gini">소득격차와 지니계수</a><a href="#c-e-finreg">금융 규제와 금융위기</a><a href="#c-e-indicator">경기동향지수</a></div><div class="tocg"><b>국제</b><a href="#c-i-bop">국제수지 구성</a><a href="#c-i-money">국제통화체제 연표</a><a href="#c-i-trade">무역과 GATT·WTO</a><a href="#c-i-org">국제기구와 본부</a><a href="#c-i-un">유엔과 안전보장이사회</a><a href="#c-i-region">지역통합과 EPA</a><a href="#c-i-env">환경 조약</a><a href="#c-i-arms">군축·비확산 조약</a><a href="#c-i-law">국제법과 해양</a><a href="#c-i-south">남북문제와 ODA</a><a href="#c-i-envconf">지구환경 회의 연표</a></div><div class="tocg"><b>지리</b><a href="#c-g-climate">기후 판정 순서</a><a href="#c-g-circ">대기대순환</a><a href="#c-g-map">지도와 지구</a><a href="#c-g-time">시차 계산 루틴</a><a href="#c-g-jpclimate">일본의 기후 구분</a><a href="#c-g-landform">지형</a><a href="#c-g-stats">지리 통계·자원</a><a href="#c-g-pollution">일본 4대 공해</a><a href="#c-g-europe">유럽의 공업 지역과 국경</a><a href="#c-g-japan">일본의 국토와 교통</a><a href="#c-g-pop">인구와 도시</a><a href="#c-g-energy">에너지 자원과 일본의 수입처</a><a href="#c-g-lang">세계의 어족</a><a href="#c-g-latlong">주요 도시의 위도 비교</a><a href="#c-g-inbound">방일 외국인과 해외 도항</a><a href="#c-g-usag">미국의 농업 지역</a><a href="#c-g-vegetation">세계의 초원과 식생 이름</a><a href="#c-g-topomap">지형도 읽기</a><a href="#c-g-religion">세계의 종교 분포</a><a href="#c-g-continent">대륙별 기후와 나라의 면적</a></div><div class="tocg"><b>역사</b><a href="#c-h-revol">시민혁명과 산업혁명</a><a href="#c-h-usa">미국 독립과 냉전기 대통령</a><a href="#c-h-japan">일본의 개국과 근대</a><a href="#c-h-wars">세계대전과 전간기</a><a href="#c-h-russia">러시아와 소련</a><a href="#c-h-cold">냉전과 전후 국제 관계</a><a href="#c-h-uk">영국의 총리와 정당</a><a href="#c-h-postwar">전후 일본</a><a href="#c-h-french">프랑스 혁명과 나폴레옹</a><a href="#c-h-nation">19세기 국민국가의 통일</a><a href="#c-h-meiji">메이지 국가와 다이쇼 데모크라시</a><a href="#c-h-1930s">1930년대 일본과 전쟁</a><a href="#c-h-league">국제연맹과 국제연합 비교</a><a href="#c-h-seasia">동남아시아의 식민지화</a><a href="#c-h-mideast">중동 분쟁 연표</a><a href="#c-h-imperial">제국주의와 식민지 분할</a><a href="#c-h-iberia">스페인·포르투갈 근현대사</a><a href="#c-h-dominion">영국의 자치령과 영연방</a></div></details>
   </div>
+  <button type="button" class="call" id="call" hidden>모두 펼치기</button>
   <p class="cnone" id="cnone" hidden>찾는 개념이 없습니다.</p>
   <div class="clist">
 <article class="cc" id="c-p-const" data-area="정치">
@@ -869,6 +882,21 @@ function dbFail(e){
 }
 
 
+// ---- 개념 카드 접고 펴기 ----
+function openCard(c, on){ c.classList.toggle("open", on); c.querySelector("h2 button").setAttribute("aria-expanded", on); labelAll(); }
+function shownCards(){ return [...document.querySelectorAll(".cc")].filter(c=>!c.hidden); }
+function labelAll(){ const s = shownCards(); document.getElementById("call").textContent = s.length && s.every(c=>c.classList.contains("open")) ? "모두 접기" : "모두 펼치기"; }
+document.querySelectorAll(".cc").forEach(c=>{
+  const h = c.querySelector("h2"), b = document.createElement("button");
+  b.type = "button"; b.setAttribute("aria-expanded", "false"); b.append(...h.childNodes); h.append(b);
+  c.querySelector("header").onclick = ()=>openCard(c, !c.classList.contains("open"));
+});
+document.getElementById("call").hidden = false;
+document.getElementById("call").onclick = ()=>{ const s = shownCards(), on = !s.every(c=>c.classList.contains("open")); s.forEach(c=>openCard(c, on)); };
+// 지금 주소와 같은 카드 링크를 다시 눌러도 펼친다
+document.addEventListener("click", e=>{ const a = e.target.closest('a[href^="#c-"]'); if (a && a.hash === location.hash) route(); });
+document.documentElement.classList.add("fold");
+
 // ---- 탭: #concepts(기본) · #flash · #c-<개념 id> ----
 function route(){
   const h = location.hash || "#concepts";
@@ -882,14 +910,16 @@ function route(){
   document.getElementById("t-f").toggleAttribute("aria-current", flash);
   if (card){
     if (card.hidden){ document.getElementById("cq").value = ""; setArea("전체"); }
+    openCard(card, true);
     card.scrollIntoView({block:"start"}); card.classList.remove("hit"); void card.offsetWidth; card.classList.add("hit");
   } else window.scrollTo({top:0});
 }
-let curArea = "전체";
+let curArea = "전체", lastQ = "";
 function setArea(a){ curArea = a; document.querySelectorAll(".fb2").forEach(b=>b.classList.toggle("on", b.dataset.a === a)); filterCards(); }
 function filterCards(){
   const q = document.getElementById("cq").value.trim().toLowerCase(); let n = 0;
-  document.querySelectorAll(".cc").forEach(c=>{ const ok = (curArea === "전체" || c.dataset.area === curArea) && (!q || c.textContent.toLowerCase().includes(q)); c.hidden = !ok; if (ok) n++; });
+  document.querySelectorAll(".cc").forEach(c=>{ const ok = (curArea === "전체" || c.dataset.area === curArea) && (!q || c.textContent.toLowerCase().includes(q)); c.hidden = !ok; if (ok) n++; if (q !== lastQ) openCard(c, !!q && ok); }); // 검색 결과는 펼쳐서, 검색을 지우면 다시 제목만
+  lastQ = q; labelAll(); document.getElementById("call").hidden = !n;
   document.getElementById("cnone").hidden = n > 0;
 }
 document.querySelectorAll(".fb2").forEach(b=> b.onclick = ()=>setArea(b.dataset.a));

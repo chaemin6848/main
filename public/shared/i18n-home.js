@@ -119,13 +119,16 @@ ND.add({
      "1:1 lessons for EJU Japanese and General Subjects, the JLPT, applications and interviews, and Japanese conversation just for fun. One form covers it all."],
   "회화 · 왕초보": ["会話・超初心者", "Conversation · beginners"],
   "온라인 · 대면": ["オンライン・対面", "Online · in person"],
-  "신청서 쓰기": ["申込書を書く", "Fill in the form"]
+  "신청서 쓰기": ["申込書を書く", "Fill in the form"],
+  "정치·경제·국제·지리·역사 핵심 개념을 읽고, 같은 개념을 4지선다 문제로 바로 확인해요.":
+    ["政治・経済・国際・地理・歴史の要点を読み、同じ内容を4択問題ですぐに確認できます。",
+     "Read the key points in politics, economics, international affairs, geography and history, then check them right away with multiple-choice questions."]
 });
 
 // 고른 언어를 지원하지 않는 도구 카드는 숨긴다 (공통 메뉴와 같은 기준)
 document.addEventListener("DOMContentLoaded", function () {
   // 두 입구 카드(.tool.feature)는 제목 링크(.stretch)의 주소로 판단한다
-  document.querySelectorAll(".tools a.tool, .tools .tool.feature a.stretch").forEach(function (a) {
+  document.querySelectorAll(".tools a.tool, .tools .tool.feature a.stretch, .tools .stage-go").forEach(function (a) {
     if (!ND.toolShown(a.getAttribute("href"))) a.closest("li").hidden = true;
   });
   // 바로 가기의 페이지 링크(과외 신청 등)도 같은 기준으로 숨긴다
@@ -145,6 +148,9 @@ document.addEventListener("DOMContentLoaded", function () {
   if (ND.lang !== "ko" && lg && !lg.hidden) {
     var first = document.querySelector("section.group:not([hidden])");
     if (first && first !== lg) first.parentNode.insertBefore(lg, first);
+    // 광고는 맨 위 단어 묶음 바로 아래에 둔다
+    var ad = document.querySelector(".promo");
+    if (ad) lg.parentNode.insertBefore(ad, lg.nextSibling);
     var jl = document.querySelector('.jump a[href="#g-lang"]');
     if (jl && jl.parentNode.firstElementChild !== jl) jl.parentNode.insertBefore(jl, jl.parentNode.firstElementChild);
   }

@@ -255,9 +255,9 @@
   // 게임(제1당·금배지·길드·도감)과 나가타초 노트는 lumipomi.com 으로 옮겼다(12월 18일). 메뉴는 단어 한 장 · EJU · 유학 · 과외 세 칸
   // href: 언어마다 갈 곳이 다르면 [ko, ja, en] (일본어 화면의 語는 単語一枚, 영어 화면은 Wordcard)
   var GROUPS = [
-    { path: "/japanese/", href: ["/japanese/", "/korean/", "/en/japanese/"], glyph: "語", label: ["단어", "単語", "Word"], accent: "#d4efb0", tools: ["/japanese/", "/korean/", "/en/japanese/", "/en/korean/"] },
-    { path: "/eju/", glyph: "留", label: ["유학", "留学", "Study"], accent: "#ffb3c6", tools: ["/japanworld/", "/alarm/"] },
-    { path: "/tutoring/", glyph: "教", label: ["과외", "授業", "Tutor"], accent: "#ffd59e", tools: ["/tutoring/"] }
+    { path: "/japanese/", href: ["/japanese/", "/korean/", "/en/japanese/"], glyph: "語", label: ["단어", "単語", "Word"], accent: "#cfe6fb", tools: ["/japanese/", "/korean/", "/en/japanese/", "/en/korean/"] },
+    { path: "/eju/", glyph: "留", label: ["유학", "留学", "Study"], accent: "#ffd9c7", tools: ["/japanworld/", "/alarm/"] },
+    { path: "/tutoring/", glyph: "教", label: ["과외", "授業", "Tutor"], accent: "#ffe38a", tools: ["/tutoring/"] }
   ];
   // langs: 그 도구가 지원하는 언어. 묶음 페이지는 고른 언어를 지원하지 않는 도구 카드를 숨길 때 쓴다 (ND.toolShown)
   var TOOLS = [

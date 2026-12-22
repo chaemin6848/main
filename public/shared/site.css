@@ -1,0 +1,76 @@
+/* 메인·유학·과외·마이페이지·안내 문서가 함께 쓰는 색과 기본 모양 (12월 22일 개편).
+   단어 한 장 계열은 /japanese/style.css 에 같은 값이 있다: 색을 바꾸면 두 파일을 함께 고친다.
+   원칙: 지금 할 일 하나만 남색 무대(--stage)에 올린다. 고른 것은 어디서나 남색(--sel) 한 가지. */
+:root{
+  --ink:#14284a; --muted:#50607a; --paper:#eef3f9; --card:#fff; --cream:#e0e9f4; --line:#d0dbe9; --field:#7a899f;
+  --hl:#d3e9ff; --sky:#a9d9ff; --peach:#ffd9c7; --yellow:#ffe38a; --mint:#c4ead6; --lilac:#dcd8fa; --on-accent:#14284a;
+  --stage:#1f395c; --pop:#7cc6ff; --face:#fff; --edge:#0f2340; --fill:#2c7cc0;
+  --sel:#14284a; --on-sel:#fff; --on-ink:#fff;
+  --red:#b3382b; --red-soft:#fbe9e6; --ok:#1b6b48; --ok-soft:#e0f2e8;
+  --sans:"Noto Sans KR","Noto Sans JP",system-ui,-apple-system,sans-serif; --jp:"Noto Sans JP","Noto Sans KR",system-ui,sans-serif; --round:"Zen Maru Gothic","Noto Sans JP",system-ui,sans-serif;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --ink:#e8eef7; --muted:#a5b3c8; --paper:#0e1726; --card:#18243a; --cream:#22314a; --line:#2f405c; --field:#7286a6;
+  --hl:#23466c; --stage:#1c3759; --face:#e4ebf4; --edge:#091426; --fill:#7cc6ff;
+  --sel:#3a5680; --on-ink:#0e1726;
+  --red:#ff9b8c; --red-soft:#3d2326; --ok:#86d9ae; --ok-soft:#1a3a33; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --ink:#e8eef7; --muted:#a5b3c8; --paper:#0e1726; --card:#18243a; --cream:#22314a; --line:#2f405c; --field:#7286a6;
+  --hl:#23466c; --stage:#1c3759; --face:#e4ebf4; --edge:#091426; --fill:#7cc6ff;
+  --sel:#3a5680; --on-ink:#0e1726;
+  --red:#ff9b8c; --red-soft:#3d2326; --ok:#86d9ae; --ok-soft:#1a3a33; color-scheme:dark}
+#nihongodic-nav{--ink:#14284a;--muted:#50607a;--paper:#eef3f9;--line:#d0dbe9;--on:#14284a}
+@media (prefers-color-scheme:dark){#nihongodic-nav{--ink:#e8eef7;--muted:#a5b3c8;--paper:#0e1726;--line:#2f405c}}
+*,*::before,*::after{box-sizing:border-box}
+[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--sans);line-height:1.6;word-break:keep-all;overflow-wrap:break-word}
+html[lang="ja"] body,html[data-lang="ja"] body{word-break:normal;font-family:var(--jp)}
+:focus-visible{outline:3px solid var(--fill);outline-offset:3px}
+
+/* ── 메인과 EJU · 유학: 소개, 도구 목록 ── */
+.shell{width:100%;max-width:760px;margin:0 auto;padding-block:max(12px,env(safe-area-inset-top,0px)) max(56px,env(safe-area-inset-bottom,0px));
+  padding-left:max(20px,env(safe-area-inset-left,0px));padding-right:max(20px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;gap:32px}
+.hero{display:flex;flex-direction:column;gap:10px;padding-top:16px}
+.hero h1{margin:0;font-size:clamp(28px,7.4vw,44px);line-height:1.25;letter-spacing:-.03em;font-weight:800;text-wrap:balance}
+.hero h1 em{font-style:normal}
+@media (min-width:700px){.hero h1 br{display:none}}
+.hero p{margin:0;color:var(--muted);font-size:15.5px;max-width:52ch}
+.hero p a{color:var(--ink);font-weight:700;text-underline-offset:3px}
+.group{display:flex;flex-direction:column;gap:12px;scroll-margin-top:16px}
+.group-label{margin:0;display:flex;align-items:baseline;gap:10px;font-size:18px;font-weight:800;letter-spacing:-.02em}
+.group-label .more{margin-left:auto;padding:6px 0;font-size:14px;font-weight:700;color:var(--muted);text-decoration:none}
+.group-label .more:hover{color:var(--ink);text-decoration:underline}
+.tools{list-style:none;margin:0;padding:0;background:var(--card);border-radius:18px;overflow:hidden}
+.tools li+li{border-top:1px solid var(--line)}
+.tool{position:relative;display:grid;grid-template-columns:52px minmax(0,1fr);gap:16px;align-items:start;padding:18px 44px 18px 18px;color:inherit;text-decoration:none;transition:background-color .15s ease}
+.tool::after{content:"";position:absolute;right:20px;top:40px;width:9px;height:9px;border:solid var(--muted);border-width:2.5px 2.5px 0 0;transform:rotate(45deg)}
+.tool:hover{background:var(--hl)}
+.tool:focus-visible,.tool:has(.stretch:focus-visible){outline:3px solid var(--fill);outline-offset:-3px;border-radius:18px}
+.glyph{width:52px;height:52px;border-radius:14px;display:grid;place-items:center;background:var(--accent,var(--sky));color:var(--on-accent);font-family:var(--jp);font-size:24px;font-weight:700;line-height:1;object-fit:cover}
+.body{display:flex;flex-direction:column;gap:3px;min-width:0}
+.tool h2,.tool h3{margin:0;font-size:18px;letter-spacing:-.02em;font-weight:800;line-height:1.4}
+.tool :is(h2,h3) a{color:inherit;text-decoration:none}
+.tool .stretch::before{content:"";position:absolute;inset:0}
+.tool .stretch:focus-visible{outline:none}
+.tool p{margin:0;font-size:14.5px;color:var(--muted)}
+.duo{position:relative;z-index:1;display:flex;flex-wrap:wrap;gap:8px;margin:10px -26px 0 0}
+.duo a{flex:1 1 112px;padding:10px 14px;border-radius:12px;background:var(--cream);color:var(--ink);text-decoration:none;transition:background-color .15s ease}
+.duo a:hover{background:var(--sel);color:var(--on-sel)}
+.duo b{display:block;font-size:15px;font-weight:700}
+.duo small{display:block;font-size:13px;color:var(--muted)}
+.duo a:hover small{color:inherit}
+/* 과외 신청: 목록과 섞이지 않게 노란 카드 한 장 */
+.tools.is-cta{background:var(--yellow);color:var(--on-accent)}
+.is-cta .tool{padding-right:18px}
+.is-cta .tool::after{display:none}
+.is-cta .tool:hover{background:#ffdb66}
+.is-cta .glyph{background:#14284a;color:var(--yellow)}
+.is-cta .tool p{color:#3d4a62}
+.is-cta .go{align-self:start;margin-top:10px;padding:11px 18px;border-radius:12px;background:#14284a;color:#fff;font-size:15px;font-weight:700}
+.shell>footer{display:flex;flex-wrap:wrap;gap:8px 18px;font-size:13px;color:var(--muted);border-top:1px solid var(--line);padding-top:18px}
+.shell>footer a{color:var(--muted);text-underline-offset:3px}
+@media (max-width:520px){.shell{gap:28px}.tool{gap:14px;padding:16px 40px 16px 16px}.tool::after{right:18px;top:37px}.is-cta .tool{padding-right:16px}}
+@media (max-width:359px){.shell{padding-left:14px;padding-right:14px}.tool{grid-template-columns:44px minmax(0,1fr)}.glyph{width:44px;height:44px;font-size:20px}}
+@media (prefers-reduced-motion:reduce){.tool,.duo a{transition:none}}

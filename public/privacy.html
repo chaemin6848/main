@@ -12,21 +12,18 @@
 <meta property="og:url" content="https://nihongodic.com/privacy"><meta property="og:image" content="https://nihongodic.com/shared/og/home.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:image" content="https://nihongodic.com/shared/og/home.png"><meta name="twitter:card" content="summary_large_image">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="nihongodic">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%231c211d'/%3E%3Ctext x='16' y='23' font-size='20' text-anchor='middle' fill='%23fff'%3E日%3C/text%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2314284a'/%3E%3Ctext x='16' y='23' font-size='20' text-anchor='middle' fill='%23fff'%3E日%3C/text%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&family=Noto+Sans+JP:wght@400;500;700;900&family=DM+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;700&family=Noto+Sans+KR:wght@400;500;700;800&display=swap" media="print" onload="this.media='all'"><noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;700&family=Noto+Sans+KR:wght@400;500;700;800&display=swap"></noscript>
+<link rel="stylesheet" href="/shared/site.css">
 <style>
-:root{--ink:#1c211d;--muted:#6c736b;--paper:#f8f7f2;--card:#fff;--line:#dcdcd3;--lime:#dfff70;--head:#f0eee5;color-scheme:light}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--ink:#ecefe7;--muted:#9aa197;--paper:#151814;--card:#1c201b;--line:#343a32;--lime:#5f6e1f;--head:#22271f;color-scheme:dark}}
-:root[data-theme="dark"]{--ink:#ecefe7;--muted:#9aa197;--paper:#151814;--card:#1c201b;--line:#343a32;--lime:#5f6e1f;--head:#22271f;color-scheme:dark}
 *{box-sizing:border-box}
 [hidden]{display:none!important}
-body{margin:0;background:var(--paper);color:var(--ink);font-family:"Noto Sans KR","Noto Sans JP",system-ui,sans-serif;font-size:15px;line-height:1.75}
+body{margin:0;background:var(--paper);color:var(--ink);font-size:15px;line-height:1.75}
 html[lang="ja"] body{font-family:"Noto Sans JP","Noto Sans KR",system-ui,sans-serif}
 .wrap{max-width:760px;margin:0 auto;padding:40px max(16px,env(safe-area-inset-right,0px)) 72px max(16px,env(safe-area-inset-left,0px))}
-.eyebrow{margin:0;color:var(--muted);font-family:"DM Mono",monospace;font-size:11px;letter-spacing:.11em}
-h1{margin:10px 0 4px;font-size:clamp(28px,6vw,40px);line-height:1.2;letter-spacing:-.03em;font-weight:900}
+h1{margin:10px 0 4px;font-size:clamp(28px,6vw,40px);line-height:1.2;letter-spacing:-.03em;font-weight:800}
 .date{margin:0 0 24px;color:var(--muted);font-size:13px}
 h2{margin:34px 0 8px;font-size:17px;letter-spacing:-.01em}
 h3{margin:18px 0 6px;font-size:15px}
@@ -34,17 +31,17 @@ p,ul{margin:0 0 10px}
 ul{padding-left:1.2em}
 li{margin:2px 0}
 a{color:inherit;text-underline-offset:3px}
-.tools{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0 4px;padding:0;list-style:none}
+.tools{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0 4px;padding:0;list-style:none;background:none;border-radius:0;overflow:visible}
 .tools li{margin:0;padding:3px 9px;border:1px solid var(--line);border-radius:100px;background:var(--card);font-size:12.5px}
-.tbl{overflow-x:auto;margin:8px 0 12px;border:1px solid var(--line);border-radius:10px;background:var(--card)}
+.tbl{overflow-x:auto;margin:8px 0 12px;border:1px solid var(--line);border-radius:14px;background:var(--card)}
 table{border-collapse:collapse;width:100%;min-width:560px;font-size:13px;line-height:1.6}
 th,td{border-bottom:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
 tr:last-child td{border-bottom:0}
-th{background:var(--head);font-weight:700;white-space:nowrap}
+th{background:var(--cream);font-weight:700;white-space:nowrap}
 td:first-child{white-space:nowrap;font-weight:600}
-code{font-family:"DM Mono",monospace;font-size:.86em;background:var(--head);padding:0 4px;border-radius:3px;overflow-wrap:anywhere}
+code{font-family:inherit;font-size:.86em;background:var(--cream);padding:0 4px;border-radius:3px;overflow-wrap:anywhere}
 .small{margin-top:36px;color:var(--muted);font-size:12.5px}
-.summary{padding:14px 16px;margin:0 0 8px;background:var(--card);border:1px solid var(--line);border-radius:12px;box-shadow:4px 4px 0 var(--lime)}
+.summary{padding:14px 16px;margin:0 0 8px;background:var(--card);border:1px solid var(--line);border-radius:16px}
 .summary p{margin:0}
 </style>
 </head>
@@ -54,7 +51,6 @@ code{font-family:"DM Mono",monospace;font-size:.86em;background:var(--head);padd
 
 <!-- ===================== 한국어 ===================== -->
 <article data-l="ko" lang="ko" data-no-i18n>
-<p class="eyebrow">PRIVACY POLICY</p>
 <h1>개인정보처리방침</h1>
 <p class="date">시행일: 2026년 12월 22일</p>
 <div class="summary"><p>nihongodic(이하 “이 사이트”)은 「개인정보 보호법」에 따라 이용자의 정보를 다음과 같이 처리합니다. 계정은 모든 페이지 위쪽 메뉴의 <b>Google 로그인</b>(선택)과 <b>나가타초 노트</b> 회원가입으로 만들 수 있으며, 그 밖의 도구의 학습·체크 기록은 이용자 기기 안에만 저장됩니다. 다만 포켓몬 도감 채우기 도우미는 로그인한 경우에만 체크 기록을 계정에 저장해 기기 사이에 동기화합니다.</p></div>
@@ -152,7 +148,6 @@ code{font-family:"DM Mono",monospace;font-size:.86em;background:var(--head);padd
 
 <!-- ===================== 日本語 ===================== -->
 <article data-l="ja" lang="ja" data-no-i18n hidden>
-<p class="eyebrow">PRIVACY POLICY</p>
 <h1>プライバシーポリシー</h1>
 <p class="date">施行日：2026年12月22日</p>
 <div class="summary"><p>nihongodic（以下「本サイト」）における利用者情報の取り扱いを以下のとおり定めます。アカウントは各ページ上部メニューの<b>Googleログイン</b>（任意）と<b>나가타초 노트（永田町ノート）</b>の会員登録で作成でき、そのほかのツールの学習・チェック記録は利用者の端末内にのみ保存されます。ただし、ポケモン図鑑埋めヘルパーはログインした場合に限り、チェック記録をアカウントに保存して端末間で同期します。</p></div>
@@ -250,7 +245,6 @@ code{font-family:"DM Mono",monospace;font-size:.86em;background:var(--head);padd
 
 <!-- ===================== English ===================== -->
 <article data-l="en" lang="en" data-no-i18n hidden>
-<p class="eyebrow">PRIVACY POLICY</p>
 <h1>Privacy Policy</h1>
 <p class="date">Effective December 22, 2026</p>
 <div class="summary"><p>This policy explains how nihongodic (“this site”) handles information about its users. You can create an account with the optional <b>Google sign-in</b> in the menu at the top of every page or by signing up for <b>나가타초 노트 (Nagatacho Notes)</b>; every other tool keeps your progress and checks on your own device. The Pokédex Completion Helper also saves your checks to your account to sync them between devices, but only while you are signed in.</p></div>

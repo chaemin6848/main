@@ -11,6 +11,7 @@ Cloudflare Workers(정적 자산)로 배포되는 사이트. `main`에 올라가
 - `public/tutoring/`: 과외 신청서 하나에 EJU·유학(`track: "exam"`)과 취미·회화(`track: "hobby"`, 예전 `/kaiwa`는 `?track=hobby`로 301)를 함께 받는다(Firestore `tutoringRequests`). `admin.html`은 나가타초 노트 관리자 계정으로 신청서 확인·상태 변경
 - `public/jeildang/`: 제1당 웹 체험판. `public/jeildang/play/`는 안드로이드 앱이 여는 전체판으로 **생성물**(`tools/jeildang/app/build_play.py`). `jeildang/index.html`을 고치면 다시 돌린다
 - `public/shared/nav.js`: 모든 페이지 위쪽 공통 메뉴 + 한/일/영 번역 엔진 + 로그인 버튼
+- `public/shared/site.css`: 메인·유학·과외·마이페이지·안내 문서가 함께 쓰는 색과 목록 모양(단어 한 장 계열은 `public/japanese/style.css`에 같은 색이 있다. 색을 바꾸면 둘 다 고친다)
 - `public/shared/i18n-home.js`: 메인과 묶음 페이지 번역(키는 한국어 원문)
 - `public/shared/og/`: 공유 미리보기 이미지. **생성물**(`tools/og/build.js`)
 - `public/japanese/kanji/`: 한자 써 보기(`shared/kanjiwrite.js`)의 획 자료 k00~k31.json. **생성물**(`tools/kanji/build.js`, KanjiVG CC BY-SA 3.0, `LICENSE.txt` 유지). 단어 자료에 새 한자가 들어오면 다시 돌린다. 가나 단원 글자 쓰기용 `kana.json`도 여기(`tools/kanji/kana.js`)

@@ -699,3 +699,6 @@ button.level-row { padding:14px 0; }
 @media (prefers-reduced-motion:reduce) { .today-face { transition:none; } }
 /* 오른쪽 아래에 고정된 💬 질문 버튼(shared/ask.js)이 짧은 휴대폰 화면에서 "알아요"를 가리지 않게 단어 카드를 낮춘다 */
 @media (max-width:767px) and (max-height:760px) { html:has(.nd-ask-fab) .flash-side { min-height:clamp(150px, 100vh - 460px, 300px); padding-top:14px; padding-bottom:14px; } html:has(.nd-ask-fab) .flash-front { padding-bottom:54px; } }
+/* 외우기를 마친 화면: 둘째 줄 버튼을 위아래로 쌓고 오른쪽을 비워 💬 질문 버튼에 가리지 않게 한다 */
+@media (max-width:767px) { html:has(.nd-ask-fab) .flash-end .result-button { flex:1 1 100%; max-width:calc(100% - 56px); } }
+html[lang="ja"] .today-face .flash-hint { word-break:normal; }

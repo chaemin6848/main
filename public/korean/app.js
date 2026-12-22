@@ -57,6 +57,9 @@ function feedback(text, kind = "") { els.feedback.textContent = text; els.feedba
 /* ---------- 課で学ぶ・テストだけ解く・まとめて解く: /shared/quizsession.js, 課の段階の記録: /shared/unitsteps.js ---------- */
 const steps = NDSteps.create({ lang: "ja", target: "ko", keys: { steps: "nihongodic_ko_unit_steps", checked: KO.CHECKED_KEY, last: "nihongodic_ko_unit_last" },
   store: { read: KO.readSet, save: KO.saveSet }, wordKey: KO.wordKey });
+// 案内は、最初のカードや問題を見てからタブの画面に戻ったときに一度だけ出す(12月23日。以前は開いてすぐ出て最初の画面を隠していた)
+let studiedHere = false;
+window.addEventListener("nd:session-start", () => { studiedHere = true; });
 const session = NDQuizSession.create({
   lang: "ja",
   words: state.words,
@@ -92,6 +95,12 @@ const session = NDQuizSession.create({
       small: w.english || ""
     })
   }),
+  // 初めての人の最初の画面: 単語カード一枚 (/shared/quizsession.js paintToday)
+  today: {
+    title: "今日の一枚", unit: (level) => `${level} 第1課`, flip: "カードを押すと意味が見えます", go: "今日の一枚を始める →", goNote: (n) => `このカードから${n}枚を覚えます`,
+    free: () => "ログインなしで無料で始められます"
+  },
+  onTab: () => { if (studiedHere) openTutorial(); },
   missed: (word) => ({ head: KO.firstMeaning(word.korean), headLang: "ko", sub: jaLabel(word) }),
   onStart: (s) => { if (s.level) state.level = s.level; els.buttons.forEach((button) => button.classList.toggle("active", button.dataset.level === s.level)); },
   show: (word) => { state.current = word; state.revealed = false; showQuestion(); },
@@ -186,6 +195,7 @@ els.next.addEventListener("click", () => {
 /* ---------- 튜토리얼 ---------- */
 const dialog = $("tutorial-dialog");
 // 튜토리얼은 처음 한 번만: 어떻게 닫든(버튼·×·Esc) 닫히면 다시 띄우지 않는다
+function openTutorial() { const dialog = $("tutorial-dialog"); if (dialog && !dialog.open && !KO.get(KO.TUTORIAL_KEY)) { dialog.showModal(); $("tutorial-start").focus(); } }
 function closeTutorial() { dialog.close(); }
 dialog?.addEventListener("close", () => KO.set(KO.TUTORIAL_KEY, "1"));
 $("tutorial-start").addEventListener("click", closeTutorial);
@@ -195,7 +205,6 @@ state.score = KO.readScore();
 if (els.score) els.score.textContent = state.score;
 session.updateLink();
 if (!session.fromUrl() && session.urlLevel()) selectLevel(session.urlLevel(), true);
-if (dialog && !KO.get(KO.TUTORIAL_KEY)) { dialog.showModal(); $("tutorial-start").focus(); }
 
 // ログインしたアカウントから新しい記録を受け取ったら(/shared/sync.js) 正解数と保存ボタンを描き直す
 window.addEventListener("nd:synced", () => { state.score = Math.max(state.score, KO.readScore()); if (els.score) els.score.textContent = state.score; if (state.current && state.revealed) updateSaveButton(); session.updateLink(); session.paintChrome(); });

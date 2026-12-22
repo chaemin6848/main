@@ -232,17 +232,17 @@
         card.addEventListener("click", () => openLesson(i, true));
         return card;
       };
-      // 펼친 묶음은 "주제#첫 단원 번호"로 기억한다 (같은 주제가 순서상 떨어져 두 번 나올 수 있어서: lessons.js ORDER)
+      // 펼친 묶음은 "주제#첫 단원 번호"로 기억한다 . 순서상 떨어져 있는 같은 주제(lessons.js ORDER: N5 동사 2단원씩 세 번)도 한 묶음으로 모은다
       const nameOf = (L) => L.topic || L.title || "";
-      if (cur && nameOf(cur)) { let s = state.lesson; while (s > 1 && nameOf(lessons[s - 2]) === nameOf(cur)) s--; state.topics.add(nameOf(cur) + "#" + s); }   // 단원 창에서 목록으로 돌아오면 그 주제가 펼쳐져 있게
+      if (cur && nameOf(cur)) state.topics.add(nameOf(cur) + "#" + (lessons.findIndex((L) => nameOf(L) === nameOf(cur)) + 1));   // 단원 창에서 목록으로 돌아오면 그 주제가 펼쳐져 있게
       // 주제가 있는 단원(lessons.js의 topic): 주제 줄 목록. 눌러서 펼치면 단원 카드가 나오고, 카드를 누르면 단어가 보인다 (단원이 하나뿐인 주제도 같다)
       if (!cur && lessons.some((L) => L.topic)) {
         const box = el("div", { id: "lesson-list", className: "topic-list" });
         box.setAttribute("aria-label", T.lessons);
         const groups = [];
         lessons.forEach((L, idx) => {
-          const last = groups[groups.length - 1], name = L.topic || L.title || "";
-          if (last && last.name === name) last.items.push(idx + 1); else groups.push({ name, items: [idx + 1] });
+          const name = nameOf(L), same = name && groups.find((g) => g.name === name);
+          if (same) same.items.push(idx + 1); else groups.push({ name, items: [idx + 1] });
         });
         groups.forEach((g, gi) => {
           const ls = g.items.map((i) => lessons[i - 1]);

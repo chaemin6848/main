@@ -351,9 +351,9 @@
     "@media (max-width:560px){.gear{padding:0 12px;font-size:13px}}" +
     "@media (max-width:400px){.gear{padding:0 11px}.gear .t{display:none}}" +
     ".sheet{width:min(440px,calc(100vw - 24px));max-height:min(86vh,720px);padding:0;border:1px solid var(--ink);border-radius:8px;background:var(--paper);color:var(--ink);" +
-    "box-shadow:0 10px 30px rgba(0,0,0,.12);overflow:auto;box-sizing:border-box}" +
+    "box-shadow:0 10px 30px rgba(0,0,0,.12);overflow:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;touch-action:pan-y;box-sizing:border-box}" +
     ".sheet::backdrop{background:var(--overlay,rgba(0,0,0,.45))}" +
-    "@media (max-width:560px){.sheet{width:100%;max-width:none;margin:auto 0 0;border-width:1px 0 0;border-radius:10px 10px 0 0;box-shadow:0 -6px 24px rgba(0,0,0,.12);max-height:88vh}}" +
+    "@media (max-width:560px){.sheet{width:100%;max-width:none;margin:auto 0 0;border-width:1px 0 0;border-radius:10px 10px 0 0;box-shadow:0 -6px 24px rgba(0,0,0,.12);max-height:88vh;max-height:88dvh}}" +
     ".sh{display:grid;gap:18px;padding:18px 18px calc(22px + env(safe-area-inset-bottom,0px))}" +
     ".sh-head{display:flex;align-items:center;justify-content:space-between}" +
     ".sh-head b{font-size:19px;letter-spacing:-.02em}" +
@@ -575,9 +575,10 @@
       "</div></dialog>";
     sheet = sroot.querySelector(".sheet");
     sroot.querySelector(".x").addEventListener("click", closeSheet);
+    // 열려 있는 동안 뒤 화면은 고정한다(창 대신 뒤 화면이 밀리지 않게).
     // 바깥(어두운 배경)을 누르면 닫는다. 창 안쪽은 .sh 가 다 덮고 있어서 dialog 자신이 눌린 경우만 바깥이다
     sheet.addEventListener("click", function (ev) { if (ev.target === sheet) closeSheet(); });
-    sheet.addEventListener("close", function () { sroot.querySelector(".gear").setAttribute("aria-expanded", "false"); });
+    sheet.addEventListener("close", function () { document.documentElement.style.overflow = ""; sroot.querySelector(".gear").setAttribute("aria-expanded", "false"); });
     [].forEach.call(sroot.querySelectorAll(".langs a[data-hl]"), function (a) {
       a.addEventListener("click", function () { try { localStorage.setItem(KEY, a.getAttribute("data-hl")); } catch (e) {} });
     });
@@ -616,7 +617,7 @@
   }
   function setOpen(v) {
     if (SETTINGS) {
-      if (v && !sheet.open) { try { sheet.showModal(); } catch (e) { sheet.setAttribute("open", ""); } ND.settings.refresh(); }
+      if (v && !sheet.open) { document.documentElement.style.overflow = "hidden"; try { sheet.showModal(); } catch (e) { sheet.setAttribute("open", ""); } ND.settings.refresh(); }
       else if (!v) closeSheet();
       accBtn.setAttribute("aria-expanded", String(!!v)); return;
     }

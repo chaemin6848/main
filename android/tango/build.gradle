@@ -38,6 +38,8 @@ def copySite = tasks.register('copySite', Sync) {
         include 'japanese/**', 'wordbook/**', 'shared/**', 'privacy.html'
         exclude 'shared/og/**', 'japanese/naver*.html', 'japanese/IMG_2028.jpg', 'japanese/plus/**'   // 웹 멤버십 화면은 앱에 넣지 않는다(Play 정책)
     }
+    filteringCharset = 'UTF-8'
+    filesMatching('**/*.html') { filter { line -> line.contains('googletagmanager.com/gtm.js') ? null : line } }   // 구글 태그 관리자는 웹에서만 쓴다(앱 통계는 Firebase)
     into siteDir.map { it.dir('site') }
 }
 

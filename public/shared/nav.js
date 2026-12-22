@@ -255,9 +255,9 @@
   // 게임(제1당·금배지·길드·도감)과 나가타초 노트는 lumipomi.com 으로 옮겼다(12월 18일). 메뉴는 단어 한 장 · EJU · 유학 · 과외 세 칸
   // href: 언어마다 갈 곳이 다르면 [ko, ja, en] (일본어 화면의 語는 単語一枚, 영어 화면은 Wordcard)
   var GROUPS = [
-    { path: "/japanese/", href: ["/japanese/", "/korean/", "/en/japanese/"], glyph: "語", accent: "#d4efb0", tools: ["/japanese/", "/korean/", "/en/japanese/", "/en/korean/"] },
-    { path: "/eju/", glyph: "留", accent: "#ffb3c6", tools: ["/japanworld/", "/alarm/"] },
-    { path: "/tutoring/", glyph: "教", accent: "#ffd59e", tools: ["/tutoring/"] }
+    { path: "/japanese/", href: ["/japanese/", "/korean/", "/en/japanese/"], glyph: "語", label: ["단어", "単語", "Word"], accent: "#d4efb0", tools: ["/japanese/", "/korean/", "/en/japanese/", "/en/korean/"] },
+    { path: "/eju/", glyph: "留", label: ["유학", "留学", "Study"], accent: "#ffb3c6", tools: ["/japanworld/", "/alarm/"] },
+    { path: "/tutoring/", glyph: "教", label: ["과외", "授業", "Tutor"], accent: "#ffd59e", tools: ["/tutoring/"] }
   ];
   // langs: 그 도구가 지원하는 언어. 묶음 페이지는 고른 언어를 지원하지 않는 도구 카드를 숨길 때 쓴다 (ND.toolShown)
   var TOOLS = [
@@ -323,7 +323,7 @@
     var name = NAMES[g.path][LI[lang]];
     var href = g.href ? g.href[LI[lang]] : g.path;
     return '<a href="' + href + '" style="--accent:' + g.accent + (g.fg ? ";--fg:" + g.fg : "") + '" aria-label="' + name + '" title="' + name + '"' + (on ? ' aria-current="' + (here === href ? "page" : "true") + '"' : "") + ">" +
-      '<i aria-hidden="true">' + g.glyph + "</i></a>";
+      '<i aria-hidden="true">' + g.glyph + '</i><span aria-hidden="true">' + g.label[LI[lang]] + "</span></a>";
   }).join("");
 
   var picker = langs.length > 1
@@ -384,7 +384,8 @@
     ".home i{font-style:normal;width:24px;height:24px;display:grid;place-items:center;border:1.5px solid var(--ink);border-radius:50%;font-size:12px;line-height:1}" +
     ".tools{position:relative;min-width:0;display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;margin-left:auto}" +
     ".tools::-webkit-scrollbar{display:none}" +
-    ".tools a{display:grid;place-items:center;flex:none;width:34px;height:34px;border-radius:8px;text-decoration:none}" +
+    ".tools a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;flex:none;width:36px;height:42px;border-radius:8px;text-decoration:none}" +
+    ".tools a span{font-size:10px;font-weight:700;line-height:1;letter-spacing:-.02em;color:var(--ink);white-space:nowrap}" +
     ".tools a i{font-style:normal;width:24px;height:24px;display:grid;place-items:center;border-radius:6px;background:var(--accent);color:var(--fg,var(--on));font-size:13px;font-weight:900;line-height:1}" +
     ".tools a i svg{width:72%;height:72%;display:block}" +
     ".tools a:hover{background:color-mix(in srgb,var(--accent) 30%,transparent)}" +
@@ -454,18 +455,18 @@
     // 휴대폰: nihongodic 글자와 도구 아이콘이 모두 보이도록 언어는 약자, 로그인은 아이콘으로 줄이고 버튼을 30px 정사각형으로 맞춘다.
     // 아주 좁은 화면(360px 미만)은 화면 폭만 보고 한 단계 더 촘촘하게 한다. 글꼴·페이지에 따라 달라지지 않게 재지 않고 폭으로만 정한다
     "@media (max-width:440px){nav{gap:4px;padding-left:max(10px,env(safe-area-inset-left,0px));padding-right:max(10px,env(safe-area-inset-right,0px))}" +
-    ".home{padding-right:2px;gap:6px}.tools{gap:2px}.tools a{width:30px;height:30px}" +
+    ".home{padding-right:2px;gap:6px}.tools{gap:2px}.tools a{width:32px;height:42px}" +
     ".lang{min-width:30px;width:30px;padding:0;margin-left:2px;font-size:11px}.lang .full{display:none}.lang .short{display:inline}" +
     ".acct{margin-left:2px}.acct>button.in{width:30px;min-width:30px;padding:0}.acct>button.in .t{display:none}.acct>button.in svg{display:block}" +
-    ".lumi{height:30px;padding:0 7px;margin-left:2px}.lumi b{display:none}" +
+    ".lumi{flex-direction:column;justify-content:center;gap:2px;height:38px;padding:0 5px;margin-left:2px}.lumi b{font-size:9px;line-height:1}" +
     "nav>.coffee{display:none}.acct-pop .coffee-pop{display:block}}" +
     "@media (max-width:359px){" +
     "nav{gap:2px;padding-left:max(6px,env(safe-area-inset-left,0px));padding-right:max(6px,env(safe-area-inset-right,0px))}" +
     "nav .tools{gap:1px}nav .lang,nav .acct{margin-left:1px}" +
     "nav .home{font-size:12.5px;gap:4px;padding-right:0;letter-spacing:-.05em}nav .home i{width:22px;height:22px;font-size:11px}" +
-    "nav .tools a{width:28px;height:28px}nav .tools a i{width:22px;height:22px;font-size:12px}" +
+    "nav .tools a{width:29px;height:40px}nav .tools a span{font-size:9px}nav .tools a i{width:22px;height:22px;font-size:12px}" +
     "nav .lang,nav .acct>button.in,nav .acct>button.me{width:28px;min-width:28px;height:28px}" +
-    "nav .lumi{height:28px;padding:0 5px;margin-left:1px}" +
+    "nav .lumi{height:36px;padding:0 3px;margin-left:1px}nav .lumi b{font-size:8px}" +
     "}" +
     "@media print{nav{display:none}}" +
     // 앱: 메뉴 줄 없이 오른쪽 위에 버튼만 (페이지 위에 겹쳐 띄운다)

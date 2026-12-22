@@ -507,7 +507,6 @@ html.nd-app .app-soon { display:none; }
 .app-shell > header { min-height:44px; margin:0 0 14px; }
 .brand-logo { border-radius:11px; }
 .brand-name { font-size:21px; font-weight:800; }
-.header-actions .nd-ask-fab.in-bar { height:44px; border:0; border-radius:12px; background:var(--cream); }
 h2, .lesson-head h2, .session-result h2, .tutorial-dialog h2 { font-weight:800; letter-spacing:-.03em; }
 button, a { -webkit-tap-highlight-color:transparent; }
 button:focus-visible, a:focus-visible { outline:3px solid var(--fill); outline-offset:2px; }
@@ -547,7 +546,7 @@ button:focus-visible, a:focus-visible { outline:3px solid var(--fill); outline-o
 .today-go[aria-busy="true"] { opacity:.75; cursor:progress; }
 
 /* 화면 탭: 그림과 이름. 내려가도 위에 붙어 있다 */
-.home-tabs { position:sticky; top:0; z-index:20; margin:0 -6px 16px; padding:5px; gap:4px; border:0; border-radius:16px; background:var(--cream); overflow:visible; }
+.home-tabs { position:sticky; top:0; z-index:20; margin:0 0 16px; padding:5px; gap:4px; border:0; border-radius:16px; background:var(--cream); overflow:visible; }
 .home-tab, .home-tab:first-child { flex-direction:column; gap:4px; min-height:56px; padding:5px 3px; border:0; border-radius:12px; color:var(--muted); font-size:13px; }
 .home-tab:hover { background:transparent; }
 .home-tab.is-on { background:var(--card); color:var(--ink); }
@@ -698,3 +697,5 @@ button.level-row { padding:14px 0; }
 }
 @media (max-width:359px) { .home-tab { font-size:12px; } .unit-chip { font-size:11.5px; } .today-face .flash-hint, .today-answer { right:-34px; } }
 @media (prefers-reduced-motion:reduce) { .today-face { transition:none; } }
+/* 오른쪽 아래에 고정된 💬 질문 버튼(shared/ask.js)이 짧은 휴대폰 화면에서 "알아요"를 가리지 않게 단어 카드를 낮춘다 */
+@media (max-width:767px) and (max-height:760px) { html:has(.nd-ask-fab) .flash-side { min-height:clamp(150px, 100vh - 460px, 300px); padding-top:14px; padding-bottom:14px; } html:has(.nd-ask-fab) .flash-front { padding-bottom:54px; } }

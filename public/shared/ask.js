@@ -1,4 +1,4 @@
-// 일본어 질문 챗봇 (단어 한 장 /japanese/, 12월 18일). 머리줄(설정 버튼 옆) "💬 질문" 버튼(12월 22일부터. 그전에는 오른쪽 아래에 떠서 "알아요" 버튼·급수 목록을 가렸다) → 대화 창.
+// 일본어 질문 챗봇 (단어 한 장 /japanese/, 12월 18일). 화면 오른쪽 아래에 고정된 "💬 질문" 버튼(12월 23일 채민 요청으로 머리줄에서 되돌림. 휴대폰에서는 작은 동그라미) → 대화 창.
 //   서버 /api/ask (worker/index.js) 가 Claude 에게 묻는다. 로그인한 사람만.
 //   무료 단계(웹·무료 앱)는 질문 한 번에 토큰 NDPlus.ASK_COST(1)개. 답을 못 받았거나 일본어 질문이 아니면 토큰을 돌려준다.
 //   토큰은 기기에만 있어서 서버는 따로 uid 마다 하루 몇 번(무료·플러스 따로)으로 센다. 한도는 GET /api/ask 로 받아 보여 준다.
@@ -67,7 +67,7 @@ function paint() {
   hist.forEach((m) => bubble(m.role, m.content));
   if (!user) {
     const w = el("div", "nd-ask-login");
-    w.append(el("p", null, "질문은 로그인한 뒤에 할 수 있어요."), loginForm("ko", { onDone: () => {} }));
+    w.append(el("p", null, "질문은 로그인한 뒤에 할 수 있어요."), loginForm("ko", { onDone: () => {} }).el);
     list.append(w);
   }
 }
@@ -150,10 +150,9 @@ function open(prefill) {
 function css() {
   if (document.getElementById("nd-ask-css")) return;
   const s = el("style"); s.id = "nd-ask-css";
-  s.textContent = ".nd-ask-fab{position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom));z-index:950;border:0;border-radius:999px;padding:11px 16px;font:inherit;font-size:15px;font-weight:600;line-height:1;background:var(--ink,#222);color:var(--on-ink,#fff);box-shadow:0 4px 16px rgba(0,0,0,.22);cursor:pointer}"
+  s.textContent = ".nd-ask-fab{position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom));z-index:950;display:flex;align-items:center;justify-content:center;gap:7px;border:3px solid var(--edge,#0f2340);border-radius:999px;padding:12px 19px;font:inherit;font-size:16px;font-weight:700;line-height:1;background:var(--pop,#7cc6ff);color:#14284a;cursor:pointer}@media (max-width:767px){.nd-ask-fab{right:12px;bottom:calc(12px + env(safe-area-inset-bottom));flex-direction:column;gap:3px;width:58px;height:58px;padding:0;font-size:12px}.nd-ask-fab span{font-size:18px}}"
     + "html.nd-has-sticky .nd-ask-fab{bottom:calc(84px + env(safe-area-inset-bottom))}@media (min-width:768px){html.nd-has-sticky .nd-ask-fab{bottom:calc(124px + env(safe-area-inset-bottom))}}"
-    + ".nd-ask-fab.in-bar{position:static;height:42px;padding:0 13px;border:1px solid var(--ink,#222);border-radius:7px;background:var(--card,#fff);color:var(--ink,#222);box-shadow:none;font-size:14px;white-space:nowrap}"
-    + "html.nd-ask-on .nd-ask-fab:not(.in-bar){display:none}html.nd-ask-on body{overflow:hidden}"
+    + "html.nd-ask-on .nd-ask-fab{display:none}html.nd-ask-on body{overflow:hidden}"
     + ".nd-ask-wrap{position:fixed;inset:0;z-index:10001;background:var(--overlay,rgba(0,0,0,.45));display:flex;align-items:flex-end;justify-content:center}"
     + ".nd-ask{width:min(100%,560px);height:min(86vh,720px);display:flex;flex-direction:column;background:var(--paper,#fff);color:var(--ink,#222);border-radius:18px 18px 0 0;box-shadow:0 -6px 30px rgba(0,0,0,.25);padding:12px 14px calc(10px + env(safe-area-inset-bottom));box-sizing:border-box}"
     + "@media (min-width:768px){.nd-ask-wrap{align-items:center}.nd-ask{border-radius:18px}}"
@@ -166,6 +165,12 @@ function css() {
     + ".nd-ask-note,.nd-ask-hint,.nd-ask-wait{color:var(--muted,#666)}"
     + ".nd-ask-actions{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}.nd-ask-actions button{border:0;border-radius:999px;padding:7px 12px;background:var(--ink,#222);color:var(--on-ink,#fff);font:inherit;font-size:13px;cursor:pointer}"
     + ".nd-ask-login{align-self:stretch;padding:10px;border:1px solid var(--line,#ddd);border-radius:14px;background:var(--card,#fff)}.nd-ask-login>p{margin:0 0 8px;font-size:14px}"
+    + ".nd-ask .nd-login,.nd-ask .nd-form{display:grid;gap:9px}.nd-ask .nd-login *{box-sizing:border-box}.nd-ask .nd-login p{margin:0}"
+    + ".nd-ask .nd-google,.nd-ask .nd-submit{min-height:46px;padding:10px 14px;border:0;border-radius:12px;font:inherit;font-size:15px;font-weight:700;cursor:pointer;background:var(--cream,#e0e9f4);color:var(--ink,#222)}.nd-ask .nd-google{background:var(--ink,#222);color:var(--on-ink,#fff)}.nd-ask .nd-google:disabled,.nd-ask .nd-submit:disabled{opacity:.6}"
+    + ".nd-ask .nd-or{text-align:center}.nd-ask .nd-or,.nd-ask .nd-note,.nd-ask .nd-field,.nd-ask .nd-agree{font-size:13px;color:var(--muted,#666)}.nd-ask .nd-field{display:grid;gap:4px}.nd-ask .nd-field[hidden],.nd-ask .nd-agree[hidden]{display:none}"
+    + ".nd-ask .nd-field input{width:100%;min-width:0;padding:10px 12px;border:1.5px solid var(--field,#999);border-radius:12px;background:var(--card,#fff);color:var(--ink,#222);font:inherit;font-size:16px}"
+    + ".nd-ask .nd-agree{display:flex;gap:7px;align-items:flex-start}.nd-ask .nd-agree a{color:inherit}.nd-ask .nd-links{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}.nd-ask .nd-link{padding:4px 0;border:0;background:none;color:var(--muted,#666);font:inherit;font-size:13px;text-decoration:underline;cursor:pointer}"
+    + ".nd-ask .nd-msg{font-size:13px;color:var(--ok,#1b6b48)}.nd-ask .nd-msg:empty{display:none}.nd-ask .nd-msg.bad{color:var(--red,#b3382b)}"
     + ".nd-ask-form{display:flex;gap:8px;align-items:flex-end}.nd-ask-form textarea{flex:1;resize:none;min-height:44px;max-height:120px;padding:10px 12px;border:1px solid var(--field,#999);border-radius:12px;background:var(--card,#fff);color:var(--ink,#222);font:inherit;font-size:16px;box-sizing:border-box}"
     + ".nd-ask-send{border:0;border-radius:12px;padding:0 16px;height:44px;background:var(--ink,#222);color:var(--on-ink,#fff);font:inherit;font-weight:600;cursor:pointer}.nd-ask-send:disabled{opacity:.5}"
     + ".nd-ask-foot{margin:6px 0 0;font-size:11.5px;color:var(--muted,#777);text-align:center}";
@@ -178,10 +183,9 @@ async function fab() {
   try { const r = await fetch(API, { method: "GET" }); const j = await r.json(); if (!j || !j.ready) return; } catch (e) { return; }
   if (document.querySelector(".nd-ask-fab")) return;
   css();
-  const b = el("button", "nd-ask-fab", "💬 질문"); b.type = "button"; b.setAttribute("aria-label", "일본어 질문하기");
+  const b = el("button", "nd-ask-fab"); b.innerHTML = "<span aria-hidden=\"true\">💬</span>질문"; b.type = "button"; b.setAttribute("aria-label", "일본어 질문하기");
   b.onclick = () => open();
-  const bar = document.querySelector("main header .header-actions");
-  if (bar) { b.classList.add("in-bar"); bar.prepend(b); } else document.body.append(b);
+  document.body.append(b);
 }
 
 window.NDAsk = { open, close };

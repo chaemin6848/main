@@ -10,7 +10,7 @@
 <title>nihongodic | 일본어 단어 퀴즈 단어 한 장·EJU·일본 유학</title>
 <meta name="description" content="일본어 단어 퀴즈 단어 한 장을 중심으로 EJU 종합과목 개념·플래시 카드, 일본 대학 유학생전형 일정표 일유알리미, EJU·일본어 과외 신청을 모은 일본어·일본 유학 사이트입니다.">
 <link rel="canonical" href="https://nihongodic.com/">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%231c211d'/%3E%3Ctext x='16' y='23' font-size='20' text-anchor='middle' fill='%23fff'%3E日%3C/text%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2314284a'/%3E%3Ctext x='16' y='23' font-size='20' text-anchor='middle' fill='%23fff'%3E日%3C/text%3E%3C/svg%3E">
 <meta property="og:title" content="nihongodic | 일본어 단어 퀴즈 단어 한 장·EJU·일본 유학">
 <meta property="og:description" content="일본어 단어 퀴즈 단어 한 장을 중심으로 EJU 종합과목 개념·플래시 카드, 일본 대학 유학생전형 일정표 일유알리미, EJU·일본어 과외 신청을 모은 일본어·일본 유학 사이트입니다.">
 <meta property="og:url" content="https://nihongodic.com/"><meta property="og:image" content="https://nihongodic.com/shared/og/home.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:image" content="https://nihongodic.com/shared/og/home.png">
@@ -23,110 +23,55 @@
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebSite", "name": "nihongodic", "alternateName": ["니혼고딕", "nihongodic.com"], "url": "https://nihongodic.com/", "inLanguage": "ko", "description": "일본어 단어 퀴즈 단어 한 장을 중심으로 EJU 종합과목 개념·플래시 카드, 일본 대학 유학생전형 일정표 일유알리미, EJU·일본어 과외 신청을 모은 일본어·일본 유학 사이트입니다. 単語一枚·Wordcard도 함께 있어요."}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&family=Noto+Sans+JP:wght@700;900&family=DM+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@700&family=Noto+Sans+JP:wght@400;700&family=Noto+Sans+KR:wght@400;500;700;800&display=swap" media="print" onload="this.media='all'"><noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@700&family=Noto+Sans+JP:wght@400;700&family=Noto+Sans+KR:wght@400;500;700;800&display=swap"></noscript>
+<link rel="stylesheet" href="/shared/site.css">
 <style>
-/* Layout: one narrow column — wordmark hero with a quick-jump strip, then tool cards grouped by purpose (단어 · EJU·유학 · 정치); borrows 단어 한 장's ink/paper/lime offset-shadow language */
-:root{
-  --ink:#1c211d; --muted:#6c736b; --paper:#f8f7f2; --card:#ffffff; --line:#dcdcd3;
-  --lime:#dfff70; --sky:#9fd8ff; --coral:#ffb4a2; --lilac:#cdb9ff; --rose:#ffb3c6; --orange:#ff9a3d; --on-accent:#1c211d;
-  --sans:"Noto Sans KR",system-ui,-apple-system,sans-serif; --jp:"Noto Sans JP","Noto Sans KR",sans-serif; --mono:"DM Mono",ui-monospace,monospace;
+/* 색·목록 모양은 /shared/site.css. 여기는 맨 위 남색 무대(단어 한 장)와 광고 한 줄만 */
+.stage-wrap{background:none;overflow:visible}
+.stage{position:relative;display:grid;grid-template-columns:minmax(0,1fr) 220px;column-gap:28px;align-items:center;padding:28px 30px;border-radius:22px;background:var(--stage);color:#fff}
+.stage h2{margin:0;font-size:26px;font-weight:800;letter-spacing:-.02em;line-height:1.3}
+.stage p{margin:6px 0 0;font-size:15px;color:#c6d5e9}
+.stage-go{display:block;margin-top:18px;padding:16px 18px;border-radius:14px;background:var(--pop);color:#14284a;font-size:18px;font-weight:800;text-align:center;text-decoration:none}
+.stage-go:hover{background:#a3d7ff}
+.stage :focus-visible{outline-color:#fff}
+.stage-card{grid-column:2;grid-row:1;position:relative;width:150px;margin:26px auto 6px;aspect-ratio:1/1.06;display:grid;place-items:center;border:3px solid var(--edge);border-radius:18px;background:var(--face);color:#14284a;font:700 46px/1 var(--round);transform:rotate(-6deg)}
+.stage-card span{position:absolute;top:-28px;right:-28px;padding:6px 15px;border:3px solid var(--edge);border-radius:20px;background:var(--pop);font:700 16px/1.35 var(--sans)}
+.stage-links{grid-column:1/-1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:20px 0 0}
+.stage-links a{display:grid;place-content:center;height:100%;min-height:48px;padding:8px 6px;border-radius:12px;background:#2b4a73;color:#fff;font-size:14.5px;font-weight:700;line-height:1.35;text-align:center;text-decoration:none}
+.stage-links a:hover{background:#3a5f90}
+@media (max-width:560px){
+  .stage{grid-template-columns:minmax(0,1fr) 104px;column-gap:14px;padding:22px 18px 18px}
+  .stage-text{display:contents}
+  .stage-say{grid-column:1;grid-row:1}
+  .stage-card{width:88px;margin:20px 8px 0 auto;border-radius:14px;font-size:27px}
+  .stage-card span{top:-22px;right:-12px;padding:3px 11px;font-size:13.5px;border-width:2.5px}
+  .stage-go{grid-column:1/-1}
+  .stage h2{font-size:23px}
+  .stage-links{margin-top:10px}
 }
-@media (prefers-color-scheme:dark){:root{
-  --ink:#ecefe7; --muted:#9aa197; --paper:#151814; --card:#1d211c; --line:#343a32;
-  --lime:#8fa82e; --sky:#3b7aa3; --coral:#a95f4f; --lilac:#7a62b8; --rose:#a8516a; --orange:#e07a1f; --on-accent:#f4f6ee; color-scheme:dark}}
-*{box-sizing:border-box}
-html{-webkit-text-size-adjust:100%}
-body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--sans);line-height:1.6}
-.shell{width:100%;max-width:760px;margin:0 auto;padding-block:max(12px,env(safe-area-inset-top,0px)) max(56px,env(safe-area-inset-bottom,0px));
-  padding-left:max(20px,env(safe-area-inset-left,0px));padding-right:max(20px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;gap:40px}
-.top{display:flex;justify-content:space-between;align-items:center;gap:12px}
-.mark{display:inline-flex;align-items:center;gap:9px;font-weight:900;letter-spacing:-.03em;font-size:16px;color:var(--ink);text-decoration:none}
-.mark i{font-style:normal;width:31px;height:31px;display:grid;place-items:center;border:2px solid var(--ink);border-radius:50%;font-family:var(--jp);font-size:16px;line-height:1}
-.top small{font-family:var(--mono);font-size:11px;letter-spacing:.11em;color:var(--muted)}
-.hero{display:flex;flex-direction:column;gap:14px;padding-top:24px}
-.eyebrow{font-family:var(--mono);font-size:11px;letter-spacing:.12em;color:var(--muted);margin:0}
-h1{margin:0;font-size:clamp(34px,8vw,56px);line-height:1.15;letter-spacing:-.03em;font-weight:900;text-wrap:balance}
-h1 em{font-style:normal;background:linear-gradient(transparent 58%,var(--lime) 58%)}
-h1 .jp{font-family:var(--jp)}
-.hero p{margin:0;color:var(--muted);font-size:15px;max-width:52ch}
-.jump{display:flex;flex-wrap:wrap;gap:8px;margin-top:4px}
-.jump a{font-size:13px;font-weight:700;color:var(--ink);text-decoration:none;padding:6px 12px;border:1.5px solid var(--ink);border-radius:999px;background:var(--card)}
-.jump a:hover{background:var(--lime);color:var(--on-accent)}
-.jump a:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
-.group{display:flex;flex-direction:column;gap:14px;scroll-margin-top:16px}
-.group[hidden]{display:none}
-.group-label{margin:0;display:flex;align-items:baseline;gap:10px;font-size:15px;font-weight:900;letter-spacing:-.01em}
-.group-label .more{margin-left:auto;font-size:12.5px;font-weight:700;color:var(--muted);text-decoration:none}
-.group-label .more:hover{color:var(--ink);text-decoration:underline}
-.group-label span{font-family:var(--mono);font-size:11px;font-weight:500;letter-spacing:.12em;color:var(--muted)}
-.tool.feature{position:relative}
-.tool.feature h2 a{color:inherit;text-decoration:none}
-.tool.feature .stretch::after{content:"";position:absolute;inset:0;border-radius:10px}
-.tool.feature:has(.stretch:focus-visible){outline:3px solid var(--ink);outline-offset:3px}
-.tool.feature .stretch:focus-visible{outline:none}
-.duo{position:relative;z-index:1;display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
-.duo a{display:flex;flex-direction:column;gap:1px;padding:10px 12px;border:1.5px solid var(--ink);border-radius:8px;background:var(--paper);color:var(--ink);text-decoration:none;transition:background-color .15s ease}
-.duo a:hover{background:var(--accent);color:var(--on-accent)}
-.duo a:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
-.duo b{font-size:15px;font-weight:900;letter-spacing:-.02em}
-.duo small{font-size:12px;color:var(--muted)}
-.duo a:hover small{color:inherit}
-@media (max-width:380px){.duo{grid-template-columns:1fr}}
-.tools{display:flex;flex-direction:column;gap:18px;list-style:none;margin:0;padding:0}
-.tool{display:grid;grid-template-columns:64px minmax(0,1fr);gap:18px;align-items:start;padding:20px;background:var(--card);border:1.5px solid var(--ink);border-radius:10px;
-  color:inherit;text-decoration:none;box-shadow:4px 4px 0 var(--accent);transition:transform .15s ease,box-shadow .15s ease}
-.tool:hover{transform:translate(-2px,-2px);box-shadow:6px 6px 0 var(--accent)}
-.tool:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
-.tool:active{transform:translate(1px,1px);box-shadow:2px 2px 0 var(--accent)}
-.glyph{width:64px;height:64px;border-radius:10px;display:grid;place-items:center;background:var(--accent);color:var(--on-accent);font-family:var(--jp);font-size:30px;font-weight:900;line-height:1}
-.body{display:flex;flex-direction:column;gap:6px;min-width:0}
-.row{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:4px 12px}
-.tool h2{margin:0;font-size:21px;letter-spacing:-.02em;font-weight:900}
-.url{font-family:var(--mono);font-size:12px;color:var(--muted);overflow-wrap:anywhere}
-.tool p{margin:0;font-size:14.5px;color:var(--muted)}
-.tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
-.tags span{font-family:var(--mono);font-size:11px;letter-spacing:.04em;padding:2px 8px;border:1px solid var(--line);border-radius:999px;color:var(--muted)}
-.go{margin-top:6px;font-weight:700;font-size:14px}
-.go span{display:inline-block;transition:transform .15s ease}
-.tool:hover .go span{transform:translateX(4px)}
-footer{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;font-size:12px;color:var(--muted);border-top:1px solid var(--line);padding-top:18px}
-footer a{color:var(--muted)}
-footer a.lumi-link{color:var(--ink);font-weight:800}
-.promo{position:relative;display:grid;grid-template-columns:58px minmax(0,1fr);gap:14px;align-items:center;padding:14px 16px;background:var(--card);border:1.5px dashed var(--muted);border-radius:10px;transition:border-color .15s ease,transform .15s ease}
-.promo:hover{border-color:var(--ink);transform:translateY(-1px)}
-.promo:has(.promo-link:focus-visible){outline:3px solid var(--ink);outline-offset:3px}
-.promo-logo{width:58px;height:58px;border-radius:10px;border:1px solid var(--line);background:#ffffff;object-fit:contain;padding:4px;display:block}
-.promo-body{display:flex;flex-direction:column;gap:4px;min-width:0}
-.promo-meta{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;font-size:11.5px;color:var(--muted)}
-.ad-badge{font-family:var(--mono);font-size:10px;font-weight:500;letter-spacing:.08em;padding:1px 6px;border:1px solid var(--line);border-radius:4px;color:var(--muted)}
-.promo-brand{position:relative;z-index:1;color:var(--muted);text-decoration:none;font-weight:700}
+/* 한국어가 아닌 화면에서는 그 언어용 단어 퀴즈가 맨 위 남색 무대가 된다 (단어 한 장은 한국어 전용) */
+html:not([data-lang="ko"]) [aria-labelledby="g-lang"] .tools{background:var(--stage);color:#fff;border-radius:22px}
+html:not([data-lang="ko"]) [aria-labelledby="g-lang"] .tools li+li{border-color:rgba(255,255,255,.2)}
+html:not([data-lang="ko"]) [aria-labelledby="g-lang"] .tool{padding-top:22px;padding-bottom:22px}
+html:not([data-lang="ko"]) [aria-labelledby="g-lang"] .tool p{color:#c6d5e9}
+html:not([data-lang="ko"]) [aria-labelledby="g-lang"] .tool::after{border-color:var(--pop);top:44px}
+html:not([data-lang="ko"]) [aria-labelledby="g-lang"] .tool:hover{background:#2b4a73}
+/* 광고 */
+.promo{position:relative;display:grid;grid-template-columns:44px minmax(0,1fr);gap:14px;align-items:center;margin-top:-12px;padding:12px 16px;border-radius:16px;background:var(--cream)}
+.promo:hover{background:var(--hl)}
+.promo:has(.promo-link:focus-visible){outline:3px solid var(--fill);outline-offset:3px}
+.promo-logo{width:44px;height:44px;border-radius:12px;background:#fff;object-fit:contain;padding:3px;display:block}
+.promo-body{display:flex;flex-direction:column;gap:1px;min-width:0}
+.promo-meta{display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--muted)}
+.ad-badge{font-weight:700}
+.promo-brand{position:relative;z-index:1;color:var(--muted);text-decoration:none}
 .promo-brand:hover{color:var(--ink);text-decoration:underline}
-.promo-title{margin:0;font-size:16px;font-weight:900;letter-spacing:-.02em;line-height:1.3}
+.promo-title{margin:0;font-size:15.5px;font-weight:700;letter-spacing:-.01em;line-height:1.4}
 .promo-title a{color:inherit;text-decoration:none}
-.promo-title a::after{content:"";position:absolute;inset:0;border-radius:10px}
+.promo-title a::after{content:"";position:absolute;inset:0}
 .promo-title a:focus-visible{outline:none}
-.promo-desc{margin:0;font-size:13.5px;color:var(--muted);line-height:1.45}
-.promo-go{font-size:13px;font-weight:700;color:var(--ink)}
-.promo-go span{display:inline-block;transition:transform .15s ease}
-.promo:hover .promo-go span{transform:translateX(3px)}
-@media (max-width:520px){
-  .shell{gap:30px}
-  .tool{grid-template-columns:48px minmax(0,1fr);gap:14px;padding:16px}
-  .glyph{width:48px;height:48px;font-size:23px;border-radius:8px}
-  .tool h2{font-size:19px}
-  .promo{grid-template-columns:48px minmax(0,1fr);gap:12px;padding:12px 14px}
-  .promo-logo{width:48px;height:48px;border-radius:8px}
-}
-/* 과외 신청: 다른 카드와 달리 주황 바탕으로 눈에 띄게 (lumipomi.com 과외 버튼과 같은 역할) */
-.tool.cta{background:var(--orange);color:#1c211d;box-shadow:4px 4px 0 var(--ink)}
-.tool.cta:hover{box-shadow:6px 6px 0 var(--ink)}
-.tool.cta:active{box-shadow:2px 2px 0 var(--ink)}
-.tool.cta .glyph{background:#1c211d;color:#ff9a3d}
-.glyph.logo{padding:0;background:none;object-fit:cover}
-.tool.cta p,.tool.cta .url{color:#1c211d;opacity:.82}
-.tool.cta .tags span{border-color:rgba(28,33,29,.45);color:#1c211d}
-.tool.cta .go{font-size:15px}
-@media (prefers-reduced-motion:reduce){.tool,.go span,.promo,.promo-go span{transition:none}}
+.promo-desc{margin:0;font-size:13.5px;color:var(--muted);line-height:1.5}
+.promo-go{display:none}
 </style>
 </head>
 <body>
@@ -134,12 +79,29 @@ footer a.lumi-link{color:var(--ink);font-weight:800}
 <script src="/shared/i18n-home.js"></script>
 <div class="shell">
   <section class="hero">
-    <p class="eyebrow">NIHONGO · EJU · RYUGAKU</p>
-    <h1>일본어 공부부터<br><em>EJU·일본 유학</em>까지</h1>
-    <p>JLPT 단어를 하루 한 단원씩 외우는 단어 한 장과, EJU 종합과목·출원 일정까지. 일본어 공부와 일본 유학 준비에 필요한 곳으로 바로 이동하세요.</p>
-    <nav class="jump" aria-label="바로 가기">
-      <a href="#g-word">단어 한 장</a><a href="#g-eju">EJU · 유학</a><a href="#g-tutor">과외 신청</a><a href="#g-lang">다른 언어로 배우기</a><a href="#g-lumi">LUMI company</a>
-    </nav>
+    <h1>일본어 공부부터 <br><em>EJU·일본 유학</em>까지</h1>
+  </section>
+
+  <section class="group" aria-labelledby="g-word">
+  <ul class="tools stage-wrap">
+    <li>
+      <div class="stage">
+        <div class="stage-text">
+          <div class="stage-say">
+            <h2 id="g-word">단어 한 장</h2>
+            <p>JLPT N5부터 N1까지, 하루 한 단원씩 외우는 일본어 단어 퀴즈예요.</p>
+          </div>
+          <a class="stage-go" href="/japanese/">단어 공부 시작하기</a>
+        </div>
+        <div class="stage-card" lang="ja" aria-hidden="true">あめ<span lang="ko">비</span></div>
+        <nav class="stage-links" aria-label="단어 한 장 바로 가기">
+          <a href="/japanese/?tab=words">단어장</a>
+          <a href="/japanese/?tab=write">한자 써 보기</a>
+          <a href="https://play.google.com/store/apps/details?id=com.nihongodic.tango">앱 받기</a>
+        </nav>
+      </div>
+    </li>
+  </ul>
   </section>
 
   <aside class="promo" aria-label="광고">
@@ -155,35 +117,15 @@ footer a.lumi-link{color:var(--ink);font-weight:800}
     </div>
   </aside>
 
-  <section class="group" aria-labelledby="g-word">
-  <h2 class="group-label" id="g-word"><span>01</span>단어 한 장</h2>
-  <ul class="tools">
-    <li>
-      <div class="tool feature" style="--accent:var(--lime)">
-        <img class="glyph logo" src="/japanese/icon/icon-192.png" width="64" height="64" alt="">
-        <div class="body">
-          <div class="row"><h2><a class="stretch" href="/japanese/">단어 한 장</a></h2><span class="url">nihongodic.com/japanese</span></div>
-          <p>JLPT N5부터 N1까지, 뜻을 보고 일본어로 답하는 단어 퀴즈. 하루 한 단원씩 외우고, 저장한 단어는 단어장에서, 한자는 써 보며 복습해요.</p>
-          <div class="duo">
-            <a href="/japanese/"><b>이어서 학습하기</b><small>학습 진도 · 오늘의 단원</small></a>
-            <a href="/japanese/?tab=words"><b>단어장</b><small>단어 사전 · 내 단어장</small></a>
-            <a href="/japanese/?tab=write"><b>한자 써 보기</b><small>획순 따라 쓰기</small></a>
-            <a href="https://play.google.com/store/apps/details?id=com.nihongodic.tango"><b>앱 받기</b><small>Google Play · 매일 복습 알림</small></a>
-          </div>
-        </div>
-      </div>
-    </li>
-  </ul>
-  </section>
   <section class="group" aria-labelledby="g-eju">
-  <h2 class="group-label" id="g-eju"><span>02</span>EJU · 유학<a class="more" href="/eju/">모아 보기 →</a></h2>
+  <h2 class="group-label" id="g-eju">EJU · 유학<a class="more" href="/eju/">모아 보기 →</a></h2>
   <ul class="tools">
     <li>
-      <div class="tool feature" style="--accent:var(--rose)">
+      <div class="tool feature" style="--accent:var(--peach)">
         <span class="glyph" aria-hidden="true">総</span>
         <div class="body">
-          <div class="row"><h2><a class="stretch" href="/japanworld/">EJU 종합과목</a></h2><span class="url">nihongodic.com/japanworld</span></div>
-          <p>정치·경제·국제·지리·역사 핵심 개념을 영역별로 정리하고, 같은 개념을 고난도 4지선다로 바로 확인해요. 문제 해설에서 개념 카드로, 개념 카드에서 관련 문제로 오갈 수 있어요.</p>
+          <h3><a class="stretch" href="/japanworld/">EJU 종합과목</a></h3>
+          <p>정치·경제·국제·지리·역사 핵심 개념을 읽고, 같은 개념을 4지선다 문제로 바로 확인해요.</p>
           <div class="duo">
             <a href="/japanworld/#concepts"><b>종합과목 개념</b><small>87개 · 검색·영역 필터</small></a>
             <a href="/japanworld/#flash"><b>플래시 카드</b><small>244문항 · 기출 변형 묶음</small></a>
@@ -195,25 +137,22 @@ footer a.lumi-link{color:var(--ink);font-weight:800}
       <a class="tool" href="/alarm/" style="--accent:var(--sky)">
         <span class="glyph" aria-hidden="true">留</span>
         <div class="body">
-          <div class="row"><h2>일유알리미</h2><span class="url">nihongodic.com/alarm</span></div>
+          <h3>일유알리미</h3>
           <p>2027년 4월 입학 일본 대학 사비유학생전형 출원·면접·합격발표 일정. 지망 학부만 골라 캘린더로 볼 수 있어요.</p>
-          <span class="tags"><span>EJU</span><span>구제국·소케이·MARCH·칸칸도리츠</span><span>캘린더</span></span>
-          <span class="go">일정 확인하기 <span aria-hidden="true">→</span></span>
         </div>
       </a>
     </li>
   </ul>
   </section>
   <section class="group" aria-labelledby="g-tutor">
-  <h2 class="group-label" id="g-tutor"><span>03</span>과외 신청</h2>
-  <ul class="tools">
+  <h2 class="group-label" id="g-tutor">과외 신청</h2>
+  <ul class="tools is-cta">
     <li>
-      <a class="tool cta" href="/tutoring/" style="--accent:var(--orange)">
+      <a class="tool cta" href="/tutoring/">
         <span class="glyph" aria-hidden="true">教</span>
         <div class="body">
-          <div class="row"><h2>과외 신청하기</h2><span class="url">nihongodic.com/tutoring</span></div>
+          <h3>과외 신청하기</h3>
           <p>EJU 일본어·종합과목, JLPT, 출원 서류·면접 준비부터 취미로 배우는 일본어 회화까지 1:1로 가르칩니다. 신청서 하나로 받아요.</p>
-          <span class="tags"><span>EJU</span><span>JLPT</span><span>회화 · 왕초보</span><span>온라인 · 대면</span></span>
           <span class="go">신청서 쓰기 <span aria-hidden="true">→</span></span>
         </div>
       </a>
@@ -223,16 +162,14 @@ footer a.lumi-link{color:var(--ink);font-weight:800}
 
 
   <section class="group" aria-labelledby="g-lang">
-  <h2 class="group-label" id="g-lang"><span>04</span>다른 언어로 배우기</h2>
+  <h2 class="group-label" id="g-lang">다른 언어로 배우기</h2>
   <ul class="tools">
     <li>
       <a class="tool" href="/en/japanese/" style="--accent:var(--sky)">
         <img class="glyph logo" src="/japanese/icon/icon-192.png" width="64" height="64" alt="">
         <div class="body">
-          <div class="row"><h2>Wordcard Japanese</h2><span class="url">nihongodic.com/en/japanese</span></div>
+          <h3>Wordcard Japanese</h3>
           <p>영어 화자용 일본어 단어 퀴즈. 영어 뜻을 보고 가나·한자나 로마자로 답하고, 읽기·로마자·예문이 있는 단어 사전으로 복습해요.</p>
-          <span class="tags"><span>JLPT N5–N1</span><span>일본어 퀴즈</span><span>로마자 입력</span></span>
-          <span class="go">공부하러 가기 <span aria-hidden="true">→</span></span>
         </div>
       </a>
     </li>
@@ -240,21 +177,17 @@ footer a.lumi-link{color:var(--ink);font-weight:800}
       <a class="tool" href="/korean/" style="--accent:var(--lilac)">
         <span class="glyph" aria-hidden="true">가</span>
         <div class="body">
-          <div class="row"><h2>単語一枚</h2><span class="url">nihongodic.com/korean</span></div>
+          <h3>単語一枚</h3>
           <p>단어 한 장을 뒤집은 일본어 화자용 한국어 퀴즈. 일본어 단어를 보고 한글로 답하고, 한국어 단어 사전과 내 단어장으로 복습해요.</p>
-          <span class="tags"><span>Lv.1–5</span><span>한국어 퀴즈</span><span>내 단어장</span></span>
-          <span class="go">공부하러 가기 <span aria-hidden="true">→</span></span>
         </div>
       </a>
     </li>
     <li>
-      <a class="tool" href="/en/korean/" style="--accent:var(--yellow, #ffe77b)">
+      <a class="tool" href="/en/korean/" style="--accent:var(--mint)">
         <span class="glyph" aria-hidden="true">가</span>
         <div class="body">
-          <div class="row"><h2>Wordcard Korean</h2><span class="url">nihongodic.com/en/korean</span></div>
+          <h3>Wordcard Korean</h3>
           <p>영어 화자용 한국어 단어 퀴즈. 영어 뜻을 보고 한글로 답하고, 한국어 단어 사전과 내 단어장으로 복습해요.</p>
-          <span class="tags"><span>Lv.1–5</span><span>한국어 퀴즈</span><span>내 단어장</span></span>
-          <span class="go">공부하러 가기 <span aria-hidden="true">→</span></span>
         </div>
       </a>
     </li>
@@ -262,27 +195,23 @@ footer a.lumi-link{color:var(--ink);font-weight:800}
   </section>
 
   <section class="group" aria-labelledby="g-lumi">
-  <h2 class="group-label" id="g-lumi"><span>05</span>LUMI company</h2>
+  <h2 class="group-label" id="g-lumi">LUMI company</h2>
   <ul class="tools">
     <li>
-      <a class="tool lumi-games" href="https://lumipomi.com/games/" style="--accent:#bfe3ff">
+      <a class="tool lumi-games" href="https://lumipomi.com/games/" style="--accent:var(--sky)">
         <span class="glyph" aria-hidden="true">遊</span>
         <div class="body">
-          <div class="row"><h2>LUMI company 게임</h2><span class="url">lumipomi.com/games</span></div>
+          <h3>LUMI company 게임</h3>
           <p>nihongodic을 만드는 LUMI company의 게임 모음. 정치 전략 게임 제1당, 금배지, 길드, 포켓몬 도감 도우미가 있어요.</p>
-          <span class="tags"><span>제1당</span><span>금배지</span><span>길드</span><span>포켓몬 도감</span></span>
-          <span class="go">게임하러 가기 <span aria-hidden="true">→</span></span>
         </div>
       </a>
     </li>
     <li>
-      <a class="tool lumi-home" href="https://lumipomi.com/" style="--accent:#e3ecf5">
+      <a class="tool lumi-home" href="https://lumipomi.com/" style="--accent:var(--cream);color:var(--ink)">
         <span class="glyph" aria-hidden="true">❄</span>
         <div class="body">
-          <div class="row"><h2>LUMI company</h2><span class="url">lumipomi.com</span></div>
+          <h3>LUMI company</h3>
           <p>nihongodic.com을 운영하는 1인 회사. 단어 한 장, 정치 전략 게임 제1당, 웹 게임과 과외를 만들어요.</p>
-          <span class="tags"><span>회사 소개</span><span>문의</span></span>
-          <span class="go">회사 사이트로 <span aria-hidden="true">→</span></span>
         </div>
       </a>
     </li>

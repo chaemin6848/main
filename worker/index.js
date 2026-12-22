@@ -449,7 +449,7 @@ async function me(user, env) {
     plusUntil: (ent && ent.plusUntil) || 0, webUntil: (ent && ent.webUntil) || 0, playUntil: (ent && ent.playUntil) || 0,
     plan: (bill && bill.plan) || "", renews: !!(bill && bill.nextChargeAt), nextChargeAt: (bill && bill.nextChargeAt) || 0,
     canJoin: canJoin(user, env), canResume: !!(bill && bill.rebillNo && bill.resumeBy > Date.now()), card: (bill && bill.card) || "",
-    signup: order ? { status: order.status, at: order.createdAt, error: order.error || "" } : null,
+    signup: order ? { id: bill.signup.slice(0, 8), plan: order.plan, status: order.status, at: order.createdAt, error: order.error || "" } : null,
   };
 }
 

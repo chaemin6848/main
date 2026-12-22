@@ -12,13 +12,19 @@ import {
   getAuth, onIdTokenChanged, GoogleAuthProvider, signInWithPopup, signInWithRedirect, getRedirectResult,
   linkWithPopup, signInWithCredential, signOut as fbSignOut,
   EmailAuthProvider, linkWithCredential, signInWithEmailAndPassword, createUserWithEmailAndPassword,
-  sendPasswordResetEmail, updateProfile, reauthenticateWithCredential, reauthenticateWithPopup, deleteUser,
+  sendPasswordResetEmail, updateProfile, reauthenticateWithCredential, reauthenticateWithPopup, deleteUser, getAdditionalUserInfo,
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import { firebaseConfig } from "./firebase-config.js";
 
 const app = getApps()[0] || initializeApp(firebaseConfig);
 const auth = getAuth(app);
-getRedirectResult(auth).catch(() => {}); // 팝업이 막혀 리디렉트로 로그인한 경우 마무리
+getRedirectResult(auth).then((res) => told(res, "google")).catch(() => {}); // 팝업이 막혀 리디렉트로 로그인한 경우 마무리
+
+// 새 계정이 만들어졌을 때만 알린다(통계의 가입 이벤트, /shared/google-tags.js). 계정 정보는 넘기지 않는다
+function told(res, method, made) {
+  try { if (res && (made || (getAdditionalUserInfo(res) || {}).isNewUser)) window.dispatchEvent(new CustomEvent("nd:sign-up", { detail: { method } })); } catch (e) {}
+  return res;
+}
 
 const pick = u => {
   if (!u || u.isAnonymous) return null;
@@ -74,7 +80,7 @@ export async function signIn() {
         throw e;
       }
     }
-    return await signInWithPopup(auth, provider);
+    return told(await signInWithPopup(auth, provider), "google");
   } catch (e) {
     if (e.code === "auth/popup-blocked" || e.code === "auth/operation-not-supported-in-environment") return signInWithRedirect(auth, provider);
     throw e;
@@ -89,6 +95,7 @@ export async function signUpEmail(email, pw, name) {
   const cur = auth.currentUser, cred = EmailAuthProvider.credential(email.trim(), pw);
   // 제1당 익명 계정이면 승격해서 uid(참가한 방)를 그대로 유지한다
   const res = cur && cur.isAnonymous ? await linkWithCredential(cur, cred) : await createUserWithEmailAndPassword(auth, email.trim(), pw);
+  told(res, "email", true);
   const dn = (name || "").trim().slice(0, 30) || email.trim().split("@")[0].slice(0, 30);
   try { await updateProfile(res.user, { displayName: dn }); await res.user.reload(); } catch (e) {}
   // 이름을 바꾼 뒤 화면에 다시 알린다 (토큰 변경 알림은 이름 변경을 알려 주지 않음)

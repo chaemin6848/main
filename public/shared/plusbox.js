@@ -10,6 +10,8 @@ const P = window.NDPay;
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const date = (ms) => new Date(ms).toLocaleDateString("ko-KR", { year: "numeric", month: "long", day: "numeric" });
 const GO = "결제하기";
+// 통계의 결제 시작·완료 이벤트(/shared/google-tags.js 가 듣는다). 이름·전화번호·계정·카드 정보는 넘기지 않는다
+const tell = (type, plan, id) => { try { window.dispatchEvent(new CustomEvent(type, { detail: { plan, amount: P.plans[plan].amount, id } })); } catch (e) {} };
 
 export function mountPlus({ box, msg: msgEl, from = "", login = () => { if (window.ND && ND.openLogin) ND.openLogin(); } }) {
   function say(text, ok) {
@@ -36,7 +38,11 @@ export function mountPlus({ box, msg: msgEl, from = "", login = () => { if (wind
     if (!/^01[016789]\d{7,8}$/.test(phone)) { say("휴대전화 번호를 확인해 주세요."); form.elements.phone.focus(); return; }
     if (!form.elements.agree.checked) { say("결제 안내를 확인하고 체크해 주세요."); form.elements.agree.focus(); return; }
     say(""); go.disabled = true; go.textContent = "결제 화면을 여는 중…";
-    try { location.href = (await api("/subscribe", { plan: data.get("plan"), name: data.get("name"), phone, from })).payurl; }
+    try {
+      const { payurl } = await api("/subscribe", { plan: data.get("plan"), name: data.get("name"), phone, from });
+      tell("nd:checkout", data.get("plan"));
+      location.href = payurl;
+    }
     catch (e) { say(e.message); go.disabled = false; go.textContent = GO; }
   }
   // 요금 칸. 열리기 전에는 고를 수 없는 버튼 대신 예정 요금만 보인다
@@ -125,7 +131,7 @@ export function mountPlus({ box, msg: msgEl, from = "", login = () => { if (wind
       let me = null;
       try { me = await api("/me"); } catch (e) {}
       const s = me && me.signup && me.signup.status;
-      if (s === "paid") { say(`가입했어요! ${date(me.plusUntil)}까지 플러스를 쓸 수 있어요.${me.renews ? ` 다음 결제일은 ${date(me.nextChargeAt)}이에요.` : ""} 앱에서도 같은 계정으로 로그인하면 켜져요.`, true); break; }
+      if (s === "paid") { tell("nd:purchase", me.signup.plan, me.signup.id); say(`가입했어요! ${date(me.plusUntil)}까지 플러스를 쓸 수 있어요.${me.renews ? ` 다음 결제일은 ${date(me.nextChargeAt)}이에요.` : ""} 앱에서도 같은 계정으로 로그인하면 켜져요.`, true); break; }
       if (t >= 27) say("결제가 아직 확인되지 않았어요. 결제를 마쳤다면 다시 결제하지 말고 잠시 뒤에 이 화면을 새로고침해 주세요. 그만뒀다면 결제된 것은 없어요.");
       await new Promise((ok) => setTimeout(ok, 3000));
     }

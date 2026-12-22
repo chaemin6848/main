@@ -259,7 +259,7 @@
       showResult(false);
       paintChrome();
       cfg.onStart(session);
-      // 앱 사용 통계(tango.js → Firebase Analytics)가 듣는다. 웹에서는 아무도 듣지 않는다
+      // 앱 사용 통계(tango.js → Firebase Analytics)와 웹 통계(google-tags.js → Google Analytics)가 듣는다
       try { window.dispatchEvent(new CustomEvent("nd:session-start", { detail: { kind: s.kind, unit: !!s.unit, level: s.level || "", lesson: s.lesson == null ? -1 : s.lesson, mode: s.mode || mode || "", count: queue.length } })); } catch (e) {}
       next();
       return true;

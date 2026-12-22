@@ -274,13 +274,13 @@ async function subscribe(user, body, env) {
   const auth = await toss(env, "/billing/authorizations/issue", { authKey: body.authKey, customerKey: ck });
   const bill = { billingKey: auth.billingKey, customerKey: ck };
   const card = cardText(auth.card || { company: auth.cardCompany, number: auth.cardNumber });
-  await charge(env, user.uid, bill, plan);
+  const pay = await charge(env, user.uid, bill, plan);
   // 남은 기간(멈춘 뒤 다시 가입 등)이 있으면 그 끝에서 이어 붙인다
   const start = Math.max(Date.now(), Number(ent && ent.webUntil) || 0);
   const until = addMonths(start, PLANS[plan].months);
   await patchDoc(env, `billing/${user.uid}`, { billingKey: auth.billingKey, customerKey: ck, plan, nextChargeAt: until, fails: 0, card, email: user.email });
   const e = await writeEntitlement(env, user.uid, { webUntil: until, plan, renews: true, card });
-  return { ok: true, plusUntil: e.plusUntil, plan, card };
+  return { ok: true, plusUntil: e.plusUntil, plan, card, orderId: pay.orderId || "" };
 }
 
 async function setRenew(user, on, env) {

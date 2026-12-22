@@ -35,7 +35,11 @@ function loadToss() {
   return toss;
 }
 
+// 통계의 결제 시작·완료 이벤트(/shared/google-tags.js 가 듣는다). 계정·카드 정보는 넘기지 않는다
+const tell = (type, plan, id) => { try { window.dispatchEvent(new CustomEvent(type, { detail: { plan, amount: P.plans[plan].amount, id } })); } catch (e) {} };
+
 async function startSignup(plan, me, user) {
+  tell("nd:checkout", plan);
   try {
     await loadToss();
     const payment = window.TossPayments(P.clientKey).payment({ customerKey: me.customerKey });
@@ -143,6 +147,7 @@ async function finish(user) {
   busy = true;
   try {
     const r = await api("/subscribe", { authKey, customerKey, plan });
+    tell("nd:purchase", plan, r.orderId);
     say(`가입했어요! ${date(r.plusUntil)}까지 플러스를 쓸 수 있고, 그날 다음 결제가 돼요. 앱에서도 같은 계정으로 로그인하면 켜져요.`, true);
   } catch (e) { say(e.message); }
   busy = false;

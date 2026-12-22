@@ -545,8 +545,8 @@ button:focus-visible, a:focus-visible { outline:3px solid var(--fill); outline-o
 .app-shell:not([data-view]):has(> #today-card[data-early]:not([hidden])) > :is(.controls, .quiz-card) { display:none; }
 .today-go[aria-busy="true"] { opacity:.75; cursor:progress; }
 
-/* 화면 탭: 그림과 이름. 내려가도 위에 붙어 있다 */
-.home-tabs { position:sticky; top:0; z-index:20; margin:0 0 16px; padding:5px; gap:4px; border:0; border-radius:16px; background:var(--cream); overflow:visible; }
+/* 화면 탭: 그림과 이름. 화면을 내리면 함께 올라간다(위에 붙이지 않는다: 12월 23일 채민 요청) */
+.home-tabs { margin:0 0 16px; padding:5px; gap:4px; border:0; border-radius:16px; background:var(--cream); overflow:visible; }
 .home-tab, .home-tab:first-child { flex-direction:column; gap:4px; min-height:56px; padding:5px 3px; border:0; border-radius:12px; color:var(--muted); font-size:13px; }
 .home-tab:hover { background:transparent; }
 .home-tab.is-on { background:var(--card); color:var(--ink); }

@@ -3,6 +3,7 @@
 // 사용: node tools/check/smoke.js   (public/ 를 직접 띄우므로 서버가 따로 필요 없다. 문제가 있으면 종료 코드 1)
 // 바깥 주소(광고·글꼴·Firebase)는 막고 본다. 그 때문에 생기는 오류는 무시한다.
 const http = require("http"), fs = require("fs"), path = require("path");
+require("./today.js");   // 오늘의 한 장 목록이 N5 1단원과 같은지
 const { chromium } = require("playwright");
 const ROOT = path.join(__dirname, "../../public");
 const TYPES = { ".html": "text/html; charset=utf-8", ".js": "text/javascript", ".css": "text/css", ".json": "application/json", ".png": "image/png", ".jpg": "image/jpeg", ".svg": "image/svg+xml", ".webp": "image/webp" };

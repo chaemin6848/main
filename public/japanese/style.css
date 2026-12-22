@@ -1,11 +1,13 @@
-/* 파스텔톤: 크림 바탕에 라벤더 그림자, 피스타치오·버터·복숭아 강조. 글자 대비는 WCAG AA(4.5:1) 이상으로 맞췄다
-   (흐린 글자 --muted 는 바탕·카드·라벤더 위에서 모두 5:1 이상, 입력칸 테두리 --field 는 3:1 이상) */
-:root { --ink:#2a2c35; --muted:#5f6470; --paper:#fbf8f4; --cream:#f0ebf7; --lime:#d4efb0; --yellow:#fbe6a2; --peach:#fde0cc; --sky:#dbe9fb; --line:#e4dfea; --red:#ad4237;
-  --card:#fff; --on-ink:#fff; --on-accent:#2a2c35; --hl:#d4efb0; --hl2:#fde0cc; --field:#8f8a9c; --field-off:#f4f1f7; --ok:#2d6a39; --overlay:rgba(42,44,53,.45); --bar:rgba(251,248,244,.97); --bar-shadow:rgba(42,44,53,.06); }
-/* 다크 모드: 메인과 같은 색 규칙. 라임·노랑 배지는 밝은 색 그대로 두고 글자만 어둡게 고정한다 */
-@media (prefers-color-scheme:dark) { :root { --ink:#eceaf3; --muted:#aaa7b7; --paper:#16151c; --cream:#26242f; --line:#383645; --red:#f08b80;
-  --card:#1f1e26; --on-ink:#16151c; --hl:#3e5537; --hl2:#6b4a3a; --field:#6e6a7e; --field-off:#26242f; --ok:#86d49a; --overlay:rgba(0,0,0,.6); --bar:rgba(22,21,28,.97); --bar-shadow:rgba(0,0,0,.3); color-scheme:dark; } }
-/* 단어 한 장 로고는 검은 글자 그림이라 다크 모드에서 뒤집는다 */
+/* 색은 로고에서 가져온다(12월 22일 개편): 남색 바탕(--stage) 위의 흰 카드(--face)와 하늘색 말풍선(--pop).
+   글자 대비는 WCAG AA(4.5:1) 이상, 입력칸 테두리 --field 는 3:1 이상. 강조색 이름 --lime 은 다른 공통 파일(ask·kanjiwrite·nav)이 함께 쓰는 옛 이름이라 그대로 둔다 */
+:root { --ink:#14284a; --muted:#50607a; --paper:#eef3f9; --cream:#e0e9f4; --lime:#a9d9ff; --yellow:#ffe38a; --peach:#ffd9c7; --sky:#cfe6fb; --line:#d0dbe9; --red:#b3382b;
+  --card:#fff; --on-ink:#fff; --on-accent:#14284a; --hl:#d3e9ff; --hl2:#ffe38a; --field:#7a899f; --field-off:#e6edf6; --ok:#1b6b48; --overlay:rgba(12,24,44,.55); --bar:rgba(238,243,249,.97); --bar-shadow:rgba(20,40,74,.06);
+  --stage:#1f395c; --pop:#7cc6ff; --face:#fff; --edge:#0f2340; --fill:#2c7cc0;
+  --jp:"Zen Maru Gothic","Noto Sans JP","Noto Sans KR",sans-serif; }
+@media (prefers-color-scheme:dark) { :root { --ink:#e8eef7; --muted:#a5b3c8; --paper:#0e1726; --cream:#22314a; --line:#2f405c; --red:#ff9b8c;
+  --card:#18243a; --on-ink:#0e1726; --hl:#23466c; --hl2:#6b5520; --field:#7286a6; --field-off:#22314a; --ok:#86d9ae; --overlay:rgba(0,0,0,.65); --bar:rgba(14,23,38,.97); --bar-shadow:rgba(0,0,0,.3);
+  --stage:#1c3759; --face:#e4ebf4; --edge:#091426; --fill:#7cc6ff; color-scheme:dark; } }
+/* 동그라미 글자 로고(한국어·영어판)는 검은 글자 그림이라 다크 모드에서 뒤집는다 */
 @media (prefers-color-scheme:dark) { img.brand-mark { filter:invert(.92); } }
 * { box-sizing:border-box; }
 body { margin:0; color:var(--ink); background:var(--paper); font-family:"Noto Sans KR", sans-serif; }
@@ -14,7 +16,7 @@ button { cursor:pointer; }
 .app-shell { width:min(100% - 40px, 760px); margin:0 auto; padding:28px 0 150px; }
 header { display:flex; justify-content:space-between; align-items:center; }
 .header-actions { display:flex; align-items:center; gap:13px; }
-.list-link { display:inline-flex; align-items:center; height:42px; gap:7px; padding:11px 15px; border:1px solid var(--ink); border-radius:7px; color:var(--ink); background:var(--card); box-shadow:3px 3px 0 var(--lime); font-size:15px; font-weight:700; text-decoration:none; white-space:nowrap; transition:transform .15s ease, box-shadow .15s ease; }.list-link:hover { transform:translate(-1px,-1px); box-shadow:5px 5px 0 var(--lime); }.list-link span { font-size:18px; line-height:1; }
+.list-link { display:inline-flex; align-items:center; height:42px; gap:7px; padding:11px 15px; border:1px solid var(--ink); border-radius:7px; color:var(--ink); background:var(--card);  font-size:15px; font-weight:700; text-decoration:none; white-space:nowrap; transition:transform .15s ease, box-shadow .15s ease; }.list-link:hover {   }.list-link span { font-size:18px; line-height:1; }
 .dictionary-link span { font-size:18px; }
 .brand { color:var(--ink); font-size:16px; line-height:1.2; font-weight:800; text-decoration:none; letter-spacing:-.04em; display:flex; align-items:center; gap:9px; }
 .brand-mark { width:31px; height:31px; display:grid; place-items:center; border:2px solid var(--ink); border-radius:50%; font-family:"Noto Sans JP"; font-size:17px; line-height:1; }
@@ -24,13 +26,13 @@ img.brand-mark { width:auto; height:46px; display:block; border:0; border-radius
 .streak { background:var(--yellow); color:var(--on-accent); border-radius:100px; padding:9px 14px; font-size:15px; }
 .streak span { font-size:17px; }
 .hero { padding:73px 0 38px; }
-.eyebrow,.control-label,.prompt-label,.reveal-label { color:var(--muted); font-family:"DM Mono", monospace; font-size:11px; letter-spacing:.11em; margin:0; }
+.eyebrow,.control-label,.prompt-label,.reveal-label { color:var(--muted); font-size:11px;  margin:0; }
 h1 { margin:12px 0 14px; font-size:clamp(38px, 8vw, 60px); line-height:1.16; letter-spacing:-.02em; }
 h1 em { background:linear-gradient(transparent 58%, var(--hl) 58%); font-style:normal; }
 .hero > p:last-of-type { color:var(--muted); font-size:15px; margin:0; }
 .controls { display:flex; gap:20px; justify-content:space-between; align-items:end; margin-bottom:18px; }
 .level-buttons { display:flex; flex-wrap:wrap; gap:5px; margin-top:8px; }
-.level-btn { min-height:36px; padding:6px 12px; background:var(--card); border:1px solid var(--line); color:var(--muted); border-radius:8px; font-family:"DM Mono",monospace; font-size:13px; }
+.level-btn { min-height:36px; padding:6px 12px; background:var(--card); border:1px solid var(--line); color:var(--muted); border-radius:8px; font-size:13px; }
 .level-btn:hover { border-color:var(--ink); color:var(--ink); }
 .level-btn.active { background:var(--lime); border-color:var(--on-accent); color:var(--on-accent); font-weight:500; }
 .level-btn.is-locked::after { content:" 🔒"; font-size:11px; }
@@ -38,13 +40,13 @@ h1 em { background:linear-gradient(transparent 58%, var(--hl) 58%); font-style:n
 .level-btn[data-level="wrong"].active { background:var(--peach); }
 .only-useful { flex:none; padding:8px 0; color:var(--muted); font-size:12px; cursor:pointer; white-space:nowrap; }
 .only-useful input { accent-color:var(--ink); vertical-align:-2px; }
-.quiz-card { background:var(--card); padding:28px; border:1px solid var(--line); border-radius:18px; box-shadow:6px 7px 0 var(--cream); }
-.card-topline { display:flex; justify-content:space-between; color:var(--muted); font-family:"DM Mono",monospace; font-size:11px; letter-spacing:.07em; }
+.quiz-card { background:var(--card); padding:28px; border:1px solid var(--line); border-radius:18px;  }
+.card-topline { display:flex; justify-content:space-between; color:var(--muted); font-size:11px;  }
 #level-badge { background:var(--lime); color:var(--on-accent); padding:4px 7px; border-radius:4px; font-weight:500; }
 .prompt-area { padding:42px 0 30px; }
 .prompt-label { margin-bottom:10px; }
 h2 { margin:0; font-size:clamp(26px, 5vw, 38px); line-height:1.25; letter-spacing:-.05em; word-break:keep-all; }
-.english-gloss { margin:9px 0 0; color:var(--muted); font-family:"DM Mono", monospace; font-size:12px; line-height:1.5; }
+.english-gloss { margin:9px 0 0; color:var(--muted); font-size:12px; line-height:1.5; }
 .part-of-speech { min-height:19px; margin:10px 0 0; color:var(--muted); font-size:13px; }
 #answer-form { display:flex; gap:8px; }
 #answer { min-width:0; flex:1; border:1px solid var(--field); background:var(--card); color:var(--ink); border-radius:8px; padding:13px 14px; font-family:"Noto Sans JP","Noto Sans KR",sans-serif; font-size:17px; outline:none; }
@@ -72,7 +74,7 @@ h2 { margin:0; font-size:clamp(26px, 5vw, 38px); line-height:1.25; letter-spacin
 .site-links a { color:var(--muted); text-underline-offset:3px; }
 .kaiwa-link { margin-bottom:-8px; font-size:13px; }
 .kaiwa-link a { font-weight:700; color:var(--ink); }
-.tutorial-dialog { width:min(100% - 32px, 490px); padding:28px; border:1px solid var(--ink); border-radius:18px; color:var(--ink); background:var(--paper); box-shadow:9px 10px 0 var(--lime); }
+.tutorial-dialog { width:min(100% - 32px, 490px); padding:28px; border:1px solid var(--ink); border-radius:18px; color:var(--ink); background:var(--paper);  }
 .tutorial-dialog::backdrop { background:var(--overlay); }
 .tutorial-dialog-header { display:flex; justify-content:space-between; align-items:center; margin-bottom:27px; }
 .dialog-close { width:30px; height:30px; padding:0; border:1px solid var(--line); border-radius:50%; color:var(--muted); background:var(--card); font-size:22px; line-height:1; }
@@ -80,7 +82,7 @@ h2 { margin:0; font-size:clamp(26px, 5vw, 38px); line-height:1.25; letter-spacin
 .tutorial-dialog h2 em { background:linear-gradient(transparent 58%, var(--hl2) 58%); font-style:normal; }
 .tutorial-steps { display:grid; gap:15px; margin:0; padding:0; list-style:none; counter-reset:tutorial-step; }
 .tutorial-steps li { display:grid; grid-template-columns:30px 1fr; column-gap:10px; counter-increment:tutorial-step; }
-.tutorial-steps li::before { content:counter(tutorial-step, decimal-leading-zero); color:var(--muted); font-family:"DM Mono",monospace; font-size:11px; padding-top:2px; }
+.tutorial-steps li::before { content:counter(tutorial-step, decimal-leading-zero); color:var(--muted); font-size:11px; padding-top:2px; }
 .tutorial-steps strong,.tutorial-steps span { grid-column:2; }
 .tutorial-steps strong { font-size:14px; }
 .tutorial-steps span { margin-top:2px; color:var(--muted); font-size:12px; line-height:1.55; }
@@ -94,13 +96,13 @@ p.tutorial-dismiss { cursor:default; }
 .policy-content h2 { margin:28px 0 8px; font-size:20px; letter-spacing:-.02em; }
 .policy-content p { color:var(--muted); font-size:14px; line-height:1.8; }
 .list-hero { padding:65px 0 27px; }.list-hero h1 { margin-bottom:8px; }.list-hero > p:last-child { color:var(--muted); margin:0; font-size:14px; }
-.list-tools { display:flex; gap:9px; margin:0 0 17px; }.list-tools input { flex:1; min-width:0; padding:13px 14px 13px 40px; border:1px solid var(--line); border-radius:10px; background:var(--card) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='17' height='17' viewBox='0 0 24 24' fill='none' stroke='%235f6470' stroke-width='2'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='m20 20-4-4'/%3E%3C/svg%3E") no-repeat 14px center; outline:none; box-shadow:0 3px 0 var(--cream); }.list-tools input:focus { border-color:var(--ink); }
-.list-count { display:inline-block; margin:0 0 13px; padding:5px 8px; border-radius:5px; background:var(--cream); color:var(--muted); font-family:"DM Mono",monospace; font-size:11px; }.lesson-list { display:grid; grid-template-columns:repeat(auto-fill,minmax(110px,1fr)); gap:7px; margin:0 0 18px; }.lesson-group.is-active { grid-column:1 / -1; }.lesson-button { display:flex; flex-direction:column; gap:3px; width:100%; padding:9px 8px; border:1px solid var(--line); border-radius:7px; background:var(--card); color:var(--ink); text-align:left; }.lesson-button.active { border-color:var(--ink); background:var(--lime); color:var(--on-accent); }.lesson-button small { color:var(--muted); font-family:"DM Mono",monospace; font-size:10px; }.lesson-group.is-active .vocabulary-list { margin-top:10px; }.vocabulary-list { list-style:none; padding:0; margin:0; display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; }.vocabulary-list li { min-width:0; padding:17px; background:var(--card); border:1px solid var(--line); border-radius:12px; box-shadow:3px 4px 0 var(--cream); transition:transform .15s ease, box-shadow .15s ease; }.vocabulary-list li:hover { transform:translate(-1px,-2px); box-shadow:5px 6px 0 var(--lime); }.vocabulary-list li.is-checked { opacity:.58; }.word-check { width:18px; height:18px; margin:0 0 12px; accent-color:var(--ink); cursor:pointer; }.list-word-block { display:flex; align-items:flex-start; gap:10px; }.list-word { font-family:"Noto Sans JP"; font-size:25px; line-height:1.2; font-weight:600; letter-spacing:-.04em; }.list-reading { display:block; margin-top:6px; color:var(--muted); font-family:"Noto Sans JP"; font-size:12px; }.list-level { margin-left:auto; flex:none; padding:4px 6px; color:var(--on-accent); background:var(--lime); border-radius:4px; font-family:"DM Mono",monospace; font-size:10px; }.list-meaning { display:block; margin-top:18px; padding-top:12px; border-top:1px solid var(--cream); font-size:15px; font-weight:600; word-break:keep-all; }.list-meaning small { display:block; margin-top:4px; color:var(--muted); font-family:"DM Mono",monospace; font-size:10px; font-weight:400; line-height:1.45; }.list-example { margin-top:12px; padding-top:10px; border-top:1px dashed var(--line); }.list-example p { margin:3px 0 0; font-size:12px; line-height:1.5; }.list-example p:last-child { color:var(--muted); }.empty-list { grid-column:1 / -1; padding:35px !important; text-align:center; color:var(--muted); background:var(--card); border:1px solid var(--line); border-radius:12px; }
-.saved-level-list { display:grid; gap:24px; }.saved-level-group h2 { margin:0 0 10px; font-family:"DM Mono",monospace; font-size:16px; }.saved-level-group .vocabulary-list { margin:0; }
+.list-tools { display:flex; gap:9px; margin:0 0 17px; }.list-tools input { flex:1; min-width:0; padding:13px 14px 13px 40px; border:1px solid var(--line); border-radius:10px; background:var(--card) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='17' height='17' viewBox='0 0 24 24' fill='none' stroke='%235f6470' stroke-width='2'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='m20 20-4-4'/%3E%3C/svg%3E") no-repeat 14px center; outline:none;  }.list-tools input:focus { border-color:var(--ink); }
+.list-count { display:inline-block; margin:0 0 13px; padding:5px 8px; border-radius:5px; background:var(--cream); color:var(--muted); font-size:11px; }.lesson-list { display:grid; grid-template-columns:repeat(auto-fill,minmax(110px,1fr)); gap:7px; margin:0 0 18px; }.lesson-group.is-active { grid-column:1 / -1; }.lesson-button { display:flex; flex-direction:column; gap:3px; width:100%; padding:9px 8px; border:1px solid var(--line); border-radius:7px; background:var(--card); color:var(--ink); text-align:left; }.lesson-button.active { border-color:var(--ink); background:var(--lime); color:var(--on-accent); }.lesson-button small { color:var(--muted); font-size:10px; }.lesson-group.is-active .vocabulary-list { margin-top:10px; }.vocabulary-list { list-style:none; padding:0; margin:0; display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; }.vocabulary-list li { min-width:0; padding:17px; background:var(--card); border:1px solid var(--line); border-radius:12px;  transition:transform .15s ease, box-shadow .15s ease; }.vocabulary-list li:hover {   }.vocabulary-list li.is-checked { opacity:.58; }.word-check { width:18px; height:18px; margin:0 0 12px; accent-color:var(--ink); cursor:pointer; }.list-word-block { display:flex; align-items:flex-start; gap:10px; }.list-word { font-family:"Noto Sans JP"; font-size:25px; line-height:1.2; font-weight:600; letter-spacing:-.04em; }.list-reading { display:block; margin-top:6px; color:var(--muted); font-family:"Noto Sans JP"; font-size:12px; }.list-level { margin-left:auto; flex:none; padding:4px 6px; color:var(--on-accent); background:var(--lime); border-radius:4px; font-size:10px; }.list-meaning { display:block; margin-top:18px; padding-top:12px; border-top:1px solid var(--cream); font-size:15px; font-weight:600; word-break:keep-all; }.list-meaning small { display:block; margin-top:4px; color:var(--muted); font-size:10px; font-weight:400; line-height:1.45; }.list-example { margin-top:12px; padding-top:10px; border-top:1px dashed var(--line); }.list-example p { margin:3px 0 0; font-size:12px; line-height:1.5; }.list-example p:last-child { color:var(--muted); }.empty-list { grid-column:1 / -1; padding:35px !important; text-align:center; color:var(--muted); background:var(--card); border:1px solid var(--line); border-radius:12px; }
+.saved-level-list { display:grid; gap:24px; }.saved-level-group h2 { margin:0 0 10px; font-size:16px; }.saved-level-group .vocabulary-list { margin:0; }
 .sr-only { position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0,0,0,0); }
 @media (max-width:560px) { .app-shell { width:min(100% - 28px, 760px); padding-top:18px; padding-bottom:130px; }.header-actions { gap:7px; }.list-link { padding:9px 12px; font-size:13px; }.dictionary-link span { font-size:16px; }.streak { padding:8px 12px; font-size:14px; }.streak span { font-size:16px; }.hero { padding:54px 0 30px; }.controls { display:block; }.only-useful { display:block; margin-top:10px; }.quiz-card { padding:20px; border-radius:14px; }.prompt-area { padding:34px 0 25px; }.answer-reveal { grid-template-columns:1fr; gap:17px; } #check-button { padding:0 13px; font-size:13px; }.list-hero { padding:48px 0 24px; }.vocabulary-list { grid-template-columns:1fr; } }
 
-.ndc-home{display:inline-flex;align-items:center;gap:6px;align-self:flex-start;width:max-content;text-decoration:none;font-size:12px;letter-spacing:.06em;padding:4px 0;margin:0 0 14px;font-family:"DM Mono",monospace;color:var(--muted)}.ndc-home:hover{color:var(--ink)}.ndc-home:focus-visible{outline:2px solid currentColor;outline-offset:2px;border-radius:4px}
+.ndc-home{display:inline-flex;align-items:center;gap:6px;align-self:flex-start;width:max-content;text-decoration:none;font-size:12px;padding:4px 0;margin:0 0 14px;color:var(--muted)}.ndc-home:hover{color:var(--ink)}.ndc-home:focus-visible{outline:2px solid currentColor;outline-offset:2px;border-radius:4px}
 .list-hero p a { color:var(--ink); font-weight:700; }
 
 /* 단어장 행 위쪽: 외웠어요 체크 + ★ 내 단어장 (/shared/wordlist.js) */
@@ -140,10 +142,10 @@ p.tutorial-dismiss { cursor:default; }
 
 /* 단원 카드와 단원 창 (/shared/wordlist.js): 목록에서는 카드, 하나를 열면 그 단원만 보이는 창 */
 .lesson-cards { display:grid; grid-template-columns:repeat(auto-fill,minmax(150px,1fr)); gap:10px; margin:0 0 18px; }
-.lesson-card { display:flex; flex-direction:column; align-items:flex-start; gap:4px; min-height:112px; padding:13px 13px 12px; border:1px solid var(--line); border-radius:12px; background:var(--card); color:var(--ink); text-align:left; cursor:pointer; box-shadow:3px 4px 0 var(--cream); transition:transform .15s ease, box-shadow .15s ease; }
-.lesson-card:hover { transform:translate(-1px,-2px); box-shadow:5px 6px 0 var(--lime); }
+.lesson-card { display:flex; flex-direction:column; align-items:flex-start; gap:4px; min-height:112px; padding:13px 13px 12px; border:1px solid var(--line); border-radius:12px; background:var(--card); color:var(--ink); text-align:left; cursor:pointer;  transition:transform .15s ease, box-shadow .15s ease; }
+.lesson-card:hover {   }
 .lesson-card:focus-visible, .lesson-back:focus-visible, .lesson-step:focus-visible { outline:2px solid var(--ink); outline-offset:2px; }
-.lesson-no { margin:0; color:var(--muted); font-family:"DM Mono",monospace; font-size:11px; }
+.lesson-no { margin:0; color:var(--muted); font-size:11px; }
 .lesson-title { font-size:16px; line-height:1.3; font-weight:800; word-break:keep-all; }
 .lesson-meta { margin-top:auto; color:var(--muted); font-size:12px; }
 .lesson-bar { display:block; width:100%; height:5px; border-radius:3px; background:var(--cream); overflow:hidden; }
@@ -161,16 +163,16 @@ p.tutorial-dismiss { cursor:default; }
 .topic-row { display:grid; grid-template-columns:1fr auto; align-items:center; gap:6px 12px; width:100%; min-height:62px; padding:12px 14px; border:1px solid var(--line); border-radius:12px; background:var(--card); color:var(--ink); text-align:left; cursor:pointer; }
 .topic-row:hover { border-color:var(--ink); }
 .topic-row:focus-visible { outline:2px solid var(--ink); outline-offset:2px; }
-.topic-row[aria-expanded="true"] { border-color:var(--ink); box-shadow:3px 3px 0 var(--lime); }
+.topic-row[aria-expanded="true"] { border-color:var(--ink);  }
 .topic-text { display:flex; flex-direction:column; gap:3px; min-width:0; }
 .topic-title { font-size:16px; line-height:1.3; font-weight:800; word-break:keep-all; }
-.topic-mark { font-family:"DM Mono",monospace; font-size:20px; line-height:1; color:var(--muted); }
+.topic-mark { font-size:20px; line-height:1; color:var(--muted); }
 .topic-row .lesson-bar { grid-column:1 / -1; }
 .topic-group .lesson-cards { margin:10px 0 6px; padding-left:12px; border-left:2px solid var(--line); }
 .lesson-view { margin:0 0 18px; }
 .lesson-topbar { display:flex; justify-content:space-between; align-items:center; gap:10px; margin:0 0 12px; }
 .lesson-back { min-height:40px; padding:0 14px; border:1px solid var(--line); border-radius:8px; background:var(--card); color:var(--ink); font-size:14px; font-weight:700; cursor:pointer; }
-.lesson-pos { color:var(--muted); font-family:"DM Mono",monospace; font-size:12px; }
+.lesson-pos { color:var(--muted); font-size:12px; }
 .lesson-head { display:flex; flex-direction:column; gap:6px; margin:0 0 14px; padding:18px; border:1px solid var(--line); border-radius:14px; background:var(--card); }
 .lesson-head h2 { margin:0; font-size:24px; line-height:1.25; word-break:keep-all; }
 .lesson-head h2:focus { outline:none; }
@@ -206,52 +208,20 @@ html.nd-app .hero ~ .controls { margin-top:16px; }
 /* 앱 안에서는 소개 글(.hero)이 없어 로고 머리줄 바로 밑에 메뉴 탭이 붙는다 → 사이트처럼 띄운다 (12월 12일) */
 html.nd-app .hero ~ .home-tabs { margin-top:16px; }
 
-/* ---------- 손으로 만든 단어장 느낌 (12월 11일) ----------
-   흔한 "AI 디자인" 티를 빼려고: 모든 카드의 굵은 어긋난 그림자, 둥근 모서리, 영어 대문자 모노 글씨 꼬리표, 올라가는 움직임을 없애고
-   종이 단어장처럼 줄 노트, 명조체 단어, 빨간 "済" 도장으로 바꾼다. 색 변수와 대비는 그대로 */
-:root { --serif:"Noto Serif JP","Noto Serif KR",serif; --margin-line:color-mix(in srgb, var(--red) 38%, transparent); }
-/* 꼬리표 글씨: 모노·자간 대신 본문 글씨로 작게 */
-.control-label,.prompt-label,.reveal-label,.card-topline,.list-count,.lesson-no,.lesson-pos,.list-meaning small,.english-gloss,.ndc-home,.level-btn,.list-level,#level-badge,.saved-level-group h2 { font-family:inherit; letter-spacing:0; }
-.control-label,.prompt-label,.reveal-label { font-size:12px; font-weight:600; }
-.card-topline { font-size:12px; }
-.tutorial-steps li::before { font-family:var(--serif); font-size:13px; letter-spacing:0; content:counter(tutorial-step) "."; }
-/* 제목과 일본어 단어는 명조체로: 사전·단어장에 가까운 글씨 */
-h1, .prompt-area h2, .lesson-head h2, .session-result h2, .tutorial-dialog h2 { font-family:var(--serif); font-weight:700; letter-spacing:-.01em; }
-#japanese-word, .list-word, .missed-list strong { font-family:var(--serif); font-weight:700; letter-spacing:0; }
+/* 일본어 단어 글씨: 로고의 あ와 같은 둥근 고딕 */
+#japanese-word, .list-word, .missed-list strong, #meaning[lang="ja"] { font-family:var(--jp); font-weight:700; letter-spacing:0; }
+.tutorial-steps li::before { content:counter(tutorial-step); }
 h1 em, .tutorial-dialog h2 em { padding:0 .08em; -webkit-box-decoration-break:clone; box-decoration-break:clone; }
-/* 어긋난 그림자와 떠오르는 움직임 없애기 */
-.list-link, .list-link:hover, .vocabulary-list li, .vocabulary-list li:hover, .lesson-card, .lesson-card:hover, .topic-row[aria-expanded="true"], .list-tools input, .tutorial-dialog { box-shadow:none; transform:none; }
-.list-link { border-radius:6px; }
-.list-link:hover { background:var(--cream); }
-.vocabulary-list li:hover, .lesson-card:hover { border-color:var(--ink); }
-.topic-row[aria-expanded="true"] { border-color:var(--ink); background:var(--cream); }
-/* 모서리는 종이처럼 덜 둥글게 */
-.vocabulary-list li, .lesson-card, .topic-row, .lesson-head, .empty-list, .policy-content, .list-tools input { border-radius:6px; }
-.tutorial-dialog { border-radius:8px; }
-.lesson-step, .answer-reveal { border-radius:6px; }
-/* 퀴즈 카드: 줄 노트 한 장. 왼쪽에 빨간 여백 줄, 문제 칸에 가로줄, 뒤에 종이 한 장이 더 깔린 모양 */
-.quiz-card { position:relative; border-radius:4px; padding-left:44px;
-  box-shadow:0 1px 0 var(--line), 5px 5px 0 -1px var(--card), 5px 5px 0 0 var(--line); }
-.quiz-card::before { content:""; position:absolute; top:0; bottom:0; left:28px; width:1px; background:var(--margin-line); pointer-events:none; }
-.prompt-area { background-image:repeating-linear-gradient(to bottom, transparent 0 35px, var(--line) 35px 36px); background-position:0 6px; }
-@media (max-width:560px) { .quiz-card { padding-left:34px; border-radius:4px; } .quiz-card::before { left:20px; } }
-/* 단어 카드: 색인 카드처럼 위쪽 가는 줄 */
-.vocabulary-list li { border-top:3px solid var(--cream); }
-.list-meaning { border-top-style:dashed; border-top-color:var(--line); }
 /* 다 외운 단원·주제: 동그라미 ✓ 대신 빨간 "済" 도장 */
 .done-badge { width:26px; height:26px; top:7px; right:7px; border:1.5px solid var(--red); background:transparent; color:transparent; font-size:0; transform:rotate(-10deg); }
-.done-badge::after { content:"済"; color:var(--red); font-family:var(--serif); font-size:13px; font-weight:700; line-height:1; }
+.done-badge::after { content:"済"; color:var(--red); font-family:var(--jp); font-size:13px; font-weight:700; line-height:1; }
 .topic-title .done-badge { width:24px; height:24px; vertical-align:-1px; }
 .lesson-card.is-done .done-badge, .topic-row.is-done .done-badge { background:var(--card); }
-/* 레벨 배지: 꼬리표 대신 작은 도장처럼 */
-#level-badge, .list-level { border:1px solid var(--on-accent); border-radius:3px; }
-@media (prefers-color-scheme:dark) { #level-badge, .list-level { border-color:transparent; } }
-
 /* ---------- 단원 학습: 외우기 → 입력 → 사지선다 → 뜻 맞추기 (12월 11일) ----------
    단어장 단원 머리의 단계 표(.unit-panel), 퀴즈 첫 화면의 이어서 하기 카드(.path-card), 단원 학습 중 단계 줄(.unit-bar),
    따로 테스트 설정(.mode-buttons·.count-buttons), 사지선다·뜻 맞추기 보기(.choices). 종이 단어장 느낌 그대로: 그림자 없이 가는 선과 6px 모서리 */
 .unit-panel { margin-top:8px; }
-.unit-perfect { display:flex; align-items:center; gap:10px; margin:2px 0 10px; color:var(--red); font-family:var(--serif); font-size:16px; font-weight:700; }
+.unit-perfect { display:flex; align-items:center; gap:10px; margin:2px 0 10px; color:var(--red); font-size:16px; font-weight:700; }
 .unit-perfect .done-badge { position:static; flex:none; }
 .unit-passed { margin:2px 0 10px; color:var(--ok); font-weight:700; }
 .unit-round { margin:2px 0 10px; color:var(--muted, #6b6b6b); font-size:14px; line-height:1.5; }
@@ -279,14 +249,14 @@ h1 em, .tutorial-dialog h2 em { padding:0 .08em; -webkit-box-decoration-break:cl
 .path-card { margin:0 0 18px; padding:16px 18px; border:1px solid var(--line); border-left:3px solid var(--ink); border-radius:6px; background:var(--card); }
 .path-card[hidden], .unit-bar[hidden] { display:none; }
 .path-head { display:flex; justify-content:space-between; align-items:baseline; gap:10px; }
-.path-head h2 { margin:0; font-family:var(--serif); font-size:19px; }
+.path-head h2 { margin:0; font-size:19px; }
 .path-list { padding:0; border:0; background:none; color:var(--ink); font:inherit; font-size:13px; font-weight:700; cursor:pointer; }
 .path-lead { margin:6px 0 10px; color:var(--muted); font-size:13px; }
 .path-row { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px 12px; }
 .path-title { font-size:16px; word-break:keep-all; }
 .path-go { display:inline-flex; align-items:center; min-height:40px; padding:0 14px; border-radius:6px; background:var(--ink); color:var(--on-ink); font-size:14px; font-weight:700; text-decoration:none; }
 .path-go:hover { opacity:.88; }
-.path-done { color:var(--red); font-family:var(--serif); font-weight:700; }
+.path-done { color:var(--red); font-weight:700; }
 .path-open { color:var(--muted); font-size:12px; white-space:nowrap; }
 .token-chip { border:1px solid var(--line); background:var(--card); color:inherit; border-radius:999px; padding:4px 11px; font:inherit; font-size:14px; font-weight:600; cursor:pointer; white-space:nowrap; }
 .path-head .token-chip { margin-left:auto; }
@@ -297,11 +267,11 @@ h1 em, .tutorial-dialog h2 em { padding:0 .08em; -webkit-box-decoration-break:cl
 .unit-bar-top { display:flex; justify-content:space-between; align-items:center; gap:10px; }
 .unit-bar-label { color:var(--muted); font-size:12px; font-weight:600; }
 .unit-bar-back { color:var(--ink); font-size:13px; font-weight:700; }
-.unit-bar-title { display:block; margin-top:4px; font-family:var(--serif); font-size:17px; word-break:keep-all; }
+.unit-bar-title { display:block; margin-top:4px; font-size:17px; word-break:keep-all; }
 /* 따로 테스트: 단원 학습 카드와 구분되게 제목과 위쪽 점선 */
 #test-controls { flex-wrap:wrap; align-items:flex-start; gap:12px 20px; padding-top:14px; border-top:1px dashed var(--line); }
 #test-controls[hidden] { display:none; }
-.controls-title { flex-basis:100%; margin:0; font-family:var(--serif); font-size:17px; }
+.controls-title { flex-basis:100%; margin:0; font-size:17px; }
 .test-options { display:flex; flex-wrap:wrap; gap:12px 20px; flex-basis:100%; }
 .mode-buttons, .count-buttons { display:flex; flex-wrap:wrap; gap:6px; margin-top:6px; }
 .mode-btn, .count-btn { min-height:38px; padding:0 12px; border:1px solid var(--line); border-radius:6px; background:var(--card); color:var(--muted); font:inherit; font-size:13px; font-weight:600; cursor:pointer; }
@@ -313,7 +283,7 @@ h1 em, .tutorial-dialog h2 em { padding:0 .08em; -webkit-box-decoration-break:cl
 .choices { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
 .choices[hidden], #answer-form[hidden], .text-button[hidden] { display:none; }
 .choice { display:flex; align-items:center; gap:10px; min-height:54px; padding:10px 12px; border:1px solid var(--field); border-radius:6px; background:var(--card); color:var(--ink); font:inherit; font-size:16px; font-weight:700; text-align:left; word-break:keep-all; cursor:pointer; }
-.choice[lang="ja"] { font-family:var(--serif); font-size:19px; }
+.choice[lang="ja"] { font-family:var(--jp); font-size:19px; }
 .choice:hover:not(:disabled) { border-color:var(--ink); background:var(--cream); }
 .choice:disabled { cursor:default; opacity:.55; }
 .choice-no { flex:none; display:grid; place-items:center; width:22px; height:22px; border:1px solid var(--line); border-radius:50%; color:var(--muted); font-family:inherit; font-size:12px; font-weight:600; }
@@ -341,7 +311,7 @@ h1 em, .tutorial-dialog h2 em { padding:0 .08em; -webkit-box-decoration-break:cl
 .level-row:last-child { border-bottom:0; padding-bottom:2px; }
 .level-row:hover strong { text-decoration:underline; }
 .level-row-text { display:flex; flex-wrap:wrap; align-items:baseline; gap:2px 12px; min-width:0; }
-.level-row-text strong { min-width:46px; font-family:var(--serif); font-size:17px; }
+.level-row-text strong { min-width:46px; font-size:17px; }
 .level-row-meta { color:var(--muted); font-size:13px; word-break:keep-all; }
 .level-row .topic-mark { color:var(--muted); }
 .level-row .lesson-bar { grid-column:1 / -1; }
@@ -409,11 +379,11 @@ button.level-row { width:100%; margin:0; border:0; border-bottom:1px solid var(-
 .words-levels { display:flex; flex-wrap:wrap; gap:6px; margin:12px 0 10px; }
 .place-actions { display:flex; flex-wrap:wrap; align-items:center; gap:8px 10px; margin-top:12px; }
 .place-actions .path-go { min-height:44px; border:0; font:inherit; font-size:15px; font-weight:700; cursor:pointer; }
-.place-level { margin:6px 0 2px; font-family:var(--serif); font-size:22px; word-break:keep-all; }
+.place-level { margin:6px 0 2px; font-size:22px; word-break:keep-all; }
 .place-rec { margin:0 0 10px; color:var(--muted); font-size:14px; line-height:1.5; }
 .place-rows { list-style:none; display:grid; grid-template-columns:repeat(5, minmax(0,1fr)); gap:5px; margin:8px 0 4px; padding:0; }
 .place-rows li { display:flex; flex-direction:column; align-items:center; gap:2px; padding:8px 2px; border:1px solid var(--line); border-radius:6px; color:var(--muted); font-size:12px; }
-.place-rows strong { font-family:var(--serif); font-size:15px; }
+.place-rows strong { font-size:15px; }
 .place-rows li.is-pass { border-color:var(--ok); color:var(--ok); }
 .place-rows li.is-miss { border-color:var(--red); color:var(--red); }
 .session-result .place-level { margin-top:2px; }
@@ -426,10 +396,10 @@ button.level-row { width:100%; margin:0; border:0; border-bottom:1px solid var(-
 .answer-reveal[hidden] { display:none; }
 .session-result a.next-button, .session-result a.result-button { text-decoration:none; }
 /* 외우기 플래시카드 (12월 12일): 단원 학습의 외우기 단계. 색인 카드 한 장을 넘기며 알아요·아직이에요로 나눈다 (#flash-card, quizsession.js) */
-.flash-card { margin:0 0 20px; padding:18px 18px 16px; border:1px solid var(--line); border-radius:4px; background:var(--card); box-shadow:0 1px 0 var(--line), 5px 5px 0 -1px var(--card), 5px 5px 0 0 var(--line); }
+.flash-card { margin:0 0 20px; padding:18px 18px 16px; border:1px solid var(--line); border-radius:4px; background:var(--card);  }
 .flash-card[hidden] { display:none; }
 .flash-meta { display:flex; justify-content:space-between; gap:10px; color:var(--muted); font-size:13px; font-weight:600; }
-.flash-pos { font-family:"DM Mono",monospace; }
+.flash-pos { }
 .flash-progress { display:block; height:3px; margin:8px 0 14px; background:var(--field-off); }
 .flash-progress i { display:block; height:100%; background:var(--ink); transition:width .2s ease; }
 .flash-note { margin:0 0 12px; color:var(--muted); font-size:13px; line-height:1.55; }
@@ -443,7 +413,7 @@ button.level-row { width:100%; margin:0; border:0; border-bottom:1px solid var(-
 .flash-backside { transform:rotateY(180deg); }
 .flash-face[data-lean="know"] .flash-side { border-color:var(--ink); }
 .flash-face[data-lean="again"] .flash-side { border-color:var(--red); }
-.flash-head { font-family:var(--serif); font-size:40px; font-weight:700; line-height:1.25; word-break:keep-all; overflow-wrap:anywhere; }
+.flash-head { font-family:var(--jp); font-size:40px; font-weight:700; line-height:1.25; word-break:keep-all; overflow-wrap:anywhere; }
 .flash-head-small { font-size:26px; }
 .flash-face.enter-next { animation:flash-in .24s ease-out; }
 .flash-face.enter-back-right { animation:flash-back-r .28s ease-out; }
@@ -471,7 +441,7 @@ button.level-row { width:100%; margin:0; border:0; border-bottom:1px solid var(-
 @media (hover:none) { .flash-keys { display:none; } }
 .flash-end { display:grid; gap:10px; }
 .flash-end .reveal-label { margin:0; }
-.flash-end-title { font-family:var(--serif); font-size:22px; line-height:1.4; word-break:keep-all; }
+.flash-end-title { font-size:22px; line-height:1.4; word-break:keep-all; }
 .flash-end .result-actions { margin-top:6px; }
 @media (max-width:560px) { .flash-card { padding:14px 14px 14px; } .flash-side { min-height:230px; } .flash-head { font-size:34px; } .flash-head-small { font-size:24px; } }
 /* 외우기 카드 안다·모른다 (12월 16일): 끄는 쪽 도장(.flash-stamp, 밀수록 진해짐 --lean), 그쪽 버튼 불(.is-lean), 바퀴 끝 단어 목록(.flash-list) */
@@ -491,7 +461,7 @@ button.level-row { width:100%; margin:0; border:0; border-bottom:1px solid var(-
 .flash-list.is-again .flash-list-title { color:var(--red); }
 .flash-list ul { display:grid; gap:4px; margin:0; padding:0; list-style:none; max-height:260px; overflow:auto; }
 .flash-list li { display:flex; gap:10px; align-items:baseline; font-size:14px; line-height:1.4; }
-.flash-list-head { flex:none; font-family:var(--serif); font-weight:700; font-size:16px; }
+.flash-list-head { flex:none; font-family:var(--jp); font-weight:700; font-size:16px; }
 .flash-list-meaning { min-width:0; color:var(--muted); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
 @media (prefers-reduced-motion: reduce) { .flash-stamp, .flash-actions button { transition:none; } .flash-know.is-lean, .flash-again.is-lean { transform:none; } }
 /* 안드로이드 앱 출시 예정 안내 (12월 18일). 소개 글(.hero) 안에 있어 앱 안(html.nd-app .hero 숨김)과 단원·테스트 화면에서는 함께 숨는다.
@@ -506,10 +476,10 @@ button.level-row { width:100%; margin:0; border:0; border-bottom:1px solid var(-
 html.nd-app .app-soon { display:none; }
 
 /* 오늘의 한 장 (12월 22일): 처음 온 사람의 첫 화면, 탭 위의 단어 카드 한 장 (#today-card, quizsession.js paintToday) */
-.today-card { margin:0 0 16px; padding:14px 16px; border:1px solid var(--ink); border-radius:8px; background:var(--card); box-shadow:3px 3px 0 var(--lime); }
+.today-card { margin:0 0 16px; padding:14px 16px; border:1px solid var(--ink); border-radius:8px; background:var(--card);  }
 .today-card[hidden], .today-card [hidden] { display:none; }
 .today-head { display:flex; align-items:baseline; justify-content:space-between; gap:10px; }
-.today-head h2 { margin:0; font-family:var(--serif); font-size:20px; }
+.today-head h2 { margin:0; font-size:20px; }
 .today-unit { color:var(--muted); font-size:13px; font-weight:600; }
 .today-face { display:flex; flex-direction:column; align-items:center; justify-content:center; gap:6px; width:100%; min-height:132px; margin:10px 0; padding:14px; border:1px solid var(--field); border-top:3px solid var(--red); border-radius:4px; background:var(--card); color:var(--ink); font:inherit; text-align:center; cursor:pointer; }
 .today-face:focus-visible { outline:2px solid var(--ink); outline-offset:3px; }
@@ -525,3 +495,206 @@ html.nd-app .app-soon { display:none; }
 .flash-backside, .flash-face.is-flipped .flash-front { visibility:hidden; }
 .flash-face.is-flipped .flash-backside { visibility:visible; }
 @media (prefers-reduced-motion: reduce) { .flash-side { transition:none; } }
+
+/* ---------- 로고를 그대로 화면으로 (12월 22일 개편) ----------
+   로고는 남색 바탕에 기울어진 흰 카드 한 장과 하늘색 말풍선이다. 지금 할 일 하나(오늘의 한 장·외우기 카드·이어서 하기)만
+   남색 무대(stage)에 올리고, 나머지는 밝은 바탕에 조용히 둔다. 고른 것은 어디서나 남색 한 가지로 표시한다. */
+#nihongodic-nav { --ink:#14284a; --muted:#50607a; --paper:#eef3f9; --line:#d0dbe9; --on:#14284a; }
+@media (prefers-color-scheme:dark) { #nihongodic-nav { --ink:#e8eef7; --muted:#a5b3c8; --paper:#0e1726; --line:#2f405c; } }
+.app-shell { padding-top:16px; }
+/* 제목은 머리줄 로고가 이미 보여 준다: 검색엔진·화면 낭독기용으로만 남긴다 */
+.app-shell > .hero { position:absolute; width:1px; height:1px; margin:0; padding:0; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
+.app-shell > header { min-height:44px; margin:0 0 14px; }
+.brand-logo { border-radius:11px; }
+.brand-name { font-size:21px; font-weight:800; }
+.header-actions .nd-ask-fab.in-bar { height:44px; border:0; border-radius:12px; background:var(--cream); }
+h2, .lesson-head h2, .session-result h2, .tutorial-dialog h2 { font-weight:800; letter-spacing:-.03em; }
+button, a { -webkit-tap-highlight-color:transparent; }
+button:focus-visible, a:focus-visible { outline:3px solid var(--fill); outline-offset:2px; }
+
+/* 무대: 안쪽 글자·선 색을 한꺼번에 밝게 바꾼다. 카드 면(.flash-side·.today-face)은 다시 밝은 바탕 색으로 */
+.today-card, .flash-card, #path-card { --ink:#fff; --on-ink:#14284a; --muted:#c6d5e9; --line:rgba(255,255,255,.2); --card:#2b4a73; --cream:#365783; --field:#93abca; --field-off:rgba(255,255,255,.18); --ok:#93e3b8; --red:#ffb8ab; --fill:#7cc6ff;
+  padding:18px; border:0; border-radius:22px; background:var(--stage); color:var(--ink); }
+.today-card .path-go, #path-card .path-go, .flash-card .next-button, .flash-know { background:var(--pop); color:#14284a; }
+.flash-side, .today-face { --ink:#14284a; --muted:#50607a; --card:var(--face); --line:#d0dbe9; --ok:#1b6b48; --red:#b3382b; color:var(--ink); }
+.path-go, .next-button, .result-button, .lesson-quiz, .unit-cta-go, #check-button, .tutorial-start, .test-start { border-radius:12px; }
+
+/* 오늘의 한 장 */
+.today-card { margin:0 0 20px; }
+.today-head { align-items:center; }
+.today-head h2 { font-size:21px; }
+.today-unit { padding:4px 10px; border-radius:999px; background:var(--card); color:var(--ink); }
+.today-face { position:relative; width:min(66%, 232px); min-height:0; aspect-ratio:1/1.06; margin:44px auto 34px; padding:8px; border:3px solid var(--edge); border-radius:18px; background:var(--card); transform:rotate(-6deg); transition:transform .25s ease; }
+.today-face .flash-head { font-size:clamp(24px, min(66vw - 66px, 200px) / (var(--n, 3) + .1), 54px); }
+.today-face[aria-expanded="true"] { transform:rotate(-2deg); }
+/* 말풍선: 누르기 전에는 안내, 누른 뒤에는 읽기와 뜻 */
+.today-face .flash-hint, .today-answer { position:absolute; top:-34px; right:-52px; max-width:178px; padding:9px 15px; border:3px solid var(--edge); border-radius:20px; background:var(--pop); color:#14284a; font-size:14px; font-weight:700; line-height:1.35; word-break:keep-all; transform:rotate(6deg); }
+.today-answer { right:-44px; padding:9px 18px; }
+.today-face .flash-hint::after, .today-answer::after { content:""; position:absolute; left:20px; bottom:-10px; width:14px; height:14px; border:solid var(--edge); border-width:0 3px 3px 0; background:var(--pop); transform:rotate(45deg) skew(12deg,12deg); }
+.today-answer .flash-sub { color:#14284a; font-size:14px; font-weight:500; }
+.today-answer .flash-meaning { font-size:21px; line-height:1.3; }
+.today-go { min-height:60px; font-size:18px; }
+.today-go small { font-size:13px; opacity:1; }
+.today-free { margin-top:12px; font-size:13px; }
+@media (min-width:640px) {
+  .today-card { display:grid; grid-template-columns:1fr 1fr; grid-template-rows:auto auto auto; column-gap:28px; align-items:center; padding:28px 30px; }
+  .today-face { grid-column:1; grid-row:1 / 4; width:210px; margin:36px auto 16px; }
+  .today-head, .today-go, .today-free { grid-column:2; }
+  .today-head { align-self:end; } .today-head h2 { font-size:27px; } .today-free { align-self:start; }
+}
+/* 자료를 다 받기 전(index.html 이 먼저 그린 오늘의 한 장)에는 아래쪽의 빈 문제 칸을 보이지 않는다 */
+.app-shell:not([data-view]):has(> #today-card[data-early]:not([hidden])) > :is(.controls, .quiz-card) { display:none; }
+.today-go[aria-busy="true"] { opacity:.75; cursor:progress; }
+
+/* 화면 탭: 그림과 이름. 내려가도 위에 붙어 있다 */
+.home-tabs { position:sticky; top:0; z-index:20; margin:0 -6px 16px; padding:5px; gap:4px; border:0; border-radius:16px; background:var(--cream); overflow:visible; }
+.home-tab, .home-tab:first-child { flex-direction:column; gap:4px; min-height:56px; padding:5px 3px; border:0; border-radius:12px; color:var(--muted); font-size:13px; }
+.home-tab:hover { background:transparent; }
+.home-tab.is-on { background:var(--card); color:var(--ink); }
+@media (prefers-color-scheme:dark) { .home-tab.is-on { background:#3a5680; } }
+html { scroll-padding-top:84px; }
+.home-tab::before { content:""; width:22px; height:22px; background:currentColor; -webkit-mask:var(--icon) center/contain no-repeat; mask:var(--icon) center/contain no-repeat; }
+.home-tab[data-tab="home"] { --icon:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 20V13M10 20V9M16 20v-5M22 20H2M20 4l-4 4-4-3-5 4'/%3E%3C/svg%3E"); }
+.home-tab[data-tab="words"] { --icon:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 6c-2-1.6-5-2-9-2v14c4 0 7 .4 9 2 2-1.600 5-2 9-2V4c-4 0-7 .4-9 2zM12 6v14'/%3E%3C/svg%3E"); }
+.home-tab[data-tab="write"] { --icon:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 20l1-5L16.500 3.500a2.100 2.100 0 0 1 3 0l1 1a2.100 2.100 0 0 1 0 3L9 19zM14 6l4 4'/%3E%3C/svg%3E"); }
+.home-tab[data-tab="quiz"] { --icon:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 11v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h9M8 11l4 4 9-10'/%3E%3C/svg%3E"); }
+
+/* 이어서 하기(무대)와 나머지 칸. 단어장·한자 쓰기는 안에 카드가 많아 바깥 상자를 없앤다 */
+.path-card, .level-progress, #test-controls { margin:0 0 16px; padding:18px; border:0; border-radius:18px; background:var(--card); }
+.path-head h2, .controls-title, .kwt-head h2 { font-size:19px; font-weight:800; letter-spacing:-.03em; }
+.path-lead, .controls-lead, .place-note { font-size:14px; line-height:1.55; word-break:keep-all; text-wrap:pretty; }
+#words-card, #write-card { padding:4px 0; background:none; }
+#path-card { background:var(--stage); }
+#path-card .path-row { display:grid; grid-template-columns:minmax(0,1fr); gap:14px; }
+#path-card .path-title { font-size:23px; font-weight:800; letter-spacing:-.03em; line-height:1.3; }
+#path-card .path-go { justify-content:center; min-height:54px; font-size:17px; }
+#path-card .path-lead { margin-bottom:2px; }
+.path-list { min-height:36px; }
+.review-card.is-clear { padding:13px 18px; }
+.review-card.is-clear .path-head h2 { font-size:15px; }
+.review-card.is-clear .path-lead { margin:2px 0 0; font-size:13px; }
+.app-shell[data-view="quiz"] #test-controls, #test-controls { padding-top:18px; border-top:0; }
+
+/* 고르는 단추: 고른 것은 모두 남색 */
+.level-btn, .mode-btn, .count-btn { min-height:44px; border:0; border-radius:12px; background:var(--cream); color:var(--ink); font-size:14px; font-weight:700; }
+.words-levels .level-btn { padding:6px 14px; background:var(--card); }
+.level-btn.active, .level-btn[data-level].active, .mode-btn[aria-pressed="true"], .count-btn[aria-pressed="true"] { background:var(--ink); color:var(--on-ink); font-weight:700; }
+.control-label { display:block; color:var(--ink); font-size:14px; font-weight:700; }
+#test-controls:not([hidden]) { display:grid; grid-template-columns:minmax(0,1fr); gap:16px; }
+#test-controls .controls-lead { margin:-10px 0 0; }
+#test-controls .test-options { display:grid; gap:16px; }
+#test-controls .test-start-row, #test-controls .session-links { margin:0; }
+#test-controls .level-buttons { max-width:none; }
+.test-start { width:100%; justify-content:center; min-height:54px; font-size:17px; }
+@media (min-width:640px) { #test-controls .test-options { grid-template-columns:1fr 1fr; } }
+.result-button { min-height:46px; border-color:var(--field); }
+
+/* 단계(외우기 → 사지선다 → 뜻 맞추기 → 입력): 같은 폭 네 칸 */
+.unit-chips { display:grid; grid-template-columns:repeat(4, minmax(0,1fr)); gap:5px; }
+.unit-chips > li { display:grid; }
+.unit-chip { justify-content:center; min-height:40px; padding:4px 3px; border:0; border-radius:10px; background:var(--cream); color:var(--muted); font-size:12.5px; line-height:1.25; text-align:center; word-break:keep-all; }
+.unit-chip.is-done { background:var(--hl); color:var(--ok); }
+#path-card .unit-chip { background:var(--card); }
+#path-card .unit-chip.is-done { color:var(--ok); }
+#path-card .unit-chip[aria-current="step"] { background:#fff; color:#14284a; }
+.unit-bar, .test-bar { margin:0 0 14px; padding:0; border:0; background:none; }
+.unit-bar-top { flex-direction:row-reverse; justify-content:space-between; }
+.unit-bar-back, .test-bar-home { display:inline-flex; align-items:center; min-height:36px; font-size:14px; text-decoration:none; }
+.test-bar .unit-bar-label { display:none; } .test-bar .unit-bar-top { justify-content:flex-end; }
+.unit-bar-title { margin-top:0; font-size:20px; font-weight:800; letter-spacing:-.03em; }
+
+/* 급수별 진도 */
+.level-progress { padding-bottom:8px; }
+.level-rows { border-top:0; }
+button.level-row { padding:14px 0; }
+.level-row-text strong { min-width:42px; font-size:18px; font-weight:800; }
+.level-row.is-done strong { color:var(--ok); }
+.lesson-bar, .flash-progress { height:7px; border-radius:7px; background:var(--cream); overflow:hidden; }
+.lesson-bar i, .flash-progress i { min-width:0; border-radius:7px; background:var(--fill); }
+.unit-row { padding-left:0; border-left:0; }
+.unit-row.is-current { margin:6px 0; padding:12px; border:0; border-radius:14px; background:var(--hl); }
+.unit-row.is-current .unit-chip:not([aria-current]) { background:var(--card); }
+.token-chip { min-height:36px; border:0; background:var(--cream); }
+.plus-btn { min-height:36px; border:0; }
+
+/* 외우기 카드 */
+.flash-card { padding:14px 16px 16px; }
+.flash-side { position:relative; min-height:clamp(250px, 40vh, 380px); padding:26px 18px; border:3px solid var(--edge); border-radius:20px; background:var(--card); }
+.flash-face:focus-visible { outline:3px solid var(--pop); border-radius:20px; }
+.flash-head { font-size:clamp(26px, min(100vw - 110px, 420px) / (var(--n, 4) + .1), 64px); }
+.flash-head-small { font-size:32px; }
+.flash-back { padding:0; background:none; }
+.flash-meaning { font-size:26px; font-weight:800; }
+.flash-side .flash-hint { position:absolute; bottom:22px; padding:7px 14px; border-radius:999px; background:#d3e9ff; color:#14284a; font-weight:600; }
+.flash-stamp { border-radius:10px; background:var(--face); }
+.flash-face .flash-stamp-know { color:#1b6b48; } .flash-face .flash-stamp-again { color:#b3382b; }
+.flash-pos { font-variant-numeric:tabular-nums; }
+.flash-progress { background:var(--field-off); margin-bottom:16px; }
+.flash-actions button { min-height:58px; border-radius:14px; font-size:17px; }
+.flash-again { border:2px solid var(--field); background:transparent; }
+.flash-write { border:0 !important; border-radius:12px !important; background:var(--card) !important; }
+.flash-list { border:0; border-radius:14px; background:var(--card); }
+.flash-end-title { font-size:24px; font-weight:800; letter-spacing:-.03em; }
+.flash-card .result-button { border-color:var(--field); background:transparent; }
+
+/* 문제 */
+.quiz-card { padding:20px; border:0; border-radius:22px; box-shadow:none; }
+.card-topline { align-items:center; font-size:13px; font-weight:600; }
+#level-badge, .list-level { padding:4px 9px; border:0; border-radius:8px; background:var(--hl); color:var(--ink); font-size:12px; font-weight:700; }
+.prompt-area { padding:26px 0 24px; text-align:center; }
+.prompt-label { font-size:14px; }
+.prompt-area h2 { font-size:clamp(34px, 9vw, 46px); }
+.english-gloss { font-size:13px; }
+.part-of-speech:empty { display:none; }
+.choice { min-height:58px; padding:10px 14px; border:1.5px solid var(--field); border-radius:14px; font-size:17px; }
+.choice[lang="ja"] { font-size:21px; }
+.choice-no { width:26px; height:26px; border:0; background:var(--cream); }
+.choice.is-right { border-color:var(--ok); background:color-mix(in srgb, var(--ok) 12%, var(--card)); }
+.choice.is-wrong { border-color:var(--red); background:color-mix(in srgb, var(--red) 10%, var(--card)); text-decoration:none; }
+#answer { min-height:54px; border-radius:12px; font-size:18px; } #check-button { min-height:54px; }
+#answer::placeholder { font-size:15px; }
+.feedback { font-size:15px; }
+.answer-reveal { border-radius:14px; background:var(--cream); }
+#japanese-word { font-size:30px; }
+.save-word-button { min-height:44px; border:0; border-radius:12px; background:var(--cream); }
+.next-button { min-height:54px; padding:11px 22px; font-size:16px; }
+.text-button { min-height:44px; font-size:14px; }
+
+/* 단어장 */
+.list-tools input { min-height:52px; border:1.5px solid var(--field); border-radius:14px; font-size:16px; }
+.list-count { padding:0; background:none; font-size:13px; }
+.topic-row, .lesson-card, .vocabulary-list li, .lesson-head, .lesson-step, .lesson-back { border-color:transparent; border-radius:16px; }
+.lesson-back { min-height:44px; border-radius:12px; }
+.topic-row { min-height:68px; padding:14px 16px; }
+.topic-row[aria-expanded="true"] { background:var(--hl); }
+.topic-group .lesson-cards { padding-left:0; border-left:0; }
+.lesson-card.is-done, .topic-row.is-done { border-color:transparent; }
+.lesson-card.is-current, .topic-row.is-current { border-color:var(--fill); box-shadow:inset 0 0 0 1px var(--fill); }
+.current-tag { background:var(--ink); color:var(--on-ink) !important; border-radius:6px; }
+.list-word { font-size:28px; }
+.list-meaning { font-size:17px; font-weight:700; }
+.list-meaning small, .list-example p { font-size:13px; }
+.unit-track-step > a, .unit-track-step > span { border-color:transparent; border-radius:12px; background:var(--cream); }
+
+/* 사용법·앱 안내·아래쪽 */
+.tutorial-dialog { border:0; border-radius:22px; background:var(--card); }
+.tutorial-steps strong { font-size:15px; } .tutorial-steps span { font-size:13.5px; }
+.tutorial-steps li::before { display:grid; place-items:center; width:26px; height:26px; padding:0; border-radius:50%; background:var(--hl); color:var(--ink); font-size:13px; font-weight:700; }
+.tutorial-dismiss { font-size:13px; }
+.tutorial-start { min-height:54px; font-size:16px; }
+.dialog-close { width:44px; height:44px; border:0; background:var(--cream); color:var(--ink); }
+.app-soon { border:0; border-radius:12px; }
+.pm a:not(.btn) { color:var(--fill); }
+.kaiwa-link { margin-top:26px; font-size:14px; }
+.site-links { font-size:12.5px; }
+.site-links a { display:inline-block; padding:6px 0; }
+@media (max-width:560px) {
+  .app-shell { width:calc(100% - 28px); padding-top:12px; }
+  .choices { gap:9px; }
+  .card-actions { flex-wrap:wrap; gap:6px 18px; }
+  .card-actions .next-button { flex:1 1 100%; }
+  .card-actions .text-buttons:not(:has(button:not([hidden]))) { display:none; }
+  .result-actions > * { flex:1 1 auto; justify-content:center; text-align:center; }
+}
+@media (max-width:359px) { .home-tab { font-size:12px; } .unit-chip { font-size:11.5px; } .today-face .flash-hint, .today-answer { right:-34px; } }
+@media (prefers-reduced-motion:reduce) { .today-face { transition:none; } }

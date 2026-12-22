@@ -622,7 +622,7 @@
       if (wc) { wc.hidden = view !== "words"; if (!wc.hidden) paintWords(); }
       if (kc) { kc.hidden = view !== "write"; if (!kc.hidden) KW.paintTab(kc, { lang: cfg.lang, words: cfg.words, levels: LEVELS, levelName: cfg.levelName, lessons: cfg.lessons }); }
       const rc = $("review-card");
-      if (rc) { rc.hidden = !atHome || !paintReview(); }
+      if (rc) { rc.hidden = !atHome || !paintReview(); if (path) { if (rc.classList.contains("is-clear")) path.after(rc); else path.before(rc); } }   // 오늘 복습이 끝났으면 이어서 하기가 먼저
       const dc = $("today-card"), today = !!dc && (atHome || view === "level") && paintToday();
       if (dc) dc.hidden = !today;
       if (path) { path.hidden = !atHome || !cfg.steps || today; if (!path.hidden) paintPath(); }
@@ -757,6 +757,8 @@
        처음에는 아직 안 외운 단어만 나온다(다 외운 단원이면 전체를 다시 본다). 카드 글자는 단어장 탭과 같은 cfg.wordList().row */
     let rowOf = null;
     const cardRow = (w) => { if (!rowOf) rowOf = cfg.wordList ? cfg.wordList().row : (x) => ({ head: x.word || "", sub: x.reading || "" }); return rowOf(w); };
+    // 카드 앞면의 큰 단어: 글자 수(--n)에 맞춰 크기를 정해 한 줄에 들어가게 (style.css .flash-head)
+    const bigWord = (r) => { const h = el("span", { className: "flash-head", lang: r.headLang || "" }, r.head); h.style.setProperty("--n", String([...String(r.head)].length)); return h; };
     // 시작할 급수 1단원은 언제 열어도(새로고침·이어서 하기 포함) 첫 화면에서 본 오늘의 한 장부터 낸다
     function startFlash(level, i, full) {
       const words = unitWords(level, i);
@@ -900,7 +902,7 @@
       face.setAttribute("aria-pressed", String(f.flipped));
       const inner = el("span", { className: "flash-inner" });
       const front = el("span", { className: "flash-side flash-front" });
-      front.append(el("span", { className: "flash-head", lang: r.headLang || "" }, r.head), el("span", { className: "flash-hint" }, T.flashFlip));
+      front.append(bigWord(r), el("span", { className: "flash-hint" }, T.flashFlip));
       const back = el("span", { className: "flash-side flash-backside" });
       back.append(el("span", { className: "flash-head flash-head-small", lang: r.headLang || "" }, r.head));
       const backBox = el("span", { className: "flash-back" });
@@ -1012,6 +1014,7 @@
       const box = $("review-card"), c = cfg.steps.reviewCount(cfg.words);
       if (!c.total) { box.replaceChildren(); return false; }
       const head = el("div", { className: "path-head" });
+      box.classList.toggle("is-clear", !c.due);
       head.append(el("h2", {}, T.review));
       if (!c.due) { box.replaceChildren(head, el("p", { className: "path-lead" }, T.reviewNone(c.total))); return true; }
       const row = el("div", { className: "path-row" }), n = reviewBatch();
@@ -1038,7 +1041,7 @@
     const startLevel = () => { const r = readPlace(); return r && LEVELS.includes(r.start) && lessonOf(r.start, 1) ? r.start : "N5"; };
     // 오늘의 한 장: 시작할 급수 1단원에서 날마다 다른 단어 하나. 누르면 읽기·뜻이 보이고, 시작하면 그 단어부터 외우기 카드로
     // (첫 번째는 토큰 없이, NDPlus.openFirst). 단원을 연 적이 있으면 false → "이어서 하기"가 그 자리를 맡는다
-    let todayShown = false;
+    let todayShown = !!(window.NDTodayEarly && window.NDTodayEarly.shown);   // 자료를 받는 동안 이미 뒤집어 봤으면 그대로
     const todayWord = (words) => { const now = new Date(); return words[Math.floor(Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()) / 864e5) % words.length]; };
     function paintToday() {
       const D = cfg.today, last = cfg.steps.last();
@@ -1054,7 +1057,7 @@
       answer.append(el("span", { className: "flash-meaning" }, r.meaning));
       const hint = el("span", { className: "flash-hint" }, D.flip);
       const flip = () => { answer.hidden = !todayShown; hint.hidden = todayShown; face.setAttribute("aria-expanded", String(todayShown)); };
-      face.append(el("span", { className: "flash-head", lang: r.headLang || "" }, r.head), hint, answer);
+      face.append(bigWord(r), hint, answer);
       face.addEventListener("click", () => { todayShown = !todayShown; flip(); });
       flip();
       const go = el("button", { type: "button", className: "path-go today-go" }, D.go);
@@ -1065,7 +1068,10 @@
       });
       const parts = [head, face, go], free = D.free(PLUS() && PLUS().tier ? PLUS().tier() : "none");
       if (free) parts.push(el("p", { className: "today-free" }, free));
-      $("today-card").replaceChildren(...parts);
+      const box = $("today-card"), early = window.NDTodayEarly;
+      box.replaceChildren(...parts); box.removeAttribute("data-early");
+      // 자료를 받는 동안 이미 시작을 눌렀으면 바로 카드로
+      if (early && early.go) { early.go = false; setTimeout(() => go.click(), 0); }
       return true;
     }
     function paintPath() {

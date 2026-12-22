@@ -341,25 +341,25 @@
       '<p class="done" hidden>' + ACC.delDone[lang] + '</p><p class="hint" hidden></p><div class="in"><span class="wait">' + ACC.wait[lang] + '</span></div><a class="mylink" href="/mypage/">' + ACC.my[lang] + ' →</a><a class="coffee-pop" href="' + COFFEE_URL + '" target="_blank" rel="noopener">☕ ' + COFFEE_LABEL[lang] + "</a></div>";
   // 설정 버튼(머리줄)과 설정 창. 색은 페이지의 색 변수(--ink, --paper, --card, --lime …)를 그대로 물려받는다
   var SETCSS =
-    ".gear{position:relative;display:inline-flex;align-items:center;gap:7px;height:42px;padding:0 14px;border:1px solid var(--ink);border-radius:6px;background:var(--card,var(--paper));color:var(--ink);" +
+    ".gear{position:relative;display:inline-flex;align-items:center;gap:7px;height:44px;padding:0 14px;border:0;border-radius:12px;background:var(--cream,var(--card,var(--paper)));color:var(--ink);" +
     "font:inherit;font-size:15px;font-weight:700;cursor:pointer;white-space:nowrap;box-sizing:border-box}" +
-    ".gear:hover{background:var(--cream,var(--line))}" +
+    ".gear:hover{background:var(--line)}" +
     ".gear:focus-visible{outline:2px solid var(--ink);outline-offset:2px}" +
     ".gear svg{width:18px;height:18px;flex:none}" +
     ".gear .av{width:22px;height:22px;margin-right:-4px;border-radius:50%;overflow:hidden;display:grid;place-items:center;background:var(--cream,var(--line));font-size:11px;font-weight:800}" +
     ".gear .av img{width:100%;height:100%;object-fit:cover;display:block}" +
     "@media (max-width:560px){.gear{padding:0 12px;font-size:13px}}" +
     "@media (max-width:400px){.gear{padding:0 11px}.gear .t{display:none}}" +
-    ".sheet{width:min(440px,calc(100vw - 24px));max-height:min(86vh,720px);padding:0;border:1px solid var(--ink);border-radius:8px;background:var(--paper);color:var(--ink);" +
+    ".sheet{width:min(440px,calc(100vw - 24px));max-height:min(86vh,720px);padding:0;border:0;border-radius:22px;background:var(--paper);color:var(--ink);" +
     "box-shadow:0 10px 30px rgba(0,0,0,.12);overflow:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;touch-action:pan-y;box-sizing:border-box}" +
     ".sheet::backdrop{background:var(--overlay,rgba(0,0,0,.45))}" +
-    "@media (max-width:560px){.sheet{width:100%;max-width:none;margin:auto 0 0;border-width:1px 0 0;border-radius:10px 10px 0 0;box-shadow:0 -6px 24px rgba(0,0,0,.12);max-height:88vh;max-height:88dvh}}" +
+    "@media (max-width:560px){.sheet{width:100%;max-width:none;margin:auto 0 0;border-radius:22px 22px 0 0;box-shadow:0 -6px 24px rgba(0,0,0,.12);max-height:88vh;max-height:88dvh}}" +
     ".sh{display:grid;gap:18px;padding:18px 18px calc(22px + env(safe-area-inset-bottom,0px))}" +
     ".sh-head{display:flex;align-items:center;justify-content:space-between}" +
     ".sh-head b{font-size:19px;letter-spacing:-.02em}" +
     ".x{width:40px;height:40px;padding:0;border:1px solid var(--line);border-radius:50%;background:var(--card,var(--paper));color:var(--ink);font:inherit;font-size:22px;line-height:1;cursor:pointer}" +
     ".sec{display:grid;gap:8px}" +
-    ".sec h3{margin:0;color:var(--muted);font-family:'DM Mono',monospace;font-size:11px;font-weight:500;letter-spacing:.11em}" +
+    ".sec h3{margin:0;color:var(--muted);font-size:13px;font-weight:700}" +
     ".sheet .acct-pop{position:static;width:auto;max-width:none;padding:14px;border:1px solid var(--line);border-radius:12px;background:var(--card,var(--paper));box-shadow:none}" +
     ".sheet .acct-pop.wide{width:auto;max-width:none}" +
     ".opt{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:50px;padding:10px 14px;border:1px solid var(--line);border-radius:12px;" +
@@ -370,7 +370,7 @@
     ".langs{display:grid;grid-template-columns:repeat(auto-fit,minmax(96px,1fr));gap:6px}" +
     ".langs a{display:grid;place-items:center;min-height:46px;padding:6px 10px;border:1px solid var(--line);border-radius:10px;background:var(--card,var(--paper));color:var(--ink);" +
     "font-size:14px;font-weight:700;text-decoration:none;box-sizing:border-box}" +
-    ".langs a[aria-current]{border-color:var(--ink);background:var(--lime,var(--line));color:var(--on-accent,var(--ink))}" +
+    ".langs a[aria-current]{border-color:var(--ink);background:var(--ink);color:var(--on-ink,var(--paper))}" +
     ".sheet .lang{justify-self:start;height:46px;min-width:140px;margin:0;font-size:14px}.sheet .lang .full{display:inline!important}.sheet .lang .short{display:none!important}" +
     ":host(.inapp) .coffee-pop{display:none!important}";
   var HOSTCSS =

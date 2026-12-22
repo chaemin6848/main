@@ -41,7 +41,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <!-- 글꼴 목록(345KB)이 화면을 막지 않게 나중에 적용한다 -->
-  <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+JP:wght@500;700&family=Noto+Serif+KR:wght@600;700&family=DM+Mono:wght@400;500&family=Noto+Sans+JP:wght@400;500;600;700&family=Noto+Sans+KR:wght@400;500;600;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'" /><noscript><link href="https://fonts.googleapis.com/css2?family=Noto+Serif+JP:wght@500;700&family=Noto+Serif+KR:wght@600;700&family=DM+Mono:wght@400;500&family=Noto+Sans+JP:wght@400;500;600;700&family=Noto+Sans+KR:wght@400;500;600;700;800&display=swap" rel="stylesheet" /></noscript>
+  <link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@700&family=Noto+Sans+JP:wght@400;500;600;700&family=Noto+Sans+KR:wght@400;500;600;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'" /><noscript><link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@700&family=Noto+Sans+JP:wght@400;500;600;700&family=Noto+Sans+KR:wght@400;500;600;700;800&display=swap" rel="stylesheet" /></noscript>
   <link rel="stylesheet" href="style.css" />
 </head><body>
 <script src="/shared/nav.js" data-langs="ko" data-settings></script>
@@ -57,6 +57,25 @@
     <section class="hero"><h1>단어 한 장 | 일본어 사전</h1>
 <p>단원마다 JLPT 단어를 외우고, 사지선다·뜻 맞추기·일본어 입력으로 완벽하게 익혀요. 테스트만 따로 풀 수도 있어요.</p>
 </section>
+    <section class="today-card" id="today-card" aria-label="오늘의 한 장" data-early hidden></section>
+    <script>
+    // 단어 자료(압축 450KB)를 받는 동안에도 처음 온 사람이 오늘의 한 장을 바로 보게 먼저 그린다. 자료가 오면 quizsession.js paintToday 가 같은 카드로 바꿔 그린다.
+    // 단어는 N5 1단원의 순서 그대로(lessons.js). 단원 단어가 바뀌면 여기도 고친다: tools/check/today.js 가 맞는지 본다
+    (function (W) {
+      var box = document.getElementById("today-card"), q = new URLSearchParams(location.search), tab = q.get("tab");
+      try { if (localStorage.getItem("nihongodic_unit_last") || localStorage.getItem("nihongodic_test_prefs_placement")) return; } catch (e) { return; }
+      if (q.get("level") || q.get("mode") || (tab && tab !== "level" && tab !== "home") || document.documentElement.classList.contains("nd-app")) return;
+      var d = new Date(), w = W[Math.floor(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 864e5) % W.length];
+      box.innerHTML = '<div class="today-head"><h2>오늘의 한 장</h2><span class="today-unit">N5 1단원</span></div>' +
+        '<button type="button" class="today-face" aria-expanded="false"><span class="flash-head" lang="ja" style="--n:' + w[0].length + '">' + w[0] + '</span><span class="flash-hint">카드를 누르면 뜻이 보여요</span>' +
+        '<span class="today-answer" hidden>' + (w[1] !== w[0] ? '<span class="flash-sub" lang="ja">' + w[1] + "</span>" : "") + '<span class="flash-meaning">' + w[2] + "</span></span></button>" +
+        '<button type="button" class="path-go today-go">오늘의 한 장 시작 →<small>이 카드부터 ' + W.length + '장을 외워요</small></button><p class="today-free">로그인 없이 무료로 시작해요\nN5·N4 테스트는 몇 번이든 무료</p>';
+      box.hidden = false;
+      var face = box.querySelector(".today-face"), go = box.querySelector(".today-go"), T = window.NDTodayEarly = { shown: false, go: false };
+      face.onclick = function () { T.shown = !T.shown; face.setAttribute("aria-expanded", T.shown); face.querySelector(".flash-hint").hidden = T.shown; face.querySelector(".today-answer").hidden = !T.shown; };
+      go.onclick = function () { T.go = true; go.setAttribute("aria-busy", "true"); go.querySelector("small").textContent = "카드를 가져오는 중이에요"; };
+    })([["朝ご飯","あさごはん","아침밥"],["あめ","あめ","사탕"],["おかし","おかし","과자"],["おさけ","おさけ","술"],["おさら","おさら","접시"],["お茶","おちゃ","(녹)차"],["おべんとう","おべんとう","도시락"],["カレー","カレー","카레"],["牛肉","ぎゅうにく","소고기"],["ぎゅうにゅう","ぎゅうにゅう","우유"],["くだもの","くだもの","과일"],["こうちゃ","こうちゃ","홍차"],["コーヒー","コーヒー","커피"],["コップ; カップ","コップ; カップ","컵"],["ご飯","ごはん","밥"],["魚","さかな","물고기"],["さとう","さとう","설탕"]]);
+    </script>
     <section class="path-card" id="path-card" aria-label="단원 학습" hidden></section>
     <section class="unit-bar" id="unit-bar" aria-label="단원 학습 단계" hidden></section>
     <section class="controls" id="test-controls" aria-label="따로 테스트">

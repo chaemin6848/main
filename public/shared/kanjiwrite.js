@@ -3,7 +3,8 @@
    - 획순 자료: KanjiVG (https://kanjivg.tagaini.net, Ulrich Apel, CC BY-SA 3.0). tools/kanji/build.js 가 단어에 나오는 한자만 골라
      /japanese/kanji/kNN.json (NN = 코드포인트 % 32)에 { "日": [획1 path d, 획2 …] } 로 넣어 둔다. 앱은 이 폴더를 앱 안에 담아 오프라인에서도 된다
    - 따라 쓰기: 흐린 글자 위에 쓴다(다음 획의 시작점에 점). 안 보고 쓰기: 빈칸에 쓴다. 두 번 틀린 획은 그려 보여 준다
-   - 채점: 쓴 선과 그 획을 32점으로 다시 뽑아 평균 거리·시작점·끝점·길이를 본다(좌표는 109×109). 방향이 반대거나 뒤 획을 먼저 쓰면 그렇게 알려 준다
+   - 채점: 쓴 선과 그 획을 32점으로 다시 뽑아 평균 거리·시작점·끝점·길이를 본다(좌표는 109×109, 자리가 조금 밀려도 모양이 맞으면 받는다). 방향이 반대거나 뒤 획을 먼저 쓰면 그렇게 알려 준다
+   - 가이드 없이·퀴즈: 글자 모양이 맞으면 획순·방향·획 수가 달라도 맞게 보고 그 점만 알려 준다. 닮은 다른 글자는 kanji/similar.json(tools/kanji/similar.js)과 견줘 가린다
    - 획순 보기: 획을 순서대로 그려 보인다(움직임 줄이기 설정이면 번호와 함께 한 번에)
    - 한자 쓰기 탭(퀴즈 첫 화면 ?tab=write, /shared/quizsession.js 가 연다): NDKanjiWrite.paintTab(칸, { lang, words, levels, levelName, lessons })
      단어에 나오는 한자를 처음 나오는 (가장 쉬운) 급수에 모으고, 그 급수 안에서는 단원 정의(lessons(급수) = NDLessons.build 결과)를 따라
@@ -25,7 +26,7 @@
       nextKanji: "다음 한자 →", levels: "급수", charLabel: (c, done) => `${c}${done ? " (써 봤어요)" : ""}`,
       unit: (i) => `${i}단원`, units: (a, b) => `${a}~${b}단원`, unitCount: (n) => `단원 ${n}개`, other: "기타", groupCount: (d, n) => `${d}/${n}`,
       free: "가이드 없이", undo: "한 획 지우기", check: "확인", freeFirst: "가이드 없이 써 보세요. 다 쓰면 확인을 누르세요.",
-      freeAt: (u) => `${u}획 썼어요. 다 쓰면 확인을 누르세요.`, freeEmpty: "먼저 글자를 써 주세요.", freeOk: (n) => `맞았어요! ${n}획을 모두 바르게 썼어요.`,
+      freeAt: (u) => `${u}획 썼어요. 다 쓰면 확인을 누르세요.`, freeEmpty: "먼저 글자를 써 주세요.", freeOk: (n) => `맞았어요! ${n}획을 모두 바르게 썼어요.`, freeOdd: "맞았어요! 획순이나 긋는 방향은 조금 달라요.", freeJoin: (n) => `맞았어요! 원래는 ${n}획으로 써요.`,
       freeCount: (u, n) => `${n}획인데 ${u}획을 썼어요. 흐린 초록색이 바른 글자예요.`, freeSome: (k, n) => `${n}획 중 ${k}획이 맞아요. 빨간 획의 순서·방향·자리를 확인해 보세요.`, freeLike: "비슷한 다른 글자에 더 가까워 보여요. 흐린 초록색이 바른 글자예요.",
       inputLabel: "입력 방법", keys: "⌨ 키보드", write: "✍ 한자 쓰기", noKanji: "이 단어는 한자가 없어서 키보드로 입력해요.",
       quizFirst: (n) => (n > 1 ? `뜻에 맞는 한자를 쓰고 확인을 누르세요. 한자 ${n}자를 차례로 써요.` : "뜻에 맞는 한자를 쓰고 확인을 누르세요."),
@@ -44,7 +45,7 @@
       nextKanji: "次の漢字 →", levels: "級", charLabel: (c, done) => `${c}${done ? "（書いた）" : ""}`,
       unit: (i) => `第${i}課`, units: (a, b) => `第${a}〜${b}課`, unitCount: (n) => `${n}課`, other: "その他", groupCount: (d, n) => `${d}/${n}`,
       free: "ガイドなし", undo: "一画消す", check: "確認", freeFirst: "ガイドなしで書いてみましょう。書けたら確認を押してください。",
-      freeAt: (u) => `${u}画書きました。書けたら確認を押してください。`, freeEmpty: "先に字を書いてください。", freeOk: (n) => `正解！${n}画すべて正しく書けました。`,
+      freeAt: (u) => `${u}画書きました。書けたら確認を押してください。`, freeEmpty: "先に字を書いてください。", freeOk: (n) => `正解！${n}画すべて正しく書けました。`, freeOdd: "正解！書き順か書く向きが少し違います。", freeJoin: (n) => `正解！本来は${n}画で書きます。`,
       freeCount: (u, n) => `${n}画ですが、${u}画書きました。薄い緑が正しい字です。`, freeSome: (k, n) => `${n}画中${k}画が合っています。赤い画の書き順・向き・位置を確かめましょう。`, freeLike: "形の似た別の字に近く見えます。薄い緑が正しい字です。",
       inputLabel: "答え方", keys: "⌨ キーボード", write: "✍ 漢字を書く", noKanji: "この単語は漢字がないので、キーボードで答えます。",
       quizFirst: (n) => (n > 1 ? `意味に合う漢字を書いて確認を押してください。漢字${n}字を順に書きます。` : "意味に合う漢字を書いて確認を押してください。"),
@@ -63,7 +64,7 @@
       nextKanji: "Next kanji →", levels: "Level", charLabel: (c, done) => `${c}${done ? " (written)" : ""}`,
       unit: (i) => `Lesson ${i}`, units: (a, b) => `Lessons ${a}–${b}`, unitCount: (n) => `${n} lessons`, other: "Other", groupCount: (d, n) => `${d}/${n}`,
       free: "No guide", undo: "Undo stroke", check: "Check", freeFirst: "Write it with no guide, then tap Check.",
-      freeAt: (u) => `${u} stroke${u === 1 ? "" : "s"} so far. Tap Check when you're done.`, freeEmpty: "Write the kanji first.", freeOk: (n) => `Correct! All ${n} strokes are right.`,
+      freeAt: (u) => `${u} stroke${u === 1 ? "" : "s"} so far. Tap Check when you're done.`, freeEmpty: "Write the kanji first.", freeOk: (n) => `Correct! All ${n} strokes are right.`, freeOdd: "Correct! The stroke order or direction was a little different.", freeJoin: (n) => `Correct! It's normally written in ${n} stroke${n === 1 ? "" : "s"}.`,
       freeCount: (u, n) => `It has ${n} strokes, and you wrote ${u}. The faint green is the right kanji.`, freeSome: (k, n) => `${k} of ${n} strokes are right. Check the order, direction and position of the red ones.`, freeLike: "It looks closer to a similar character. The faint green is the right one.",
       inputLabel: "How to answer", keys: "⌨ Keyboard", write: "✍ Write kanji", noKanji: "This word has no kanji, so type it with the keyboard.",
       quizFirst: (n) => (n > 1 ? `Write the kanji for this meaning, then tap Check. There are ${n} to write.` : "Write the kanji for this meaning, then tap Check."),
@@ -96,13 +97,27 @@
   /* ---------- 자료 ---------- */
   const chunks = new Map();
   function loadChunk(i) {
-    if (!chunks.has(i)) chunks.set(i, fetch(`${BASE}${i === "kana" ? "kana" : "k" + String(i).padStart(2, "0")}.json`).then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); }).catch((e) => { chunks.delete(i); throw e; }));
+    if (!chunks.has(i)) chunks.set(i, fetch(`${BASE}${typeof i === "string" ? i : "k" + String(i).padStart(2, "0")}.json`).then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); }).catch((e) => { chunks.delete(i); throw e; }));
     return chunks.get(i);
   }
   // 가나는 헷갈리는 글자(る/ろ, ね/れ)와 견줘 채점한다: 획 수가 같은 다른 가나의 획을 한 번 재 둔다
   const rivalPts = new Map();
+  // 한자는 similar.json (tools/kanji/similar.js 가 만듦)에 적힌 글자(土/士, 訂/計)와 견준다
+  function kanjiRivals(ch) {
+    return loadChunk("similar").then((sim) => {
+      const list = [...(sim[ch] || "")];
+      return strokesOf(list).then((ds) => {
+        const need = list.map((c, i) => [c, ds[i]]).filter(([c, d]) => d && !rivalPts.has(c));
+        if (need.length) {
+          const svg = sv("svg", { viewBox: "0 0 109 109" }); svg.style.cssText = "position:absolute;width:0;height:0;overflow:hidden;visibility:hidden";
+          document.body.append(svg); need.forEach(([c, d]) => rivalPts.set(c, measure(d, svg))); svg.remove();
+        }
+        return list.map((c) => rivalPts.get(c)).filter(Boolean);
+      });
+    }).catch(() => undefined);
+  }
   function rivalsOf(ch) {
-    if (!KANA.test(ch)) return Promise.resolve(undefined);
+    if (!KANA.test(ch)) return kanjiRivals(ch);
     return loadChunk("kana").then((d) => {
       // 획 수가 같은 가나 + 한 획 적은 가나(이어 쓴 획을 볼 때). 다른 글자 체계·작은 가나·탁점 글자는 x 표시(더 크게 앞서야 틀림)
       // 작은 가나와 그 큰 글자(ぇ/え, ュ/ユ)는 모양이 같아 견주지 않는다
@@ -136,25 +151,43 @@
     return out;
   }
   const meanGap = (a, b) => a.reduce((s, p, i) => s + dist(p, b[i]), 0) / a.length;
-  // 쓴 선(user: 다시 뽑은 점, ulen: 길이)이 획(g: { pts, len })과 맞는가. loose: 가이드 없이 쓴 글자를 한꺼번에 볼 때 (더 너그럽게)
-  // tight: 가나처럼 끝 모양으로 갈리는 글자(る/ろ, ね/れ, ぬ/め)는 덜 너그럽게 본다
-  function fits(user, ulen, g, loose, tight) {
-    const short = g.len < 16, k = loose ? (tight ? 1.2 : 1.4) : 1, tol = (short ? 15 : 13) * k, ends = (short ? 22 : 20) * (loose && !tight ? 1.5 : 1);
-    const ratio = ulen / Math.max(g.len, 1), sized = short ? ratio < (loose ? 5 : 4) : loose ? ratio > 0.35 && ratio < 2.4 : ratio > 0.45 && ratio < 1.9;
+  // 한 획씩 쓸 때(따라 쓰기·안 보고 쓰기) 쓴 선(user: 다시 뽑은 점, ulen: 길이)이 획(g: { pts, len })과 맞는가.
+  // 자리가 조금 밀렸어도(SHIFT 안) 모양이 맞으면 받는다. strict: 순서가 틀렸는지 볼 때 쓰는 좁은 폭
+  const SHIFT = 26;
+  function fits(user, ulen, g, strict) {
+    const short = g.len < 16, tol = strict ? (short ? 15 : 13) : short ? 20 : 19, ends = strict ? (short ? 22 : 20) : 30;
+    const ratio = ulen / Math.max(g.len, 1), sized = short ? ratio < 5 : ratio > 0.35 && ratio < 2.4;
     const s0 = g.pts[0], s1 = g.pts[g.pts.length - 1], u0 = user[0], u1 = user[user.length - 1];
     // 처음과 끝이 만나는 획(반탁음 ゜ 동그라미)은 어느 쪽으로 돌려도 맞게 본다
-    const ring = dist(s0, s1) < 6;
-    const gap = ring ? Math.min(meanGap(user, g.pts), meanGap(user, [...g.pts].reverse())) : meanGap(user, g.pts);
+    const ring = dist(s0, s1) < 6, flipped = [...g.pts].reverse();
+    const gapTo = (u) => (ring ? Math.min(meanGap(u, g.pts), meanGap(u, flipped)) : meanGap(u, g.pts)), gap = gapTo(user);
     // 시작점은 획의 끝보다 시작에 가까워야 한다 (짧은 획을 거꾸로 그은 것을 걸러 낸다)
     const way = g.len < 8 || ring || dist(u0, s0) + dist(u1, s1) < dist(u0, s1) + dist(u1, s0);
-    const ok = sized && way && gap < tol && dist(u0, s0) < ends && dist(u1, s1) < ends;
-    const back = !ok && sized && meanGap(user, [...g.pts].reverse()) < tol;
+    let ok = sized && way && gap < tol && dist(u0, s0) < ends && dist(u1, s1) < ends;
+    if (!ok && !strict && sized && way) {
+      const cu = centroid(user), cg = centroid(g.pts), dx = cg[0] - cu[0], dy = cg[1] - cu[1];
+      ok = Math.hypot(dx, dy) < SHIFT && gapTo(user.map((p) => [p[0] + dx, p[1] + dy])) < Math.max(6, g.len * 0.14);
+    }
+    const back = !ok && sized && meanGap(user, flipped) < tol;
     return { ok, back, gap };
   }
-  // POS*: 획 자리 허용, TM*: 모양 평균 차이, TP*: 모양 가장 많이 어긋난 곳, *_T*: 가나, SWAP: 이웃 획 순서 바뀜 판정, RIVAL·XRIVAL·SAME: 헷갈리는 가나 비교(XRIVAL: 다른 글자 체계·작은 가나·탁점 글자), RP: 길이 차이 벌점, MGAP: 이어 쓴 획 거리
+  // 지금 획(k) 채점. 너그럽게 맞더라도 뒤 획에 훨씬 더 잘 맞으면 순서가 틀린 것으로 본다. order: 그 뒤 획의 번호
+  function fitStep(user, ulen, strokes, k) {
+    const r = fits(user, ulen, strokes[k]);
+    let order = 0;
+    if (!r.back && !fits(user, ulen, strokes[k], true).ok) for (let j = k + 1; j < strokes.length; j++) {
+      const o = fits(user, ulen, strokes[j], true);
+      if (o.ok && (!r.ok || o.gap < r.gap * 0.45)) { order = j + 1; break; }
+    }
+    return { ok: r.ok && !order, back: r.back, order };
+  }
+  // POS*: 획 자리 허용, TM*: 모양 평균 차이, TP*: 모양 가장 많이 어긋난 곳, *_T*: 가나, SWAP: 이웃 획 순서 바뀜 판정, RIVAL·XRIVAL·SAME: 헷갈리는 가나 비교(XRIVAL: 다른 글자 체계·작은 가나·탁점 글자), RP: 길이 차이 벌점
   const POS = 20, POS_K = 0.12, POS_S = 20, TM_0 = 5, TM_K = 0.16, TP_0 = 9, TP_K = 0.38, SWAP = 0.75, CP = 0.3, CQ = 0.4, RAT_LO = 0.4, RAT_HI = 2.3;
   // 가나(엄격하지만 12/18 사용자 "가나 판정이 너무 빡세" 뒤로 곡선 모양·길이는 넉넉히, 헷갈리는 글자는 RIVAL 로 가린다)
-  const TM_T0 = 5, TM_TK = 0.22, TP_T0 = 9, TP_TK = 0.5, POS_TS = 24, RAT_TLO = 0.33, RAT_THI = 2.8, RIVAL = 1.02, XRIVAL = 0.8, SAME = 1, RP = 6, MGAP = 30;
+  const TM_T0 = 5, TM_TK = 0.22, TP_T0 = 9, TP_TK = 0.5, POS_TS = 24, RAT_TLO = 0.33, RAT_THI = 2.8, RIVAL = 0.95, XRIVAL = 0.8, SAME = 1, RP = 6;
+  // 너그러운 채점: SOFT 허용 폭 배수, SOFT_MISS 획 몇 개마다 하나쯤 벗어나도 되는지, SOFT_MAX 벗어난 획도 넘으면 안 되는 배수.
+  // 글자 전체 점수 한계: SOFT_COST 한자, SOFT_KANA 가나, SOFT_ODD 순서·방향이 다를 때, SOFT_JOIN 획 수가 다를 때. SOFT_RIVAL·KANJI_RIVAL 헷갈리는 글자 비교(가나·한자)
+  const SOFT = 1.75, SOFT_MISS = 5, SOFT_MAX = 2.4, SOFT_COST = 14, SOFT_KANA = 17, SOFT_ODD = 9.5, SOFT_JOIN = 9.5, SOFT_RIVAL = 0.92, KANJI_RIVAL = 0.8;
   const centroid = (ps) => { let x = 0, y = 0; for (const p of ps) { x += p[0]; y += p[1]; } return [x / ps.length, y / ps.length]; };
   const boxOf = (ps) => { let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity; for (const p of ps) { if (p[0] < x0) x0 = p[0]; if (p[0] > x1) x1 = p[0]; if (p[1] < y0) y0 = p[1]; if (p[1] > y1) y1 = p[1]; } return { cx: (x0 + x1) / 2, cy: (y0 + y1) / 2, size: Math.max(x1 - x0, y1 - y0, 1) }; };
   // 두 선의 모양 차이(DTW). mean: 짝지은 점 거리 평균, peak: 이웃 3쌍 평균의 최댓값
@@ -214,13 +247,14 @@
     if (!ring && g.len >= 8) { const a = u[0], b = u[u.length - 1]; o.way = dist(a, r[0]) + dist(b, r[r.length - 1]) <= dist(a, r[r.length - 1]) + dist(b, r[0]); }
     return o;
   }
-  function strokeOk(o, tight) {
-    if (o.pos > (o.short ? (tight ? POS_TS : POS_S) : POS + o.size * POS_K)) return false;
-    if (o.short ? o.ratio > 5 : o.ratio < (tight ? RAT_TLO : RAT_LO) || o.ratio > (tight ? RAT_THI : RAT_HI)) return false;
+  // x: 허용 폭을 몇 배로 넓힐지 (너그러운 채점에서 1보다 크게)
+  function strokeOk(o, tight, x = 1) {
+    if (o.pos > x * (o.short ? (tight ? POS_TS : POS_S) : POS + o.size * POS_K)) return false;
+    if (o.short ? o.ratio > 5 * x : o.ratio < (tight ? RAT_TLO : RAT_LO) / x || o.ratio > (tight ? RAT_THI : RAT_HI) * x) return false;
     if (o.short) return true;
     const tolM = Math.max(tight ? TM_T0 : TM_0, o.size * (tight ? TM_TK : TM_K)), tolP = Math.max(tight ? TP_T0 : TP_0, o.size * (tight ? TP_TK : TP_K));
-    if (o.mean > tolM) return false;
-    if (o.peak > tolP) return false;
+    if (o.mean > tolM * x) return false;
+    if (o.peak > tolP * x) return false;
     if (!o.way) return false;
     return true;
   }
@@ -231,20 +265,90 @@
     let t = 0; R.forEach((g, i) => { const u = U[i].map(apply); t += costOf(measureStroke(u, lengthOf(resample(raws[i].map(apply), 10)), g)); });
     return t / R.length;
   }
-  // 가이드 없이 쓴 글자 채점. rivals: 헷갈리기 쉬운 다른 글자들의 획(가나에서 る/ろ 같은 것). 그중 하나가 더 닮았으면 틀림
-  // 이어 쓴 획: 가나에서 한 획 덜 썼으면, 끝과 시작이 가까운 이웃 두 획을 한 획으로 이어 본다 (さ·き·り·こ 를 흘려 쓴 것)
+  /* 너그러운 채점 (12/22 사용자 "쓰기 판정이 여전히 너무 빡빡해"): 글자 모양이 맞으면 획순·방향이 달라도, 획을 이어 쓰거나 나눠 써도 맞게 본다.
+     쓴 획과 바른 획의 짝을 찾은 뒤(pairUp) 넓힌 허용 폭으로 다시 잰다(judgeSoft). 비슷한 다른 글자(rivals)가 더 닮았으면 틀림 */
+  const flip = (g) => ({ pts: [...g.pts].reverse(), len: g.len });
+  const joinRefs = (list) => {
+    let len = 0; list.forEach((g, i) => { len += g.len + (i ? dist(list[i - 1].pts[N - 1], g.pts[0]) : 0); });
+    return { pts: resample(list.flatMap((g) => g.pts), N), len };
+  };
+  // 비용표 C[i][j] 에서 합이 가장 작은 짝 (헝가리안, 정사각)
+  function assign(C) {
+    const n = C.length, u = new Array(n + 1).fill(0), v = new Array(n + 1).fill(0), p = new Array(n + 1).fill(0), way = new Array(n + 1).fill(0);
+    for (let i = 1; i <= n; i++) {
+      p[0] = i; let j0 = 0; const minv = new Array(n + 1).fill(Infinity), used = new Array(n + 1).fill(false);
+      do {
+        used[j0] = true; const i0 = p[j0]; let d = Infinity, j1 = 0;
+        for (let j = 1; j <= n; j++) if (!used[j]) {
+          const c = C[i0 - 1][j - 1] - u[i0] - v[j]; if (c < minv[j]) { minv[j] = c; way[j] = j0; }
+          if (minv[j] < d) { d = minv[j]; j1 = j; }
+        }
+        for (let j = 0; j <= n; j++) if (used[j]) { u[p[j]] += d; v[j] -= d; } else minv[j] -= d;
+        j0 = j1;
+      } while (p[j0]);
+      do { const j1 = way[j0]; p[j0] = p[j1]; j0 = j1; } while (j0);
+    }
+    const out = new Array(n); for (let j = 1; j <= n; j++) out[j - 1] = p[j] - 1;   // out[바른 획] = 쓴 획
+    return out;
+  }
+  // 짝 목록 [{ raw, g, us(쓴 획 번호), gs(바른 획 번호), odd(순서·방향이 다름) }]. 맞출 수 없으면 null
+  function pairUp(raws, strokes) {
+    const n = strokes.length, c = raws.length;
+    if (c === n) {
+      const ub = boxOf(raws.flat()), rb = boxOf(strokes.flatMap((g) => g.pts)), k = Math.min(3, Math.max(0.3, rb.size / ub.size));
+      const U = raws.map((r) => resample(r, N).map((p) => [rb.cx + (p[0] - ub.cx) * k, rb.cy + (p[1] - ub.cy) * k]));
+      const back = strokes.map(flip);
+      const C = U.map((u, i) => strokes.map((g, j) => Math.min(meanGap(u, g.pts), meanGap(u, back[j].pts) + 2) + (i === j ? 0 : 1)));
+      return assign(C).map((i, j) => {
+        const turned = meanGap(U[i], back[j].pts) + 2 < meanGap(U[i], strokes[j].pts), ring = dist(strokes[j].pts[0], strokes[j].pts[N - 1]) < 6;
+        return { raw: raws[i], g: turned ? back[j] : strokes[j], us: [i], gs: [j], odd: strokes[j].len >= 16 && (i !== j || (turned && !ring)) };
+      });
+    }
+    if (n < 2 || c < n * 0.55 || c > n + Math.max(1, Math.floor(n / 5))) return null;
+    // 획 수가 다르면 순서대로 보며, 바른 획 2~3개를 한 획으로 잇거나 바른 획 하나를 두 번에 나눠 쓴 것으로 짝짓는다
+    const ub = boxOf(raws.flat()), rb = boxOf(strokes.flatMap((g) => g.pts)), k = Math.min(3, Math.max(0.3, rb.size / ub.size));
+    const fit = (r) => resample(r, N).map((p) => [rb.cx + (p[0] - ub.cx) * k, rb.cy + (p[1] - ub.cy) * k]);
+    const one = raws.map(fit), two = raws.map((r, i) => (i ? fit([...raws[i - 1], ...r]) : null));
+    const D = Array.from({ length: c + 1 }, () => new Array(n + 1).fill(null)); D[0][0] = { t: 0 };
+    for (let i = 1; i <= c; i++) for (let j = 1; j <= n; j++) {
+      [[1, 1], [1, 2], [1, 3], [2, 1]].forEach(([a, b]) => {
+        const from = i >= a && j >= b && D[i - a][j - b]; if (!from) return;
+        const g = b === 1 ? strokes[j - 1] : joinRefs(strokes.slice(j - b, j));
+        const t = from.t + meanGap(a === 1 ? one[i - 1] : two[i - 1], g.pts) * Math.max(a, b) + (a + b - 2) * 3;
+        if (!D[i][j] || t < D[i][j].t) D[i][j] = { t, a, b, g };
+      });
+    }
+    if (!D[c][n]) return null;
+    const out = [];
+    for (let i = c, j = n; i || j;) {
+      const d = D[i][j], us = d.a === 1 ? [i - 1] : [i - 2, i - 1], gs = Array.from({ length: d.b }, (_, q) => j - d.b + q);
+      out.unshift({ raw: us.flatMap((q) => raws[q]), g: d.g, us, gs, odd: false }); i -= d.a; j -= d.b;
+    }
+    return out;
+  }
+  function measurePairs(ps) {
+    const raws = ps.map((p) => p.raw), U = raws.map((r) => resample(r, N)), apply = align(U, raws, ps.map((p) => p.g.pts));
+    const ms = ps.map((p, i) => measureStroke(U[i].map(apply), lengthOf(resample(raws[i].map(apply), 10)), p.g));
+    return { ms, cost: ms.reduce((t, o) => t + costOf(o), 0) / ms.length };
+  }
+  function judgeSoft(raws, strokes, tight, rivals) {
+    const ps = pairUp(raws, strokes); if (!ps) return null;
+    const { ms, cost } = measurePairs(ps), n = strokes.length, odd = ps.some((p) => p.odd);
+    const lim = raws.length !== n ? SOFT_JOIN : odd ? SOFT_ODD : tight ? SOFT_KANA : SOFT_COST;
+    const oks = ms.map((o) => strokeOk(o, tight, SOFT)), miss = oks.filter((v) => !v).length;
+    if (miss > Math.floor(n / SOFT_MISS) || cost > lim || !ms.every((o) => strokeOk(o, tight, SOFT_MAX))) return null;
+    for (const rv of rivals || []) {
+      if (rv.length === n && charCost(rv.map((g) => g.pts), rv.map((g) => g.pts), strokes) < SAME) continue;   // 모양이 같은 글자
+      const rp = pairUp(raws, rv); if (!rp) continue;
+      if (measurePairs(rp).cost < cost * (rv.x ? XRIVAL : tight ? SOFT_RIVAL : KANJI_RIVAL)) return null;
+    }
+    return { ok: true, good: n, n, count: raws.length, per: raws.map(() => true), odd, cost };
+  }
+  // 가이드 없이 쓴 글자 채점. rivals: 헷갈리기 쉬운 다른 글자들의 획(る/ろ, 土/士 같은 것). 그중 하나가 더 닮았으면 틀림
+  // 먼저 획마다 견주고(틀렸을 때 어느 획인지 보여 주려고), 안 되면 너그러운 채점으로 한 번 더 본다. odd: 글자는 맞지만 획순·방향이 다름
   function judgeAll(raws, strokes, tight, rivals) {
     const first = judgeOne(raws, strokes, tight, rivals);
-    if (first.ok || !tight || raws.length !== strokes.length - 1 || strokes.length < 2) return first;
-    for (let j = 0; j + 1 < strokes.length; j++) {
-      const a = strokes[j], b = strokes[j + 1], gap = dist(a.pts[a.pts.length - 1], b.pts[0]);
-      if (gap > MGAP || a.len < 8 || b.len < 8) continue;
-      const pts = resample([...a.pts, ...b.pts], N), m = { pts, len: a.len + b.len + gap };
-      const S2 = [...strokes.slice(0, j), m, ...strokes.slice(j + 2)];
-      const r = judgeOne(raws, S2, tight, rivals);
-      if (r.ok) { const per = r.per.slice(); per.splice(j, 0, per[j]); return { ok: true, good: strokes.length, n: strokes.length, count: raws.length, per }; }
-    }
-    return first;
+    return first.ok || !raws.length ? first : judgeSoft(raws, strokes, tight, rivals) || first;
   }
   function judgeOne(raws, strokes, tight, rivals) {
     const n = strokes.length, count = raws.length;
@@ -267,7 +371,7 @@
         if (rv.length !== n) continue;
         if (charCost(rv.map((g) => g.pts), rv.map((g) => g.pts), strokes) < SAME) continue;   // 모양이 같은 글자(ぁ/あ, へ/ヘ)
         const c = charCost(U, raws, rv);
-        if (c < mine * (rv.x ? XRIVAL : RIVAL)) { ok = false; break; }
+        if (c < mine * (rv.x ? XRIVAL : tight ? RIVAL : KANJI_RIVAL)) { ok = false; break; }
       }
     }
     return { ok, good, n, count, per };
@@ -311,6 +415,8 @@
   }
   // 틀렸을 때 문구: 획 수가 다름 / 획은 다 맞는데 비슷한 다른 글자로 판정 / 일부 획이 틀림
   const missText = (T, res) => (res.count !== res.n ? T.freeCount(res.count, res.n) : res.per.every(Boolean) ? T.freeLike : T.freeSome(res.good, res.n));
+  // 글자는 맞지만 획 수·획순·방향이 달랐으면 알려 준다
+  const okText = (T, res, plain) => (res.count !== res.n ? T.freeJoin(res.n) : res.odd ? T.freeOdd : plain);
   // 채점 결과 그리기: 글자가 맞으면 손글씨를 지우고 기본 글자(KanjiVG 획)로 바꾼다.
   // 틀리면 바른 글자를 흐린 초록으로 깔고, 맞은 획은 기본 획으로 바꾸고 틀린 획은 빨강으로 남긴다 (12/18 사용자 "가나든 한자든 퀴즈에서도 획이 맞으면 기본글자로 바꿔").
   // 획은 다 맞았는데 비슷한 다른 글자(る/ろ)로 판정되어 틀렸을 때는 손글씨를 그대로 둔다(바른 글자처럼 보이면 안 되므로)
@@ -517,7 +623,7 @@
         finished[at] = true; paintTabs();
         markDone(cur.ch); if (opts.onDone) opts.onDone(cur.ch);
         board.classList.add("is-good");
-        say(T.freeOk(res.n), "good", head());
+        say(okText(T, res, T.freeOk(res.n)), "good", head());
       } else {
         void board.offsetWidth; board.classList.add("is-wrong");
         say(missText(T, res), "bad", head());
@@ -541,7 +647,7 @@
     function judge(raw, line) {
       const g = cur.strokes[cur.k], ulen = lengthOf(raw);
       if (ulen < 1.5 && g.len > 8) { line.remove(); return; }   // 콕 찍기는 무시 (점 획은 짧게 그어도 된다)
-      const user = resample(raw, N), r = fits(user, ulen, g);
+      const r = fitStep(resample(raw, N), ulen, cur.strokes, cur.k);
       if (r.ok) {
         line.remove();
         cur.done.append(sv("path", { d: g.d, class: "is-new" }));
@@ -553,15 +659,13 @@
         say(T.good, "good", T.at(cur.k + 1, cur.strokes.length));
         return;
       }
-      // 틀림: 뒤 획을 먼저 썼는지도 본다
-      let order = 0;
-      if (!r.back) for (let j = cur.k + 1; j < cur.strokes.length; j++) { if (fits(user, ulen, cur.strokes[j]).ok) { order = j + 1; break; } }
+      // 틀림 (방향이 반대거나 뒤 획을 먼저 썼으면 그렇게 알린다)
       line.classList.add("is-bad"); setTimeout(() => line.remove(), 500);
       board.classList.remove("is-wrong"); void board.offsetWidth; board.classList.add("is-wrong");
       cur.miss += 1;
       const sub = T.at(cur.k + 1, cur.strokes.length);
       if (cur.miss >= 2) { startDot(); hint(); say(T.hint, "bad", sub); }
-      else say(r.back ? T.reverse : order ? T.order(order) : T.again, "bad", sub);
+      else say(r.back ? T.reverse : r.order ? T.order(r.order) : T.again, "bad", sub);
     }
     function finish() {
       cur.extra.replaceChildren();
@@ -668,7 +772,7 @@
       const strokes = measure(ds, ref); ref.remove();
       const me = { x, strokes, under, layer, free: [], checked: false, rivals: undefined };
       cur = me;
-      if (kana) rivalsOf(x.c).then((r) => { me.rivals = r; });
+      rivalsOf(x.c).then((r) => { me.rivals = r; });
       ink(svg, () => me.layer, () => cur === me && !me.checked && !locked, (raw, ln) => {
         if (lengthOf(raw) < 1.5) { ln.remove(); return; }
         me.free.push({ raw, line: ln });
@@ -683,8 +787,8 @@
       showResult(cur.under, cur.strokes, cur.free.map((f) => f.line), res);
       mark(cur.x, res.ok ? "is-ok" : "is-bad");
       board.classList.add(res.ok ? "is-good" : "is-wrong");
-      say(res.ok ? T.quizGood : missText(T, res), res.ok ? "good" : "bad", todo.length > 1 ? sub() : "");
-      if (at < todo.length - 1) { at += 1; timer = setTimeout(() => { if (!locked) start(); }, res.ok ? 700 : 1600); return; }
+      say(res.ok ? okText(T, res, T.quizGood) : missText(T, res), res.ok ? "good" : "bad", todo.length > 1 ? sub() : "");
+      if (at < todo.length - 1) { at += 1; timer = setTimeout(() => { if (!locked) start(); }, res.ok && !res.odd && res.count === res.n ? 700 : 1600); return; }
       lock();
       o.onDone(results.every(Boolean));
     }
@@ -918,6 +1022,6 @@
     open,
     isOpen: () => !!(dlg && dlg.open),
     addStyle,
-    _fits: fits, _resample: resample   // 점검용
+    _fits: fits, _fitStep: fitStep, _judgeSoft: judgeSoft, _measure: measure, _resample: resample   // 점검용
   };
 })();

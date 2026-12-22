@@ -54,6 +54,7 @@ python3 tools/i18n-build.py <번역표.tsv>      # 번역표 → ND.add JS
 python3 tools/jeildang/app/build_play.py      # 제1당 index.html 을 고친 뒤: 앱 화면(jeildang/play/)
 node tools/kanji/build.js <KanjiVG kanji 폴더> # 한자 획 자료. KanjiVG 릴리스 main zip을 풀어 둔 kanji/ 폴더
 node tools/vocab/build.js                     # 단어 자료(japanese/vocabulary.js)를 고친 뒤: /japanese/ 가 여는 vocab-core.js·vocab-detail.js
+node tools/kanji/similar.js                   # 헷갈리는 한자 표(similar.json). build.js 를 돌렸거나 kanjiwrite.js 채점 폭을 바꾼 뒤
 node tools/kanji/kana.js <KanjiVG 폴더>        # 가나 획 자료(kana.json). npm @madcat/kanjivg 의 dist/main 도 된다
 python3 tools/pokedex/build.py <PokéAPI csv 폴더> # 도감 도우미 data.js (FRLG·RS·BW·B2W2 빼고 전부. 설정은 tools/pokedex/games.py, ORAS·BDSP 는 rs·dp/data.js 를 바탕으로)
 ```

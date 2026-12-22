@@ -1,6 +1,6 @@
 // 단어 한 장 웹 멤버십 화면 (/japanese/plus/). 서버는 worker/index.js 의 /api/pay/*, 설정은 /shared/payconfig.js (window.NDPay).
-// 가입: 요금제 고르기 → 토스페이먼츠 카드 등록 창(requestBillingAuth) → 돌아오면 ?plan=…&authKey=…&customerKey=… → 서버가 첫 결제와 기록
-// 실패하면 ?fail=1&code=…&message=… 로 돌아온다.
+// 가입: 요금제·이름·전화번호 → 서버가 준 페이앱 카드 등록 화면(payurl)으로 이동 → 카드가 등록되면 페이앱이 서버에 알리고 서버가 첫 결제
+// 돌아오는 주소(?card=1)에는 결과가 실려 오지 않아서, 서버의 /me 에 signup 상태를 물어 가며 기다린다.
 import { onUser, idToken } from "/shared/account.js";
 import "/shared/plusweb.js";
 
@@ -23,35 +23,17 @@ async function api(path, body) {
   return d;
 }
 
-let toss = null;
-function loadToss() {
-  if (window.TossPayments) return Promise.resolve();
-  if (toss) return toss;
-  toss = new Promise((ok, fail) => {
-    const s = document.createElement("script"); s.src = "https://js.tosspayments.com/v2/standard";
-    s.onload = ok; s.onerror = () => { toss = null; fail(new Error("결제 창을 불러오지 못했어요.")); };
-    document.head.append(s);
-  });
-  return toss;
+async function startSignup(form) {
+  const data = new FormData(form), go = form.querySelector("[type=submit]");
+  const phone = String(data.get("phone") || "").replace(/\D/g, "");
+  if (!String(data.get("name") || "").trim()) { say("이름을 적어 주세요."); form.elements.name.focus(); return; }
+  if (!/^01[016789]\d{7,8}$/.test(phone)) { say("휴대전화 번호를 확인해 주세요."); form.elements.phone.focus(); return; }
+  if (!$("agree").checked) { say("자동 결제 안내를 확인하고 체크해 주세요."); $("agree").focus(); return; }
+  say(""); go.disabled = true; go.textContent = "카드 등록 화면을 여는 중…";
+  try { location.href = (await api("/subscribe", { plan: data.get("plan"), name: data.get("name"), phone })).payurl; }
+  catch (e) { say(e.message); go.disabled = false; go.textContent = GO; }
 }
-
-async function startSignup(plan, me, user) {
-  try {
-    await loadToss();
-    const payment = window.TossPayments(P.clientKey).payment({ customerKey: me.customerKey });
-    const back = `${location.origin}${location.pathname}`;
-    await payment.requestBillingAuth({
-      method: "CARD",
-      successUrl: `${back}?plan=${plan}`,
-      failUrl: `${back}?fail=1`,
-      customerEmail: user.email || undefined,
-      customerName: user.name || undefined,
-    });
-  } catch (e) {
-    if (e && e.code === "USER_CANCEL") return;
-    say((e && e.message) || "카드 등록 창을 열지 못했어요.");
-  }
-}
+const GO = "카드 등록하고 결제하기";
 
 // 결제가 열리기 전(P.ready()가 거짓)과 뒤의 글을 바꿔 보인다: data-pay="soon" | "open"
 document.querySelectorAll("[data-pay]").forEach((n) => { n.hidden = (n.dataset.pay === "open") !== P.ready(); });
@@ -94,25 +76,30 @@ function paint(me, user) {
     if (web && me.card) html += `<dt>카드</dt><dd>${esc(me.card)}</dd>`;
     html += `</dl>`;
     if (web && me.renews) html += `<button type="button" class="btn" data-act="cancel">멤버십 해지 (다음 결제부터 멈춤)</button>`;
-    else if (web) html += `<p>자동 결제가 꺼져 있어요. ${date(me.plusUntil)}까지 쓸 수 있어요.</p><button type="button" class="btn primary" data-act="resume">자동 결제 다시 켜기</button>`;
+    else if (web) html += `<p>자동 결제가 꺼져 있어요. ${date(me.plusUntil)}까지 쓸 수 있어요.</p>${me.canResume ? '<button type="button" class="btn primary" data-act="resume">자동 결제 다시 켜기</button>' : ""}`;
     else html += `<p class="fine">구독 관리와 해지는 Google Play 의 정기 결제에서 할 수 있어요.</p>`;
     box.innerHTML = html;
   } else if (!P.ready()) {
     box.replaceChildren(priceBox());
     return;
+  } else if (me.signup && me.signup.status === "charging" && now < me.signup.at + 2 * 3600000) {
+    box.innerHTML = `<p>카드는 등록됐고 결제 결과를 확인하고 있어요. 두 번 결제되지 않으니 잠시 뒤에 다시 확인해 주세요.</p><button type="button" class="btn" data-again>다시 확인하기</button>`;
+    box.querySelector("[data-again]").addEventListener("click", () => load(user));
+    return;
   } else {
-    html += `<p>요금제를 골라 주세요.</p>`;
+    html += `<form class="join" novalidate><fieldset><legend>요금제를 골라 주세요</legend>`;
     html += ["yearly", "monthly"].map((k, i) => {
       const x = P.plans[k];
-      return `<button type="button" class="plan${i === 0 ? " best" : ""}" data-plan="${k}"><b>${x.label} ${x.price}</b><span>${x.every} 자동 결제${x.note ? " · " + x.note : ""}</span></button>`;
-    }).join("");
-    html += `<label class="agree"><input type="checkbox" id="agree"> <span>고른 주기마다 자동으로 결제되는 것과 해지 방법(이 화면에서 언제든), <a href="/refund" target="_blank" rel="noopener">환불 정책</a>을 확인했어요.</span></label>`;
+      return `<label class="plan"><input type="radio" name="plan" value="${k}"${i === 0 ? " checked" : ""}><span><b>${x.label} ${x.price}</b><small>${x.every} 자동 결제${x.note ? " · " + x.note : ""}</small></span></label>`;
+    }).join("") + `</fieldset>`;
+    html += `<label class="f">이름<input name="name" autocomplete="name" maxlength="30" required></label>`;
+    html += `<label class="f">휴대전화 번호<input name="phone" type="tel" inputmode="numeric" autocomplete="tel-national" maxlength="13" placeholder="01012345678" required></label>`;
+    html += `<p class="fine">이름과 번호는 카드 등록과 결제 안내에 필요해서 결제 회사인 페이앱에 전달돼요. 카드 정보는 다음 화면에서 페이앱에 직접 입력해요. <a href="/privacy" target="_blank" rel="noopener">개인정보처리방침</a></p>`;
+    html += `<label class="agree"><input type="checkbox" id="agree"> <span>카드를 등록하면 바로 첫 결제가 되고, 고른 주기마다 자동으로 결제되는 것과 해지 방법(이 화면에서 언제든), <a href="/refund" target="_blank" rel="noopener">환불 정책</a>을 확인했어요.</span></label>`;
+    html += `<button type="submit" class="btn primary wide">${GO}</button></form>`;
     box.innerHTML = html;
+    box.querySelector("form").addEventListener("submit", (e) => { e.preventDefault(); startSignup(e.target); });
   }
-  box.querySelectorAll("[data-plan]").forEach((b) => b.addEventListener("click", () => {
-    if (!$("agree").checked) { say("자동 결제 안내를 확인하고 체크해 주세요."); $("agree").focus(); return; }
-    say(""); startSignup(b.dataset.plan, me, user);
-  }));
   const act = box.querySelector("[data-act]");
   if (act) act.addEventListener("click", async () => {
     const cancel = act.dataset.act === "cancel";
@@ -132,25 +119,31 @@ async function load(user) {
   }
 }
 
-// 카드 등록에서 돌아왔을 때: 서버가 빌링키 발급 → 첫 결제 → 기록. 주소의 값은 한 번 쓰고 지운다
-async function finish(user) {
-  const q = new URLSearchParams(location.search);
-  if (q.get("fail")) { history.replaceState(null, "", location.pathname); say(q.get("code") === "PAY_PROCESS_CANCELED" ? "카드 등록을 그만뒀어요." : `카드를 등록하지 못했어요. ${q.get("message") || ""}`); return; }
-  const authKey = q.get("authKey"), customerKey = q.get("customerKey"), plan = q.get("plan");
-  if (!authKey) return;
+// 카드 등록 화면에서 돌아왔을 때: 서버가 페이앱의 통보를 받아 첫 결제를 마칠 때까지 기다린다
+async function finish() {
+  if (!new URLSearchParams(location.search).get("card")) return;
   history.replaceState(null, "", location.pathname);
-  box.innerHTML = "<p>결제하는 중이에요. 창을 닫지 말아 주세요…</p>";
+  box.innerHTML = "<p>카드 등록과 결제를 확인하는 중이에요. 잠시만 기다려 주세요…</p>";
   busy = true;
-  try {
-    const r = await api("/subscribe", { authKey, customerKey, plan });
-    say(`가입했어요! ${date(r.plusUntil)}까지 플러스를 쓸 수 있고, 그날 다음 결제가 돼요. 앱에서도 같은 계정으로 로그인하면 켜져요.`, true);
-  } catch (e) { say(e.message); }
+  // 카드를 등록하지 않고 돌아온 사람은 15초, 결제가 시작된 사람은 45초까지
+  for (let t = 0; t < 45; t += 3) {
+    let me = null;
+    try { me = await api("/me"); } catch (e) {}
+    const s = me && me.signup && me.signup.status;
+    if (s === "paid") { say(`가입했어요! ${date(me.plusUntil)}까지 플러스를 쓸 수 있고, 그날 다음 결제가 돼요. 앱에서도 같은 계정으로 로그인하면 켜져요.`, true); break; }
+    if (s === "failed") { say(`결제하지 못했어요. ${me.signup.error}`); break; }
+    if (s === "card" && t >= 15) { say("카드 등록이 확인되지 않았어요. 등록을 마쳤다면 잠시 뒤에 이 화면을 새로고침해 주세요. 그만뒀다면 결제된 것은 없어요."); break; }
+    await new Promise((ok) => setTimeout(ok, 3000));
+  }
   busy = false;
 }
 
-let started = false;
+let started = false, last = null;
 onUser(async (u) => {
-  if (!u) { if (!new URLSearchParams(location.search).get("authKey")) say(""); paintLogin(); return; }
-  if (!started) { started = true; await finish(u); }
+  last = u;
+  if (!u) { say(""); paintLogin(); return; }
+  if (!started) { started = true; await finish(); }
   if (!busy) load(u);
 });
+// 카드 등록 화면에서 '뒤로'로 돌아오면 멈춘 화면이 그대로 나오므로 다시 그린다
+window.addEventListener("pageshow", (e) => { if (e.persisted && last && !busy) load(last); });

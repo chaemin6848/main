@@ -245,7 +245,7 @@
     }
     const box = document.createElement("div"); box.id = "nd-tier-sheet";
     box.setAttribute("role", "dialog"); box.setAttribute("aria-modal", "true"); box.setAttribute("aria-labelledby", "nd-tier-h");
-    const pay = window.NDPay;   // /shared/payconfig.js (토스페이먼츠 키를 넣으면 가입 버튼이 열린다)
+    const pay = window.NDPay;   // /shared/payconfig.js (open 을 true 로 바꾸면 가입 버튼이 열린다)
     const why = typeof WHY[reason] === "function" ? WHY[reason]() : WHY[reason] || (pay && pay.ready() ? "플러스로 더 많은 기능을 쓸 수 있어요." : "플러스는 준비 중이에요. 열리면 이런 점이 달라져요.");
     box.innerHTML = `<div class="s"><h2 id="nd-tier-h">더 공부하려면</h2><p>${why}</p>
 <div data-reward></div>

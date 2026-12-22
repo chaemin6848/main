@@ -145,7 +145,7 @@ code{font-family:inherit;font-size:.86em;background:var(--cream);padding:0 4px;b
 </div>
 <script src="/shared/payconfig.js"></script>
 <script>
-// 웹 결제가 열리면(payconfig.js clientKey) 판매 전 안내를 거두고 시행 중인 정책으로 보인다. 앱만 먼저 출시하면 위 안내의 "앱 구매"를 고칠 것
+// 웹 결제가 열리면(payconfig.js open) 판매 전 안내를 거두고 시행 중인 정책으로 보인다. 앱만 먼저 출시하면 위 안내의 "앱 구매"를 고칠 것
 document.querySelectorAll("[data-pay]").forEach(function (n) { n.hidden = (n.dataset.pay === "open") !== window.NDPay.ready(); });
 </script>
 </body>

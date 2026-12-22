@@ -147,6 +147,12 @@ export async function deleteAccount(pw) {
   try {
     const fs = await import("https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js");
     const db = fs.getFirestore(app);
+    // 웹 멤버십이 있으면 자동 결제부터 멈춘다. 켜진 채로 못 멈추면 계정을 지우지 않는다(지운 뒤에도 돈이 나가지 않게)
+    const ent = await fs.getDoc(fs.doc(db, `entitlements/${uid}`)).then(d => d.data(), () => null);
+    if (ent && ent.webUntil) {
+      const ok = await cur.getIdToken().then(t => fetch("https://nihongodic.com/api/pay/close", { method: "POST", headers: { Authorization: `Bearer ${t}` } })).then(r => r.ok, () => false);
+      if (!ok && ent.renews) throw Object.assign(new Error("close"), { code: "pay/close" });
+    }
     const del = p => fs.deleteDoc(fs.doc(db, p)).catch(() => {});
     await Promise.all([del(`userData/${uid}`), del(`dexSaves/${uid}`), del(`users/${uid}`)]);
     const rooms = await fs.getDocs(fs.query(fs.collection(db, "jeilGames"), fs.orderBy("createdAt", "desc"), fs.limit(50))).catch(() => null);
@@ -156,7 +162,7 @@ export async function deleteAccount(pw) {
       await del(`${base}/members/${uid}`);
       if ((r.data() || {}).hostId === uid) await del(base);
     }
-  } catch (e) {}
+  } catch (e) { if (e.code === "pay/close") throw e; }
   // 3. 계정
   await deleteUser(cur);
   notify();
@@ -180,6 +186,7 @@ export function errorText(e, lang) {
     "auth/account-exists-with-different-credential": ["이 이메일은 다른 로그인 방법으로 가입돼 있어요. 그 방법으로 로그인한 뒤 마이페이지에서 연동해 주세요.", "このメールアドレスは別のログイン方法で登録されています。その方法でログインしてからマイページで連携してください。", "This email is registered with another sign-in method. Sign in that way, then link it on My page."],
     "auth/provider-already-linked": ["이미 연동돼 있어요.", "すでに連携されています。", "Already linked."],
     "auth/requires-recent-login": ["보안을 위해 다시 로그인한 뒤 해 주세요.", "セキュリティのため、もう一度ログインしてからお試しください。", "For security, sign in again and retry."],
+    "pay/close": ["자동 결제를 멈추지 못해 계정을 지우지 않았어요. 잠시 후 다시 해 주세요.", "自動決済を停止できなかったため、アカウントは削除していません。しばらくしてからお試しください。", "We couldn't stop your automatic payment, so your account was not deleted. Please try again shortly."],
     "auth/not-signed-in": ["먼저 로그인해 주세요.", "先にログインしてください。", "Please sign in first."],
     "auth/invalid-credential": ["이메일 또는 비밀번호가 맞지 않아요.", "メールアドレスまたはパスワードが違います。", "Wrong email or password."],
     "auth/wrong-password": ["이메일 또는 비밀번호가 맞지 않아요.", "メールアドレスまたはパスワードが違います。", "Wrong email or password."],

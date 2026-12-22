@@ -103,12 +103,13 @@ def make_nav(b):
     badge = icon('M8.5 11 6 3h4l2 4 2-4h4l-2.5 8M17 15.5a5 5 0 1 1-10 0 5 5 0 0 1 10 0z')  # 메달(배지)
     swords = icon('M4 4l11 11M13 17l4-4M15 15l4 4M20 4 9 15M7 13l4 4M9 15l-4 4')  # 엇갈린 칼
     book = icon('M5 5a2 2 0 0 1 2-2h12v15H7a2 2 0 0 0-2 2zM5 20a2 2 0 0 0 2 2h12v-4M10 10.5a2.5 2.5 0 1 0 5 0 2.5 2.5 0 1 0-5 0')  # 도감 책
+    # label: 아이콘 아래 짧은 글자 [ko, ja, en]. nav.js 가 꼭 읽으므로 빠지면 메뉴 전체가 안 뜬다
     s = sub_once(s, r'var GROUPS = \[.*?\n  \];',
                  'var GROUPS = [\n'
-                 f'    {{ path: "{JD}/", href: ["{JD}/", "{JD}/?lang=ja", "{JD}/?lang=en"], glyph: "{vote}", accent: "#6d4fd6", fg: "#ffffff", tools: [] }},\n'
-                 f'    {{ path: "{b}/games/geumbaeji/", glyph: "{badge}", accent: "#b07d12", fg: "#ffffff", tools: [] }},\n'
-                 f'    {{ path: "{b}/games/guild/", glyph: "{swords}", accent: "#9a5a2e", fg: "#ffffff", tools: [] }},\n'
-                 f'    {{ path: "{b}/games/pokemon/", glyph: "{book}", accent: "#d64545", fg: "#ffffff", tools: [] }}\n'
+                 f'    {{ path: "{JD}/", href: ["{JD}/", "{JD}/?lang=ja", "{JD}/?lang=en"], glyph: "{vote}", label: ["제1당", "第一党", "Party"], accent: "#6d4fd6", fg: "#ffffff", tools: [] }},\n'
+                 f'    {{ path: "{b}/games/geumbaeji/", glyph: "{badge}", label: ["금배지", "バッジ", "Badge"], accent: "#b07d12", fg: "#ffffff", tools: [] }},\n'
+                 f'    {{ path: "{b}/games/guild/", glyph: "{swords}", label: ["길드", "ギルド", "Guild"], accent: "#9a5a2e", fg: "#ffffff", tools: [] }},\n'
+                 f'    {{ path: "{b}/games/pokemon/", glyph: "{book}", label: ["도감", "図鑑", "Dex"], accent: "#d64545", fg: "#ffffff", tools: [] }}\n'
                  '  ];', 'GROUPS')
     s = sub_once(s, r'var TOOLS = \[.*?\n  \];',
                  'var TOOLS = [\n'

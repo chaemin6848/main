@@ -289,6 +289,7 @@ def home(L):
     <p class="sub">{t("LUMI company는 일본어 학습 서비스와 게임, 과외를 직접 만들고 운영하는 1인 회사입니다.",
                      "LUMI company is a one-person company that builds and runs Japanese-learning services, games and tutoring.",
                      "LUMI companyは、日本語学習サービスやゲーム、個別指導を自らつくり運営する一人会社です。")}</p>
+    <a class="site-btn" href="{PRE[L]}/games/"><i aria-hidden="true">▶</i><span class="t"><b>{t("게임 모음", "All games", "ゲーム一覧")}</b><small>{t("설치 없이 바로 하기", "Play in your browser", "インストールなしですぐ遊べます")}</small></span><span class="arr" aria-hidden="true">→</span></a>
     <a class="scroll" href="#symbol">{t("아래로 넘기기 ↓", "Scroll down ↓", "下へスクロール ↓")}</a>
   </div>
 </section>

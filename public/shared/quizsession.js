@@ -21,6 +21,7 @@
      onStart(session),                              // 급수 버튼 표시 등
      show(word),                                    // 문제 하나를 화면에 (뱃지·진행 글자는 여기서 쓴다). 방식은 S.mode
      onMode(),                                      // 방식을 바꿨을 때: 지금 문제를 새 방식으로 다시 보인다
+     today: { title, unit(name), flip, go, free(tier) }, // (선택) 처음 온 사람의 첫 화면에 단어 카드 한 장(#today-card)을 보인다. 글자는 페이지가 준다
      random(level)                                  // 따로 테스트로 (문제 수가 정해져 있으면 새 테스트, 계속이면 랜덤)
    });
    페이지는 S.active 일 때 다음 문제를 S.next()로 받고, 답을 확인하면 S.record(word, correct)를 부른다.
@@ -528,6 +529,12 @@
         });
         anchor.before(nav);
       }
+      // 오늘의 한 장: 탭보다 위. 아직 단원을 연 적 없는 사람에게만 (paintToday)
+      if (cfg.today && cfg.steps && $("home-tabs") && !$("today-card")) {
+        const dc = el("section", { id: "today-card", className: "today-card" });
+        dc.setAttribute("aria-label", cfg.today.title); dc.hidden = true;
+        $("home-tabs").before(dc);
+      }
       if (anchor && !$("words-card")) {
         const wc = el("section", { id: "words-card", className: "path-card words-card" });
         wc.setAttribute("aria-label", T.tabWords); wc.hidden = true;
@@ -614,7 +621,9 @@
       if (kc) { kc.hidden = view !== "write"; if (!kc.hidden) KW.paintTab(kc, { lang: cfg.lang, words: cfg.words, levels: LEVELS, levelName: cfg.levelName, lessons: cfg.lessons }); }
       const rc = $("review-card");
       if (rc) { rc.hidden = !atHome || !paintReview(); }
-      if (path) { path.hidden = !atHome || !cfg.steps; if (!path.hidden) paintPath(); }
+      const dc = $("today-card"), today = !!dc && (atHome || view === "level") && paintToday();
+      if (dc) dc.hidden = !today;
+      if (path) { path.hidden = !atHome || !cfg.steps || today; if (!path.hidden) paintPath(); }
       if (prog) { prog.hidden = !atHome || !cfg.steps; if (!prog.hidden) paintProgress(); }
       if (atTab) updateLink();
       if (tb) { tb.hidden = view !== "test"; if (!tb.hidden) paintTestBar(); }
@@ -746,13 +755,15 @@
        처음에는 아직 안 외운 단어만 나온다(다 외운 단원이면 전체를 다시 본다). 카드 글자는 단어장 탭과 같은 cfg.wordList().row */
     let rowOf = null;
     const cardRow = (w) => { if (!rowOf) rowOf = cfg.wordList ? cfg.wordList().row : (x) => ({ head: x.word || "", sub: x.reading || "" }); return rowOf(w); };
-    function startFlash(level, i, full) {
+    // first: 맨 앞에 낼 단어 (오늘의 한 장에서 본 카드)
+    function startFlash(level, i, full, first) {
       const words = unitWords(level, i);
-      if (!words.length || unitLocked(level, i, () => { go(studyHref(level, i)); startFlash(level, i, full); window.scrollTo({ top: 0 }); })) return false;
+      if (!words.length || unitLocked(level, i, () => { go(studyHref(level, i)); startFlash(level, i, full, first); window.scrollTo({ top: 0 }); })) return false;
       cfg.steps.setLast(level, i);
       session = null; showResult(false);
       const open = full ? [] : words.filter((w) => !cfg.steps.isLearned(w));
       const queue = open.length ? open : [...words];
+      if (first && queue.includes(first)) { queue.splice(queue.indexOf(first), 1); queue.unshift(first); }
       const note = full ? "" : open.length && open.length < words.length ? T.flashUnchecked(open.length, words.length - open.length) : !open.length ? T.flashReviewAll(words.length) : "";
       flash = { level, lesson: i, queue, index: 0, known: 0, again: [], history: [], flipped: false, done: false, note, enter: "" };
       view = "flash";
@@ -760,7 +771,7 @@
       try { window.dispatchEvent(new CustomEvent("nd:session-start", { detail: { kind: "flash", unit: true, level, lesson: i, mode: "study", count: queue.length } })); } catch (e) {}
       return true;
     }
-    function goFlash(level, i, full) { if (unitLocked(level, i, () => goFlash(level, i, full))) return false; go(studyHref(level, i)); const ok = startFlash(level, i, full); window.scrollTo({ top: 0 }); return ok; }
+    function goFlash(level, i, full, first) { if (unitLocked(level, i, () => goFlash(level, i, full, first))) return false; go(studyHref(level, i)); const ok = startFlash(level, i, full, first); window.scrollTo({ top: 0 }); return ok; }
     /* 움직임: 뒤집기는 카드 속(.flash-inner)이 Y축으로 돈다. 넘기기는 카드가 고른 쪽(알아요 → 오른쪽, 아직이에요 → 왼쪽)으로 날아가고
        다음 카드가 뒤에서 올라온다. 손가락으로 끌면 카드가 따라온다. 동작 줄이기 설정이면 움직임 없이 바로 바뀐다 */
     const calm = () => !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
@@ -1020,6 +1031,38 @@
       return true;
     }
     // 단원 학습 안내 카드: 마지막으로 연 단원의 다음 단계로 바로 가거나, 처음이면 N5 1단원부터
+    // 처음 시작할 급수: 레벨 테스트를 봤으면 추천 급수, 아니면 N5
+    const startLevel = () => { const r = readPlace(); return r && LEVELS.includes(r.start) && lessonOf(r.start, 1) ? r.start : "N5"; };
+    // 오늘의 한 장: 시작할 급수 1단원에서 날마다 다른 단어 하나. 누르면 읽기·뜻이 보이고, 시작하면 그 단어부터 외우기 카드로
+    // (첫 번째는 토큰 없이, NDPlus.openFirst). 단원을 연 적이 있으면 false → "이어서 하기"가 그 자리를 맡는다
+    let todayShown = false;
+    function paintToday() {
+      const D = cfg.today, last = cfg.steps.last();
+      if (last && lessonOf(last.level, last.lesson)) return false;
+      const level = startLevel(), words = unitWords(level, 1);
+      if (!words.length) return false;
+      const now = new Date(), word = words[Math.floor(Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()) / 864e5) % words.length], r = cardRow(word);
+      const head = el("div", { className: "today-head" });
+      head.append(el("h2", {}, D.title), el("span", { className: "today-unit" }, D.unit(cfg.levelName(level))));
+      const face = el("button", { type: "button", className: "today-face" });
+      const answer = el("span", { className: "today-answer" });
+      if (r.sub && r.sub !== r.head) answer.append(el("span", { className: "flash-sub", lang: r.subLang || "" }, r.sub));
+      answer.append(el("span", { className: "flash-meaning" }, r.meaning));
+      const hint = el("span", { className: "flash-hint" }, D.flip);
+      const flip = () => { answer.hidden = !todayShown; hint.hidden = todayShown; face.setAttribute("aria-expanded", String(todayShown)); };
+      face.append(el("span", { className: "flash-head", lang: r.headLang || "" }, r.head), hint, answer);
+      face.addEventListener("click", () => { todayShown = !todayShown; flip(); });
+      flip();
+      const go = el("button", { type: "button", className: "path-go today-go" }, D.go);
+      go.addEventListener("click", () => {
+        if (PLUS() && PLUS().openFirst) PLUS().openFirst(`${level}:1`);
+        goFlash(level, 1, false, word);
+      });
+      const parts = [head, face, go], free = D.free(PLUS() && PLUS().tier ? PLUS().tier() : "none");
+      if (free) parts.push(el("p", { className: "today-free" }, free));
+      $("today-card").replaceChildren(...parts);
+      return true;
+    }
     function paintPath() {
       const box = $("path-card");
       const head = el("div", { className: "path-head" });
@@ -1031,7 +1074,7 @@
       const row = el("div", { className: "path-row" });
       if (!last) {
         // 레벨 테스트를 봤으면 추천 급수부터
-        const r = readPlace(), lv = r && LEVELS.includes(r.start) && lessonOf(r.start, 1) ? r.start : "N5";
+        const r = readPlace(), lv = startLevel();
         listBtn.addEventListener("click", () => openUnits(lv, 1));
         body.push(el("p", { className: "path-lead" }, r && r.scores ? (r.known === r.start ? T.placeTop(cfg.levelName(lv)) : T.placeRec(cfg.levelName(lv))) : T.pathLead));
         row.append(el("strong", { className: "path-title" }, T.pathStart(cfg.levelName(lv))));

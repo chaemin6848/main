@@ -90,14 +90,14 @@
     return { units: 0, review: 0, seen: 0 };
   }
   const limit = () => (rule() ? rule().review + bonus().review : Infinity);
-  // 토큰 지갑 {g: 마지막 지급 날, b: 토큰 수, sd: 마지막 학습 날, s: 연속 날 수, open: {단원 id: 열림 끝 시각 ms}}
+  // 토큰 지갑 {g: 마지막 지급 날, b: 토큰 수, sd: 마지막 학습 날, s: 연속 날 수, f: 첫 카드로 토큰 없이 연 적 있음(1), open: {단원 id: 열림 끝 시각 ms}}
   const changed = () => { try { window.dispatchEvent(new CustomEvent("nd:plus-changed")); } catch (e) {} };
   function saveWallet(w) { try { localStorage.setItem(TOKEN_KEY, JSON.stringify(w)); } catch (e) {} }
   function wallet() {
     let w = null;
     try { w = JSON.parse(localStorage.getItem(TOKEN_KEY) || "null"); } catch (e) {}
     if (!w || typeof w !== "object") w = {};
-    w = { g: +w.g || 0, b: Math.max(0, +w.b || 0), sd: +w.sd || 0, s: +w.s || 0, open: w.open && typeof w.open === "object" ? w.open : {} };
+    w = { g: +w.g || 0, b: Math.max(0, +w.b || 0), sd: +w.sd || 0, s: +w.s || 0, f: w.f ? 1 : 0, open: w.open && typeof w.open === "object" ? w.open : {} };
     const r = rule(), d = day(), now = Date.now();
     let dirty = false;
     Object.keys(w.open).forEach((k) => { if (!(Number(w.open[k]) > now)) { delete w.open[k]; dirty = true; } });
@@ -134,6 +134,14 @@
       if (Number(w.open[id]) > Date.now()) return true;
       if (w.b < c) return false;
       w.b -= c; w.open[id] = Date.now() + OPEN_MS; saveWallet(w); changed();
+      return true;
+    },
+    // 첫 화면의 "오늘의 한 장"(quizsession.js): 처음 한 번만 그 단원을 토큰 없이 24시간 연다. 이미 썼으면 false (그다음부터는 토큰 창)
+    openFirst(id) {
+      if (!rule()) return true;
+      const w = wallet();
+      if (w.f) return false;
+      w.f = 1; w.open[id] = Date.now() + OPEN_MS; saveWallet(w); changed();
       return true;
     },
     // AI 질문 (/shared/ask.js): 무료 단계는 한 번에 ASK_COST 개. 답을 못 받았거나 일본어 질문이 아니면 refund 로 돌려준다

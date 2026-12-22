@@ -507,3 +507,15 @@ button.level-row { width:100%; margin:0; border:0; border-bottom:1px solid var(-
 @media (prefers-color-scheme:dark) { .app-soon { box-shadow:3px 3px 0 #3a4a63; } }
 @media (max-width:560px) { .app-soon { margin-bottom:14px; padding:12px 42px 12px 14px; } .app-soon-title { font-size:14px; } .app-soon-text { font-size:12px; } }
 html.nd-app .app-soon { display:none; }
+
+/* 오늘의 한 장 (12월 22일): 처음 온 사람의 첫 화면, 탭 위의 단어 카드 한 장 (#today-card, quizsession.js paintToday) */
+.today-card { margin:0 0 16px; padding:14px 16px; border:1px solid var(--ink); border-radius:8px; background:var(--card); box-shadow:3px 3px 0 var(--lime); }
+.today-card[hidden], .today-card [hidden] { display:none; }
+.today-head { display:flex; align-items:baseline; justify-content:space-between; gap:10px; }
+.today-head h2 { margin:0; font-family:var(--serif); font-size:20px; }
+.today-unit { color:var(--muted); font-size:13px; font-weight:600; }
+.today-face { display:flex; flex-direction:column; align-items:center; justify-content:center; gap:6px; width:100%; min-height:132px; margin:10px 0; padding:14px; border:1px solid var(--field); border-top:3px solid var(--red); border-radius:4px; background:var(--card); color:var(--ink); font:inherit; text-align:center; cursor:pointer; }
+.today-face:focus-visible { outline:2px solid var(--ink); outline-offset:3px; }
+.today-answer { display:grid; gap:2px; justify-items:center; }
+.today-go { width:100%; min-height:48px; justify-content:center; border:0; font:inherit; font-size:16px; font-weight:700; cursor:pointer; }
+.today-free { margin:9px 0 0; color:var(--muted); font-size:12.5px; line-height:1.5; text-align:center; word-break:keep-all; white-space:pre-line; }

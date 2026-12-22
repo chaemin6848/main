@@ -50,7 +50,8 @@ function saveSavedWords(words) {
 }
 function readList(key) { try { return new Set(parseStoredList(localStorage.getItem(key))); } catch (error) { return new Set(); } }
 function writeList(key, set) { try { localStorage.setItem(key, JSON.stringify([...set])); } catch (error) {} }
-// 튜토리얼은 처음 한 번만 보인다: 어떻게 닫든(시작 버튼·×·Esc) 닫히면 다시 띄우지 않는다 (12월 13일 전에는 '다시 보지 않기'를 체크해야만 저장됐다)
+// 튜토리얼은 첫 카드·첫 문제를 본 뒤 탭 화면으로 돌아왔을 때 보인다(12월 22일부터. 그전에는 들어오자마자 떠서 첫 화면을 가렸다).
+// 처음 한 번만 보인다: 어떻게 닫든(시작 버튼·×·Esc) 닫히면 다시 띄우지 않는다 (12월 13일 전에는 '다시 보지 않기'를 체크해야만 저장됐다)
 function openTutorial() {
   const dialog = $("tutorial-dialog");
   if (!dialog || readCookie(TUTORIAL_COOKIE) || localStorage.getItem(TUTORIAL_COOKIE)) return;
@@ -225,6 +226,8 @@ const meaningParts = (value = "") => value.split(/[,，、/;；]/).map((m) => m.
 const englishParts = (value = "") => meaningParts(value.toLowerCase().replace(/\([^)]*\)/g, "")).map((m) => m.replace(/^(to|a|an|the)\s+/, ""));
 const steps = NDSteps.create({ lang: "ko", target: "ja", keys: { steps: STEPS_KEY, checked: CHECKED_WORDS_KEY, last: LAST_LESSON_KEY },
   store: { read: readList, save: writeList }, wordKey, quizzable: hasKoreanMeaning });
+let studiedHere = false;   // 이번에 들어와서 카드나 문제를 시작했는지
+window.addEventListener("nd:session-start", () => { studiedHere = true; });
 const session = NDQuizSession.create({
   lang: "ko",
   words: [...state.words.filter(hasKoreanMeaning), ...KANA_WORDS],
@@ -269,6 +272,7 @@ const session = NDQuizSession.create({
     title: "오늘의 한 장", unit: (level) => `${level} 1단원`, flip: "카드를 누르면 뜻이 보여요", go: "오늘의 한 장 시작 →",
     free: (tier) => (tier === "web" ? `로그인 없이 무료 시작 · N5·N4 테스트 무료\n단원은 매일 받는 무료 토큰 ${NDPlus.TIERS.web.tokens}개로 열어요` : tier === "app" ? "로그인 없이 무료 시작" : "")
   },
+  onTab: () => { if (studiedHere) openTutorial(); },
   onStart: (s) => { if (s.level) state.level = s.level; els.buttons.forEach((button) => button.classList.toggle("active", button.dataset.level === s.level)); },
   show: (word) => { state.current = word; state.revealed = false; showQuestion(); },
   onMode: () => { if (state.current && !state.revealed) showQuestion(); },
@@ -399,7 +403,6 @@ session.updateLink();
 if (!session.fromUrl() && session.urlLevel()) selectLevel(session.urlLevel(), true);
 $("tutorial-start")?.addEventListener("click", closeTutorial);
 $("tutorial-close")?.addEventListener("click", closeTutorial);
-openTutorial();
 // 로그인한 계정에서 더 새 기록을 받으면(/shared/sync.js) 맞힌 개수·저장 버튼·모르는 단어 수를 다시 그린다
 window.addEventListener("nd:synced", () => { state.score = Math.max(state.score, readScoreCookie()); if (els.score) els.score.textContent = state.score; if (state.current && state.revealed) updateSaveButton(); session.updateLink(); session.paintChrome(); });
 

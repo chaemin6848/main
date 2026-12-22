@@ -21,6 +21,7 @@
      onStart(session),                              // 급수 버튼 표시 등
      show(word),                                    // 문제 하나를 화면에 (뱃지·진행 글자는 여기서 쓴다). 방식은 S.mode
      onMode(),                                      // 방식을 바꿨을 때: 지금 문제를 새 방식으로 다시 보인다
+     onTab(tab),                                    // (선택) 탭 화면으로 옮기거나 돌아온 뒤
      today: { title, unit(name), flip, go, free(tier) }, // (선택) 처음 온 사람의 첫 화면에 단어 카드 한 장(#today-card)을 보인다. 글자는 페이지가 준다
      random(level)                                  // 따로 테스트로 (문제 수가 정해져 있으면 새 테스트, 계속이면 랜덤)
    });
@@ -365,6 +366,7 @@
       paintChrome();
       window.scrollTo({ top: 0 });
       if (opts.then) opts.then();
+      if (cfg.onTab) cfg.onTab(tab);
     }
     function home() { showTab("home"); }
     // 테스트 줄의 돌아가기: 레벨 테스트면 레벨 테스트 화면, 나머지는 따로 테스트 화면

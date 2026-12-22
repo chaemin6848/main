@@ -42,7 +42,7 @@ Cloudflare Workers(정적 자산)로 배포되는 사이트. `main`에 올라가
 
 ## 점검 (푸시 전에 돌리고, GitHub Actions도 같은 것을 돌린다)
 ```bash
-python3 tools/check/links.py     # 사이트 안 깨진 링크
+python3 tools/check/links.py     # 사이트 안 깨진 링크. --live 는 배포된 사이트를 열어 본다(매일 .github/workflows/links.yml)
 python3 tools/check/sitemap.py   # sitemap.xml 날짜를 고친 날에 맞춤(고쳐지면 함께 커밋). Actions 는 --check
 node tools/check/smoke.js        # 모든 페이지를 360px로 열어 JS 오류·가로 넘침·메뉴 확인
 ```

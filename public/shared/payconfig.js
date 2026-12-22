@@ -10,5 +10,6 @@ window.NDPay = {
     monthly: { label: "월간", price: "₩2,500", every: "매달", amount: 2500 },
     yearly: { label: "연간", price: "₩16,900", every: "1년마다", amount: 16900, note: "월 약 ₩1,400" },
   },
+  app: { monthly: "₩2,900", yearly: "₩19,900" },   // 앱(Google Play) 가격. 웹을 싸게 두기로 정함(12월 23일). Play Console·refund.html 과 같아야 한다
   ready() { return !!this.clientKey; },
 };

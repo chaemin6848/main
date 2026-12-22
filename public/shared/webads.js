@@ -79,6 +79,8 @@
       + ".nd-sticky ins.adsbygoogle{display:inline-block;width:320px;height:50px}"
       + "html.nd-has-sticky body{padding-bottom:calc(74px + env(safe-area-inset-bottom))}"
       + "html.nd-has-sticky .nd-reward-toast{bottom:calc(84px + env(safe-area-inset-bottom))}"
+      // 카드를 외우거나 문제를 푸는 동안에는 아래 줄을 숨긴다: 보기와 입력칸을 가리지 않게. 결과 화면과 탭 화면에서는 보인다
+      + "html:has(.app-shell:is([data-view=unit],[data-view=test],[data-view=flash]) #session-result[hidden]) .nd-sticky.on{visibility:hidden;pointer-events:none}"
       + "@media (min-width:768px){.nd-sticky ins.adsbygoogle{width:728px;height:90px}html.nd-has-sticky body{padding-bottom:calc(114px + env(safe-area-inset-bottom))}html.nd-has-sticky .nd-reward-toast{bottom:calc(124px + env(safe-area-inset-bottom))}}";
     document.head.append(st);
   }

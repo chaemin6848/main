@@ -53,13 +53,23 @@ async function startSignup(plan, me, user) {
   }
 }
 
+// 결제가 열리기 전(P.ready()가 거짓)과 뒤의 글을 바꿔 보인다: data-pay="soon" | "open"
+document.querySelectorAll("[data-pay]").forEach((n) => { n.hidden = (n.dataset.pay === "open") !== P.ready(); });
+$("compare").innerHTML = window.NDPlus.compareTable();
+
+// 요금 칸. 열리기 전에는 고를 수 없는 버튼 대신 예정 요금만 보인다
+function priceBox() {
+  const plans = document.createElement("div"), open = P.ready();
+  plans.innerHTML = `<h2>${open ? "요금" : "출시 예정 요금"}</h2><dl class="prices">` +
+    ["yearly", "monthly"].map((k) => { const x = P.plans[k]; return `<dt>${x.label}</dt><dd><b>${x.price}</b>${open ? ` ${x.every} 자동 결제` : ""}${x.note ? " · " + x.note : ""}</dd>`; }).join("") + "</dl>" +
+    `<p class="why">앱(Google Play)에서는 월 ${P.app.monthly} · 연 ${P.app.yearly}이에요. 앱 결제는 수수료가 더 높아서 웹이 더 싸요. 혜택은 같아요.</p>`;
+  return plans;
+}
+
 function paintLogin() {
   box.replaceChildren();
   // 요금은 로그인하기 전에 먼저 보여 준다. 웹 결제가 열리기 전(P.ready()가 거짓)에는 로그인도 권하지 않는다
-  const plans = document.createElement("div");
-  plans.innerHTML = `<h2>요금</h2>${P.ready() ? "" : `<p class="soon"><b>웹 결제는 준비 중이에요.</b> 아직 웹에서 가입할 수 없어요.</p>`}<dl class="prices">` +
-    ["yearly", "monthly"].map((k) => { const x = P.plans[k]; return `<dt>${x.label}</dt><dd><b>${x.price}</b> ${x.every} 자동 결제${x.note ? " · " + x.note : ""}</dd>`; }).join("") + "</dl>";
-  box.append(plans);
+  box.append(priceBox());
   if (!P.ready()) {
     const have = document.createElement("p"); have.className = "fine"; have.textContent = "이미 앱에서 플러스를 쓰고 있다면 로그인해서 상태를 볼 수 있어요. ";
     const link = document.createElement("button"); link.type = "button"; link.className = "linklike"; link.textContent = "로그인";
@@ -87,12 +97,14 @@ function paint(me, user) {
     else if (web) html += `<p>자동 결제가 꺼져 있어요. ${date(me.plusUntil)}까지 쓸 수 있어요.</p><button type="button" class="btn primary" data-act="resume">자동 결제 다시 켜기</button>`;
     else html += `<p class="fine">구독 관리와 해지는 Google Play 의 정기 결제에서 할 수 있어요.</p>`;
     box.innerHTML = html;
+  } else if (!P.ready()) {
+    box.replaceChildren(priceBox());
+    return;
   } else {
-    const ready = P.ready();
-    html += `<p>요금제를 골라 주세요.${ready ? "" : " (웹 결제는 준비 중이에요)"}</p>`;
+    html += `<p>요금제를 골라 주세요.</p>`;
     html += ["yearly", "monthly"].map((k, i) => {
       const x = P.plans[k];
-      return `<button type="button" class="plan${i === 0 ? " best" : ""}" data-plan="${k}" ${ready ? "" : "disabled"}><b>${x.label} ${x.price}</b><span>${x.every} 자동 결제${x.note ? " · " + x.note : ""}</span></button>`;
+      return `<button type="button" class="plan${i === 0 ? " best" : ""}" data-plan="${k}"><b>${x.label} ${x.price}</b><span>${x.every} 자동 결제${x.note ? " · " + x.note : ""}</span></button>`;
     }).join("");
     html += `<label class="agree"><input type="checkbox" id="agree"> <span>고른 주기마다 자동으로 결제되는 것과 해지 방법(이 화면에서 언제든), <a href="/refund" target="_blank" rel="noopener">환불 정책</a>을 확인했어요.</span></label>`;
     box.innerHTML = html;

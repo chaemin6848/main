@@ -64,7 +64,7 @@
     (function (W) {
       var box = document.getElementById("today-card"), q = new URLSearchParams(location.search), tab = q.get("tab");
       try { if (localStorage.getItem("nihongodic_unit_last") || localStorage.getItem("nihongodic_test_prefs_placement")) return; } catch (e) { return; }
-      if (q.get("level") || q.get("mode") || (tab && tab !== "level" && tab !== "home") || document.documentElement.classList.contains("nd-app")) return;
+      if (q.get("level") || q.get("mode") || (tab && tab !== "home") || document.documentElement.classList.contains("nd-app")) return;
       var d = new Date(), w = W[Math.floor(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 864e5) % W.length];
       box.innerHTML = '<div class="today-head"><h2>오늘의 한 장</h2><span class="today-unit">N5 1단원</span></div>' +
         '<button type="button" class="today-face" aria-expanded="false"><span class="flash-head" lang="ja" style="--n:' + w[0].length + '">' + w[0] + '</span><span class="flash-hint">카드를 누르면 뜻이 보여요</span>' +
@@ -98,7 +98,7 @@
         <div class="prompt-area"><p class="prompt-label" id="prompt-label">이 뜻의 일본어는 무엇일까요?</p>
           <h2 id="meaning">불러오는 중…</h2><p class="english-gloss" id="english-gloss"></p>
           <p class="part-of-speech" id="part-of-speech"></p></div><form id="answer-form" autocomplete="off"><label class="sr-only" for="answer">일본어 정답</label><input id="answer" type="text" placeholder="히라가나·한자 또는 로마자로 입력하세요" lang="ja" disabled /><button type="submit" id="check-button" disabled>정답 확인</button></form><div class="choices" id="choices" hidden></div><p class="feedback" id="feedback" role="status"></p><div class="answer-reveal" id="answer-reveal" hidden></div><button class="save-word-button" id="save-word-button" type="button" aria-pressed="false" hidden><span class="save-star" aria-hidden="true">☆</span> 내 단어장에 저장</button><div class="card-actions"><span class="text-buttons"><button class="text-button" id="hint-button" type="button" disabled>힌트 보기</button><button class="text-button" id="show-answer-button" type="button" disabled>정답 보기</button></span><button class="next-button" id="next-button" type="button" disabled>다음 단어 <span>→</span></button></div><div class="session-result" id="session-result" hidden></div></section>
-    <p class="site-links kaiwa-link"><a href="/tutoring/?track=hobby">혼자 외우기 지루하다면? 일본어 회화 과외 신청 →</a></p><nav class="site-links" aria-label="사이트 안내"><a href="/privacy?lang=ko">개인정보처리방침</a> · <a href="/refund">환불 정책</a> · <a href="/refund#seller">사업자 정보</a> · <a href="/privacy?lang=ko#sources">데이터 출처</a></nav>
+    <p class="site-links kaiwa-link"><a href="/tutoring/?track=hobby">혼자 외우기 지루하다면? 일본어 회화 과외 신청 →</a></p><nav class="site-links" aria-label="사이트 안내"><a href="/privacy?lang=ko">개인정보처리방침</a> · <a class="web-only" href="/japanese/plus/">플러스</a> · <a href="/refund">환불 정책</a> · <a href="/refund#seller">사업자 정보</a> · <a href="/privacy?lang=ko#sources">데이터 출처</a><span class="web-only"> · <a href="https://buymeacoffee.com/attl6848" target="_blank" rel="noopener">후원하기</a></span></nav>
   </main>
   <dialog class="tutorial-dialog" id="tutorial-dialog" aria-labelledby="tutorial-title">
     <div class="tutorial-dialog-header"><img class="brand-logo" src="icon/icon-192.png" width="40" height="40" alt="" /><button class="dialog-close" id="tutorial-close" type="button" aria-label="튜토리얼 닫기">×</button></div>
@@ -106,7 +106,7 @@
     <ol class="tutorial-steps">
       <li><strong>단원은 외우기 카드로 시작해요</strong><span>아는 단어는 오른쪽, 아직인 단어는 왼쪽으로 넘겨요. 아직인 단어는 모르는 단어에 모여요.</span></li>
       <li><strong>세 가지 테스트로 확인해요</strong><span>사지선다, 뜻 맞추기, 일본어 입력으로 단원 단어를 모두 맞히면 済 도장이 찍혀요.</span></li>
-      <li><strong>외운 단어는 오늘 복습에서 다시 봐요</strong><span>1·3·7·14·30일 간격으로 다시 물어봐요. 학습 진도 탭 맨 위에 있어요.</span></li>
+      <li><strong>외운 단어는 오늘 복습에서 다시 봐요</strong><span>1·3·7·14·30일 간격으로 다시 물어봐요. 학습 탭 맨 위에 있어요.</span></li>
       <li><strong>내 수준이 궁금하면 레벨 테스트를 풀어요</strong><span>테스트 탭에 있어요. 내 수준에 맞는 단원을 추천해 줘요.</span></li>
     </ol>
     <p class="tutorial-dismiss">이 안내는 처음 한 번만 보여요.</p>

@@ -279,6 +279,7 @@
   var LANG_LABEL = { ko: "언어", ja: "言語", en: "Language" };
   // 후원 링크 (모든 페이지 공통 메뉴 오른쪽 끝)
   var COFFEE_URL = "https://buymeacoffee.com/attl6848";
+  var COFFEE_SHORT = { ko: "후원", ja: "支援", en: "Support" };
   var COFFEE_LABEL = { ko: "Buy Me a Coffee로 후원하기", ja: "Buy Me a Coffeeで支援する", en: "Support on Buy Me a Coffee" };
   // 운영사 LUMI company(lumipomi.com)로 가는 버튼. lumipomi.com이 이 파일을 복사해 쓰므로 그쪽에서는 자기 자신을 가리키지 않게 숨긴다
   var ON_LUMI = /(^|\.)lumipomi\.com$/i.test(location.hostname);
@@ -447,7 +448,7 @@
     ".nd-msg{margin:0;font-size:12px;color:#2f8a4e}.nd-msg:empty{display:none}.nd-msg.bad{color:#c0392b}" +
     ".nd-note{margin:2px 0 0;font-size:11px;color:var(--muted)}" +
     "[hidden]{display:none!important}" +
-    ".coffee{flex:none;display:grid;place-items:center;width:34px;height:30px;margin-left:4px;border-radius:8px;background:#ffdd00;color:#1c211d;text-decoration:none;box-sizing:border-box}" +
+    ".coffee{flex:none;display:inline-flex;align-items:center;gap:5px;height:30px;padding:0 10px;margin-left:4px;font-size:12px;font-weight:700;white-space:nowrap;border-radius:8px;background:#ffdd00;color:#1c211d;text-decoration:none;box-sizing:border-box}" +
     ".coffee:hover{background:#ffe94d}" +
     ".coffee svg{width:18px;height:18px}" +
     ".lumi{flex:none;display:inline-flex;align-items:center;gap:4px;height:30px;padding:0 9px;margin-left:6px;border:1.5px solid var(--ink);border-radius:8px;color:var(--ink);font-size:12px;font-weight:900;letter-spacing:-.02em;text-decoration:none;box-sizing:border-box;white-space:nowrap}" +
@@ -459,7 +460,9 @@
     ".lang{min-width:30px;width:30px;padding:0;margin-left:2px;font-size:11px}.lang .full{display:none}.lang .short{display:inline}" +
     ".acct{margin-left:2px}.acct>button.in{width:30px;min-width:30px;padding:0}.acct>button.in .t{display:none}.acct>button.in svg{display:block}" +
     ".lumi{flex-direction:column;justify-content:center;gap:2px;height:38px;padding:0 5px;margin-left:2px}.lumi b{font-size:9px;line-height:1}" +
-    "nav>.coffee{display:none}.acct-pop .coffee-pop{display:block}}" +
+    "}" +
+    // 이름까지 넣을 자리가 없는 폭에서는 메뉴 줄에서 빼고 계정·설정 창 안의 "후원하기"로
+    "@media (max-width:640px){nav>.coffee{display:none}.acct-pop .coffee-pop{display:block}}" +
     "@media (max-width:359px){" +
     "nav{gap:2px;padding-left:max(6px,env(safe-area-inset-left,0px));padding-right:max(6px,env(safe-area-inset-right,0px))}" +
     "nav .tools{gap:1px}nav .lang,nav .acct{margin-left:1px}" +
@@ -488,7 +491,7 @@
     (SETTINGS ? "" : '<div class="acct"><button type="button" class="in" aria-haspopup="true" aria-expanded="false" title="' + ACC.google[lang] + '" aria-label="' + ACC.google[lang] + '"><span class="t">' + ACC.login[lang] + "</span>" + PERSON + "</button>" + ACCT_POP + "</div>") +
     (APP ? "" : '<a class="coffee" href="' + COFFEE_URL + '" target="_blank" rel="noopener" aria-label="' + COFFEE_LABEL[lang] + '" title="' + COFFEE_LABEL[lang] + '">' +
     '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
-    '<path d="M4 9h13v5a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5z"/><path d="M17 10h1.5a2.5 2.5 0 0 1 0 5H17"/><path d="M8 3c0 1.2 1 1.2 1 2.4M12 3c0 1.2 1 1.2 1 2.4"/></svg></a>') +
+    '<path d="M4 9h13v5a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5z"/><path d="M17 10h1.5a2.5 2.5 0 0 1 0 5H17"/><path d="M8 3c0 1.2 1 1.2 1 2.4M12 3c0 1.2 1 1.2 1 2.4"/></svg>' + COFFEE_SHORT[lang] + "</a>") +
     "</nav>";
 
   // 본문의 lumipomi.com 링크(첫 화면 LUMI company 묶음, 푸터 "운영: LUMI company")는 고른 언어의 lumipomi.com 페이지로 바꾼다

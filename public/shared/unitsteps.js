@@ -205,26 +205,12 @@
     daily: () => `단원은 토큰으로 열어요. 웹에서는 매일 토큰 ${TIERS.web.tokens}개를 받아요.`,
     kana: () => `가나 단원도 토큰으로 열어요. 웹에서는 매일 토큰 ${TIERS.web.tokens}개를 받아요.`,
     review: () => `웹에서는 오늘 복습을 하루 ${TIERS.web.review}개까지 할 수 있어요.`,
-    kanji: "이 급수의 한자 쓰기는 앱이나 플러스에서 열려요.",
-    test: "이 급수의 따로 테스트는 앱이나 플러스에서 열려요.",
+    kanji: "이 급수의 한자 쓰기는 웹 무료 단계에서는 잠겨 있어요.",
+    test: "이 급수의 따로 테스트는 웹 무료 단계에서는 잠겨 있어요.",
   };
-  function webSheet(reason) {
-    if (document.getElementById("nd-tier-sheet")) return;
-    if (!document.getElementById("nd-tier-style")) {
-      const st = document.createElement("style"); st.id = "nd-tier-style";
-      st.textContent = `#nd-tier-sheet{position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.45);display:flex;align-items:flex-end;justify-content:center}
-#nd-tier-sheet .s{background:var(--card,#fff);color:var(--ink,#222);width:100%;max-width:440px;border-radius:16px 16px 0 0;padding:20px 18px 22px;box-shadow:0 -4px 24px rgba(0,0,0,.2);max-height:90vh;overflow:auto}
-@media(min-width:600px){#nd-tier-sheet{align-items:center}#nd-tier-sheet .s{border-radius:16px}}
-#nd-tier-sheet h2{margin:0 0 6px;font-size:19px}#nd-tier-sheet p{margin:0 0 12px;line-height:1.5}
-#nd-tier-sheet table{width:100%;border-collapse:collapse;font-size:13px;margin:4px 0 14px}
-#nd-tier-sheet th,#nd-tier-sheet td{border-bottom:1px solid var(--line,#ddd);padding:6px 4px;text-align:center}
-#nd-tier-sheet th:first-child,#nd-tier-sheet td:first-child{text-align:left;color:var(--muted,#666)}
-#nd-tier-sheet .b{display:block;width:100%;margin:8px 0 0;padding:12px;border-radius:10px;border:1px solid var(--line,#ccc);background:var(--card,#fff);color:inherit;font-size:15px;text-align:center;text-decoration:none;box-sizing:border-box}
-#nd-tier-sheet .b.p{background:var(--lime,#d8f06a);border-color:var(--on-accent,#222);font-weight:600}
-#nd-tier-sheet .b[disabled]{opacity:.55}`;
-      document.head.append(st);
-    }
-    const w = TIERS.web, a = TIERS.app, cell = (t) => `<td>${t}</td>`;
+  // 세 단계 비교표. 잠긴 곳의 안내 창과 플러스 화면(/japanese/plus/)이 함께 쓴다. 아직 못 쓰는 단계에는 이름 아래에 상태를 적는다
+  function compareTable() {
+    const w = TIERS.web, a = TIERS.app, pay = window.NDPay, open = !!(pay && pay.ready());
     const rows = [
       ["단원 학습", "토큰으로", "토큰으로", "토큰 없이 전부"],
       ["하루 토큰", `${w.tokens}개`, `${a.tokens}개`, "필요 없음"],
@@ -235,16 +221,37 @@
       ["광고", "있음", "있음", "없음"],
       ["웹·앱 같이 쓰기", "—", "—", "로그인하면 둘 다"],
       ["학습 통계·내보내기", "—", "—", "있음"],
-    ].map((r) => `<tr><td>${r[0]}</td>${r.slice(1).map(cell).join("")}</tr>`).join("");
+    ].map((r) => `<tr><th scope="row">${r[0]}</th>${r.slice(1).map((t) => `<td>${t}</td>`).join("")}</tr>`).join("");
+    const head = (name, state) => `<th scope="col">${name}${state ? `<small>${state}</small>` : ""}</th>`;
+    return `<table class="nd-compare"><thead><tr><td></td>${head("웹 (무료)")}${head("앱 (무료)", APP_OUT ? "" : "곧 출시")}${head("플러스", open ? "" : "준비 중")}</tr></thead><tbody>${rows}</tbody></table>`;
+  }
+  window.NDPlus.compareTable = compareTable;
+  function webSheet(reason) {
+    if (document.getElementById("nd-tier-sheet")) return;
+    if (!document.getElementById("nd-tier-style")) {
+      const st = document.createElement("style"); st.id = "nd-tier-style";
+      st.textContent = `#nd-tier-sheet{position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.45);display:flex;align-items:flex-end;justify-content:center}
+#nd-tier-sheet .s{background:var(--card,#fff);color:var(--ink,#222);width:100%;max-width:440px;border-radius:16px 16px 0 0;padding:20px 18px 22px;box-shadow:0 -4px 24px rgba(0,0,0,.2);max-height:90vh;overflow:auto}
+@media(min-width:600px){#nd-tier-sheet{align-items:center}#nd-tier-sheet .s{border-radius:16px}}
+#nd-tier-sheet h2{margin:0 0 6px;font-size:19px}#nd-tier-sheet p{margin:0 0 12px;line-height:1.5}
+#nd-tier-sheet table{width:100%;border-collapse:collapse;font-size:13px;margin:4px 0 14px}
+#nd-tier-sheet th,#nd-tier-sheet td{border-bottom:1px solid var(--line,#ddd);padding:6px 4px;text-align:center}
+#nd-tier-sheet th:first-child,#nd-tier-sheet td:first-child{text-align:left;color:var(--muted,#666);font-weight:400}
+#nd-tier-sheet th small{display:block;font-size:11px;font-weight:700;color:var(--muted,#666)}
+#nd-tier-sheet .b{display:block;width:100%;margin:8px 0 0;padding:12px;border-radius:10px;border:1px solid var(--line,#ccc);background:var(--card,#fff);color:inherit;font-size:15px;text-align:center;text-decoration:none;box-sizing:border-box}
+#nd-tier-sheet .b.p{background:var(--lime,#d8f06a);border-color:var(--on-accent,#222);font-weight:600}
+#nd-tier-sheet .b[disabled]{opacity:.55}`;
+      document.head.append(st);
+    }
     const box = document.createElement("div"); box.id = "nd-tier-sheet";
     box.setAttribute("role", "dialog"); box.setAttribute("aria-modal", "true"); box.setAttribute("aria-labelledby", "nd-tier-h");
     const pay = window.NDPay;   // /shared/payconfig.js (토스페이먼츠 키를 넣으면 가입 버튼이 열린다)
-    const why = typeof WHY[reason] === "function" ? WHY[reason]() : WHY[reason] || "앱을 받거나 플러스로 더 많은 기능을 쓸 수 있어요.";
+    const why = typeof WHY[reason] === "function" ? WHY[reason]() : WHY[reason] || (pay && pay.ready() ? "플러스로 더 많은 기능을 쓸 수 있어요." : "플러스는 준비 중이에요. 열리면 이런 점이 달라져요.");
     box.innerHTML = `<div class="s"><h2 id="nd-tier-h">더 공부하려면</h2><p>${why}</p>
 <div data-reward></div>
-<table><thead><tr><th></th><th>웹</th><th>앱 (무료)</th><th>플러스</th></tr></thead><tbody>${rows}</tbody></table>
+${compareTable()}
 ${APP_OUT ? `<a class="b p" href="${PLAY}" target="_blank" rel="noopener">앱 받기 (무료)</a>` : `<button class="b" type="button" disabled>안드로이드 앱 (곧 출시)</button>`}
-${pay && pay.ready() ? `<a class="b" href="/japanese/plus/">웹 멤버십 ${pay.plans.monthly.price}/월부터 (앱에서도 사용)</a>` : `<a class="b" href="/japanese/plus/">웹 멤버십 알아보기 (결제 준비 중)</a>`}
+${pay && pay.ready() ? `<a class="b" href="/japanese/plus/">웹 멤버십 ${pay.plans.monthly.price}/월부터 (앱에서도 사용)</a>` : `<a class="b" href="/japanese/plus/">플러스 자세히 보기 (준비 중)</a>`}
 <button type="button" class="b" data-close>닫기</button></div>`;
     const close = () => { box.remove(); window.NDPlus.pending = ""; };
     box.addEventListener("click", (e) => { if (e.target === box || e.target.hasAttribute("data-close")) close(); });

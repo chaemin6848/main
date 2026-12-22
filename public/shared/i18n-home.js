@@ -87,10 +87,15 @@ ND.add({
   "과외 신청": ["個別指導の申し込み", "Tutoring"],
   "일본어 회화 과외": ["日本語会話の個別指導（韓国語）", "Japanese conversation tutoring (Korean)"],
   // 12월 18일 메인 개편(단어 한 장 중심, 게임·나가타초 노트는 lumipomi.com 으로)
-  "nihongodic | 일본어 단어 퀴즈 단어 한 장·EJU·일본 유학": ["nihongodic | 単語クイズ・EJU・日本留学", "nihongodic | Vocabulary quizzes, the EJU and studying in Japan"],
+  "nihongodic | 단어 한 장 · JLPT 일본어 퀴즈 · EJU · 일본 유학": ["nihongodic | 単語クイズ・EJU・日本留学", "nihongodic | Vocabulary quizzes, the EJU and studying in Japan"],
   "JLPT 단어를 하루 한 단원씩 외우는 단어 한 장과, EJU 종합과목·출원 일정까지. 일본어 공부와 일본 유학 준비에 필요한 곳으로 바로 이동하세요.":
     ["単語クイズと、EJU総合科目・出願日程まで。語学と日本留学の準備に必要なページへすぐ移動できます。", "Vocabulary quizzes, EJU review and application dates. Jump straight to what you need for language study and studying in Japan."],
   "다른 언어로 배우기": ["単語クイズ", "Vocabulary quizzes"],
+  "플러스": ["プラス（韓国語）", "Plus (Korean)"],
+  "후원하기": ["支援する", "Support us"],
+  "만드는 곳": ["運営", "Made by"],
+  "회사 소개": ["会社紹介", "About the company"],
+  "가입 없이 바로 시작해요": ["登録なしですぐに始められます", "Start right away, no sign-up"],
   "환불 정책": ["返金ポリシー", "Refund policy"],
   "사업자 정보": ["事業者情報", "Business info"],
   "앱 곧 출시": ["アプリ近日公開", "App coming soon"],

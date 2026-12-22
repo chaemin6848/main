@@ -32,13 +32,13 @@
 
    4) 레벨 테스트: N5~N1 급수마다 단어 5개씩 뜻을 고른다(쉬운 급수부터, "모르겠어요" 보기 있음). 한 급수에서 2개 이하면 거기서 멈춘다.
       4개 이상 맞힌 급수가 N5부터 이어지는 데까지가 "내 단어 수준", 그 다음 급수가 시작 추천. 결과는 이 기기에 (keys.prefs + "_placement").
-      모르는 단어 목록·단원 진도에는 넣지 않는다. 처음 온 사람(결과도, 연 단원도 없음)에게는 레벨 테스트 화면을 먼저 보인다.
+      모르는 단어 목록·단원 진도에는 넣지 않는다. 처음 온 사람(결과도, 연 단원도 없음)에게는 학습 탭에 레벨 테스트로 가는 줄(#level-hint)을 보인다.
 
    화면 (.app-shell 의 data-view). 위쪽 탭(#home-tabs)으로 앞의 넷을 오간다:
-     home   학습 진도: 이어서 하기(#path-card) · 급수별 진도(#level-progress, 펼치면 단원별 문제)  주소 없음
-     quiz   테스트: 따로 테스트(급수·방식·문제 수와 시작 버튼, #test-controls) 아래에 레벨 테스트 카드   ?tab=quiz
+     home   학습(주소 없이 들어오면 누구나 여기): 오늘의 한 장 또는 이어서 하기(#path-card) · 급수별 진도(#level-progress, 펼치면 단원별 문제)  주소 없음
+     quiz   테스트: 레벨 테스트 카드(#place-card)와 따로 테스트(급수·방식·문제 수와 시작 버튼, #test-controls). 레벨 테스트를 안 봤으면 위, 봤으면 아래   ?tab=quiz
      words  단어장: 단원·외우기 체크·★·모르는 단어·검색 (#words-card, /shared/wordlist.js)   ?tab=words
-     level  같은 테스트 탭인데 레벨 테스트 카드(#place-card, 안내 또는 지난 결과)가 위   ?tab=level
+     level  위와 똑같은 테스트 탭. 레벨 테스트 카드가 보이는 데까지 내려가 준다   ?tab=level
      write  한자 쓰기: 급수별 한자를 골라 써 본다(#write-card, /shared/kanjiwrite.js)   ?tab=write  일본어 단어장에서 kanjiwrite.js 를 불렀을 때만
      unit   단원 학습: 단계 줄(#unit-bar) + 퀴즈 카드                              ?level=&lesson=&quiz=
      test   따로 테스트·모아서 풀기·레벨 테스트 푸는 중: 테스트 줄(#test-bar) + 퀴즈 카드   ?level=N3, ?mode=wrong|saved
@@ -69,13 +69,13 @@
       progressTitle: "급수별 진도", progressRow: (p, n) => `${n}단원 중 ${p}단원 완벽`, progressNext: (i) => `다음 ${i}단원`, unitNo: (i) => `${i}단원`, unitsOf: (lv) => `${lv} 단원 목록`,
       testLead: "단원 진도와 상관없이 급수·방식·문제 수를 골라 바로 풀어요.", testStart: "테스트 시작 →", home: "← 따로 테스트",
       testName: "따로 테스트", savedLink: (n) => `내 단어장 ${n}개 풀기 →`,
-      tabsLabel: "학습 화면", tabWrite: "한자 쓰기", tabHome: "학습 진도", tabTest: "테스트", tabLevel: "레벨 테스트", tabWords: "단어장",
+      tabsLabel: "학습 화면", tabWrite: "한자 쓰기", tabHome: "학습", tabTest: "테스트", tabLevel: "레벨 테스트", tabWords: "단어장",
       wordsLead: "단원을 열어 단어를 외우고, ☆를 눌러 내 단어장에 모아요. 검색하면 모든 급수에서 사전처럼 찾아볼 수 있어요.", wordsLevel: "급수", wordsSaved: "내 단어장", wordsWrong: "모르는 단어",
       placeTitle: "레벨 테스트", placeLead: (a, b) => `${a}부터 ${b}까지 급수마다 단어 5개씩 뜻을 골라요. 지금 내 단어 수준과 어느 단원부터 시작하면 좋을지 알려줘요.`,
-      placeNote: "최대 25문제 · 모르는 단어는 '모르겠어요'를 고르세요", placeStart: "레벨 테스트 시작 →", placeSkip: (a) => `건너뛰고 ${a}부터 시작`,
+      placeNote: "최대 25문제 · 모르는 단어는 '모르겠어요'를 고르세요", placeStart: "레벨 테스트 시작 →",
       placeLast: (d) => `지난 결과 · ${d}`, placeLevel: (lv) => `내 단어 수준: ${lv}`, placeNone: (lv) => `${lv} 단어부터 차근차근 익혀요`,
       placeRec: (lv) => `${lv} 단원부터 시작하면 좋아요.`, placeTop: (lv) => `${lv} 단어까지 잘 알고 있어요. ${lv} 단원으로 빈틈을 채워요.`,
-      placeGo: (lv, i) => `${lv} ${i}단원부터 시작 →`, placeRetry: "다시 보기", placeToHome: "학습 진도 보기",
+      placeGo: (lv, i) => `${lv} ${i}단원부터 시작 →`, placeRetry: "다시 보기", placeToHome: "학습 화면 보기",
       placeMiss: "괜찮아요. 정답을 보고 다음 단어로 넘어가요.", dunno: "모르겠어요", placeBack: "← 레벨 테스트",
       placeWhat: (a, b) => `${a}~${b} 단어 뜻 고르기`, placeNotTested: "안 봄", locale: "ko-KR" },
     ja: { lesson: (lv, i, t) => `${lv} · 第${i}課${t ? ` ${t}` : ""}`, wrong: "わからない単語", saved: "マイ単語帳", again: "もう一度",
@@ -105,7 +105,7 @@
       tabsLabel: "学習の画面", tabWrite: "漢字", tabHome: "進み具合", tabTest: "テスト", tabLevel: "レベルテスト", tabWords: "単語帳",
       wordsLead: "課を開いて単語を覚え、☆でマイ単語帳に集めましょう。検索すれば全レベルから辞書のように引けます。", wordsLevel: "レベル", wordsSaved: "マイ単語帳", wordsWrong: "わからない単語",
       placeTitle: "レベルテスト", placeLead: (a, b) => `${a}から${b}まで、レベルごとに5語ずつ意味を選びます。今の単語レベルと、どの課から始めればよいかがわかります。`,
-      placeNote: "最大25問 · わからない単語は「わからない」を選んでください", placeStart: "レベルテストを始める →", placeSkip: (a) => `スキップして${a}から始める`,
+      placeNote: "最大25問 · わからない単語は「わからない」を選んでください", placeStart: "レベルテストを始める →",
       placeLast: (d) => `前回の結果 · ${d}`, placeLevel: (lv) => `今の単語レベル：${lv}`, placeNone: (lv) => `${lv}の単語から少しずつ覚えましょう`,
       placeRec: (lv) => `${lv}の課から始めるのがおすすめです。`, placeTop: (lv) => `${lv}の単語までよく知っています。${lv}の課で仕上げましょう。`,
       placeGo: (lv, i) => `${lv} 第${i}課から始める →`, placeRetry: "もう一度受ける", placeToHome: "進み具合を見る",
@@ -138,7 +138,7 @@
       tabsLabel: "Screens", tabWrite: "Kanji", tabHome: "Progress", tabTest: "Test", tabLevel: "Level test", tabWords: "Word list",
       wordsLead: "Open a lesson to study its words, and tap ☆ to save words to My words. Search to look words up across all levels.", wordsLevel: "Level", wordsSaved: "My words", wordsWrong: "Missed words",
       placeTitle: "Level test", placeLead: (a, b) => `Pick the meaning of 5 words from each level, ${a} to ${b}. You'll see your vocabulary level and which lessons to start with.`,
-      placeNote: "Up to 25 questions · Choose \"I don't know\" for words you don't know", placeStart: "Start the level test →", placeSkip: (a) => `Skip and start at ${a}`,
+      placeNote: "Up to 25 questions · Choose \"I don't know\" for words you don't know", placeStart: "Start the level test →",
       placeLast: (d) => `Last result · ${d}`, placeLevel: (lv) => `Your vocabulary level: ${lv}`, placeNone: (lv) => `Start with ${lv} words`,
       placeRec: (lv) => `Start with the ${lv} lessons.`, placeTop: (lv) => `You know words up to ${lv}. Use the ${lv} lessons to fill the gaps.`,
       placeGo: (lv, i) => `Start ${lv} lesson ${i} →`, placeRetry: "Take it again", placeToHome: "See progress",
@@ -181,7 +181,7 @@
     const TABS = { home: "", words: "?tab=words", quiz: "?tab=quiz", level: "?tab=level", ...(KW ? { write: "?tab=write" } : {}) };
     const isTab = (v) => Object.prototype.hasOwnProperty.call(TABS, v);
     const urlTab = () => { const t = new URLSearchParams(location.search).get("tab"); return t && t !== "home" && isTab(t) ? t : ""; };
-    // 레벨 테스트 결과 (이 기기에만): { known: "N4"|"", start: "N3", at, scores: { N5: [맞힌 수, 문제 수], ... } } 또는 건너뛰면 { skipped: true }
+    // 레벨 테스트 결과 (이 기기에만): { known: "N4"|"", start: "N3", at, scores: { N5: [맞힌 수, 문제 수], ... } } (예전에 건너뛴 사람은 { skipped: true })
     const PLACE_N = 5;
     const placeKey = cfg.keys.placement || `${cfg.keys.prefs}_placement`;
     const readPlace = () => { try { const p = JSON.parse(localStorage.getItem(placeKey) || "null"); return p && typeof p === "object" ? p : null; } catch (e) { return null; } };
@@ -323,10 +323,10 @@
       }
       if (urlLevel()) view = "test";
       else {
-        view = urlTab() || (firstVisit() ? "level" : "home");
-        if (view === "level" && !urlTab()) history.replaceState(history.state, "", location.pathname + TABS.level);
+        view = urlTab() || "home";
       }
       paintChrome();
+      if (view === "level") toPlace();
       return false;
     }
     // 모르는 단어: 섞어서 BATCH 개까지.  오늘 복습: 오래 밀린 단어부터 BATCH 개 (unitsteps.js reviewDue)
@@ -365,9 +365,13 @@
       }
       paintChrome();
       window.scrollTo({ top: 0 });
+      if (tab === "level") toPlace();
       if (opts.then) opts.then();
       if (cfg.onTab) cfg.onTab(tab);
     }
+    // 레벨 테스트 결과가 있으면 카드가 따로 테스트 아래에 있으므로 거기까지 내려간다
+    const placed = () => !!(readPlace() || {}).scores;
+    function toPlace() { const pc = $("place-card"); if (pc && placed()) pc.scrollIntoView({ block: "start" }); }
     function home() { showTab("home"); }
     // 테스트 줄의 돌아가기: 레벨 테스트면 레벨 테스트 화면, 나머지는 따로 테스트 화면
     function goHome() {
@@ -522,7 +526,7 @@
       if (anchor && !$("home-tabs")) {
         const nav = el("nav", { id: "home-tabs", className: "home-tabs" });
         nav.setAttribute("aria-label", T.tabsLabel);
-        // 따로 테스트와 레벨 테스트는 한 탭(테스트)에 함께: ?tab=level 은 같은 탭에서 레벨 테스트를 위에 둔다
+        // 따로 테스트와 레벨 테스트는 한 탭(테스트)에 함께
         [["home", T.tabHome], ["words", T.tabWords], ...(KW ? [["write", T.tabWrite]] : []), ["quiz", T.tabTest]].forEach(([tab, text]) => {
           const a = el("a", { className: "home-tab", href: location.pathname + TABS[tab] }, text);
           a.dataset.tab = tab;
@@ -561,6 +565,11 @@
         const box = el("section", { id: "level-progress", className: "level-progress" });
         box.setAttribute("aria-label", T.progressTitle); box.hidden = true;
         if (path) path.after(box); else tc.before(box);
+        // 처음 온 사람: 자기 수준부터 알고 싶으면 레벨 테스트로
+        const hint = el("button", { type: "button", id: "level-hint", className: "level-hint" });
+        hint.append(el("b", {}, T.placeTitle), el("span", {}, T.placeWhat(cfg.levelName(LEVELS[0]), cfg.levelName(LEVELS[LEVELS.length - 1]))));
+        hint.addEventListener("click", () => showTab("level", { click: true }));
+        hint.hidden = true; box.before(hint);
       }
       if (!$("test-bar") && card) { const bar = el("section", { id: "test-bar", className: "test-bar" }); bar.hidden = true; card.before(bar); }
       if (tc && !$("test-start")) {
@@ -614,8 +623,8 @@
       }
       const testTab = view === "quiz" || view === "level";
       if (tc) tc.hidden = !testTab;
-      // 테스트 탭: 따로 테스트 설정과 레벨 테스트 카드를 함께. ?tab=level(처음 온 사람 포함)이면 레벨 테스트가 위
-      if (tc && pc && tc.parentNode === pc.parentNode) { if (view === "level") { if (pc.nextElementSibling !== tc) tc.before(pc); } else if (view === "quiz" && tc.nextElementSibling !== pc) tc.after(pc); }
+      // 테스트 탭: 주소(?tab=quiz·level)와 상관없이 같은 화면. 레벨 테스트를 아직 안 봤으면 그 카드가 위
+      if (testTab && tc && pc && tc.parentNode === pc.parentNode) { if (!placed()) { if (pc.nextElementSibling !== tc) tc.before(pc); } else if (tc.nextElementSibling !== pc) tc.after(pc); }
       if (card) card.hidden = atTab || view === "flash";
       paintFlash();
       if (pc) { pc.hidden = !testTab; if (!pc.hidden) paintPlace(); }
@@ -623,9 +632,11 @@
       if (kc) { kc.hidden = view !== "write"; if (!kc.hidden) KW.paintTab(kc, { lang: cfg.lang, words: cfg.words, levels: LEVELS, levelName: cfg.levelName, lessons: cfg.lessons }); }
       const rc = $("review-card");
       if (rc) { rc.hidden = !atHome || !paintReview(); if (path) { if (rc.classList.contains("is-clear")) path.after(rc); else path.before(rc); } }   // 오늘 복습이 끝났으면 이어서 하기가 먼저
-      const dc = $("today-card"), today = !!dc && (atHome || view === "level") && paintToday();
+      const dc = $("today-card"), today = !!dc && atHome && paintToday();
       if (dc) dc.hidden = !today;
       if (path) { path.hidden = !atHome || !cfg.steps || today; if (!path.hidden) paintPath(); }
+      const hint = $("level-hint");
+      if (hint) hint.hidden = !atHome || !firstVisit();
       if (prog) { prog.hidden = !atHome || !cfg.steps; if (!prog.hidden) paintProgress(); }
       if (atTab) updateLink();
       if (tb) { tb.hidden = view !== "test"; if (!tb.hidden) paintTestBar(); }
@@ -1166,11 +1177,6 @@
         const go = el("button", { type: "button", className: "path-go place-start" }, T.placeStart);
         go.addEventListener("click", startPlacement);
         row.append(go);
-        if (!r) {
-          const skip = el("button", { type: "button", className: "result-button place-skip" }, T.placeSkip(lo));
-          skip.addEventListener("click", () => { savePlace({ skipped: true, at: Date.now() }); showTab("home"); });
-          row.append(skip);
-        }
       }
       body.push(row);
       box.replaceChildren(...body);

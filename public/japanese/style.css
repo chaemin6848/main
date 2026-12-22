@@ -702,3 +702,13 @@ button.level-row { padding:14px 0; }
 /* 외우기를 마친 화면: 둘째 줄 버튼을 위아래로 쌓고 오른쪽을 비워 💬 질문 버튼에 가리지 않게 한다 */
 @media (max-width:767px) { html:has(.nd-ask-fab) .flash-end .result-button { flex:1 1 100%; max-width:calc(100% - 56px); } }
 html[lang="ja"] .today-face .flash-hint { word-break:normal; }
+
+/* 앱 안에서는 웹 결제·후원으로 가는 링크를 두지 않는다 */
+html.nd-app .web-only { display:none; }
+/* 처음 온 사람에게만: 레벨 테스트로 가는 줄 */
+.level-hint { display:flex; flex-wrap:wrap; align-items:baseline; gap:2px 10px; position:relative; width:100%; margin:0 0 14px; padding:14px 44px 14px 18px; border:0; border-radius:18px; background:var(--card); color:var(--ink); font:inherit; text-align:left; cursor:pointer; }
+.level-hint[hidden] { display:none; }
+.level-hint b { font-size:16px; font-weight:800; }
+.level-hint span { color:var(--muted); font-size:14px; }
+.level-hint::after { content:""; position:absolute; right:20px; top:50%; width:9px; height:9px; border:solid var(--muted); border-width:2.5px 2.5px 0 0; transform:translateY(-50%) rotate(45deg); }
+.level-hint:hover { background:var(--hl); }

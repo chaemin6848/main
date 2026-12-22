@@ -519,3 +519,7 @@ html.nd-app .app-soon { display:none; }
 .today-answer { display:grid; gap:2px; justify-items:center; }
 .today-go { width:100%; min-height:48px; justify-content:center; border:0; font:inherit; font-size:16px; font-weight:700; cursor:pointer; }
 .today-free { margin:9px 0 0; color:var(--muted); font-size:12.5px; line-height:1.5; text-align:center; word-break:keep-all; white-space:pre-line; }
+/* 오늘의 한 장이 보이는 첫 화면에서는 눈길을 뺏는 것을 미룬다: 앱 출시 안내와 💬 질문 버튼. 질문 버튼은 카드를 시작하면 나오고,
+   앱 안내는 그다음 탭 화면부터(공부하는 화면에는 안 나온다) */
+.app-shell:has(#today-card:not([hidden])) .app-soon, .app-shell[data-view="flash"] .app-soon, .app-shell[data-view="unit"] .app-soon, .app-shell[data-view="test"] .app-soon { display:none; }
+html:has(#today-card:not([hidden])) .nd-ask-fab { display:none; }

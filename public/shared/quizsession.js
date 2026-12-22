@@ -22,7 +22,7 @@
      show(word),                                    // 문제 하나를 화면에 (뱃지·진행 글자는 여기서 쓴다). 방식은 S.mode
      onMode(),                                      // 방식을 바꿨을 때: 지금 문제를 새 방식으로 다시 보인다
      onTab(tab),                                    // (선택) 탭 화면으로 옮기거나 돌아온 뒤
-     today: { title, unit(name), flip, go, free(tier) }, // (선택) 처음 온 사람의 첫 화면에 단어 카드 한 장(#today-card)을 보인다. 글자는 페이지가 준다
+     today: { title, unit(name, 카드 수), flip, go, free(tier) }, // (선택) 처음 온 사람의 첫 화면에 단어 카드 한 장(#today-card)을 보인다. 글자는 페이지가 준다
      random(level)                                  // 따로 테스트로 (문제 수가 정해져 있으면 새 테스트, 계속이면 랜덤)
    });
    페이지는 S.active 일 때 다음 문제를 S.next()로 받고, 답을 확인하면 S.record(word, correct)를 부른다.
@@ -1045,7 +1045,7 @@
       if (!words.length) return false;
       const now = new Date(), word = words[Math.floor(Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()) / 864e5) % words.length], r = cardRow(word);
       const head = el("div", { className: "today-head" });
-      head.append(el("h2", {}, D.title), el("span", { className: "today-unit" }, D.unit(cfg.levelName(level))));
+      head.append(el("h2", {}, D.title), el("span", { className: "today-unit" }, D.unit(cfg.levelName(level), words.length)));
       const face = el("button", { type: "button", className: "today-face" });
       const answer = el("span", { className: "today-answer" });
       if (r.sub && r.sub !== r.head) answer.append(el("span", { className: "flash-sub", lang: r.subLang || "" }, r.sub));

@@ -269,7 +269,7 @@ const session = NDQuizSession.create({
   missed: (word) => ({ head: word.word, headLang: "ja", sub: word.kana ? KANA.label(word) : `${word.reading && word.reading !== word.word ? `${word.reading} · ` : ""}${displayMeaning(word.korean)}` }),
   // 처음 온 사람의 첫 화면: 단어 카드 한 장. 무료 안내는 실제 규칙(/shared/unitsteps.js 의 TIERS)과 같아야 한다: 웹 무료는 N5·N4 따로 테스트가 열려 있고 단원은 토큰으로
   today: {
-    title: "오늘의 한 장", unit: (level) => `${level} 1단원`, flip: "카드를 누르면 뜻이 보여요", go: "오늘의 한 장 시작 →",
+    title: "오늘의 한 장", unit: (level, n) => `${level} 1단원 ${n}장 중 한 장`, flip: "카드를 누르면 뜻이 보여요", go: "오늘의 한 장 시작 →",
     free: (tier) => (tier === "web" ? `로그인 없이 무료 시작 · N5·N4 테스트 무료\n단원은 매일 받는 무료 토큰 ${NDPlus.TIERS.web.tokens}개로 열어요` : tier === "app" ? "로그인 없이 무료 시작" : "")
   },
   onTab: () => { if (studiedHere) openTutorial(); },

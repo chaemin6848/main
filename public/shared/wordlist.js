@@ -500,6 +500,8 @@
     }
     let lastAddress = "";
     window.addEventListener("hashchange", fromAddress);
+    // 영어 뜻·예문이 나중에 오면(/japanese/vocab-detail.js) 검색 색인을 새로 만들고 다시 그린다
+    window.addEventListener("nd:vocab-detail", () => { index = null; render(); });
     window.addEventListener("popstate", fromAddress);
 
     readHash();

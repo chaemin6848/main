@@ -61,6 +61,8 @@
     "이 날에는 지망 일정이 없습니다.": "No target events on this day.",
     "이번 달에는 지망 일정이 없습니다.": "No target events this month.",
     "7일 안의 출원 일정": "Application dates in the next 7 days",
+    "지금 출원할 수 있거나 곧 시작하는 대학": "Open now or opening soon",
+    "면접·합격발표 일정은 여기에 있어요": "Interview and result dates are in here",
     /* tiers */
     "구제국대학": "Former imperial universities",
     "소케이": "Waseda · Keio",
@@ -178,6 +180,7 @@
       var tail = { " · 쿠키 저장 중": " · saved in cookie", " · 이 환경에서는 쿠키 저장 불가": " · cookies unavailable here", " · 저장 안 함": " · not saved", " · 계정에 저장 중": " · saved to your account" };
       return n + " selected" + (rest ? (tail[rest] || rest) : "");
     }],
+    [/^출원이 끝난 대학 (\d+)곳$/, "$1 universities closed for applications"],
     [/^지망 (\d+)개 학부$/, "$1 faculties selected"],
     [/^학부 (\d+)개 · 눌러서 선택$/, "$1 faculties · tap to choose"],
     [/^일부 (.+)$/, function (_, l) { return "Some " + ND.t(l).toLowerCase(); }],

@@ -22,7 +22,7 @@
      show(word),                                    // 문제 하나를 화면에 (뱃지·진행 글자는 여기서 쓴다). 방식은 S.mode
      onMode(),                                      // 방식을 바꿨을 때: 지금 문제를 새 방식으로 다시 보인다
      onTab(tab),                                    // (선택) 탭 화면으로 옮기거나 돌아온 뒤
-     today: { title, unit(name, 카드 수), flip, go, free(tier) }, // (선택) 처음 온 사람의 첫 화면에 단어 카드 한 장(#today-card)을 보인다. 글자는 페이지가 준다
+     today: { title, unit(name), flip, go, goNote(카드 수), free(tier) }, // (선택) 처음 온 사람의 첫 화면에 단어 카드 한 장(#today-card)을 보인다. 글자는 페이지가 준다
      random(level)                                  // 따로 테스트로 (문제 수가 정해져 있으면 새 테스트, 계속이면 랜덤)
    });
    페이지는 S.active 일 때 다음 문제를 S.next()로 받고, 답을 확인하면 S.record(word, correct)를 부른다.
@@ -757,14 +757,15 @@
        처음에는 아직 안 외운 단어만 나온다(다 외운 단원이면 전체를 다시 본다). 카드 글자는 단어장 탭과 같은 cfg.wordList().row */
     let rowOf = null;
     const cardRow = (w) => { if (!rowOf) rowOf = cfg.wordList ? cfg.wordList().row : (x) => ({ head: x.word || "", sub: x.reading || "" }); return rowOf(w); };
-    // first: 맨 앞에 낼 단어 (오늘의 한 장에서 본 카드)
-    function startFlash(level, i, full, first) {
+    // 시작할 급수 1단원은 언제 열어도(새로고침·이어서 하기 포함) 첫 화면에서 본 오늘의 한 장부터 낸다
+    function startFlash(level, i, full) {
       const words = unitWords(level, i);
-      if (!words.length || unitLocked(level, i, () => { go(studyHref(level, i)); startFlash(level, i, full, first); window.scrollTo({ top: 0 }); })) return false;
+      if (!words.length || unitLocked(level, i, () => { go(studyHref(level, i)); startFlash(level, i, full); window.scrollTo({ top: 0 }); })) return false;
       cfg.steps.setLast(level, i);
       session = null; showResult(false);
       const open = full ? [] : words.filter((w) => !cfg.steps.isLearned(w));
       const queue = open.length ? open : [...words];
+      const first = cfg.today && !full && i === 1 && level === startLevel() ? todayWord(words) : null;
       if (first && queue.includes(first)) { queue.splice(queue.indexOf(first), 1); queue.unshift(first); }
       const note = full ? "" : open.length && open.length < words.length ? T.flashUnchecked(open.length, words.length - open.length) : !open.length ? T.flashReviewAll(words.length) : "";
       flash = { level, lesson: i, queue, index: 0, known: 0, again: [], history: [], flipped: false, done: false, note, enter: "" };
@@ -773,7 +774,7 @@
       try { window.dispatchEvent(new CustomEvent("nd:session-start", { detail: { kind: "flash", unit: true, level, lesson: i, mode: "study", count: queue.length } })); } catch (e) {}
       return true;
     }
-    function goFlash(level, i, full, first) { if (unitLocked(level, i, () => goFlash(level, i, full, first))) return false; go(studyHref(level, i)); const ok = startFlash(level, i, full, first); window.scrollTo({ top: 0 }); return ok; }
+    function goFlash(level, i, full) { if (unitLocked(level, i, () => goFlash(level, i, full))) return false; go(studyHref(level, i)); const ok = startFlash(level, i, full); window.scrollTo({ top: 0 }); return ok; }
     /* 움직임: 뒤집기는 카드 속(.flash-inner)이 Y축으로 돈다. 넘기기는 카드가 고른 쪽(알아요 → 오른쪽, 아직이에요 → 왼쪽)으로 날아가고
        다음 카드가 뒤에서 올라온다. 손가락으로 끌면 카드가 따라온다. 동작 줄이기 설정이면 움직임 없이 바로 바뀐다 */
     const calm = () => !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
@@ -1038,14 +1039,15 @@
     // 오늘의 한 장: 시작할 급수 1단원에서 날마다 다른 단어 하나. 누르면 읽기·뜻이 보이고, 시작하면 그 단어부터 외우기 카드로
     // (첫 번째는 토큰 없이, NDPlus.openFirst). 단원을 연 적이 있으면 false → "이어서 하기"가 그 자리를 맡는다
     let todayShown = false;
+    const todayWord = (words) => { const now = new Date(); return words[Math.floor(Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()) / 864e5) % words.length]; };
     function paintToday() {
       const D = cfg.today, last = cfg.steps.last();
       if (last && lessonOf(last.level, last.lesson)) return false;
       const level = startLevel(), words = unitWords(level, 1);
       if (!words.length) return false;
-      const now = new Date(), word = words[Math.floor(Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()) / 864e5) % words.length], r = cardRow(word);
+      const word = todayWord(words), r = cardRow(word);
       const head = el("div", { className: "today-head" });
-      head.append(el("h2", {}, D.title), el("span", { className: "today-unit" }, D.unit(cfg.levelName(level), words.length)));
+      head.append(el("h2", {}, D.title), el("span", { className: "today-unit" }, D.unit(cfg.levelName(level))));
       const face = el("button", { type: "button", className: "today-face" });
       const answer = el("span", { className: "today-answer" });
       if (r.sub && r.sub !== r.head) answer.append(el("span", { className: "flash-sub", lang: r.subLang || "" }, r.sub));
@@ -1056,9 +1058,10 @@
       face.addEventListener("click", () => { todayShown = !todayShown; flip(); });
       flip();
       const go = el("button", { type: "button", className: "path-go today-go" }, D.go);
+      go.append(el("small", {}, D.goNote(words.length)));
       go.addEventListener("click", () => {
         if (PLUS() && PLUS().openFirst) PLUS().openFirst(`${level}:1`);
-        goFlash(level, 1, false, word);
+        goFlash(level, 1);
       });
       const parts = [head, face, go], free = D.free(PLUS() && PLUS().tier ? PLUS().tier() : "none");
       if (free) parts.push(el("p", { className: "today-free" }, free));

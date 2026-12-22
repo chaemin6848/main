@@ -1,4 +1,4 @@
-// 일본어 질문 챗봇 (단어 한 장 /japanese/, 12월 18일). 화면 오른쪽 아래 "💬 질문" 버튼 → 대화 창.
+// 일본어 질문 챗봇 (단어 한 장 /japanese/, 12월 18일). 머리줄(설정 버튼 옆) "💬 질문" 버튼(12월 22일부터. 그전에는 오른쪽 아래에 떠서 "알아요" 버튼·급수 목록을 가렸다) → 대화 창.
 //   서버 /api/ask (worker/index.js) 가 Claude 에게 묻는다. 로그인한 사람만.
 //   무료 단계(웹·무료 앱)는 질문 한 번에 토큰 NDPlus.ASK_COST(1)개. 답을 못 받았거나 일본어 질문이 아니면 토큰을 돌려준다.
 //   토큰은 기기에만 있어서 서버는 따로 uid 마다 하루 몇 번(무료·플러스 따로)으로 센다. 한도는 GET /api/ask 로 받아 보여 준다.
@@ -152,7 +152,8 @@ function css() {
   const s = el("style"); s.id = "nd-ask-css";
   s.textContent = ".nd-ask-fab{position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom));z-index:950;border:0;border-radius:999px;padding:11px 16px;font:inherit;font-size:15px;font-weight:600;line-height:1;background:var(--ink,#222);color:var(--on-ink,#fff);box-shadow:0 4px 16px rgba(0,0,0,.22);cursor:pointer}"
     + "html.nd-has-sticky .nd-ask-fab{bottom:calc(84px + env(safe-area-inset-bottom))}@media (min-width:768px){html.nd-has-sticky .nd-ask-fab{bottom:calc(124px + env(safe-area-inset-bottom))}}"
-    + "html.nd-ask-on .nd-ask-fab{display:none}html.nd-ask-on body{overflow:hidden}"
+    + ".nd-ask-fab.in-bar{position:static;height:42px;padding:0 13px;border:1px solid var(--ink,#222);border-radius:7px;background:var(--card,#fff);color:var(--ink,#222);box-shadow:none;font-size:14px;white-space:nowrap}"
+    + "html.nd-ask-on .nd-ask-fab:not(.in-bar){display:none}html.nd-ask-on body{overflow:hidden}"
     + ".nd-ask-wrap{position:fixed;inset:0;z-index:10001;background:var(--overlay,rgba(0,0,0,.45));display:flex;align-items:flex-end;justify-content:center}"
     + ".nd-ask{width:min(100%,560px);height:min(86vh,720px);display:flex;flex-direction:column;background:var(--paper,#fff);color:var(--ink,#222);border-radius:18px 18px 0 0;box-shadow:0 -6px 30px rgba(0,0,0,.25);padding:12px 14px calc(10px + env(safe-area-inset-bottom));box-sizing:border-box}"
     + "@media (min-width:768px){.nd-ask-wrap{align-items:center}.nd-ask{border-radius:18px}}"
@@ -179,7 +180,8 @@ async function fab() {
   css();
   const b = el("button", "nd-ask-fab", "💬 질문"); b.type = "button"; b.setAttribute("aria-label", "일본어 질문하기");
   b.onclick = () => open();
-  document.body.append(b);
+  const bar = document.querySelector("main header .header-actions");
+  if (bar) { b.classList.add("in-bar"); bar.prepend(b); } else document.body.append(b);
 }
 
 window.NDAsk = { open, close };

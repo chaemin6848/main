@@ -211,6 +211,36 @@ def add_lumimove(dist, pages):
             fh.write(new)
 
 
+# 구글 태그 관리자(lumipomi.com 용 컨테이너)
+GTM = """<!-- Google Tag Manager -->
+<script async src="https://www.googletagmanager.com/gtm.js?id=GTM-K4KK889V"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+</script>
+<!-- End Google Tag Manager -->"""
+
+
+def add_gtm(dist):
+    """lumipomi.com 의 모든 페이지 <head> 앞쪽에 구글 태그 관리자를 넣는다. 숨긴 페이지(politics/)는 뺀다.
+    게임 원본(public/)은 앱에서도 쓰므로 원본이 아니라 빌드 결과에만 넣는다."""
+    for dp, _, fs in os.walk(dist):
+        if os.path.relpath(dp, dist).split(os.sep)[0] == 'politics':
+            continue
+        for f in fs:
+            if not f.endswith('.html') or f.startswith('naver'):
+                continue
+            p = os.path.join(dp, f)
+            with open(p, encoding='utf-8') as fh:
+                html = fh.read()
+            new, n = re.subn(r'<meta charset=[^>]*>', lambda m: m.group(0) + '\n' + GTM, html, count=1, flags=re.I)
+            if not n:
+                fail(f'구글 태그 관리자를 넣을 자리(<meta charset>)가 없습니다: {os.path.relpath(p, dist)}')
+            with open(p, 'w', encoding='utf-8') as fh:
+                fh.write(new)
+
+
 JD_DESC = '정당을 세워 정권을 잡고 총선 의석을 겨루는 무료 멀티 전략 게임. 한국·일본·미국 등 실제 의석으로도 즐길 수 있어요.'
 JD_NAVER = '<meta name="naver-site-verification" content="ddb5827505fa505ec0e74a539b4cfca3a8a4bd1a" />'
 
@@ -289,6 +319,7 @@ if __name__ == '__main__':
         'games/pokemon/sv/index.html': 'pokemon',
     })
     add_lumimove(JD_DIST, {'index.html': 'jeildang', 'play/index.html': 'jeildang'})
+    add_gtm(DIST)
     check(DIST)
     check(JD_DIST)
     n = sum(len(fs) for _, _, fs in os.walk(DIST))

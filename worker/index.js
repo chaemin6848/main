@@ -30,7 +30,7 @@
 //   PAY_TESTERS        선택. 결제를 열기 전에 가입을 시험할 계정의 이메일(인증된 것) 또는 uid, 쉼표로 구분
 //   GOOGLE_SA          Firebase 서비스 계정 JSON 전체 (Firestore 쓰기, Play 구독 확인에도 같은 계정. Play Console 에 초대 필요)
 //
-// 일본어 질문 챗봇 (/shared/ask.js, 결제 키와 따로 켜진다: ANTHROPIC_API_KEY 와 GOOGLE_SA 만 있으면 됨)
+// 일본어 질문 챗봇 (/shared/ask.js 와 lumipomi.com/ai/, 결제 키와 따로 켜진다: ANTHROPIC_API_KEY 와 GOOGLE_SA 만 있으면 됨)
 //   GET  /api/ask   { ready, plus, used, limit }  오늘 몇 번 물었는지 (로그인 안 했으면 { ready, login:false })
 //   POST /api/ask   { messages:[{role,content}] }  → { answer, offTopic, used, limit }
 //   로그인한 사용자만. 무료는 페이지에서 토큰 1개를 쓰지만 토큰은 기기에만 있어 믿을 수 없으니, 진짜 한도는 서버가 uid 마다 하루 몇 번으로 센다.
@@ -60,7 +60,7 @@ const PLANS = {
   yearly: { amount: 16900, months: 12, name: "단어 한 장 플러스 (연간)" },
 };
 const ORIGINS = ["https://nihongodic.com", "https://www.nihongodic.com", "https://appassets.androidplatform.net",
-  "https://lumipomi.com", "https://jeildang.lumipomi.com"];   // 두 곳은 계정 삭제(/api/pay/close) 때문에
+  "https://lumipomi.com", "https://www.lumipomi.com", "https://jeildang.lumipomi.com"];   // lumipomi 는 계정 삭제(/api/pay/close)와 단어 한 장 AI(/api/ask) 때문에
 // 웹 멤버십 새 가입을 받을지. 비밀 값을 넣어 두어도 false 면 가입할 수 없다(이미 가입한 사람의 갱신·해지·환불은 그대로).
 // 열 때는 /shared/payconfig.js 의 open 과 함께 true 로 바꾼다. 그전에 실제 카드로 시험할 사람은 PAY_TESTERS 에 넣는다
 const PAY_OPEN = true;
@@ -689,7 +689,7 @@ async function tokenCancel(body, env) {
 
 /* ---------- 일본어 질문 챗봇 ---------- */
 // 모델마다 하루 한도 기본값. 한 번에 드는 돈(입력 약 1,200·출력 약 700토큰): Opus 약 ₩27, Sonnet 약 ₩14, Haiku 약 ₩0.7
-// (12/18 실측 Haiku 질문당 ₩0.33, Solar Mini 4.5 ₩0.11. 한도는 Claude 모델 기준으로 센다)
+// (12/18 실측 Haiku 질문당 ₩0.33. Solar Mini 는 ₩0.11 이지만 틀린 답이 더 많아 12/23 부터 모두 Claude 로 묻는다)
 const ASK_LIMITS = {
   opus: { free: 2, plus: 10, all: 300 },
   sonnet: { free: 3, plus: 20, all: 600 },
@@ -706,15 +706,6 @@ const ASK_MAX = { turns: 8, user: 600, assistant: 2000, total: 6000 };
 
 const askReady = (env) => !!(env.ANTHROPIC_API_KEY && env.GOOGLE_SA);
 const askModel = (env) => env.ASK_MODEL || "claude-haiku-5-5";
-const solarModel = (env) => env.SOLAR_MODEL || "solar-mini-4-5";
-// 두 모델을 나눠 쓴다: 플러스는 늘 Claude. 무료는 Solar Mini 로 묻되,
-// 12/18 비교에서 Solar 가 틀리거나 일부만 맞힌 종류(첨삭·읽기·비슷한 말 차이·경어·JLPT 문법)는 Claude 로.
-// UPSTAGE_API_KEY 가 없거나 ASK_SPLIT=off 면 모두 Claude.
-const ASK_HARD = /맞아|맞나|맞니|맞는지|맞을까|맞게|첨삭|고쳐|틀렸|틀린|틀리|어색|자연스러|읽어|읽기|읽는|읽나|읽을|읽음|발음|음독|훈독|후리가나|요미가나|차이|다른 ?점|다르게|다른가|다른지|달라|헷갈|구분|구별|\bvs\b|경어|존경|겸양|공손|정중|높임|존댓|상사|선배|손님|비즈니스|회사|문법|jlpt|n[1-5](?![0-9])/i;
-function askEngine(env, messages, plus) {
-  if (!env.UPSTAGE_API_KEY || env.ASK_SPLIT === "off" || plus) return "claude";
-  return ASK_HARD.test(messages[messages.length - 1].content) ? "claude" : "solar";
-}
 function askLimits(env) {
   const m = askModel(env), base = ASK_LIMITS[/haiku/.test(m) ? "haiku" : /sonnet/.test(m) ? "sonnet" : "opus"];
   const n = (v, d) => (Number.isInteger(Number(v)) && Number(v) >= 0 && v !== "" && v != null ? Number(v) : d);
@@ -750,11 +741,7 @@ async function ask(request, env) {
   }
   let out;
   try {
-    if (askEngine(env, messages, plus) === "solar") {
-      // Solar 가 실패하면(거절 말고) Claude 로 한 번 더
-      try { out = await solar(env, messages); }
-      catch (e) { if (e && e.code === "refusal") throw e; out = await claude(env, messages); }
-    } else out = await claude(env, messages);
+    out = await claude(env, messages);
   }
   catch (e) { await askCount(env, day, user.uid, -1).catch(() => {}); throw e; }
   return { body: { ...out, used: mineN, limit } };
@@ -773,16 +760,16 @@ function cleanMessages(list) {
   if (!Array.isArray(list) || !list.length) throw bad();
   const msgs = list.slice(-ASK_MAX.turns).map((m) => ({ role: m && m.role, content: typeof (m && m.content) === "string" ? m.content.trim() : "" }));
   while (msgs.length && msgs[0].role !== "user") msgs.shift();
-  let total = 0;
   msgs.forEach((m, i) => {
     if (m.role !== (i % 2 ? "assistant" : "user") || !m.content) throw bad();
     if (m.content.length > ASK_MAX[m.role]) {
       if (m.role === "user" && i === msgs.length - 1) throw new HttpError(400, `질문은 ${ASK_MAX.user}자까지 쓸 수 있어요.`, "too-long");
       m.content = m.content.slice(0, ASK_MAX[m.role]);
     }
-    total += m.content.length;
   });
-  if (!msgs.length || msgs[msgs.length - 1].role !== "user" || total > ASK_MAX.total) throw bad();
+  if (!msgs.length || msgs[msgs.length - 1].role !== "user") throw bad();
+  // 긴 답이 쌓여 한도를 넘으면 거절하지 말고 오래된 질문·답부터 뺀다 (마지막 질문은 늘 남는다)
+  while (msgs.length > 1 && msgs.reduce((n, m) => n + m.content.length, 0) > ASK_MAX.total) msgs.splice(0, 2);
   return msgs;
 }
 
@@ -808,29 +795,11 @@ async function claude(env, messages) {
   let text = (res.content || []).filter((b) => b.type === "text").map((b) => b.text).join("").trim();
   if (!text) throw new HttpError(502, "답을 받지 못했어요. 잠시 뒤에 다시 물어봐 주세요.", "ai");
   if (res.stop_reason === "max_tokens") text += "…";
-  return askAnswer(text, "claude");
+  return askAnswer(text);
 }
 
-async function solar(env, messages) {
-  const r = await fetch("https://api.upstage.ai/v1/chat/completions", {
-    method: "POST",
-    headers: { Authorization: `Bearer ${env.UPSTAGE_API_KEY}`, "content-type": "application/json" },
-    body: JSON.stringify({ model: solarModel(env), max_tokens: 1500, messages: [{ role: "system", content: ASK_SYSTEM }, ...messages] }),
-  });
-  if (!r.ok) {
-    console.error(`upstage ${r.status} ${await r.text()}`);
-    throw new HttpError(502, "답을 받지 못했어요. 잠시 뒤에 다시 물어봐 주세요.", "ai");
-  }
-  const res = await r.json();
-  const c = (res.choices && res.choices[0]) || {};
-  let text = ((c.message && c.message.content) || "").trim();
-  if (!text) throw new HttpError(502, "답을 받지 못했어요. 잠시 뒤에 다시 물어봐 주세요.", "ai");
-  if (c.finish_reason === "length") text += "…";
-  return askAnswer(text, "solar");
-}
-
-function askAnswer(text, engine) {
+function askAnswer(text) {
   const offTopic = /^\s*\[OFF\]/.test(text);
   if (offTopic) text = text.replace(/^\s*\[OFF\]\s*/, "") || "일본어 공부에 관한 질문만 받을 수 있어요.";
-  return { answer: text, offTopic, engine };
+  return { answer: text, offTopic };
 }

@@ -76,7 +76,7 @@ export function mountPlus({ box, msg: msgEl, from = "", login = () => { if (wind
     const now = Date.now(), active = me.plusUntil > now, web = me.webUntil > now, play = me.playUntil > now;
     let html = "";
     if (active) {
-      html += `<dl><dt>상태</dt><dd>${play && !web ? "앱(Google Play) 구독으로 플러스 사용 중" : !web ? "사전가입 혜택으로 플러스 사용 중" : "플러스 사용 중"}</dd>`;
+      html += `<dl><dt>상태</dt><dd>${play && !web ? "앱(Google Play) 구독으로 플러스 사용 중" : !web ? (me.freeUntil > now ? "사전가입 혜택으로 플러스 사용 중" : "선물받은 플러스 사용 중") : "플러스 사용 중"}</dd>`;
       html += `<dt>${me.renews ? "다음 결제" : "끝나는 날"}</dt><dd>${date(me.renews ? me.nextChargeAt : me.plusUntil)}</dd>`;
       if (web && me.plan && P.plans[me.plan]) html += `<dt>요금제</dt><dd>${P.plans[me.plan].label} ${P.plans[me.plan].price}</dd>`;
       if (web && me.card) html += `<dt>카드</dt><dd>${esc(me.card)}</dd>`;

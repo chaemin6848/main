@@ -22,6 +22,8 @@ h2{margin:0;font-size:18px;font-weight:800}
 .shell input{width:100%;min-width:0;min-height:44px;padding:8px 12px;border:1.5px solid var(--field);border-radius:12px;background:var(--card);color:var(--ink);font-size:16px}
 .shell button{min-height:44px;padding:8px 14px;border:1.5px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);font-size:14px;font-weight:700;cursor:pointer}
 .shell button.pri{background:var(--sel);border-color:var(--sel);color:var(--on-sel)}
+.shell button.bad{color:var(--red)}
+.shell .rows form button{padding-inline:4px;white-space:nowrap}
 .shell button:disabled{opacity:.5;cursor:default}
 .rows{list-style:none;margin:0;padding:0;background:var(--card);border-radius:18px;overflow:hidden}
 .rows>li{padding:14px 16px;display:flex;flex-direction:column;gap:10px}
@@ -36,8 +38,8 @@ h2{margin:0;font-size:18px;font-weight:800}
 .rows form .wide{grid-column:1/-1}
 .rows form label{grid-column:1/-1;display:grid;gap:4px;font-size:13px;color:var(--muted)}
 .wait{color:var(--fill);font-weight:700}
-.tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;padding:4px;border-radius:14px;background:var(--cream)}
-.shell .tabs button{border:0;border-radius:11px;background:none;font-size:15px}
+.tabs{display:grid;grid-template-columns:repeat(4,auto);gap:4px;padding:4px;border-radius:14px;background:var(--cream)}
+.shell .tabs button{padding-inline:4px;border:0;border-radius:11px;background:none;font-size:15px}
 .shell .tabs button[aria-selected=true]{background:var(--sel);color:var(--on-sel)}
 .tabs span:not(:empty){margin-left:6px;padding:1px 8px;border-radius:999px;background:var(--yellow);color:var(--on-accent);font-size:12px}
 /* 과외 신청 */
@@ -73,8 +75,9 @@ dd{margin:0;overflow-wrap:anywhere;white-space:pre-wrap}
   <p class="note" id="note" role="status">로그인 상태를 확인하는 중…</p>
   <div id="admin" hidden>
     <div class="tabs" role="tablist" aria-label="관리할 것">
-      <button type="button" role="tab" id="tab-tokens" aria-controls="tokens">사용자 토큰</button>
-      <button type="button" role="tab" id="tab-tutoring" aria-controls="tutoring">과외 신청<span id="new"></span></button>
+      <button type="button" role="tab" id="tab-tokens" aria-controls="tokens">토큰</button>
+      <button type="button" role="tab" id="tab-plus" aria-controls="plus">플러스</button>
+      <button type="button" role="tab" id="tab-tutoring" aria-controls="tutoring">과외<span id="new"></span></button>
       <button type="button" role="tab" id="tab-tutor" aria-controls="tutor">학습 자료</button>
     </div>
     <section class="pane" id="tokens" role="tabpanel" aria-labelledby="tab-tokens" style="padding-top:18px">
@@ -92,6 +95,32 @@ dd{margin:0;overflow-wrap:anywhere;white-space:pre-wrap}
       <h2>최근에 준 토큰</h2>
       <ul class="rows" id="gifts"></ul>
     </section>
+      </div>
+    </section>
+    <section class="pane" id="plus" role="tabpanel" aria-labelledby="tab-plus" style="padding-top:18px" hidden>
+      <p class="note" id="pl-note" role="status"></p>
+      <div class="pane" id="pl-main" hidden>
+        <section class="part">
+          <input type="search" id="pl-q" placeholder="이메일이나 이름으로 찾기" aria-label="이메일이나 이름으로 찾기" autocomplete="off">
+          <div class="bar" id="pl-bar">
+            <button type="button" data-f="on" aria-pressed="true">이용 중</button>
+            <button type="button" data-f="auto" aria-pressed="false">자동 결제</button>
+            <button type="button" data-f="end" aria-pressed="false">끝남</button>
+            <button type="button" data-f="all" aria-pressed="false">모든 계정</button>
+          </div>
+          <p class="note" id="pl-count"></p>
+          <ul class="rows" id="pl-users"></ul>
+          <button type="button" id="pl-more" hidden>더 보기</button>
+          <p class="note">환불은 페이앱 판매자 관리자에서 결제를 취소하면 돼요. 취소하면 여기에도 자동으로 반영돼요. 앱(Google Play) 구독의 해지와 환불은 Play Console에서 해요.</p>
+        </section>
+        <section class="part">
+          <h2>최근 웹 결제</h2>
+          <ul class="rows" id="pl-orders"></ul>
+        </section>
+        <section class="part">
+          <h2>관리자가 바꾼 기록</h2>
+          <ul class="rows" id="pl-logs"></ul>
+        </section>
       </div>
     </section>
     <section class="part" id="tutoring" role="tabpanel" aria-labelledby="tab-tutoring" style="padding-top:18px" hidden>
@@ -116,11 +145,12 @@ import { onUser } from "/shared/account.js";
 import { getApps } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import { getFirestore, doc, getDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 import * as tokens from "./tokens.js";
+import * as plus from "./plus.js";
 import * as tutoring from "./tutoring.js";
 import * as tutor from "./tutor.js";
 
 const $ = (id) => document.getElementById(id);
-const TABS = ["tokens", "tutoring", "tutor"];
+const TABS = ["tokens", "plus", "tutoring", "tutor"];
 const say = (t, bad) => { $("note").textContent = t; $("note").classList.toggle("bad", !!bad); $("note").hidden = !t; };
 function pick(tab, keep) {
   for (const t of TABS) { $(t).hidden = t !== tab; $("tab-" + t).setAttribute("aria-selected", String(t === tab)); $("tab-" + t).tabIndex = t === tab ? 0 : -1; }
@@ -137,7 +167,7 @@ let turn = 0;
 const badge = (n) => { $("new").textContent = n || ""; $("new").setAttribute("aria-label", n ? `새 신청 ${n}건` : ""); };
 onUser(async (u) => {
   const mine = ++turn;
-  $("admin").hidden = true; tokens.show(null); tutoring.show(null, badge); tutor.show(null);
+  $("admin").hidden = true; tokens.show(null); plus.show(null); tutoring.show(null, badge); tutor.show(null);
   if (!u) { say("관리자 계정으로 로그인하세요. 위쪽 메뉴의 로그인 버튼을 쓰면 됩니다."); return; }
   say("관리자 계정인지 확인하는 중…");
   let role = "";
@@ -146,7 +176,7 @@ onUser(async (u) => {
   if (mine !== turn) return;
   if (role !== "admin") { say("볼 권한이 없어요. 나가타초 노트 관리자 계정만 볼 수 있습니다.", true); return; }
   say(""); $("admin").hidden = false;
-  tokens.show(u); tutoring.show(u, badge); tutor.show(u);
+  tokens.show(u); plus.show(u); tutoring.show(u, badge); tutor.show(u);
 });
 </script>
 </body>

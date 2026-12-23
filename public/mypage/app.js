@@ -53,7 +53,7 @@ const T = {
   open: ["열기 →", "開く →", "Open →"],
   none: ["아직 기록이 없어요.", "まだ記録がありません。", "Nothing here yet."],
   admin: ["관리", "管理", "Admin"],
-  adminD: ["사용자 토큰과 과외 신청을 봐요. 관리자 계정에만 보여요.", "ユーザーのトークンと家庭教師の申し込みを確認します。管理者のアカウントにだけ表示されます。", "User tokens and tutoring requests. Only admin accounts see this."],
+  adminD: ["사용자 토큰, 플러스 가입자, 과외 신청을 봐요. 관리자 계정에만 보여요.", "ユーザーのトークン、プラス会員、家庭教師の申し込みを確認します。管理者のアカウントにだけ表示されます。", "User tokens, Plus members and tutoring requests. Only admin accounts see this."],
   // 사전가입 혜택·메일 수신
   pre: ["사전가입 혜택", "事前登録特典", "Early sign-up benefit"],
   preWait: ["예약됨", "予約済み", "Reserved"],

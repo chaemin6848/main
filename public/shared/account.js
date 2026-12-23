@@ -153,6 +153,7 @@ export async function deleteAccount(pw) {
       const ok = await cur.getIdToken().then(t => fetch("https://nihongodic.com/api/pay/close", { method: "POST", headers: { Authorization: `Bearer ${t}` } })).then(r => r.ok, () => false);
       if (!ok && ent.renews) throw Object.assign(new Error("close"), { code: "pay/close" });
     }
+    await cur.getIdToken().then(t => fetch("https://nihongodic.com/api/tokens/forget", { method: "POST", headers: { Authorization: `Bearer ${t}` } })).catch(() => {});   // 토큰 기록
     const del = p => fs.deleteDoc(fs.doc(db, p)).catch(() => {});
     await Promise.all([del(`userData/${uid}`), del(`dexSaves/${uid}`), del(`users/${uid}`)]);
     const rooms = await fs.getDocs(fs.query(fs.collection(db, "jeilGames"), fs.orderBy("createdAt", "desc"), fs.limit(50))).catch(() => null);

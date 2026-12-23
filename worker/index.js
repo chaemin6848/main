@@ -40,6 +40,17 @@
 //   ASK_MODEL          선택. 기본 claude-opus-5-5. claude-sonnet-5-5 · claude-haiku-5-5 로 바꾸면 한도도 그 모델 기본값으로
 //   ASK_FREE_MAX · ASK_PLUS_MAX · ASK_DAILY_MAX  선택. 무료 1인·플러스 1인·전체 하루 한도를 숫자로 덮어씀
 
+// 사용자 토큰 (관리 화면 /admin/tokens, GOOGLE_SA 만 있으면 됨)
+//   토큰 지갑은 기기(localStorage nd_tokens)에 있다. 서버는 기기가 알려 온 잔액을 적어 두고, 관리자가 준 토큰(선물)을 한 기기에 한 번만 넘긴다.
+//   POST /api/tokens/sync     { device, tier, b, take, got:[선물 id] } → { gifts:[{id,n}], done:[id] }  (/shared/tokensync.js)
+//   POST /api/tokens/forget   계정을 지우기 전에: 내 토큰 기록을 지움 (/shared/account.js deleteAccount)
+//   GET  /api/admin/tokens          사용자·기기별 잔액·최근에 준 토큰
+//   POST /api/admin/tokens/give     { id, uid, n, note }   POST /api/admin/tokens/cancel { id } (아직 안 받아 간 것만)
+//   /api/admin/* 은 나가타초 노트 관리자(users/{uid}.role == "admin")만. 화면이 아니라 여기서 막는다.
+//   Firestore (규칙에 없으니 클라이언트는 못 읽고 못 쓴다):
+//     tokenWallets/{uid}.{기기}  uid, email, name, tier, b(플러스면 없음), at. 180일 동안 안 쓰면 지움
+//     tokenGifts/{id}           uid, n, note, by, at, status(wait → sent(device 가 받는 중) → done, 취소하면 cancel), open(wait·sent 동안 참)
+
 const PROJECT = "nihongodic";
 const PACKAGE = "com.nihongodic.tango";
 const PLAY_PRODUCT = "tango_plus";
@@ -105,7 +116,8 @@ export default {
     if (request.method === "OPTIONS") return new Response(null, { status: 204, headers: cors });
     if (request.method === "POST" && url.pathname.startsWith("/api/pay/payapp/")) return notice(url, request, env);
     try {
-      const res = url.pathname === "/api/ask" ? await ask(request, env) : await route(url.pathname, request, env);
+      const res = url.pathname === "/api/ask" ? await ask(request, env)
+        : /^\/api\/(tokens|admin)\//.test(url.pathname) ? await tokenRoute(url.pathname, request, env) : await route(url.pathname, request, env);
       return json(res.body, res.status || 200, cors);
     } catch (e) {
       const status = e instanceof HttpError ? e.status : 500;
@@ -115,6 +127,7 @@ export default {
   },
 
   async scheduled(event, env, ctx) {
+    if (env.GOOGLE_SA) ctx.waitUntil(forgetOldWallets(env).catch((e) => console.error("wallets", e && e.message)));
     if (!configured(env)) return;
     ctx.waitUntil(stopMissed(env).finally(() => tidy(env)));
   },
@@ -166,19 +179,21 @@ async function verifyUser(request, env) {
   if (!ok || claims.aud !== PROJECT || claims.iss !== `https://securetoken.google.com/${PROJECT}` || !claims.sub
     || claims.exp < now || claims.iat > now + 300 || (claims.firebase && claims.firebase.sign_in_provider === "anonymous"))
     throw new HttpError(401, "다시 로그인해 주세요.", "login");
-  return { uid: claims.sub, email: claims.email_verified === true && claims.email || "" };
+  return { uid: claims.sub, email: claims.email_verified === true && claims.email || "", label: String(claims.email || ""), name: String(claims.name || "") };
 }
 
 /* ---------- 서비스 계정 토큰 (Firestore·Play) ---------- */
-let saToken = null, saExp = 0;
-async function serviceToken(env) {
-  if (saToken && Date.now() < saExp - 60000) return saToken;
+const SCOPE = "https://www.googleapis.com/auth/datastore https://www.googleapis.com/auth/androidpublisher";
+const saTokens = new Map();   // 권한 범위마다 { token, exp }
+async function serviceToken(env, scope = SCOPE) {
+  const old = saTokens.get(scope);
+  if (old && Date.now() < old.exp - 60000) return old.token;
   const sa = JSON.parse(env.GOOGLE_SA);
   const now = Math.floor(Date.now() / 1000);
   const enc = (o) => b64url(new TextEncoder().encode(JSON.stringify(o)));
   const unsigned = `${enc({ alg: "RS256", typ: "JWT" })}.${enc({
     iss: sa.client_email, aud: "https://oauth2.googleapis.com/token", iat: now, exp: now + 3600,
-    scope: "https://www.googleapis.com/auth/datastore https://www.googleapis.com/auth/androidpublisher",
+    scope,
   })}`;
   const pem = sa.private_key.replace(/-----[^-]+-----/g, "").replace(/\s+/g, "");
   const key = await crypto.subtle.importKey("pkcs8", Uint8Array.from(atob(pem), (c) => c.charCodeAt(0)), { name: "RSASSA-PKCS1-v1_5", hash: "SHA-256" }, false, ["sign"]);
@@ -189,8 +204,8 @@ async function serviceToken(env) {
   });
   if (!r.ok) throw new Error(`oauth ${r.status} ${await r.text()}`);
   const t = await r.json();
-  saToken = t.access_token; saExp = Date.now() + t.expires_in * 1000;
-  return saToken;
+  saTokens.set(scope, { token: t.access_token, exp: Date.now() + t.expires_in * 1000 });
+  return t.access_token;
 }
 
 /* ---------- Firestore REST (값은 문자열·정수·참거짓만 쓴다. 시각은 ms 정수) ---------- */
@@ -542,6 +557,134 @@ async function tidy(env) {
     if (o.withdrawn || await withdraw(env, o)) await fs(env, "DELETE", `/payOrders/${o.id}`);
     else await patchDoc(env, `payOrders/${o.id}`, { status: "left" }, ["expiresAt"]);
   }
+}
+
+/* ---------- 사용자 토큰 ---------- */
+const GIFT_MAX = 500, WALLET_KEEP = 180 * DAY;
+const cut = (v, n) => String(v == null ? "" : v).trim().slice(0, n);
+const okId = (v) => typeof v === "string" && /^[\w-]{8,64}$/.test(v);
+const lastPart = (name) => name.split("/").pop();
+async function query(env, collection, rest) {
+  const rows = await fs(env, "POST", ":runQuery", { structuredQuery: { from: [{ collectionId: collection }], ...rest } });
+  return (rows || []).filter((r) => r.document).map((r) => ({ id: lastPart(r.document.name), raw: r.document, ...unfields(r.document) }));
+}
+const equals = (field, value) => ({ fieldFilter: { field: { fieldPath: field }, op: "EQUAL", value: toFs(value) } });
+
+async function tokenRoute(path, request, env) {
+  if (!env.GOOGLE_SA) throw new HttpError(503, "토큰 관리는 준비 중이에요.", "not-configured");
+  const user = await verifyUser(request, env);
+  if (path.startsWith("/api/admin/")) {
+    const me = await getDoc(env, `users/${user.uid}`);
+    if (!me || me.role !== "admin") throw new HttpError(403, "관리자 계정만 쓸 수 있어요.", "admin");
+  }
+  const body = request.method === "POST" ? (await request.json().catch(() => null)) || {} : {};
+  switch (`${request.method} ${path}`) {
+    case "POST /api/tokens/sync": return { body: await tokenSync(user, body, env) };
+    case "POST /api/tokens/forget": return { body: await tokenForget(user, env) };
+    case "GET /api/admin/tokens": return { body: await tokenList(env) };
+    case "POST /api/admin/tokens/give": return { body: await tokenGive(user, body, env) };
+    case "POST /api/admin/tokens/cancel": return { body: await tokenCancel(body, env) };
+    default: throw new HttpError(404, "없는 주소예요.");
+  }
+}
+
+// 기기가 잔액을 알리고 선물을 받아 간다. 선물은 먼저 온 기기 하나에 묶이고(sent), 그 기기가 받았다고 할 때까지(got) 같은 기기에만 다시 준다
+async function tokenSync(user, body, env) {
+  const { device } = body, tier = ["web", "app", "plus"].includes(body.tier) ? body.tier : "";
+  if (!okId(device) || !tier) throw new HttpError(400, "기기 정보가 없어요.", "bad-input");
+  const done = [];
+  for (const id of (Array.isArray(body.got) ? body.got : []).filter(okId).slice(0, 20)) {
+    const g = await getDoc(env, `tokenGifts/${id}`);
+    if (g && (g.uid !== user.uid || g.device !== device)) continue;
+    if (g && g.status === "sent") await patchDoc(env, `tokenGifts/${id}`, { status: "done", open: false, doneAt: Date.now() });
+    done.push(id);
+  }
+  const b = tier !== "plus" && Number.isInteger(body.b) && body.b >= 0 && body.b <= 1e6 ? body.b : undefined;
+  await patchDoc(env, `tokenWallets/${user.uid}.${device}`, { uid: user.uid, email: cut(user.label, 320), name: cut(user.name, 60), tier, b, at: Date.now() }, b === undefined ? ["b"] : []);
+  const gifts = [];
+  if (body.take === true && tier !== "plus") {
+    for (const g of await query(env, "tokenGifts", { where: { compositeFilter: { op: "AND", filters: [equals("uid", user.uid), equals("open", true)] } }, limit: 20 })) {
+      if (g.status === "sent" ? g.device === device
+        : g.status === "wait" && await claim(env, `tokenGifts/${g.id}`, g.raw, { status: "sent", device, sentAt: Date.now() })) gifts.push({ id: g.id, n: g.n });
+    }
+  }
+  return { gifts, done };
+}
+
+async function tokenForget(user, env) {
+  for (const c of ["tokenWallets", "tokenGifts"])
+    for (const d of await query(env, c, { where: equals("uid", user.uid), limit: 300 })) await fs(env, "DELETE", `/${c}/${d.id}`);
+  return { ok: true };
+}
+async function forgetOldWallets(env) {
+  for (const w of (await olderThan(env, "tokenWallets", "at", Date.now() - WALLET_KEEP)).slice(0, 30)) await fs(env, "DELETE", `/tokenWallets/${w.id}`);
+}
+
+// 가입한 계정 전부 (Firebase Authentication). 서비스 계정에 권한이 없으면 null: 그때는 기기가 알려 온 사람만 보인다
+async function accounts(env) {
+  try {
+    const list = [];
+    let next = "";
+    for (let page = 0; page < 5; page++) {
+      const r = await fetch(`https://identitytoolkit.googleapis.com/v1/projects/${PROJECT}/accounts:batchGet?maxResults=1000${next ? `&nextPageToken=${encodeURIComponent(next)}` : ""}`,
+        { headers: { Authorization: `Bearer ${await serviceToken(env, "https://www.googleapis.com/auth/identitytoolkit")}` } });
+      if (!r.ok) throw new Error(`accounts ${r.status} ${(await r.text()).slice(0, 300)}`);
+      const d = await r.json();
+      list.push(...(d.users || []));
+      next = d.nextPageToken || "";
+      if (!next) break;
+    }
+    return list;
+  } catch (e) { console.error("token accounts", e && e.message); return null; }
+}
+
+async function tokenList(env) {
+  const [all, wallets, open, recent] = await Promise.all([
+    accounts(env),
+    query(env, "tokenWallets", { orderBy: [{ field: { fieldPath: "at" }, direction: "DESCENDING" }], limit: 2000 }),
+    query(env, "tokenGifts", { where: equals("open", true), limit: 500 }),
+    query(env, "tokenGifts", { orderBy: [{ field: { fieldPath: "at" }, direction: "DESCENDING" }], limit: 50 }),
+  ]);
+  const users = new Map();
+  for (const a of all || []) {
+    const from = a.providerUserInfo || [], email = a.email || (from.find((p) => p.email) || {}).email || "";
+    if (!email && !from.length) continue;   // 제1당 익명 참가
+    users.set(a.localId, { uid: a.localId, email, name: a.displayName || "", seen: Number(a.lastLoginAt) || 0, waiting: 0, devices: [] });
+  }
+  for (const w of wallets) {
+    let u = users.get(w.uid);
+    if (!u) {
+      if (all) continue;   // 이미 지운 계정
+      users.set(w.uid, u = { uid: w.uid, email: w.email || "", name: w.name || "", seen: 0, waiting: 0, devices: [] });
+    }
+    if (u.devices.length < 3) u.devices.push({ tier: w.tier, b: w.b ?? null, at: w.at });
+  }
+  for (const g of open) if (users.has(g.uid)) users.get(g.uid).waiting += g.n;
+  const when = (u) => (u.devices.length ? u.devices[0].at : 0);
+  return {
+    accounts: !!all, max: GIFT_MAX,
+    users: [...users.values()].sort((a, b) => when(b) - when(a) || b.seen - a.seen),
+    gifts: recent.map((g) => ({ id: g.id, uid: g.uid, n: g.n, note: g.note || "", at: g.at, status: g.status, doneAt: g.doneAt || 0 })),
+  };
+}
+
+// id 는 화면이 만든다: 답을 못 받아 다시 눌러도 같은 id 라 두 번 주지 않는다
+async function tokenGive(user, body, env) {
+  const { id, uid, n } = body;
+  if (!okId(id) || typeof uid !== "string" || !/^[A-Za-z0-9]{6,128}$/.test(uid)) throw new HttpError(400, "사용자를 다시 골라 주세요.", "bad-input");
+  if (!Number.isInteger(n) || n < 1 || n > GIFT_MAX) throw new HttpError(400, `토큰은 1개부터 ${GIFT_MAX}개까지 줄 수 있어요.`, "bad-input");
+  const gift = { uid, n, note: cut(body.note, 200), by: user.uid, at: Date.now(), status: "wait", open: true };
+  if (!await createOnce(env, `tokenGifts/${id}`, gift)) {
+    const old = await getDoc(env, `tokenGifts/${id}`);
+    if (!old || old.uid !== uid || old.n !== n) throw new HttpError(409, "다시 시도해 주세요.", "conflict");
+  }
+  return { ok: true };
+}
+async function tokenCancel(body, env) {
+  if (!okId(body.id)) throw new HttpError(400, "취소할 토큰을 다시 골라 주세요.", "bad-input");
+  const path = `tokenGifts/${body.id}`, raw = await fs(env, "GET", `/${path}`), g = unfields(raw);
+  if (!g || g.status !== "wait" || !await claim(env, path, raw, { status: "cancel", open: false })) throw new HttpError(409, "이미 받아 갔거나 취소한 토큰이에요.", "late");
+  return { ok: true };
 }
 
 /* ---------- 일본어 질문 챗봇 ---------- */

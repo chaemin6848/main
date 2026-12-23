@@ -11,3 +11,4 @@ syncTool("wordcard", [
   { name: "tutorial", type: "flag", local: "nihongodic_tutorial_hidden" },
 ]);
 import "/shared/plusweb.js";   // 계정의 플러스(웹 멤버십·앱 구독) 기록을 받아 둔다
+import "/shared/tokensync.js";   // 토큰 잔액을 계정에 알리고, 관리자가 준 토큰을 받는다

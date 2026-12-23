@@ -90,18 +90,20 @@
     return { units: 0, review: 0, seen: 0 };
   }
   const limit = () => (rule() ? rule().review + bonus().review : Infinity);
-  // 토큰 지갑 {g: 마지막 지급 날, b: 토큰 수, sd: 마지막 학습 날, s: 연속 날 수, f: 첫 카드로 토큰 없이 연 적 있음(1), open: {단원 id: 열림 끝 시각 ms}}
+  // 토큰 지갑 {g: 마지막 지급 날, b: 토큰 수, sd: 마지막 학습 날, s: 연속 날 수, f: 첫 카드로 토큰 없이 연 적 있음(1), open: {단원 id: 열림 끝 시각 ms},
+  //   gf: {관리자가 준 선물 id: 서버에 받았다고 알렸으면 1, 아직이면 0}}. 선물은 한도(TOKEN_CAP)를 넘겨 쌓이고, 넘은 토큰은 깎지 않는다
   const changed = () => { try { window.dispatchEvent(new CustomEvent("nd:plus-changed")); } catch (e) {} };
   function saveWallet(w) { try { localStorage.setItem(TOKEN_KEY, JSON.stringify(w)); } catch (e) {} }
+  const earn = (w, n) => { w.b = Math.max(w.b, Math.min(TOKEN_CAP, w.b + n)); };
   function wallet() {
     let w = null;
     try { w = JSON.parse(localStorage.getItem(TOKEN_KEY) || "null"); } catch (e) {}
     if (!w || typeof w !== "object") w = {};
-    w = { g: +w.g || 0, b: Math.max(0, +w.b || 0), sd: +w.sd || 0, s: +w.s || 0, f: w.f ? 1 : 0, open: w.open && typeof w.open === "object" ? w.open : {} };
+    w = { g: +w.g || 0, b: Math.max(0, +w.b || 0), sd: +w.sd || 0, s: +w.s || 0, f: w.f ? 1 : 0, gf: w.gf && typeof w.gf === "object" ? w.gf : {}, open: w.open && typeof w.open === "object" ? w.open : {} };
     const r = rule(), d = day(), now = Date.now();
     let dirty = false;
     Object.keys(w.open).forEach((k) => { if (!(Number(w.open[k]) > now)) { delete w.open[k]; dirty = true; } });
-    if (r && w.g !== d) { w.b = Math.min(TOKEN_CAP, w.b + r.tokens); w.g = d; dirty = true; }
+    if (r && w.g !== d) { earn(w, r.tokens); w.g = d; dirty = true; }
     if (dirty) saveWallet(w);
     return w;
   }
@@ -151,7 +153,21 @@
       const w = wallet(); if (w.b < n) return false;
       w.b -= n; saveWallet(w); changed(); return true;
     },
-    refund(n) { if (!rule()) return; const w = wallet(); w.b = Math.min(TOKEN_CAP, w.b + n); saveWallet(w); changed(); },
+    refund(n) { if (!rule()) return; const w = wallet(); w.b += n; saveWallet(w); changed(); },
+    // 관리자가 준 토큰 (/shared/tokensync.js). 같은 id 는 한 번만 더한다. 토큰과 받은 표시를 한 번에 저장한다 → 이번에 받은 토큰 수
+    gift(list) {
+      if (!rule()) return 0;
+      const w = wallet(); let n = 0;
+      for (const g of list) if (!(g.id in w.gf) && Number.isInteger(g.n) && g.n > 0) { w.b += g.n; w.gf[g.id] = 0; n += g.n; }
+      if (n) { saveWallet(w); changed(); }
+      return n;
+    },
+    giftsToTell: () => { const f = wallet().gf; return Object.keys(f).filter((k) => !f[k]); },
+    giftsTold(ids) {
+      const w = wallet(); ids.forEach((id) => { if (id in w.gf) w.gf[id] = 1; });
+      const told = Object.keys(w.gf).filter((k) => w.gf[k]); told.slice(0, Math.max(0, told.length - 50)).forEach((k) => delete w.gf[k]);
+      saveWallet(w);
+    },
     // 단원 테스트 한 단계를 통과했을 때 (quizsession.js). 그날 처음이면 연속 날을 세고 보상 토큰을 준다
     studied() {
       if (!rule()) return null;
@@ -160,7 +176,7 @@
       w.s = w.sd === d - 1 ? w.s + 1 : 1; w.sd = d;
       let gained = 0;
       if (w.s % STREAK.every === 0) gained += STREAK.gain;
-      w.b = Math.min(TOKEN_CAP, w.b + gained); saveWallet(w); changed();
+      earn(w, gained); saveWallet(w); changed();
       return { streak: w.s, gained };
     },
     streak: streakNow,
@@ -179,7 +195,7 @@
       if (!(tier() === "app" || tier() === "web") || !REWARD[kind]) return false;
       const b = bonus(); if (b.seen >= REWARD_MAX) return false;
       if (kind === "review") b.review += REWARD.review;
-      else { const w = wallet(); w.b = Math.min(TOKEN_CAP, w.b + REWARD.tokens); saveWallet(w); }
+      else { const w = wallet(); earn(w, REWARD.tokens); saveWallet(w); }
       b.seen += 1;
       try { localStorage.setItem(BONUS_KEY, `${day()}|0|${b.review}|${b.seen}`); } catch (e) {}
       changed();

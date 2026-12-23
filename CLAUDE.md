@@ -22,6 +22,7 @@ Cloudflare Workers(정적 자산)로 배포되는 사이트. `main`에 올라가
 - `desktop/`: 제1당 스팀용 데스크톱판(Electron)
 - `android/`: 제1당 Play 스토어용 안드로이드 앱(게임 파일을 앱 안에 넣은 WebView 앱 + AdMob). 빌드·등록 방법은 `android/README.md`. **사이트 배포로는 앱이 안 바뀐다**: 제1당을 고치면 앱도 다시 빌드한다
 - `android/tango/`: 단어 한 장 앱(퀴즈 `japanese/` + 단어장 `wordbook/`을 앱 안에 넣음, 읽어주기·매일 복습 알림은 앱 쪽 `assets/site/app/tango.js`와 자바 코드). 퀴즈·단어장을 고쳐도 앱은 다시 빌드해야 바뀐다
+- `public/admin/tokens.html`: 사용자 토큰 확인·추가(나가타초 노트 관리자만, 확인은 서버가 한다). 토큰 지갑은 기기에 있고 `shared/tokensync.js`가 잔액을 알리고 준 토큰을 받는다. 메뉴·사이트맵에 넣지 않는다
 - `public/judge/`: 개인용 페이지(검색 제외). 메뉴·사이트맵에 넣지 않는다
 
 ## 공통 파일은 여러 작업이 함께 고친다
@@ -45,6 +46,7 @@ Cloudflare Workers(정적 자산)로 배포되는 사이트. `main`에 올라가
 python3 tools/check/links.py     # 사이트 안 깨진 링크. --live 는 배포된 사이트를 열어 본다(매일 .github/workflows/links.yml)
 python3 tools/check/sitemap.py   # sitemap.xml 날짜를 고친 날에 맞춤(고쳐지면 함께 커밋). Actions 는 --check
 node tools/check/pay.mjs         # 웹 멤버십 결제(worker/index.js)를 가짜 페이앱으로 시험. 결제 코드를 고쳤을 때
+node tools/check/tokens.mjs      # 사용자 토큰(worker/index.js 의 /api/tokens·/api/admin/tokens, 토큰 지갑). 그 코드를 고쳤을 때
 node tools/check/smoke.js        # 모든 페이지를 360px로 열어 JS 오류·가로 넘침·메뉴 확인
 ```
 

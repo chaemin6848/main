@@ -10,8 +10,11 @@ const exam = JSON.parse(readFileSync(new URL("../ask-eval/questions.json", impor
 const kept = [], why = {};
 const drop = (r, w) => { (why[w] ||= []).push(r.id); };
 for (const r of rows.sort((a, b) => a.id.localeCompare(b.id))) {
-  const g = grams(r.q);
+  // Gemma 는 질문마다 "선생님,"으로 시작하고 빈 「」를 남기기도 한다. 실제 질문에는 없는 모양이라 뗀다
+  r.q = r.q.replace(/^선생님[,\s]*/, "").replace(/\s*「」(로|라고)?(?=\s|$)/g, "").trim();
+  const g = grams(r.q), quoted = r.q.match(/「[^」]+」/g) || [];
   if (!/[가-힣]/.test(r.q) || r.q.length > 200 || /\n/.test(r.q)) drop(r, "질문 모양");
+  else if (quoted.length > 1 && new Set(quoted).size === 1) drop(r, "같은 말끼리 견줌");
   else if (/^\[OFF\]/.test(r.a)) drop(r, "주제 밖으로 거절함");
   else if (exam.some((e) => overlap(g, e) >= 0.6)) drop(r, "시험 질문과 거의 같음");
   else if (kept.some((k) => overlap(g, k.g) >= 0.8)) drop(r, "앞의 질문과 거의 같음");

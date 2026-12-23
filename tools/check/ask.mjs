@@ -35,10 +35,10 @@ globalThis.fetch = async (u, o = {}) => {
       return { transformResults: [{ integerValue: String(count[p]) }] };
     }) });
   }
-  const solar = url.host === "api.upstage.ai";
+  const solar = url.host === "api.upstage.ai" || url.host === "api.deepinfra.com";
   assert.ok(solar || url.host === "api.anthropic.com", url.host);
   calls.push({ ...body, beta: o.headers["anthropic-beta"] });
-  const r = reply(solar ? "solar" : body.model, calls.length);
+  const r = reply(url.host === "api.upstage.ai" ? "solar" : body.model, calls.length);
   if (r.status) return J({}, r.status);
   return J(solar ? { choices: [{ message: { content: r.text } }] } : { stop_reason: r.stop || "end_turn", content: [{ type: "text", text: r.text }] });
 };
@@ -84,6 +84,12 @@ await test("Gemma 가 먼저 답하고, 멈추거나 답이 이상하면 Claude"
   runs = 0; a = await ask(HARD, { extra: { AI: AI(() => { throw new Error("한도"); }) } }); assert.equal(a.models, "sonnet"); assert.equal(runs, 1);
   runs = 0; a = await ask(EASY, { extra: { AI: AI(say("")) } }); assert.equal(a.models, "haiku"); assert.equal(runs, 2);
   runs = 0; a = await ask(EASY, { extra: { AI: AI(say(OK)), ASK_FIRST: "claude" } }); assert.equal(a.models, "haiku"); assert.equal(runs, 0);
+});
+await test("Cloudflare 한도가 끝나면 DeepInfra, 그것도 멈추면 Claude", async () => {
+  const extra = { DEEPINFRA_API_KEY: "d", AI: { run: async () => { throw new Error("4006 daily free allocation"); } } };
+  let a = await ask(HARD, { extra }); assert.equal(a.models, "google/gemma"); assert.equal(a.answer, OK); assert.equal(calls[0].messages[0].role, "system"); assert.equal(a.left, 1);
+  a = await ask(EASY, { extra, r: (m) => (/gemma/.test(m) ? { status: 402 } : { text: OK }) }); assert.equal(a.models, "google/gemma,haiku"); assert.equal(a.left, 1);
+  a = await ask(EASY, { extra: { ...extra, AI: { run: async () => ({ choices: [{ message: { content: OK } }] }) } } }); assert.equal(a.models, "");
 });
 await test("혼잣말이 섞인 답은 한 번만 다시 묻는다", async () => {
   const a = await ask(EASY, { r: (m, i) => ({ text: i === 1 ? "Wait, let me check. 다시 볼게요." : OK }) });

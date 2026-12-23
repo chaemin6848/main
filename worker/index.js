@@ -37,6 +37,8 @@
 //   하루 전체 한도(ASK_DAILY_MAX)를 넘으면 모두 멈춘다 (비용 상한). 답을 못 받으면 센 것을 되돌린다.
 //   Firestore askDays/{KST 날짜} n(전체), askDays/{날짜}/users/{uid} n(사람마다). 지난 날짜 문서는 TTL 로 지워도 된다
 //   ANTHROPIC_API_KEY  Anthropic Console 의 API 키 (비밀 값)
+//   DEEPINFRA_API_KEY  선택(비밀 값). Cloudflare 의 Gemma 가 하루 무료 한도를 다 쓰면 넘어갈 DeepInfra 의 키. 없으면 바로 Claude
+//   ASK_FIRST          선택. claude 로 두면 Gemma 를 쓰지 않는다
 //   ASK_MODEL          선택. 보통 질문에 쓰는 모델. 기본 claude-haiku-5-5. claude-sonnet-5-6 · claude-opus-5-6 으로 바꾸면 한도도 그 모델 기본값으로
 //   ASK_BIG_MODEL · ASK_BIG_MAX  선택. 문법·첨삭·경어처럼 어려운 질문에 쓰는 큰 모델(기본 claude-sonnet-5-6)과, 하루 전체 몇 번째 질문까지 쓸지(기본 300, 0 이면 끔)
 //   ASK_FREE_MAX · ASK_PLUS_MAX · ASK_DAILY_MAX  선택. 무료 1인·플러스 1인·전체 하루 한도를 숫자로 덮어씀
@@ -1096,8 +1098,8 @@ const ASK_MAX = { turns: 8, user: 600, assistant: 2000, total: 6000 };
 const askReady = (env) => !!(env.ANTHROPIC_API_KEY && env.GOOGLE_SA);
 const ASK_WAIT = 25000;   // AI 한 곳을 기다리는 시간(ms)
 const solarModel = (env) => env.SOLAR_MODEL || "solar-mini-4-5";
-// 먼저 Gemma(공개 모델, Cloudflare Workers AI. 하루 1만 뉴런 무료라 400번쯤)에게 묻고, 안 되면 Claude, 그다음 Solar. ASK_FIRST=claude 로 두면 Gemma 를 건너뛴다
-const askGemma = (env) => !!env.AI && env.ASK_FIRST !== "claude";
+// 먼저 Gemma(공개 모델, Cloudflare Workers AI. 하루 1만 뉴런 무료라 400번쯤. 다 쓰면 DEEPINFRA_API_KEY 가 있을 때 DeepInfra 의 같은 모델)에게 묻고, 안 되면 Claude, 그다음 Solar. ASK_FIRST=claude 로 두면 Gemma 를 건너뛴다
+const askGemma = (env) => env.ASK_FIRST !== "claude";
 // Claude 로 넘어왔을 때만: 어려운 질문(tutorHard)만 큰 모델이 답한다. 하루에 전체 ASK_BIG_MAX 번째 질문까지만(기본 300, 0 이면 끔), 그 뒤는 모두 작은 모델
 const askBigModel = (env) => env.ASK_BIG_MODEL || "claude-sonnet-5-6";
 const askBigMax = (env) => (/^\d+$/.test(env.ASK_BIG_MAX || "") ? Number(env.ASK_BIG_MAX) : 300);
@@ -1138,7 +1140,7 @@ async function ask(request, env) {
   }
   let out;
   try {
-    if (askGemma(env)) out = await gemma(env, system, messages).catch((e) => { console.error("ask: Claude 로 대신", e && e.message); });
+    if (askGemma(env)) out = await gemma(env, system, messages);
     const big = !out && allN <= askBigMax(env) && tutorHard(messages[messages.length - 1].content);
     try {
       // 큰 모델이 멈추면 작은 모델에게 묻는다
@@ -1213,13 +1215,33 @@ async function claude(env, model, system, messages, again = true) {
   return askAnswer(text);
 }
 
-async function gemma(env, system, messages, again = true) {
+// Gemma 를 빌려 쓰는 곳들. 앞이 안 되면(하루 무료 한도 끝, 고장, 이상한 답) 같은 질문을 다음 곳에 묻는다
+const gemmaCloudflare = (env, body) => {
   let timer;
-  const wait = new Promise((_, no) => { timer = setTimeout(() => no(new Error("gemma 시간 초과")), ASK_WAIT); });
-  const res = await Promise.race([env.AI.run(TUTOR_WRITER, { max_tokens: 900, chat_template_kwargs: { enable_thinking: false }, messages: [{ role: "system", content: system }, ...messages] }), wait]).finally(() => clearTimeout(timer));
-  const c = (res.choices && res.choices[0]) || {}, text = ((c.message && c.message.content) || "").trim();
-  if (tutorBad(text)) { if (again) return gemma(env, system, messages, false); throw new Error("gemma 답 모양"); }
-  return askAnswer(c.finish_reason === "length" ? text + "…" : text);
+  const wait = new Promise((_, no) => { timer = setTimeout(() => no(new Error("cloudflare 시간 초과")), ASK_WAIT); });
+  return Promise.race([env.AI.run(TUTOR_WRITER, body), wait]).finally(() => clearTimeout(timer));
+};
+async function gemmaDeepinfra(env, body) {
+  const r = await fetch("https://api.deepinfra.com/v1/openai/chat/completions", {
+    method: "POST", signal: AbortSignal.timeout(ASK_WAIT),
+    headers: { Authorization: `Bearer ${env.DEEPINFRA_API_KEY}`, "content-type": "application/json" },
+    body: JSON.stringify({ model: "google/gemma-4-26B-A4B-it", max_tokens: body.max_tokens, reasoning_effort: "none", messages: body.messages }),
+  });
+  if (!r.ok) throw new Error(`deepinfra ${r.status} ${await r.text()}`);
+  return r.json();
+}
+async function gemma(env, system, messages) {
+  const body = { max_tokens: 900, chat_template_kwargs: { enable_thinking: false }, messages: [{ role: "system", content: system }, ...messages] };
+  for (const call of [env.AI && gemmaCloudflare, env.DEEPINFRA_API_KEY && gemmaDeepinfra].filter(Boolean)) {
+    try {
+      for (let i = 0; i < 2; i++) {   // 답 모양이 이상하면 한 번만 다시
+        const res = await call(env, body);
+        const c = (res.choices && res.choices[0]) || {}, text = ((c.message && c.message.content) || "").trim();
+        if (!tutorBad(text)) return askAnswer(c.finish_reason === "length" ? text + "…" : text);
+      }
+      console.error("ask: gemma 답 모양", call.name);
+    } catch (e) { console.error("ask: gemma 다음 곳으로", e && e.message); }
+  }
 }
 
 async function solar(env, system, messages) {

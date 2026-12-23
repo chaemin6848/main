@@ -1119,11 +1119,8 @@
           go.addEventListener("click", (e) => { e.preventDefault(); goLesson(level, lesson, m.next); window.scrollTo({ top: 0 }); });
           row.append(go);
         }
-        // 네 단계 중 어디까지 했는지: 글 없이 칸으로만 (단계 고르기는 단원 목록과 단원 화면에서)
-        const dots = el("div", { className: "path-steps" });
-        dots.setAttribute("aria-hidden", "true");
-        NDSteps.STEPS.forEach((k) => dots.append(el("i", { className: m.done[k] ? "is-done" : "" })));
-        body.push(row, dots);
+        // 네 단계 버튼: 하고 싶은 단계로 바로 간다 (12월 23일 채민 요청으로 되살림)
+        body.push(row, stepChips(level, lesson, m.next).ol);
       }
       box.replaceChildren(...body);
     }

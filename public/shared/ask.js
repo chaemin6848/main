@@ -10,6 +10,8 @@ const API = ((window.NDPay && window.NDPay.api) || "https://nihongodic.com/api/p
 const KEY = "nd_chat", KEEP = 20, SEND = 8, MAXLEN = 600;
 const P = () => window.NDPlus;
 let user = null, status = null, box = null, busy = false;
+// 답을 기다리는 질문. 창을 닫았다 열어도 이어서 보이고, "새 대화"를 누르면 버린다(chat 이 바뀜). draft: 답을 못 받은 질문(다시 열면 칸에 채워 둔다)
+let pending = "", chat = 0, draft = "";
 
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
 const load = () => { try { const a = JSON.parse(localStorage.getItem(KEY) || "[]"); return Array.isArray(a) ? a.filter((m) => m && (m.role === "user" || m.role === "assistant") && typeof m.content === "string") : []; } catch (e) { return []; } };
@@ -49,6 +51,7 @@ function meta() {
 }
 
 function bubble(role, text, cls) {
+  if (!box) return null;
   const list = box.querySelector(".nd-ask-list");
   const b = el("div", `nd-ask-msg ${role}${cls ? " " + cls : ""}`);
   if (role === "assistant") b.innerHTML = rich(text); else b.textContent = text;
@@ -65,6 +68,7 @@ function paint() {
     list.append(hi);
   }
   hist.forEach((m) => bubble(m.role, m.content));
+  if (pending) { bubble("user", pending); bubble("assistant", "답을 쓰고 있어요…", "nd-ask-wait"); }
   if (!user) {
     const w = el("div", "nd-ask-login");
     w.append(el("p", null, "질문은 로그인한 뒤에 할 수 있어요."), loginForm("ko", { onDone: () => {} }).el);
@@ -74,7 +78,7 @@ function paint() {
 
 function notice(text, actions) {
   const n = bubble("assistant", text, "nd-ask-note");
-  if (actions) {
+  if (n && actions) {
     const row = el("div", "nd-ask-actions");
     actions.forEach(([label, fn]) => { const b = el("button", null, label); b.type = "button"; b.onclick = fn; row.append(b); });
     n.append(row);
@@ -92,33 +96,38 @@ async function send() {
     notice(`토큰이 모자라요. 질문 한 번에 토큰 ${P().ASK_COST}개가 들어요.`, [["토큰 보기", () => { close(); P().wallet(); }], ["플러스 알아보기", () => { close(); P().ask("plus"); }]]);
     return;
   }
-  busy = true; input.value = ""; input.disabled = true; box.querySelector(".nd-ask-send").disabled = true;
-  const hist = load(); hist.push({ role: "user", content: q });
-  bubble("user", q);
-  const wait = bubble("assistant", "답을 쓰고 있어요…", "nd-ask-wait");
+  const mine = chat, hist = load(); hist.push({ role: "user", content: q });
+  busy = true; pending = q; draft = ""; input.value = "";
+  paint(); lock();
+  // 기다리는 동안 창을 닫거나 다시 열 수 있으니, 기록을 먼저 저장하고 화면은 지금 열린 창에 새로 그린다
+  let after = null;
   try {
     const r = await call("POST", { messages: hist.slice(-SEND) });
-    wait.remove();
     if (r.offTopic) {
       if (charge) P().refund(P().ASK_COST);
-      bubble("assistant", r.answer, "nd-ask-note");
-    } else {
-      bubble("assistant", r.answer);
-      hist.push({ role: "assistant", content: r.answer }); save(hist);
-    }
+      after = () => { bubble("user", q); notice(r.answer); };
+    } else if (mine === chat) { hist.push({ role: "assistant", content: r.answer }); save(hist); }
     if (status) { status.used = r.used; status.limit = r.limit; }
   } catch (e) {
-    wait.remove();
     if (charge) P().refund(P().ASK_COST);
-    input.value = q;
-    if (e.code === "login") { user = null; paint(); }
-    else if (e.code === "limit-free") notice(e.message, [["플러스 알아보기", () => { close(); P().ask("plus"); }]]);
-    else notice(e.message);
-  } finally {
-    busy = false;
-    if (box) { input.disabled = false; box.querySelector(".nd-ask-send").disabled = false; meta(); if (window.matchMedia("(pointer:fine)").matches) input.focus(); }
+    if (e.code === "login") user = null;
+    draft = q;
+    after = () => {
+      if (e.code === "login") return;
+      if (e.code === "limit-free") notice(e.message, [["플러스 알아보기", () => { close(); P().ask("plus"); }]]);
+      else notice(e.message);
+    };
   }
+  busy = false; pending = "";
+  if (mine !== chat) { draft = ""; after = null; }
+  if (!box) return;
+  paint(); if (after) after(); lock(); meta(); refill();
+  if (window.matchMedia("(pointer:fine)").matches) box.querySelector("textarea").focus();
 }
+
+// 답을 기다리는 동안에는 새 질문을 못 보낸다
+function lock() { box.querySelector("textarea").disabled = busy; box.querySelector(".nd-ask-send").disabled = busy; }
+function refill() { const t = box.querySelector("textarea"); if (draft && !t.value) t.value = draft; draft = ""; }
 
 function close() {
   if (!box) return;
@@ -138,12 +147,12 @@ function open(prefill) {
   document.body.append(box);
   document.documentElement.classList.add("nd-ask-on");
   box.addEventListener("click", (e) => { if (e.target === box || e.target.closest(".nd-ask-x")) close(); });
-  box.querySelector(".nd-ask-new").onclick = () => { save([]); paint(); };
+  box.querySelector(".nd-ask-new").onclick = () => { chat++; pending = ""; draft = ""; save([]); paint(); };
   box.querySelector("form").onsubmit = (e) => { e.preventDefault(); send(); };
   const ta = box.querySelector("textarea");
   ta.addEventListener("keydown", (e) => { if (e.key === "Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); send(); } });
   if (prefill) ta.value = prefill;
-  paint(); meta(); refresh();
+  paint(); lock(); refill(); meta(); refresh();
   if (window.matchMedia("(pointer:fine)").matches) ta.focus();
 }
 

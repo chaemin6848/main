@@ -7,5 +7,5 @@ export const firebaseConfig = {
   storageBucket: "nihongodic.firebasestorage.app",
   messagingSenderId: "991679850537",
   appId: "1:991679850537:web:2ec0deff69365f1826d438",
-  measurementId: "G-TW0XKYZWML",
+  measurementId: "G-68BJZE5P1S",   // 제1당 웹 스트림. 실제 통계는 analytics.js 가 보낸다
 };

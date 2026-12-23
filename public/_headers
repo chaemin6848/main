@@ -30,11 +30,7 @@
 /judge/*
   X-Robots-Tag: noindex, nofollow
 
-# 과외 신청 관리(/tutoring/admin): 관리자용이라 검색에서 뺀다
-/tutoring/admin*
-  X-Robots-Tag: noindex, nofollow
-
-# 토큰 관리(/admin/tokens): 관리자용이라 검색에서 뺀다
+# 관리 페이지(/admin/): 관리자용이라 검색에서 뺀다
 /admin/*
   X-Robots-Tag: noindex, nofollow
 

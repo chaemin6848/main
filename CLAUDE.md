@@ -8,7 +8,7 @@ Cloudflare Workers(정적 자산)로 배포되는 사이트. `main`에 올라가
 - `public/words/`, `public/eju/`, `public/games/`: 분류별 묶음 페이지(위쪽 메뉴의 세 아이콘이 여기로 온다)
 - `public/<도구>/`: 각 도구 (japanese, korean, en/*, japanworld, alarm, politics, jeildang, pokemon)
 - 단어장(단어 사전 + 내 단어장)은 네 퀴즈 첫 화면의 단어장 탭(`?tab=words`, `shared/wordlist.js`)에 합쳐져 있다. 예전 주소 `wordbook`·`tangocho`·`en/wordbook/japanese`·`en/wordbook/korean`은 그 탭으로 보내는 페이지와 `_redirects`만 남아 있다
-- `public/tutoring/`: 과외 신청서 하나에 EJU·유학(`track: "exam"`)과 취미·회화(`track: "hobby"`, 예전 `/kaiwa`는 `?track=hobby`로 301)를 함께 받는다(Firestore `tutoringRequests`). `admin.html`은 나가타초 노트 관리자 계정으로 신청서 확인·상태 변경
+- `public/tutoring/`: 과외 신청서 하나에 EJU·유학(`track: "exam"`)과 취미·회화(`track: "hobby"`, 예전 `/kaiwa`는 `?track=hobby`로 301)를 함께 받는다(Firestore `tutoringRequests`). 신청서 확인·상태 변경은 `/admin/`
 - `public/jeildang/`: 제1당 웹 체험판. `public/jeildang/play/`는 안드로이드 앱이 여는 전체판으로 **생성물**(`tools/jeildang/app/build_play.py`). `jeildang/index.html`을 고치면 다시 돌린다
 - `public/shared/nav.js`: 모든 페이지 위쪽 공통 메뉴 + 한/일/영 번역 엔진 + 로그인 버튼
 - `public/shared/site.css`: 메인·유학·과외·마이페이지·안내 문서가 함께 쓰는 색과 목록 모양(단어 한 장 계열은 `public/japanese/style.css`에 같은 색이 있다. 색을 바꾸면 둘 다 고친다)
@@ -22,7 +22,7 @@ Cloudflare Workers(정적 자산)로 배포되는 사이트. `main`에 올라가
 - `desktop/`: 제1당 스팀용 데스크톱판(Electron)
 - `android/`: 제1당 Play 스토어용 안드로이드 앱(게임 파일을 앱 안에 넣은 WebView 앱 + AdMob). 빌드·등록 방법은 `android/README.md`. **사이트 배포로는 앱이 안 바뀐다**: 제1당을 고치면 앱도 다시 빌드한다
 - `android/tango/`: 단어 한 장 앱(퀴즈 `japanese/` + 단어장 `wordbook/`을 앱 안에 넣음, 읽어주기·매일 복습 알림은 앱 쪽 `assets/site/app/tango.js`와 자바 코드). 퀴즈·단어장을 고쳐도 앱은 다시 빌드해야 바뀐다
-- `public/admin/tokens.html`: 사용자 토큰 확인·추가(나가타초 노트 관리자만, 확인은 서버가 한다). 토큰 지갑은 기기에 있고 `shared/tokensync.js`가 잔액을 알리고 준 토큰을 받는다. 메뉴·사이트맵에 넣지 않는다
+- `public/admin/`: 관리 페이지(나가타초 노트 관리자만, 권한은 서버와 firestore.rules 가 지킨다). 탭마다 파일 하나: `tokens.js` 사용자 토큰 확인·추가, `tutoring.js` 과외 신청. 관리자로 로그인하면 마이페이지에 들어가는 버튼이 보인다. 새 관리 기능은 여기에 탭으로 넣는다. 토큰 지갑은 기기에 있고 `shared/tokensync.js`가 잔액을 알리고 준 토큰을 받는다. 메뉴·사이트맵에 넣지 않는다
 - `public/judge/`: 개인용 페이지(검색 제외). 메뉴·사이트맵에 넣지 않는다
 
 ## 공통 파일은 여러 작업이 함께 고친다

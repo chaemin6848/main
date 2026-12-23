@@ -8,7 +8,7 @@ rules_version = '2';
 //   dexSaves/{uid}               포켓몬 도감 도우미 체크 기록 동기화 (/pokemon)
 //   userData/{uid}               단어 한 장·単語一枚·Wordcard(/japanese·/korean·/en)·일유알리미(/alarm) 기록 동기화
 //   entitlements/{uid}           단어 한 장 플러스 기록 (서버만 쓰고 본인은 읽기만). billing/{uid} 는 서버 전용(클라이언트 막힘)
-//   tutoringRequests/{id}        과외 신청서 (/tutoring, track: exam=EJU·유학 · hobby=취미·회화, 관리는 /tutoring/admin.html)
+//   tutoringRequests/{id}        과외 신청서 (/tutoring, track: exam=EJU·유학 · hobby=취미·회화, 관리는 /admin/)
 //   그 밖의 경로는 모두 막는다.
 service cloud.firestore {
   match /databases/{database}/documents {
@@ -152,7 +152,7 @@ service cloud.firestore {
     /* ---------- 과외 신청 ---------- */
     // 누구나(로그인 없이도) 신청서를 한 건 보낼 수 있다. 정해진 칸·길이만, 'new' 상태로.
     // track: 'exam'(또는 없음) = EJU·유학 과외 (/tutoring), 'hobby' = 취미·회화 과외 (/kaiwa). 과목 목록이 다르다
-    // 읽기·상태 변경·삭제는 나가타초 노트 관리자(users/{uid}.role == 'admin')만 (/tutoring/admin.html)
+    // 읽기·상태 변경·삭제는 나가타초 노트 관리자(users/{uid}.role == 'admin')만 (/admin/)
     /* ---------- 단어 한 장 플러스 기록 (웹 멤버십·앱 구독) ---------- */
     // 서버(Worker, 서비스 계정)만 쓴다. 본인은 읽기만 (/shared/plusweb.js). billing/{uid}(빌링키)는 아래 '그 밖의 경로'로 막힌다
     match /entitlements/{uid} {

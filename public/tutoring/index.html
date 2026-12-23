@@ -274,7 +274,7 @@ button.send:disabled{opacity:.6;cursor:progress}
 </div>
 
 <script type="module">
-// 신청서는 Firestore tutoringRequests 에 한 건씩 쌓인다 (규칙: firestore.rules, 관리: /tutoring/admin.html)
+// 신청서는 Firestore tutoringRequests 에 한 건씩 쌓인다 (규칙: firestore.rules, 관리: /admin/?tab=tutoring)
 const form = document.getElementById("form"), msg = document.getElementById("msg"), btn = form.querySelector(".send");
 const field = id => document.getElementById(id);
 const say = (t, bad) => { msg.textContent = t; msg.classList.toggle("bad", !!bad); };

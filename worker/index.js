@@ -40,7 +40,7 @@
 //   ASK_MODEL          선택. 기본 claude-opus-5-5. claude-sonnet-5-5 · claude-haiku-5-5 로 바꾸면 한도도 그 모델 기본값으로
 //   ASK_FREE_MAX · ASK_PLUS_MAX · ASK_DAILY_MAX  선택. 무료 1인·플러스 1인·전체 하루 한도를 숫자로 덮어씀
 
-// 사용자 토큰 (관리 화면 /admin/tokens, GOOGLE_SA 만 있으면 됨)
+// 사용자 토큰 (관리 화면 /admin/, GOOGLE_SA 만 있으면 됨)
 //   토큰 지갑은 기기(localStorage nd_tokens)에 있다. 서버는 기기가 알려 온 잔액을 적어 두고, 관리자가 준 토큰(선물)을 한 기기에 한 번만 넘긴다.
 //   POST /api/tokens/sync     { device, tier, b, take, got:[선물 id] } → { gifts:[{id,n}], done:[id] }  (/shared/tokensync.js)
 //   POST /api/tokens/forget   계정을 지우기 전에: 내 토큰 기록을 지움 (/shared/account.js deleteAccount)

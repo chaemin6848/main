@@ -52,6 +52,8 @@ const T = {
   srcDev: ["이 기기", "この端末", "This device"],
   open: ["열기 →", "開く →", "Open →"],
   none: ["아직 기록이 없어요.", "まだ記録がありません。", "Nothing here yet."],
+  admin: ["관리", "管理", "Admin"],
+  adminD: ["사용자 토큰과 과외 신청을 봐요. 관리자 계정에만 보여요.", "ユーザーのトークンと家庭教師の申し込みを確認します。管理者のアカウントにだけ表示されます。", "User tokens and tutoring requests. Only admin accounts see this."],
   // 단어
   words: ["단어 퀴즈", "単語クイズ", "Vocabulary quizzes"],
   saved: ["내 단어장", "マイ単語帳", "My words"],
@@ -274,6 +276,9 @@ function renderAll(user, cloud, state) {
   $("t-foot").textContent = L("foot"); $("t-priv").textContent = L("priv"); $("t-priv").href = "/privacy?lang=" + lang; $("t-foot2").textContent = L("foot2");
   $("t-plus").textContent = L("plus"); $("t-plus-go").textContent = L("plusGo");
   acctCard(user, state);
+  // 관리 페이지로 가는 카드: 감추는 것은 편의일 뿐, 권한은 관리 페이지의 서버와 규칙이 본다
+  $("admin").hidden = !(user && cloud.pol && cloud.pol.profile.role === "admin");
+  $("t-admin").textContent = L("admin"); $("t-admin-go").textContent = L("open"); $("t-admin-d").textContent = L("adminD");
   // 도감·나가타초 노트·제1당은 lumipomi.com 으로 옮겨서(12월 18일) 여기서는 일본어 도구만 보여 준다. dexCard·polCard·jdCard 는 lumipomi 쪽에서 다시 쓸 수 있게 남겨 둠
   $("tools").innerHTML = [wordsCard(cloud.userData), alarmCard(cloud.userData)].join("");
 }

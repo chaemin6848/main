@@ -11,6 +11,11 @@
 /judge     /judge/     301
 /eju       /eju/       301
 /tutoring  /tutoring/  301
+# 과외 신청 관리와 토큰 관리는 관리 페이지 하나로 합쳤다
+/admin  /admin/  301
+/admin/tokens  /admin/?tab=tokens  301
+/tutoring/admin  /admin/?tab=tutoring  301
+/tutoring/admin.html  /admin/?tab=tutoring  301
 /move      /move/      301
 # 단어 퀴즈 모음(/words/)은 첫 화면의 '다른 언어로 배우기'로 합쳤다
 /words     /  301

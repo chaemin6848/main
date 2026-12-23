@@ -1,77 +1,18 @@
-<!doctype html>
-<html lang="ko">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<meta name="robots" content="noindex, nofollow">
-<title>사용자 토큰 관리 | nihongodic</title>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2314284a'/%3E%3Ctext x='16' y='23' font-size='20' text-anchor='middle' fill='%23fff'%3E日%3C/text%3E%3C/svg%3E">
-<link rel="stylesheet" href="/shared/site.css">
-<style>
-/* 사용자 토큰 관리: 나가타초 노트 관리자(users/{uid}.role == 'admin')만. 확인은 서버(worker/index.js 의 /api/admin/tokens)가 한다 */
-.shell{gap:18px;padding-top:24px}
-h1{margin:0;font-size:clamp(26px,6vw,34px);font-weight:800;letter-spacing:-.03em}
-h2{margin:0;font-size:18px;font-weight:800}
-.note{margin:0;color:var(--muted);font-size:14px}
-.note a{color:var(--ink);font-weight:700}
-.bad{color:var(--red)}
-.good{color:var(--ok)}
-main,.part{display:flex;flex-direction:column;gap:12px}
-main{gap:26px}
-input,button{font:inherit}
-input{width:100%;min-width:0;min-height:44px;padding:8px 12px;border:1.5px solid var(--field);border-radius:12px;background:var(--card);color:var(--ink);font-size:16px}
-button{min-height:44px;padding:8px 14px;border:1.5px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);font-size:14px;font-weight:700;cursor:pointer}
-button.pri{background:var(--sel);border-color:var(--sel);color:var(--on-sel)}
-button:disabled{opacity:.5;cursor:default}
-ul{list-style:none;margin:0;padding:0;background:var(--card);border-radius:18px;overflow:hidden}
-li{padding:14px 16px;display:flex;flex-direction:column;gap:10px}
-li+li{border-top:1px solid var(--line)}
-.top{display:flex;align-items:center;gap:12px}
-.who{flex:1;min-width:0;overflow-wrap:anywhere;font-size:13px;color:var(--muted)}
-.who b{display:block;font-size:16px;color:var(--ink)}
-.bal{text-align:right;white-space:nowrap;font-size:13px;color:var(--muted)}
-.bal b{display:block;font-size:20px;color:var(--ink);font-variant-numeric:tabular-nums}
-.bal b.none{font-size:14px;font-weight:500;color:var(--muted)}
-form{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;padding:12px;border-radius:14px;background:var(--paper)}
-form .wide{grid-column:1/-1}
-form label{grid-column:1/-1;display:grid;gap:4px;font-size:13px;color:var(--muted)}
-.wait{color:var(--fill);font-weight:700}
-</style>
-</head>
-<body>
-<script src="/shared/nav.js" data-langs="ko"></script>
-<div class="shell">
-  <h1>사용자 토큰 관리</h1>
-  <p class="note" id="note" role="status">로그인 상태를 확인하는 중…</p>
-  <main id="main" hidden>
-    <section class="part">
-      <input type="search" id="q" placeholder="이메일이나 이름으로 찾기" aria-label="이메일이나 이름으로 찾기" autocomplete="off">
-      <p class="note" id="count"></p>
-      <ul id="users"></ul>
-      <button type="button" id="more" hidden>더 보기</button>
-      <p class="note">남은 토큰은 사용자의 기기가 마지막으로 알려 온 수예요. 준 토큰은 그 사람이 로그인한 채 단어 한 장을 열면 들어가요. 기기를 여러 대 쓰면 먼저 연 기기 한 곳에 들어가요.</p>
-    </section>
-    <section class="part">
-      <h2>최근에 준 토큰</h2>
-      <ul id="gifts"></ul>
-    </section>
-    <p class="note"><a href="/tutoring/admin">과외 신청 관리로 가기</a></p>
-  </main>
-</div>
-<script type="module">
-import { onUser, idToken } from "/shared/account.js";
+// 관리 페이지의 사용자 토큰 탭. 관리자 확인은 서버(worker/index.js 의 /api/admin/tokens)가 한다
+import { idToken } from "/shared/account.js";
 
 const $ = (id) => document.getElementById(id);
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
 const button = (text, cls, fn) => { const b = el("button", cls, text); b.type = "button"; b.onclick = fn; return b; };
 const when = (ms) => ms ? new Date(ms).toLocaleString("ko-KR", { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }) : "";
+const day = (ms) => new Date(ms).toLocaleDateString("ko-KR", { year: "numeric", month: "short", day: "numeric" });
 const newId = () => [...crypto.getRandomValues(new Uint8Array(12))].map((b) => b.toString(16).padStart(2, "0")).join("");
 const PLACE = { web: "웹", app: "앱" };
 const STATUS = { wait: "아직 안 받음", sent: "받는 중", done: "받음", cancel: "취소함" };
 const PAGE = 50;
 let user = null, data = null, open = "", shown = PAGE, message = null, turn = 0;
 
-const say = (t, bad) => { $("note").textContent = t; $("note").classList.toggle("bad", !!bad); $("note").hidden = !t; };
+const say = (t, bad) => { const n = $("tk-note"); n.textContent = t; n.classList.toggle("bad", !!bad); n.hidden = !t; };
 
 async function call(path, body) {
   const t = await idToken();
@@ -87,7 +28,7 @@ async function call(path, body) {
 async function load() {
   const mine = ++turn, d = await call("");
   if (mine !== turn) return;
-  data = d; $("main").hidden = false;
+  data = d; $("tk-main").hidden = false;
   say(d.accounts ? "" : "가입한 계정 목록을 읽을 권한이 서버에 없어서, 로그인하고 단어 한 장을 연 적이 있는 사람만 보여요.");
   render();
 }
@@ -95,7 +36,8 @@ async function load() {
 function render() {
   const q = $("q").value.trim().toLowerCase();
   const found = data.users.filter((u) => !q || `${u.email} ${u.name}`.toLowerCase().includes(q));
-  $("count").textContent = q ? `${found.length}명 찾음` : `전체 ${found.length}명`;
+  const known = found.filter((u) => u.devices.length).length;
+  $("count").textContent = `${q ? `${found.length}명 찾음` : `가입한 사람 ${found.length}명`} · 토큰 기록이 있는 사람 ${known}명`;
   $("users").replaceChildren(...(found.length ? found.slice(0, shown).map(person) : [el("li", "note", "찾는 사람이 없어요.")]));
   $("more").hidden = found.length <= shown;
   const names = new Map(data.users.map((u) => [u.uid, u.email || u.name]));
@@ -106,7 +48,7 @@ function person(u) {
   const li = el("li"), top = el("div", "top"), who = el("div", "who"), bal = el("div", "bal"), last = u.devices[0];
   who.append(el("b", "", u.name || u.email || "이름 없음"));
   if (u.name && u.email) who.append(el("div", "", u.email));
-  if (!last) bal.append(el("b", "none", "기록 없음"));
+  if (!last) bal.append(el("b", "none", "아직 안 열어 봄"), el("div", "", u.seen ? `로그인 ${day(u.seen)}` : ""));
   else bal.append(el("b", "", last.tier === "plus" ? "플러스" : `🪙 ${last.b ?? 0}개`), el("div", "", `${last.tier === "plus" ? "" : PLACE[last.tier] + " · "}${when(last.at)}`));
   if (u.devices.length > 1) who.append(el("div", "", "다른 기기: " + u.devices.slice(1).map((d) => (d.tier === "plus" ? "플러스" : `${PLACE[d.tier]} ${d.b ?? 0}개`)).join(", ")));
   if (u.waiting) who.append(el("div", "wait", `받을 토큰 ${u.waiting}개`));
@@ -165,12 +107,10 @@ function gift(g, name) {
 
 $("q").oninput = () => { shown = PAGE; render(); };
 $("more").onclick = () => { shown += PAGE; render(); };
-onUser((u) => {
-  user = u; turn++; data = null; open = ""; message = null; $("main").hidden = true; $("users").textContent = $("gifts").textContent = "";
-  if (!u) { say("관리자 계정으로 로그인하세요. 위쪽 메뉴의 로그인 버튼을 쓰면 됩니다."); return; }
+// 관리 페이지(index.html)가 관리자인 것을 확인한 뒤 부른다. null 이면 로그아웃
+export function show(u) {
+  user = u; turn++; data = null; open = ""; message = null; $("tk-main").hidden = true; $("users").textContent = $("gifts").textContent = "";
+  if (!u) return;
   say("불러오는 중…");
-  load().catch((e) => { if (user === u) say(e.code === "admin" ? "볼 권한이 없어요. 나가타초 노트 관리자 계정만 볼 수 있습니다." : e.message, true); });
-});
-</script>
-</body>
-</html>
+  load().catch((e) => { if (user === u) say(e.message, true); });
+}

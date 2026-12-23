@@ -1,6 +1,6 @@
 // 단어 한 장 토큰을 계정과 잇는다 (서버 worker/index.js 의 /api/tokens/sync). /japanese/sync.js 가 불러온다.
 //   토큰 지갑은 기기에 그대로 있다(NDPlus, /shared/unitsteps.js). 로그인한 사람만:
-//   - 남은 토큰 수를 서버에 알린다 → 관리 화면 /admin/tokens 에서 보인다. 토큰이 바뀌면 3초 뒤에 한 번
+//   - 남은 토큰 수를 서버에 알린다 → 관리 화면 /admin/ 에서 보인다. 토큰이 바뀌면 3초 뒤에 한 번
 //   - 관리자가 준 토큰을 받아 지갑에 더하고, 받았다고 서버에 알린다(선물 id 로 한 번만)
 import { onUser, idToken } from "/shared/account.js";
 

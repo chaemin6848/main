@@ -60,70 +60,112 @@ async function api(uid, path, body) {
   const r = await worker.fetch(new Request(`https://nihongodic.com/api${path}`, { method: body ? "POST" : "GET", headers: uid ? { Authorization: `Bearer ${await login(uid)}` } : {}, body: body && JSON.stringify(body) }), env, {});
   return { status: r.status, ...(await r.json()) };
 }
-const sync = (uid, device, more = {}) => api(uid, "/tokens/sync", { device, tier: "web", b: 4, take: true, got: [], ...more });
+const DAYMS = 86400000, unit = readFileSync(new URL("../../public/shared/unitsteps.js", import.meta.url), "utf8");
+const real = Date.now; let now = Date.UTC(2027, 0, 10, 3); Date.now = () => now;
+// 기기 하나: 진짜 unitsteps.js 를 돌리고 tokensync.js 처럼 서버와 맞춘다
+function phone(tier = "web") {
+  const store = {}, ls = { getItem: (k) => store[k] ?? null, setItem: (k, v) => { store[k] = String(v); }, removeItem: (k) => { delete store[k]; } };
+  class D extends Date { constructor(...a) { super(...(a.length ? a : [now])); } static now() { return now; } }
+  const w = { localStorage: ls, location: { pathname: "/japanese/" }, Date: D, crypto: webcrypto, console, dispatchEvent() {}, addEventListener() {}, CustomEvent: class {}, document: { addEventListener() {}, documentElement: {} } };
+  if (tier === "app") w.JDAndroid = { plus: () => false };
+  w.window = w; vm.runInNewContext(unit, w);
+  const P = w.NDPlus;
+  const send = (uid) => { const o = JSON.parse(JSON.stringify(P.tokenOut())); return api(uid, "/tokens/sync", { v: 2, tier, old: store.nd_device, ...o }); };
+  return { P, store, send, async sync(uid) { assert.ok(P.tokenLogin(uid)); const j = await send(uid); assert.equal(j.status, 200, j.error); P.tokenIn(uid, j); return j; } };
+}
 const give = (id, n = 10, uid = "userone1") => api("adminuser", "/admin/tokens/give", { id, uid, n, note: "문의" });
-const PHONE = "phonephone", PC = "computer1";
+const acct = (uid = "userone1") => get(`tokenAccounts/${uid}`);
+const U = "userone1";
 
 let count = 0;
 async function test(name, fn) {
-  docs = new Map(); authOk = true;
+  docs = new Map(); authOk = true; now = Date.UTC(2027, 0, 10, 3);
   put("users/adminuser", { role: "admin" }); put("users/userone1", { role: "editor" });
   await fn(); count++; console.log("  ✓", name);
 }
 
+await test("토큰 규칙이 서버와 기기에서 글자까지 같고, 화면에 적는 숫자와도 같음", async () => {
+  const rule = (f) => /<토큰 규칙>.*\n([\s\S]*?)\/\/ <\/토큰 규칙>/.exec(readFileSync(new URL(f, import.meta.url), "utf8"))[1].replace(/^\s+/gm, "");
+  assert.equal(rule("../../worker/index.js"), rule("../../public/shared/unitsteps.js"));
+  const { P } = phone(); assert.deepEqual([P.TOKEN_CAP, P.STREAK.every, P.STREAK.gain, P.REWARD.tokens, P.REWARD_MAX, P.TIERS.web.tokens, P.TIERS.app.tokens, P.OPEN_MS, P.ASK_COST], [20, 7, 3, 2, 3, 4, 6, DAYMS, 1]);
+});
 await test("관리자만: 로그인 안 하면 401, 관리자가 아니면(편집자·등록 안 한 사람) 403", async () => {
-  for (const [path, body] of [["/admin/tokens"], ["/admin/tokens/give", { id: "gift00001", uid: "userone1", n: 5 }], ["/admin/tokens/cancel", { id: "gift00001" }]]) {
+  for (const [path, body] of [["/admin/tokens"], ["/admin/tokens/give", { id: "gift00001", uid: U, n: 5 }], ["/admin/tokens/cancel", { id: "gift00001" }]]) {
     assert.equal((await api("", path, body)).status, 401);
-    for (const u of ["userone1", "usertwo2"]) assert.equal((await api(u, path, body)).status, 403);
+    for (const u of [U, "usertwo2"]) assert.equal((await api(u, path, body)).status, 403);
   }
   assert.equal(get("tokenGifts/gift00001"), null);
 });
-await test("기기가 알린 잔액이 사용자별로 보임. 익명 계정은 빼고, 계정 목록을 못 읽으면 알려 온 사람만", async () => {
-  await sync("userone1", PHONE, { b: 3 }); await sync("userone1", PC, { tier: "plus", b: undefined });
-  let r = await api("adminuser", "/admin/tokens");
-  assert.equal(r.accounts, true); assert.deepEqual(r.users.map((u) => u.uid), ["userone1", "usertwo2", "adminuser"]);
-  assert.deepEqual(r.users[0].devices.map((d) => [d.tier, d.b]).sort(), [["plus", null], ["web", 3]]);
-  authOk = false; r = await api("adminuser", "/admin/tokens");
-  assert.equal(r.accounts, false); assert.deepEqual(r.users.map((u) => u.email), ["userone1@x.kr"]);
+await test("두 기기가 같은 잔액: 하루 지급은 계정에 한 번, 연 단원은 다른 기기에서도 열림", async () => {
+  const a = phone(), b = phone(); await a.sync(U); await b.sync(U);
+  assert.deepEqual([a.P.tokens(), b.P.tokens(), acct().b], [4, 4, 4]);
+  a.P.unlock("N5:3"); assert.equal(a.P.tokens(), 2); await a.sync(U); await b.sync(U);
+  assert.equal(b.P.tokens(), 2); assert.ok(b.P.unitOpen("N5:3"));
+  const c = phone("app"); await c.sync(U); assert.equal(c.P.tokens(), 4);   // 앱은 하루 6개: 웹에서 받은 4개와의 차이만
+  now += DAYMS; assert.equal(a.P.tokens(), 6); await a.sync(U); await b.sync(U); await b.sync(U); await c.sync(U); assert.equal(acct().b, 10);
 });
-await test("준 토큰은 먼저 연 기기 한 곳에만. 답을 잃어버리면 같은 기기에 다시 주고, 받았다고 하면 끝", async () => {
-  assert.equal((await give("gift00001")).status, 200); assert.equal((await give("gift00001")).status, 200);   // 두 번 눌러도 하나
-  assert.deepEqual((await sync("usertwo2", PC)).gifts, []);
-  assert.deepEqual((await sync("userone1", PC, { tier: "plus", take: true })).gifts, []);   // 플러스인 동안은 남겨 둔다
-  const both = await Promise.all([sync("userone1", PHONE), sync("userone1", PC)]);
-  assert.equal(both.flatMap((r) => r.gifts).length, 1);
-  const mine = both[0].gifts.length ? PHONE : PC, other = mine === PHONE ? PC : PHONE;
-  assert.deepEqual((await sync("userone1", mine)).gifts, [{ id: "gift00001", n: 10 }]);
-  assert.deepEqual((await sync("userone1", other, { got: ["gift00001"] })).done, []);
-  assert.deepEqual((await sync("usertwo2", mine, { got: ["gift00001"] })).done, []);
-  const end = await sync("userone1", mine, { got: ["gift00001"] });
-  assert.deepEqual([end.gifts, end.done], [[], ["gift00001"]]);
-  assert.equal(get("tokenGifts/gift00001").status, "done");
-  assert.deepEqual((await sync("userone1", mine, { got: ["gift00001"] })).done, ["gift00001"]);
+await test("로그인 전에 모은 토큰은 잃지 않고 합침. 오늘 받은 몫은 겹치지 않고, 다시 로그인해도 늘지 않음", async () => {
+  const a = phone(), b = phone();
+  a.store.nd_tokens = JSON.stringify({ g: Math.floor(now / DAYMS), b: 12, sd: 0, s: 0, open: { "N4:2": now + 5000000 } });
+  b.store.nd_tokens = JSON.stringify({ g: Math.floor(now / DAYMS) - 1, b: 7, sd: Math.floor(now / DAYMS) - 1, s: 3, open: {} });
+  await a.sync(U); assert.equal(a.P.tokens(), 12); await b.sync(U); assert.equal(b.P.tokens(), 19);   // 8 + 7 + 오늘 4
+  assert.ok(b.P.unitOpen("N4:2")); assert.equal(b.P.streak(), 3);
+  for (let i = 0; i < 3; i++) { a.P.tokenLogout(); assert.equal(a.P.tokens(), 0); await a.sync(U); }
+  assert.equal(a.P.tokens(), 19);
+  a.P.tokenLogout(); now += DAYMS; assert.equal(a.P.tokens(), 4); await a.sync(U); assert.equal(a.P.tokens(), 20);   // 19 → 하루 지급은 20개까지
+  for (let i = 0; i < 5; i++) await phone().sync(U); assert.equal(acct().b, 20);   // 새 기기를 계속 붙여도 그대로
+});
+await test("한 기기를 두 사람이 번갈아 써도 섞이지 않음", async () => {
+  const a = phone(); await a.sync(U); a.P.spend(1); a.P.tokenLogout(); await a.sync("usertwo2");
+  assert.equal(a.P.tokens(), 4); assert.equal(acct().b, 4); await a.sync(U); assert.equal(a.P.tokens(), 3); assert.equal(acct().b, 3); assert.equal(acct("usertwo2").b, 4);
+});
+await test("답을 잃어버리거나 늦게 와도, 동시에 보내도 한 번만 반영", async () => {
+  const a = phone(), b = phone(); await a.sync(U); await b.sync(U);
+  a.P.spend(1); await a.send(U); await a.send(U); const late = await a.send(U); assert.equal(acct().b, 3);
+  a.P.spend(1); await a.sync(U); assert.equal(a.P.tokenIn(U, late), false); assert.equal(a.P.tokens(), 2);
+  const j = await a.send(U); a.P.spend(1); a.P.tokenIn(U, j); assert.equal(a.P.tokens(), 1);   // 기다리는 사이에 쓴 것도 남음
+  await b.sync(U); b.P.spend(1); await Promise.all([a.sync(U), b.sync(U)]); assert.equal(acct().b, 0); await a.sync(U); assert.equal(a.P.tokens(), 0);
+  a.P.refund(); a.P.refund(); await a.sync(U); assert.equal(acct().b, 1);   // 돌려받기는 마지막 질문 한 번만
+});
+await test("준 토큰은 계정에 한 번만 더하고 20개를 넘겨도 깎이지 않음", async () => {
+  assert.equal((await give("gift00001", 50)).status, 200); assert.equal((await give("gift00001", 50)).status, 200);   // 두 번 눌러도 하나
+  const a = phone(), b = phone(), both = await Promise.all([a.sync(U), b.sync(U)]);
+  assert.equal(both.reduce((n, r) => n + r.gift, 0), 50); assert.equal(acct().b, 54); assert.equal(get("tokenGifts/gift00001").status, "done");
+  await a.sync(U); now += DAYMS; assert.equal(a.P.tokens(), 54); await a.sync(U); await b.sync(U); assert.equal(b.P.tokens(), 54);
+  // 더한 뒤 표시를 못 남기고 끊긴 경우
+  put("tokenGifts/gift00001", { ...get("tokenGifts/gift00001"), status: "sent", open: true }); await a.sync(U); assert.equal(acct().b, 54); assert.equal(get("tokenGifts/gift00001").open, false);
+  const r = await api("adminuser", "/admin/tokens"); assert.equal(r.users[0].uid, U); assert.equal(r.users[0].wallet.b, 54);
+});
+await test("예전 방식으로 이 기기가 받은 선물은 다시 더하지 않음, 예전 화면이 보내도 탈 없음", async () => {
+  const a = phone(); a.store.nd_device = "olddevice1"; a.store.nd_tokens = JSON.stringify({ g: Math.floor(now / DAYMS), b: 34, open: {}, gf: { gift00009: 0 } });
+  put("tokenGifts/gift00009", { uid: U, n: 30, status: "sent", device: "olddevice1", open: true, at: now });
+  assert.equal((await api(U, "/tokens/sync", { device: "olddevice1", tier: "web", b: 34, take: true, got: ["gift00009"] })).status, 200); assert.equal(acct(), null);
+  await a.sync(U); assert.equal(a.P.tokens(), 34); assert.equal(get("tokenGifts/gift00009").status, "done");
+});
+await test("꾸며 낸 값은 반영하지 않음", async () => {
+  const today = Math.floor(now / DAYMS), send = (ops) => api(U, "/tokens/sync", { v: 2, device: "forged-dev1", tier: "web", ops: ops.map((o, i) => ({ i: i + 1, ...o })) });
+  await send([{ k: "join", x: 1, n: 99999 }, { k: "day", d: today, n: 500 }, { k: "day", d: today + 9, n: 4 }, { k: "open", u: "N5:1", c: -5, t: now }, { k: "ask", n: -9 }, { k: "back", n: 99 }, ...Array(9).fill({ k: "ad", d: today }), null, { k: "zzz" }].map((o) => o || {}));
+  assert.equal(acct().b, 20);
 });
 await test("잘못된 수는 거절, 아직 안 받은 것만 취소", async () => {
   for (const n of [0, -3, 1.5, "10", 501, null]) assert.equal((await give("gift00002", n)).status, 400);
   assert.equal((await give("gift00002", 5, "../users/x")).status, 400);
-  await give("gift00003"); assert.equal((await api("adminuser", "/admin/tokens")).users.find((u) => u.uid === "userone1").waiting, 10);
+  await give("gift00003"); assert.equal((await api("adminuser", "/admin/tokens")).users.find((u) => u.uid === U).waiting, 10);
   assert.equal((await api("adminuser", "/admin/tokens/cancel", { id: "gift00003" })).status, 200);
-  assert.deepEqual((await sync("userone1", PHONE)).gifts, []);
-  await give("gift00004"); await sync("userone1", PHONE);
-  assert.equal((await api("adminuser", "/admin/tokens/cancel", { id: "gift00004" })).status, 409);
+  const a = phone(); await a.sync(U); assert.equal(a.P.tokens(), 4);
+  await give("gift00004"); await a.sync(U); assert.equal((await api("adminuser", "/admin/tokens/cancel", { id: "gift00004" })).status, 409);
 });
-await test("계정을 지우면 내 토큰 기록만 지움", async () => {
-  await sync("userone1", PHONE); await sync("usertwo2", PC); await give("gift00005");
-  assert.equal((await api("userone1", "/tokens/forget", {})).status, 200);
-  assert.deepEqual([...docs.keys()].filter((k) => /^token/.test(k)), [`tokenWallets/usertwo2.${PC}`]);
+await test("관리 목록: 익명 계정은 빼고, 계정 목록을 못 읽으면 저장된 사람만. 계정을 지우면 내 기록만 지움", async () => {
+  await phone().sync(U); await phone().sync("usertwo2"); await give("gift00005");
+  let r = await api("adminuser", "/admin/tokens"); assert.equal(r.accounts, true); assert.equal(r.users.length, 3);
+  authOk = false; r = await api("adminuser", "/admin/tokens"); assert.equal(r.accounts, false); assert.equal(r.users.length, 2);
+  assert.equal((await api(U, "/tokens/forget", {})).status, 200);
+  assert.deepEqual([...docs.keys()].filter((k) => /^token/.test(k)), ["tokenAccounts/usertwo2"]);
 });
-await test("지갑: 선물은 한 번만 더하고 20개를 넘겨도 다음 날 깎이지 않음", async () => {
-  const store = {}, ls = { getItem: (k) => store[k] ?? null, setItem: (k, v) => { store[k] = String(v); }, removeItem: (k) => { delete store[k]; } };
-  let now = Date.UTC(2027, 0, 10, 3); class D extends Date { constructor(...a) { super(...(a.length ? a : [now])); } static now() { return now; } }
-  const w = { localStorage: ls, location: { pathname: "/japanese/" }, Date: D, console, dispatchEvent() {}, addEventListener() {}, CustomEvent: class {}, document: { addEventListener() {}, documentElement: {} } };
-  w.window = w; vm.runInNewContext(readFileSync(new URL("../../public/shared/unitsteps.js", import.meta.url), "utf8"), w);
-  const P = w.NDPlus;
-  assert.equal(P.tokens(), 4); assert.equal(P.gift([{ id: "a", n: 50 }]), 50); assert.equal(P.gift([{ id: "a", n: 50 }]), 0); assert.equal(P.tokens(), 54);
-  assert.deepEqual([...P.giftsToTell()], ["a"]); P.giftsTold(["a"]); assert.equal(P.giftsToTell().length, 0); assert.equal(P.gift([{ id: "a", n: 50 }]), 0);
-  now += 86400000; assert.equal(P.tokens(), 54); P.spend(1); assert.equal(P.tokens(), 53); P.refund(1); assert.equal(P.tokens(), 54);
-  P.spend(36); now += 86400000; assert.equal(P.tokens(), 20);   // 18개 + 4개 → 한도 20개
+await test("연속 학습·광고 보상도 계정에 한 번씩", async () => {
+  const a = phone(), b = phone(); await a.sync(U); await b.sync(U);
+  for (let i = 0; i < 6; i++) { a.P.studied(); a.P.spend(1); a.P.spend(1); a.P.spend(1); a.P.spend(1); await a.sync(U); now += DAYMS; }
+  await b.sync(U); assert.equal(b.P.streak(), 6); assert.equal(b.P.studied().gained, 3); await b.sync(U); await a.sync(U); assert.equal(a.P.studied().gained, 0);
+  const n = a.P.tokens(); a.P.reward("units"); a.P.reward("units"); b.P.reward("units"); b.P.reward("units"); await a.sync(U); await b.sync(U); assert.equal(acct().b, n + 6);
 });
 console.log(`토큰 시험 ${count}개 통과`);

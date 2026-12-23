@@ -41,15 +41,17 @@
 //   ASK_FREE_MAX · ASK_PLUS_MAX · ASK_DAILY_MAX  선택. 무료 1인·플러스 1인·전체 하루 한도를 숫자로 덮어씀
 
 // 사용자 토큰 (관리 화면 /admin/, GOOGLE_SA 만 있으면 됨)
-//   토큰 지갑은 기기(localStorage nd_tokens)에 있다. 서버는 기기가 알려 온 잔액을 적어 두고, 관리자가 준 토큰(선물)을 한 기기에 한 번만 넘긴다.
-//   POST /api/tokens/sync     { device, tier, b, take, got:[선물 id] } → { gifts:[{id,n}], done:[id] }  (/shared/tokensync.js)
+//   로그인한 사람의 토큰은 계정에 하나(tokenAccounts). 기기는 그동안 한 일(하루 지급, 단원 열기, 질문, 광고…)을 번호를 매겨 보내고,
+//   서버가 규칙(tokenApply)대로 반영한 계정 지갑을 돌려받는다. 같은 일이 다시 와도 번호를 보고 한 번만 반영한다.
+//   POST /api/tokens/sync     { v:2, device, tier, ops:[{i,k,…}], got, old } → { w, ack, gift }  (/shared/tokensync.js)
 //   POST /api/tokens/forget   계정을 지우기 전에: 내 토큰 기록을 지움 (/shared/account.js deleteAccount)
 //   GET  /api/admin/tokens          사용자·기기별 잔액·최근에 준 토큰
 //   POST /api/admin/tokens/give     { id, uid, n, note }   POST /api/admin/tokens/cancel { id } (아직 안 받아 간 것만)
 //   /api/admin/* 은 나가타초 노트 관리자(users/{uid}.role == "admin")만. 화면이 아니라 여기서 막는다.
 //   Firestore (규칙에 없으니 클라이언트는 못 읽고 못 쓴다):
-//     tokenWallets/{uid}.{기기}  uid, email, name, tier, b(플러스면 없음), at. 180일 동안 안 쓰면 지움
-//     tokenGifts/{id}           uid, n, note, by, at, status(wait → sent(device 가 받는 중) → done, 취소하면 cancel), open(wait·sent 동안 참)
+//     tokenAccounts/{uid}   uid, email, name, tier, b(남은 토큰), at(마지막 이용), w(지갑 JSON. seq: 기기마다 마지막으로 반영한 번호, gi: 넣은 선물 id)
+//     tokenGifts/{id}       uid, n, note, by, at, status(wait → sent → done, 취소하면 cancel), open(wait·sent 동안 참). 그 사람이 다음에 열 때 계정에 더한다
+//     tokenWallets/*        12월 23일 몇 시간 쓰던 기기별 기록. 이제 안 쓰고 scheduled 가 지운다
 
 const PROJECT = "nihongodic";
 const PACKAGE = "com.nihongodic.tango";
@@ -560,7 +562,7 @@ async function tidy(env) {
 }
 
 /* ---------- 사용자 토큰 ---------- */
-const GIFT_MAX = 500, WALLET_KEEP = 180 * DAY;
+const GIFT_MAX = 500;
 const cut = (v, n) => String(v == null ? "" : v).trim().slice(0, n);
 const okId = (v) => typeof v === "string" && /^[\w-]{8,64}$/.test(v);
 const lastPart = (name) => name.split("/").pop();
@@ -588,39 +590,122 @@ async function tokenRoute(path, request, env) {
   }
 }
 
-// 기기가 잔액을 알리고 선물을 받아 간다. 선물은 먼저 온 기기 하나에 묶이고(sent), 그 기기가 받았다고 할 때까지(got) 같은 기기에만 다시 준다
+// <토큰 규칙> worker/index.js 와 shared/unitsteps.js 에 글자까지 같은 것이 있다(tools/check/tokens.mjs 가 비교). 함께 고친다
+const tokenEarn = (w, n) => { w.b = Math.max(w.b, Math.min(20, w.b + n)); };   // 모이는 최대 20개. 넘게 갖고 있어도 깎지 않는다
+function tokenApply(w, o) {
+  if (o.k === "day") {   // 하루 지급: 계정에 하루 한 번. 같은 날 앱(6개)에서도 쓰면 웹(4개)과의 차이만
+    const had = o.d === w.g ? w.gn : 0;
+    if (o.d < w.g || o.n <= had) return;
+    tokenEarn(w, o.n - had); w.g = o.d; w.gn = o.n;
+  } else if (o.k === "open") {   // t: 열림이 끝나는 때. 다른 기기에서 이미 열어 둔 단원이면 또 받지 않는다
+    if (w.open[o.u] > o.t - 86400000) return;
+    w.b = Math.max(0, w.b - o.c); w.open[o.u] = o.t;
+  } else if (o.k === "first") { w.f = 1; w.open[o.u] = Math.max(o.t, w.open[o.u] || 0); }
+  else if (o.k === "ask") { w.r = Math.min(w.b, o.n); w.b -= w.r; }
+  else if (o.k === "back") { w.b += w.r; w.r = 0; }   // 마지막 질문에 쓴 것만 돌려준다
+  else if (o.k === "study") {
+    if (o.d <= w.sd) return;
+    w.s = w.sd === o.d - 1 ? w.s + 1 : 1; w.sd = o.d;
+    if (w.s % 7 === 0) tokenEarn(w, 3);
+  } else if (o.k === "ad") {   // 광고 보상: 하루 3번
+    if (o.d < w.ad || (o.d === w.ad && w.an >= 3)) return;
+    w.an = o.d === w.ad ? w.an + 1 : 1; w.ad = o.d; tokenEarn(w, 2);
+  } else if (o.k === "join") {   // 로그인 전에 이 기기에 모은 것을 계정에 합친다. x: 이 기기가 처음 합칠 때는 더하고, 그 뒤로는 큰 쪽
+    w.b = o.x ? w.b + o.n : Math.max(w.b, o.n);
+    for (const u in o.o) w.open[u] = Math.max(o.o[u], w.open[u] || 0);
+    if (o.sd > w.sd || (o.sd === w.sd && o.s > w.s)) { w.sd = o.sd; w.s = o.s; }
+    if (o.f) w.f = 1;
+  }
+}
+// </토큰 규칙>
+
+const nat = (v, max = 1e6) => (Number.isInteger(v) && v >= 0 && v <= max ? v : null);
+const okUnit = (u) => typeof u === "string" && /^[A-Z0-9]{2,5}:\d{1,3}$/.test(u);
+// 기기가 보낸 일을 믿을 수 있는 모양으로 다듬는다. 이상하면 null (번호만 넘기고 반영하지 않는다)
+function cleanOp(o, now, extra) {
+  const today = Math.floor(now / DAY), d = nat(o.d), t = nat(o.t, 1e14) === null ? null : Math.min(o.t, now + DAY);   // 시계가 빠른 기기도 24시간까지만
+  if (["day", "study", "ad"].includes(o.k) && (d === null || d > today + 1)) return null;
+  switch (o.k) {
+    case "day": return [4, 6].includes(o.n) ? { k: "day", d, n: o.n } : null;
+    case "study": case "ad": return { k: o.k, d };
+    case "open": return okUnit(o.u) && t !== null && [1, 2, 3].includes(o.c) ? { k: "open", u: o.u, c: o.c, t } : null;
+    case "first": return okUnit(o.u) && t !== null ? { k: "first", u: o.u, t } : null;
+    case "ask": return o.n === 1 ? { k: "ask", n: 1 } : null;
+    case "back": return { k: "back" };
+    case "join": {
+      const open = {};
+      for (const [u, v] of Object.entries(o.o && typeof o.o === "object" ? o.o : {}).slice(0, 60)) if (okUnit(u) && nat(v, 1e14) > now) open[u] = Math.min(v, now + DAY);
+      const sd = nat(o.sd, today + 1) || 0;
+      // 기기에 모이는 최대는 20개. 예전 방식으로 이 기기가 받은 선물(extra)만큼은 더 있을 수 있다
+      return { k: "join", x: o.x ? 1 : 0, n: Math.min(nat(o.n) || 0, 20 + extra), o: open, sd, s: sd ? nat(o.s, 10000) || 0 : 0, f: o.f ? 1 : 0 };
+    }
+    default: return null;
+  }
+}
+const DEVICES_MAX = 10;
+
 async function tokenSync(user, body, env) {
-  const { device } = body, tier = ["web", "app", "plus"].includes(body.tier) ? body.tier : "";
+  const { device } = body, tier = ["web", "app", "plus"].includes(body.tier) ? body.tier : "", now = Date.now();
+  if (body.v !== 2) return { gifts: [], done: [] };   // 새로고침하지 않은 예전 화면
   if (!okId(device) || !tier) throw new HttpError(400, "기기 정보가 없어요.", "bad-input");
-  const done = [];
+  const ops = (Array.isArray(body.ops) ? body.ops : []).filter((o) => o && nat(o.i, 1e9)).slice(0, 100).sort((a, b) => a.i - b.i);
+  // 예전 방식(기기 하나가 받아 감)으로 이 기기 지갑에 이미 들어간 선물
+  let extra = 0;
   for (const id of (Array.isArray(body.got) ? body.got : []).filter(okId).slice(0, 20)) {
     const g = await getDoc(env, `tokenGifts/${id}`);
-    if (g && (g.uid !== user.uid || g.device !== device)) continue;
-    if (g && g.status === "sent") await patchDoc(env, `tokenGifts/${id}`, { status: "done", open: false, doneAt: Date.now() });
-    done.push(id);
+    if (!g || g.uid !== user.uid || !g.device || g.device !== body.old) continue;
+    extra += g.n;
+    if (g.status === "sent") await patchDoc(env, `tokenGifts/${id}`, { status: "done", open: false, doneAt: now });
   }
-  const b = tier !== "plus" && Number.isInteger(body.b) && body.b >= 0 && body.b <= 1e6 ? body.b : undefined;
-  await patchDoc(env, `tokenWallets/${user.uid}.${device}`, { uid: user.uid, email: cut(user.label, 320), name: cut(user.name, 60), tier, b, at: Date.now() }, b === undefined ? ["b"] : []);
+  // 선물: 먼저 잡아서(sent) 취소하지 못하게 한 뒤 계정에 더한다. 중간에 끊기면 다음에 이어서 하고, gi 를 보고 두 번 더하지 않는다
   const gifts = [];
-  if (body.take === true && tier !== "plus") {
-    for (const g of await query(env, "tokenGifts", { where: { compositeFilter: { op: "AND", filters: [equals("uid", user.uid), equals("open", true)] } }, limit: 20 })) {
-      if (g.status === "sent" ? g.device === device
-        : g.status === "wait" && await claim(env, `tokenGifts/${g.id}`, g.raw, { status: "sent", device, sentAt: Date.now() })) gifts.push({ id: g.id, n: g.n });
-    }
+  for (const g of await query(env, "tokenGifts", { where: { compositeFilter: { op: "AND", filters: [equals("uid", user.uid), equals("open", true)] } }, limit: 20 })) {
+    if (g.device && g.device !== body.old) continue;
+    if (g.status === "sent" || g.status === "wait" && await claim(env, `tokenGifts/${g.id}`, g.raw, { status: "sent", sentAt: now })) gifts.push(g);
   }
-  return { gifts, done };
+  const path = `tokenAccounts/${user.uid}`;
+  for (let turn = 0; turn < 5; turn++) {
+    const raw = await fs(env, "GET", `/${path}`), cur = unfields(raw);
+    const w = { b: 0, g: 0, gn: 0, sd: 0, s: 0, f: 0, r: 0, ad: 0, an: 0, v: 0, open: {}, seq: {}, gi: [], ...(cur ? JSON.parse(cur.w) : {}) };
+    const before = JSON.stringify(w), known = device in w.seq, had = w.seq[device] || 0;
+    let ack = had, gift = 0;
+    for (const o of ops) {
+      if (o.i <= ack) continue;
+      const c = cleanOp(o, now, extra);
+      if (c && c.k === "join" && (known || Object.keys(w.seq).length >= DEVICES_MAX)) c.x = 0;
+      if (c) tokenApply(w, c);
+      ack = o.i;
+    }
+    for (const g of gifts) if (!w.gi.includes(g.id)) { w.b += g.n; w.gi.push(g.id); gift += g.n; }
+    w.gi = w.gi.slice(-100);
+    for (const u in w.open) if (!(w.open[u] > now)) delete w.open[u];
+    if (ack !== had || !known) { delete w.seq[device]; w.seq[device] = ack; }
+    for (const k of Object.keys(w.seq).slice(0, -30)) delete w.seq[k];
+    let saved = true;
+    if (JSON.stringify(w) !== before || !cur || cur.tier !== tier || now - cur.at > HOUR) {
+      w.v += 1;
+      const data = { uid: user.uid, email: cut(user.label, 320), name: cut(user.name, 60), tier, b: w.b, at: now, w: JSON.stringify(w) };
+      saved = cur ? await claim(env, path, raw, data) : await createOnce(env, path, data);
+    }
+    if (!saved) continue;   // 다른 기기가 먼저 고침: 다시 읽어서
+    for (const g of gifts) await patchDoc(env, `tokenGifts/${g.id}`, { status: "done", open: false, doneAt: now });
+    const { seq, gi, ...mine } = w;
+    return { w: mine, ack, gift };
+  }
+  throw new HttpError(503, "잠시 뒤에 다시 해 주세요.", "busy");
 }
 
 async function tokenForget(user, env) {
+  await fs(env, "DELETE", `/tokenAccounts/${user.uid}`);
   for (const c of ["tokenWallets", "tokenGifts"])
     for (const d of await query(env, c, { where: equals("uid", user.uid), limit: 300 })) await fs(env, "DELETE", `/${c}/${d.id}`);
   return { ok: true };
 }
 async function forgetOldWallets(env) {
-  for (const w of (await olderThan(env, "tokenWallets", "at", Date.now() - WALLET_KEEP)).slice(0, 30)) await fs(env, "DELETE", `/tokenWallets/${w.id}`);
+  for (const w of (await olderThan(env, "tokenWallets", "at", Date.now())).slice(0, 30)) await fs(env, "DELETE", `/tokenWallets/${w.id}`);
 }
 
-// 가입한 계정 전부 (Firebase Authentication). 서비스 계정에 권한이 없으면 null: 그때는 기기가 알려 온 사람만 보인다
+// 가입한 계정 전부 (Firebase Authentication). 서비스 계정에 권한이 없으면 null: 그때는 토큰이 계정에 저장된 사람만 보인다
 async function accounts(env) {
   try {
     const list = [];
@@ -641,7 +726,7 @@ async function accounts(env) {
 async function tokenList(env) {
   const [all, wallets, open, recent] = await Promise.all([
     accounts(env),
-    query(env, "tokenWallets", { orderBy: [{ field: { fieldPath: "at" }, direction: "DESCENDING" }], limit: 2000 }),
+    query(env, "tokenAccounts", { orderBy: [{ field: { fieldPath: "at" }, direction: "DESCENDING" }], limit: 2000 }),
     query(env, "tokenGifts", { where: equals("open", true), limit: 500 }),
     query(env, "tokenGifts", { orderBy: [{ field: { fieldPath: "at" }, direction: "DESCENDING" }], limit: 50 }),
   ]);
@@ -649,18 +734,18 @@ async function tokenList(env) {
   for (const a of all || []) {
     const from = a.providerUserInfo || [], email = a.email || (from.find((p) => p.email) || {}).email || "";
     if (!email && !from.length) continue;   // 제1당 익명 참가
-    users.set(a.localId, { uid: a.localId, email, name: a.displayName || "", seen: Number(a.lastLoginAt) || 0, waiting: 0, devices: [] });
+    users.set(a.localId, { uid: a.localId, email, name: a.displayName || "", seen: Number(a.lastLoginAt) || 0, waiting: 0, wallet: null });
   }
   for (const w of wallets) {
     let u = users.get(w.uid);
     if (!u) {
       if (all) continue;   // 이미 지운 계정
-      users.set(w.uid, u = { uid: w.uid, email: w.email || "", name: w.name || "", seen: 0, waiting: 0, devices: [] });
+      users.set(w.uid, u = { uid: w.uid, email: w.email || "", name: w.name || "", seen: 0, waiting: 0, wallet: null });
     }
-    if (u.devices.length < 3) u.devices.push({ tier: w.tier, b: w.b ?? null, at: w.at });
+    u.wallet = { tier: w.tier, b: w.b, at: w.at };
   }
   for (const g of open) if (users.has(g.uid)) users.get(g.uid).waiting += g.n;
-  const when = (u) => (u.devices.length ? u.devices[0].at : 0);
+  const when = (u) => (u.wallet ? u.wallet.at : 0);
   return {
     accounts: !!all, max: GIFT_MAX,
     users: [...users.values()].sort((a, b) => when(b) - when(a) || b.seen - a.seen),

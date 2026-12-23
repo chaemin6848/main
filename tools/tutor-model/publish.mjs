@@ -11,7 +11,7 @@ const kept = [], why = {};
 const drop = (r, w) => { (why[w] ||= []).push(r.id); };
 for (const r of rows.sort((a, b) => a.id.localeCompare(b.id))) {
   // Gemma 는 질문마다 "선생님,"으로 시작하고 빈 「」를 남기기도 한다. 실제 질문에는 없는 모양이라 뗀다
-  r.q = r.q.replace(/^선생님[,\s]*/, "").replace(/\s*「」(로|라고)?(?=\s|$)/g, "").trim();
+  r.q = r.q.replace(/^선생님[,\s]*/, "").replace(/「」라고/g, "뭐라고").replace(/\s*「」로?(?=\s|$)/g, "").trim();
   const g = grams(r.q), quoted = r.q.match(/「[^」]+」/g) || [];
   if (!/[가-힣]/.test(r.q) || r.q.length > 200 || /\n/.test(r.q)) drop(r, "질문 모양");
   else if (quoted.length > 1 && new Set(quoted).size === 1) drop(r, "같은 말끼리 견줌");

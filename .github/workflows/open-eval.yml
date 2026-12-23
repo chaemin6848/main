@@ -50,7 +50,7 @@ jobs:
         run: |
           bin=$(find /tmp/llama -name llama-server -type f | head -1)
           export LD_LIBRARY_PATH=$(dirname "$bin")
-          "$bin" -hf "$HF" --no-mmproj -c 6144 -np 1 -t 4 --jinja --port 8080 > /tmp/server.log 2>&1 &
+          "$bin" -hf "$HF" --no-mmproj --no-repack -c 6144 -np 1 -t 4 --jinja --port 8080 > /tmp/server.log 2>&1 &
           for i in $(seq 240); do curl -sf "$OPEN_URL/health" > /dev/null && break; kill -0 $! || break; sleep 5; done
           curl -sf "$OPEN_URL/health" || { tail -40 /tmp/server.log; exit 1; }
           node tools/ask-eval/eval.mjs "sets=test reps=1"

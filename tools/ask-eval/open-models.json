@@ -1,0 +1,6 @@
+[
+  { "name": "qwen3.5-9b", "hf": "unsloth/Qwen3.5-9B-GGUF:Q4_K_M" },
+  { "name": "ax-4.0-light-7b", "hf": "mykor/A.X-4.0-Light-gguf:Q4_K_M" },
+  { "name": "kanana-2-30b-a3b", "hf": "Xylolabs/kanana-2-30b-a3b-instruct-2601-GGUF:Q3_K_M" },
+  { "name": "gemma-4-e4b", "hf": "unsloth/gemma-4-E4B-it-GGUF:Q4_K_M" }
+]

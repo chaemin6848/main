@@ -5,11 +5,15 @@ import { readFileSync, writeFileSync, mkdirSync } from "node:fs";
 import { VARIANTS, dict, tidy, bad } from "./variants.mjs";
 import { grade } from "./grade.mjs";
 
+// 공개 모델: OPEN_URL 에 llama-server 같은 OpenAI 방식 서버 주소를 주면 거기에 묻는다. OPEN_NAME 은 결과에 적을 이름
+const OPEN = process.env.OPEN_URL, NAME = process.env.OPEN_NAME || "open";
+if (OPEN) VARIANTS[NAME] = { open: true, system: VARIANTS.now.system, price: { in: 0, out: 0 } };
+
 const arg = Object.fromEntries((process.argv[2] || "").trim().split(/\s+/).filter(Boolean).map((s) => s.split("=")));
-const names = (arg.variants || "now").split(","), sets = (arg.sets || "dev").split(","), reps = Number(arg.reps || 1);
+const names = OPEN ? [NAME] : (arg.variants || "now").split(","), sets = (arg.sets || "dev").split(","), reps = Number(arg.reps || 1);
 const items = JSON.parse(readFileSync(new URL("./questions.json", import.meta.url), "utf8")).filter((q) => sets.includes(q.set));
 const KEY = ((process.env.ANTHROPIC_API_KEY || "").match(/sk-ant-[A-Za-z0-9_-]{20,}/) || [])[0];
-if (!KEY) { console.log("ANTHROPIC_API_KEY 가 없음"); process.exit(1); }
+if (!KEY && !OPEN) { console.log("ANTHROPIC_API_KEY 가 없음"); process.exit(1); }
 const MODEL = "claude-haiku-5-5", PRICE = { in: 0.10, out: 0.50 }, KRW = 1450;
 
 // 서버(claude())와 같이: 비었거나 혼잣말이 섞이면 한 번 더 묻고, 답을 다듬는다. base 는 예전 서버처럼 그대로
@@ -26,6 +30,7 @@ async function answer(v, item) {
 async function askOnce(v, item) {
   const big = /(opus|sonnet)-5-[56]/.test(v.model || MODEL);   // 서버처럼 거절되면 다른 모델로 한 번 더
   const messages = [...(item.history || []).flatMap(([q, a]) => [{ role: "user", content: q }, { role: "assistant", content: a }]), { role: "user", content: item.q }];
+  if (v.open) return askOpen(v, item, messages);
   for (let i = 0; ; i++) {
     const t = Date.now();
     const r = await fetch("https://api.anthropic.com/v1/messages", {
@@ -39,10 +44,24 @@ async function askOnce(v, item) {
   }
 }
 
+async function askOpen(v, item, messages) {
+  const t = Date.now();
+  try {
+    const r = await fetch(`${OPEN}/v1/chat/completions`, {
+      method: "POST", headers: { "content-type": "application/json" }, signal: AbortSignal.timeout(290000),
+      body: JSON.stringify({ messages: [{ role: "system", content: v.system(messages, item.level) }, ...messages], max_tokens: 700, temperature: 0.3, seed: 1, chat_template_kwargs: { enable_thinking: false } }),
+    });
+    const b = await r.json(), c = b.choices && b.choices[0];
+    if (!c) return { error: `${r.status} ${JSON.stringify(b).slice(0, 200)}` };
+    console.log(item.id, Date.now() - t, "ms");
+    return { ms: Date.now() - t, stop: c.finish_reason === "stop" ? "end_turn" : c.finish_reason, text: (c.message.content || "").replace(/<think>[\s\S]*?<\/think>/, "").trim(), inTok: b.usage.prompt_tokens, outTok: b.usage.completion_tokens };
+  } catch (e) { return { error: String(e).slice(0, 200) }; }
+}
+
 const jobs = names.flatMap((name) => items.flatMap((item) => Array.from({ length: reps }, (_, rep) => ({ name, item, rep }))));
 const rows = new Array(jobs.length);
 let next = 0;
-await Promise.all(Array.from({ length: 12 }, async () => {
+await Promise.all(Array.from({ length: OPEN ? 1 : 12 }, async () => {
   while (next < jobs.length) {
     const i = next++, { name, item, rep } = jobs[i], v = VARIANTS[name], used = v.pick ? v.pick(item.q) : name, a = await answer(VARIANTS[used], item);
     const g = a.error ? { fails: [`오류 ${a.error}`], chars: 0, badReadings: [] } : grade(item, a.text, dict);
@@ -58,10 +77,10 @@ const table = names.flatMap((name) => sets.map((set) => {
 console.table(table);
 const stamp = new Date().toISOString().replace(/[:.]/g, "-").slice(0, 19), dir = new URL("./results/", import.meta.url);
 mkdirSync(dir, { recursive: true });
-let md = `# 질문 AI 시험 ${stamp} (${MODEL}, ${reps}번씩)\n\n| 방식 | 문항 | 통과 | 평균 글자 | 평균 ms | 질문당 원 | 단어장과 다른 읽기 |\n|---|---|---|---|---|---|---|\n`;
+let md = `# 질문 AI 시험 ${stamp} (${OPEN ? NAME : MODEL}, ${reps}번씩)\n\n| 방식 | 문항 | 통과 | 평균 글자 | 평균 ms | 질문당 원 | 단어장과 다른 읽기 |\n|---|---|---|---|---|---|---|\n`;
 for (const t of table) md += `| ${t.variant} | ${t.set} | ${t.pass} | ${t.chars} | ${t.ms} | ${t.krw} | ${t.badReadings} |\n`;
 for (const item of items) {
   md += `\n## ${item.id} [${item.kind}] ${item.q.replace(/\n/g, " / ")}\n`;
   for (const r of rows.filter((x) => x.id === item.id)) md += `\n**${r.variant}#${r.rep + 1}** ${r.fails.length ? "✗ " + r.fails.join(" · ") : "✓"} (${r.chars}자${r.stop && r.stop !== "end_turn" ? " " + r.stop : ""}${r.again ? " 다시 물음" : ""})${r.badReadings.length ? " 읽기? " + r.badReadings.join(", ") : ""}\n\n${r.text || r.error}\n`;
 }
-writeFileSync(new URL(`${stamp}.md`, dir), md);
+writeFileSync(new URL(`${stamp}${OPEN ? "-" + NAME : ""}.md`, dir), md);

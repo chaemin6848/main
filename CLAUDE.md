@@ -11,6 +11,7 @@ Cloudflare Workers(정적 자산)로 배포되는 사이트. `main`에 올라가
 - `public/tutoring/`: 과외 신청서 하나에 EJU·유학(`track: "exam"`)과 취미·회화(`track: "hobby"`, 예전 `/kaiwa`는 `?track=hobby`로 301)를 함께 받는다(Firestore `tutoringRequests`). 신청서 확인·상태 변경은 `/admin/`
 - `public/jeildang/`: 제1당 웹 체험판. `public/jeildang/play/`는 안드로이드 앱이 여는 전체판으로 **생성물**(`tools/jeildang/app/build_play.py`). `jeildang/index.html`을 고치면 다시 돌린다
 - `public/shared/nav.js`: 모든 페이지 위쪽 공통 메뉴 + 한/일/영 번역 엔진 + 로그인 버튼
+- `public/shared/join.js`: 단어 한 장의 가입 안내(퀴즈 결과·외우기 완료·단어장·토큰 창)와 사전가입 혜택. **앱을 출시할 때** `shared/payconfig.js`의 `launchAt`과 `worker/index.js`의 `LAUNCH_AT`에 같은 출시 시각을 넣으면, 그전에 가입한 계정에 플러스 30일이 켜지고 혜택 문구가 사라진다
 - `public/shared/site.css`: 메인·유학·과외·마이페이지·안내 문서가 함께 쓰는 색과 목록 모양(단어 한 장 계열은 `public/japanese/style.css`에 같은 색이 있다. 색을 바꾸면 둘 다 고친다)
 - `public/shared/i18n-home.js`: 메인과 묶음 페이지 번역(키는 한국어 원문)
 - `public/shared/og/`: 공유 미리보기 이미지. **생성물**(`tools/og/build.js`)
@@ -22,7 +23,7 @@ Cloudflare Workers(정적 자산)로 배포되는 사이트. `main`에 올라가
 - `desktop/`: 제1당 스팀용 데스크톱판(Electron)
 - `android/`: 제1당 Play 스토어용 안드로이드 앱(게임 파일을 앱 안에 넣은 WebView 앱 + AdMob). 빌드·등록 방법은 `android/README.md`. **사이트 배포로는 앱이 안 바뀐다**: 제1당을 고치면 앱도 다시 빌드한다
 - `android/tango/`: 단어 한 장 앱(퀴즈 `japanese/` + 단어장 `wordbook/`을 앱 안에 넣음, 읽어주기·매일 복습 알림은 앱 쪽 `assets/site/app/tango.js`와 자바 코드). 퀴즈·단어장을 고쳐도 앱은 다시 빌드해야 바뀐다
-- `public/admin/`: 관리 페이지(나가타초 노트 관리자만, 권한은 서버와 firestore.rules 가 지킨다). 탭마다 파일 하나: `tokens.js` 사용자 토큰 확인·추가, `tutoring.js` 과외 신청, `tutor.js` 선생님 모델의 학습 자료 확인(초안은 생성물 `tutor-drafts.json`, `tools/tutor-model/README.md`). 관리자로 로그인하면 마이페이지에 들어가는 버튼이 보인다. 새 관리 기능은 여기에 탭으로 넣는다. 로그인한 사람의 토큰은 계정에 하나(`shared/tokensync.js`, 규칙은 `worker/index.js`와 `shared/unitsteps.js`의 `<토큰 규칙>` 두 곳에 똑같이). 메뉴·사이트맵에 넣지 않는다
+- `public/admin/`: 관리 페이지(나가타초 노트 관리자만, 권한은 서버와 firestore.rules 가 지킨다). 탭마다 파일 하나: `tokens.js` 사용자 토큰 확인·추가, `plus.js` 플러스 가입자(주기·거두기·자동 결제 멈춤, 서버는 `/api/admin/plus`), `tutoring.js` 과외 신청, `tutor.js` 선생님 모델의 학습 자료 확인(초안은 생성물 `tutor-drafts.json`, `tools/tutor-model/README.md`). 관리자로 로그인하면 마이페이지에 들어가는 버튼이 보인다. 새 관리 기능은 여기에 탭으로 넣는다. 로그인한 사람의 토큰은 계정에 하나(`shared/tokensync.js`, 규칙은 `worker/index.js`와 `shared/unitsteps.js`의 `<토큰 규칙>` 두 곳에 똑같이). 메뉴·사이트맵에 넣지 않는다
 - `public/judge/`: 개인용 페이지(검색 제외). 메뉴·사이트맵에 넣지 않는다
 
 ## 공통 파일은 여러 작업이 함께 고친다
@@ -45,8 +46,9 @@ Cloudflare Workers(정적 자산)로 배포되는 사이트. `main`에 올라가
 ```bash
 python3 tools/check/links.py     # 사이트 안 깨진 링크. --live 는 배포된 사이트를 열어 본다(매일 .github/workflows/links.yml)
 python3 tools/check/sitemap.py   # sitemap.xml 날짜를 고친 날에 맞춤(고쳐지면 함께 커밋). Actions 는 --check
-node tools/check/pay.mjs         # 웹 멤버십 결제(worker/index.js)를 가짜 페이앱으로 시험. 결제 코드를 고쳤을 때
+node tools/check/pay.mjs         # 웹 멤버십 결제(worker/index.js)와 플러스 가입자 관리(/api/admin/plus)를 가짜 페이앱으로 시험. 그 코드를 고쳤을 때
 node tools/check/tokens.mjs      # 사용자 토큰(worker/index.js 의 /api/tokens·/api/admin/tokens, 토큰 지갑). 그 코드를 고쳤을 때
+node tools/check/member.mjs      # 사전가입 혜택·메일 수신 동의(worker/index.js 의 /api/member). 그 코드를 고쳤거나 출시 시각을 넣었을 때
 node tools/check/ask.mjs         # 질문 AI 서버(worker/index.js 의 /api/ask). 그 코드를 고쳤을 때. 답의 품질은 tools/ask-eval/README.md
 node tools/check/smoke.js        # 모든 페이지를 360px로 열어 JS 오류·가로 넘침·메뉴 확인
 ```

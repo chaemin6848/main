@@ -17,7 +17,7 @@
 //
 // Firestore (서비스 계정으로 REST 사용, 클라이언트 규칙과 무관):
 //   entitlements/{uid}  플러스 기록. 본인만 읽고 아무도 못 쓴다(firestore.rules). 페이지(/shared/plusweb.js)가 plusUntil 을 읽는다
-//     plusUntil(ms) = max(webUntil, playUntil), webUntil, playUntil, plan, renews(자동 결제 켜짐), card("신한 ****1234")
+//     plusUntil(ms) = max(webUntil, playUntil, freeUntil, giftUntil), freeUntil(사전가입 혜택), giftUntil(관리자가 준 것), webUntil, playUntil, plan, renews(자동 결제 켜짐), card("신한 ****1234")
 //   billing/{uid}       정기결제 번호·다음 결제일 (클라이언트 접근 불가)
 //     plan, card, signup(마지막 가입 주문 번호), rebillNo(페이앱 정기결제 등록번호), cycleDay(매달 결제일), nextChargeAt(ms, 멈추면 지움),
 //     resumeBy(멈춘 정기결제를 다시 켤 수 있는 때까지), endsAt(이어지지 않는 멤버십이 끝나는 때)
@@ -45,7 +45,7 @@
 //   로그인한 사람의 토큰은 계정에 하나(tokenAccounts). 기기는 그동안 한 일(하루 지급, 단원 열기, 질문, 광고…)을 번호를 매겨 보내고,
 //   서버가 규칙(tokenApply)대로 반영한 계정 지갑을 돌려받는다. 같은 일이 다시 와도 번호를 보고 한 번만 반영한다.
 //   POST /api/tokens/sync     { v:2, device, tier, ops:[{i,k,…}], got, old } → { w, ack, gift }  (/shared/tokensync.js)
-//   POST /api/tokens/forget   계정을 지우기 전에: 내 토큰 기록을 지움 (/shared/account.js deleteAccount)
+//   POST /api/tokens/forget   계정을 지우기 전에: 내 토큰 기록과 회원 기록(members)을 지움 (/shared/account.js deleteAccount)
 //   GET  /api/admin/tokens          사용자·기기별 잔액·최근에 준 토큰
 //   POST /api/admin/tokens/give     { id, uid, n, note }   POST /api/admin/tokens/cancel { id } (아직 안 받아 간 것만)
 //   /api/admin/* 은 나가타초 노트 관리자(users/{uid}.role == "admin")만. 화면이 아니라 여기서 막는다.
@@ -53,6 +53,19 @@
 //     tokenAccounts/{uid}   uid, email, name, tier, b(남은 토큰), at(마지막 이용), w(지갑 JSON. seq: 기기마다 마지막으로 반영한 번호, gi: 넣은 선물 id)
 //     tokenGifts/{id}       uid, n, note, by, at, status(wait → sent → done, 취소하면 cancel), open(wait·sent 동안 참). 그 사람이 다음에 열 때 계정에 더한다
 //     tokenWallets/*        12월 23일 몇 시간 쓰던 기기별 기록. 이제 안 쓰고 scheduled 가 지운다
+
+// 플러스 가입자 관리 (/admin/ 의 플러스 탭, 관리자만)
+//   GET  /api/admin/plus        계정마다 플러스 상태 + 최근 결제 + 관리자가 한 일
+//   POST /api/admin/plus/give   { id, uid, days, note }  플러스를 준다. 지금 기간이 끝난 뒤부터 days 일(giftUntil)
+//   POST /api/admin/plus/end    { uid }  준 플러스를 거둔다. 결제한 기간·앱 구독·사전가입 혜택은 그대로
+//   POST /api/admin/plus/stop   { uid }  웹 자동 결제를 멈춘다. 낸 기간은 끝까지. 환불은 페이앱 판매자 관리자에서 하면 통보로 반영된다
+//   Firestore plusLogs/{id} (클라이언트 접근 불가): uid, kind(give|end|stop), days, note, by, at, until, done
+
+// 회원 기록과 사전가입 혜택 (GOOGLE_SA 만 있으면 됨. /shared/join.js 와 마이페이지가 부른다)
+//   POST /api/member  { mkt? } → { prelaunch, at, launched, freeUntil, mkt }   mkt: 광고성 메일 수신 동의를 켜거나 끔(true/false)
+//   앱 출시(LAUNCH_AT) 전에 만든 계정이면 prelaunch. 출시 뒤 처음 열 때 entitlements 에 freeUntil(출시일 + 30일)을 적어 플러스를 켠다.
+//   자동 결제 중이거나 앱 구독 중이면 겹쳐서 없어지지 않게 미뤄 두었다가, 그 구독이 끝난 뒤 30일을 준다.
+//   Firestore members/{uid} (클라이언트 접근 불가): uid, at(가입 시각), prelaunch, freeUntil(혜택을 적용했으면), mkt, mktAt(동의하거나 거둔 시각)
 
 // 선생님 모델의 학습 자료 확인 (/admin/ 의 학습 자료 탭, GOOGLE_SA. 초안은 public/admin/tutor-drafts.json)
 //   GET  /api/admin/tutor         확인한 것과 검사 결과   POST /api/admin/tutor/save { id, q, a, status: ok|drop, edited }
@@ -72,6 +85,9 @@ const ORIGINS = ["https://nihongodic.com", "https://www.nihongodic.com", "https:
 // 웹 멤버십 새 가입을 받을지. 비밀 값을 넣어 두어도 false 면 가입할 수 없다(이미 가입한 사람의 갱신·해지·환불은 그대로).
 // 열 때는 /shared/payconfig.js 의 open 과 함께 true 로 바꾼다. 그전에 실제 카드로 시험할 사람은 PAY_TESTERS 에 넣는다
 const PAY_OPEN = true;
+// 앱 정식 출시 시각(ms). 0 이면 아직 출시 전. 출시할 때 /shared/payconfig.js 의 launchAt 과 똑같이 바꾼다. 예: Date.parse("2027-01-15T00:00:00+09:00")
+const LAUNCH_AT = 0;
+const FREE_DAYS = 30;
 const PAYAPP = "https://api.payapp.kr/oapi/v2";
 const SITE = "https://nihongodic.com";
 const FS = `https://firestore.googleapis.com/v1/projects/${PROJECT}/databases/(default)/documents`;
@@ -125,6 +141,7 @@ export default {
     if (request.method === "POST" && url.pathname.startsWith("/api/pay/payapp/")) return notice(url, request, env);
     try {
       const res = url.pathname === "/api/ask" ? await ask(request, env)
+        : url.pathname === "/api/member" ? await memberRoute(request, env)
         : /^\/api\/(tokens|admin)\//.test(url.pathname) ? await tokenRoute(url.pathname, request, env) : await route(url.pathname, request, env);
       return json(res.body, res.status || 200, cors);
     } catch (e) {
@@ -402,7 +419,7 @@ async function paid(id, path, raw, first, n, env) {
   if (Number(n.price) !== first.amount) { console.error("paid notice price", id, n.price); return; }
   const mulNo = String(n.mul_no || ""), last4 = (/(\d{4})\D*$/.exec(n.card_num || "") || [])[1];
   const card = n.card_name || last4 ? `${n.card_name || "카드"}${last4 ? " ****" + last4 : ""}` : "";
-  const ent = await getDoc(env, `entitlements/${first.uid}`), start = Math.max(Date.now(), Number(ent && ent.webUntil) || 0);   // 남은 기간 끝에서 이어 붙인다
+  const ent = await getDoc(env, `entitlements/${first.uid}`), start = Math.max(Date.now(), Number(ent && ent.webUntil) || 0, Number(ent && ent.freeUntil) || 0, Number(ent && ent.giftUntil) || 0);   // 남은 기간 끝에서 이어 붙인다
   const span = { start, until: addMonths(start, PLANS[first.plan].months) };
   if (first.status === "card" || first.status === "left") {
     const next = { status: "charging", mulNo, ...span, ...(first.rebillNo || !n.rebill_no ? {} : { rebillNo: String(n.rebill_no) }) };
@@ -435,11 +452,11 @@ async function stopFor(env, uid, bill) {
   if (await endRebill(env, bill.rebillNo)) await patchDoc(env, `billing/${uid}`, {}, ["rebillNo"]);
 }
 
-// 계정 플러스 기록을 다시 계산해 쓴다 (웹·Play 중 늦게 끝나는 쪽)
+// 계정 플러스 기록을 다시 계산해 쓴다 (웹·Play·사전가입 혜택·관리자가 준 것 중 늦게 끝나는 쪽)
 async function writeEntitlement(env, uid, change) {
   const cur = (await getDoc(env, `entitlements/${uid}`)) || {};
   const next = { ...cur, ...change };
-  next.plusUntil = Math.max(Number(next.webUntil) || 0, Number(next.playUntil) || 0);
+  next.plusUntil = Math.max(Number(next.webUntil) || 0, Number(next.playUntil) || 0, Number(next.freeUntil) || 0, Number(next.giftUntil) || 0);
   next.updatedAt = Date.now();
   await patchDoc(env, `entitlements/${uid}`, next);
   return next;
@@ -454,7 +471,7 @@ async function me(user, env) {
   const order = bill && bill.signup ? await getDoc(env, `payOrders/${bill.signup}`) : null;
   return {
     plans: Object.fromEntries(Object.entries(PLANS).map(([k, v]) => [k, { amount: v.amount, months: v.months, name: v.name }])),
-    plusUntil: (ent && ent.plusUntil) || 0, webUntil: (ent && ent.webUntil) || 0, playUntil: (ent && ent.playUntil) || 0,
+    plusUntil: (ent && ent.plusUntil) || 0, webUntil: (ent && ent.webUntil) || 0, playUntil: (ent && ent.playUntil) || 0, freeUntil: (ent && ent.freeUntil) || 0, giftUntil: (ent && ent.giftUntil) || 0,
     plan: (bill && bill.plan) || "", renews: !!(bill && bill.nextChargeAt), nextChargeAt: (bill && bill.nextChargeAt) || 0,
     canJoin: canJoin(user, env), canResume: !!(bill && bill.rebillNo && bill.resumeBy > Date.now()), card: (bill && bill.card) || "",
     signup: order ? { id: bill.signup.slice(0, 8), plan: order.plan, status: order.status, at: order.createdAt, error: order.error || "" } : null,
@@ -567,6 +584,48 @@ async function tidy(env) {
   }
 }
 
+/* ---------- 회원 기록과 사전가입 혜택 ---------- */
+async function memberRoute(request, env) {
+  if (!env.GOOGLE_SA) throw new HttpError(503, "회원 기록은 준비 중이에요.", "not-configured");
+  if (request.method !== "POST") throw new HttpError(404, "없는 주소예요.");
+  const user = await verifyUser(request, env);
+  return { body: await member(user, (await request.json().catch(() => null)) || {}, env) };
+}
+// 계정을 만든 시각(ms). 알 수 없으면 0
+async function madeAt(env, uid) {
+  try {
+    const r = await fetch(`https://identitytoolkit.googleapis.com/v1/projects/${PROJECT}/accounts:lookup`, {
+      method: "POST", headers: { Authorization: `Bearer ${await serviceToken(env, "https://www.googleapis.com/auth/identitytoolkit")}`, "Content-Type": "application/json" },
+      body: JSON.stringify({ localId: [uid] }),
+    });
+    if (!r.ok) throw new Error(`lookup ${r.status} ${(await r.text()).slice(0, 300)}`);
+    return Number(((await r.json()).users || [{}])[0].createdAt) || 0;
+  } catch (e) { console.error("member", e && e.message); return 0; }
+}
+async function member(user, body, env) {
+  const uid = user.uid, path = `members/${uid}`, now = Date.now(), launched = LAUNCH_AT > 0 && now >= LAUNCH_AT;
+  let m = await getDoc(env, path);
+  if (!m) {
+    const made = await madeAt(env, uid);
+    if (!made && launched) throw new HttpError(503, "잠시 뒤에 다시 해 주세요.", "busy");   // 언제 가입했는지 모르는 채로 정하지 않는다
+    m = { uid, at: made || now, prelaunch: !launched || made < LAUNCH_AT };
+    if (!await createOnce(env, path, m)) m = await getDoc(env, path);
+  }
+  if (typeof body.mkt === "boolean" && body.mkt !== !!m.mkt) {
+    const change = { mkt: body.mkt, mktAt: now };
+    await patchDoc(env, path, change); Object.assign(m, change);
+  }
+  if (launched && m.prelaunch && !m.freeUntil) {
+    const ent = (await getDoc(env, `entitlements/${uid}`)) || {}, web = Number(ent.webUntil) || 0, play = Number(ent.playUntil) || 0;
+    if (!(web > now && ent.renews) && !(play > now)) {
+      const freeUntil = Math.max(LAUNCH_AT, web, play, Number(ent.giftUntil) || 0) + FREE_DAYS * DAY;
+      await writeEntitlement(env, uid, { freeUntil });
+      await patchDoc(env, path, { freeUntil }); m.freeUntil = freeUntil;
+    }
+  }
+  return { prelaunch: !!m.prelaunch, at: m.at, launched, freeUntil: m.freeUntil || 0, mkt: !!m.mkt };
+}
+
 /* ---------- 사용자 토큰 ---------- */
 const GIFT_MAX = 500;
 const cut = (v, n) => String(v == null ? "" : v).trim().slice(0, n);
@@ -592,6 +651,10 @@ async function tokenRoute(path, request, env) {
     case "GET /api/admin/tokens": return { body: await tokenList(env) };
     case "POST /api/admin/tokens/give": return { body: await tokenGive(user, body, env) };
     case "POST /api/admin/tokens/cancel": return { body: await tokenCancel(body, env) };
+    case "GET /api/admin/plus": return { body: await plusList(env) };
+    case "POST /api/admin/plus/give": return { body: await plusGive(user, body, env) };
+    case "POST /api/admin/plus/end": return { body: await plusEnd(user, body, env) };
+    case "POST /api/admin/plus/stop": return { body: await plusStop(user, body, env) };
     case "GET /api/admin/tutor": return { body: { rows: (await query(env, "tutorRows", { limit: 2000 })).map(({ raw, chk, ...r }) => ({ ...r, chk: chk ? JSON.parse(chk) : null })) } };
     case "POST /api/admin/tutor/save": return { body: await tutorSave(user, body, env) };
     case "POST /api/admin/tutor/check": return { body: await tutorCheck(body, env) };
@@ -740,7 +803,10 @@ async function tokenSync(user, body, env) {
 
 async function tokenForget(user, env) {
   await fs(env, "DELETE", `/tokenAccounts/${user.uid}`);
-  for (const c of ["tokenWallets", "tokenGifts"])
+  await fs(env, "DELETE", `/members/${user.uid}`);
+  const ent = await getDoc(env, `entitlements/${user.uid}`);
+  if (ent && !ent.webUntil) await fs(env, "DELETE", `/entitlements/${user.uid}`);   // 웹 멤버십이 있으면 /api/pay/close 가 지운다
+  for (const c of ["tokenWallets", "tokenGifts", "plusLogs"])
     for (const d of await query(env, c, { where: equals("uid", user.uid), limit: 300 })) await fs(env, "DELETE", `/${c}/${d.id}`);
   return { ok: true };
 }
@@ -766,6 +832,14 @@ async function accounts(env) {
   } catch (e) { console.error("token accounts", e && e.message); return null; }
 }
 
+// 로그인해서 쓰는 계정만 { uid, email, name, seen }. 제1당 익명 참가는 뺀다
+function realAccounts(all) {
+  return (all || []).flatMap((a) => {
+    const from = a.providerUserInfo || [], email = a.email || (from.find((p) => p.email) || {}).email || "";
+    return email || from.length ? [{ uid: a.localId, email, name: a.displayName || "", seen: Number(a.lastLoginAt) || 0 }] : [];
+  });
+}
+
 async function tokenList(env) {
   const [all, wallets, open, recent] = await Promise.all([
     accounts(env),
@@ -774,11 +848,7 @@ async function tokenList(env) {
     query(env, "tokenGifts", { orderBy: [{ field: { fieldPath: "at" }, direction: "DESCENDING" }], limit: 50 }),
   ]);
   const users = new Map();
-  for (const a of all || []) {
-    const from = a.providerUserInfo || [], email = a.email || (from.find((p) => p.email) || {}).email || "";
-    if (!email && !from.length) continue;   // 제1당 익명 참가
-    users.set(a.localId, { uid: a.localId, email, name: a.displayName || "", seen: Number(a.lastLoginAt) || 0, waiting: 0, wallet: null });
-  }
+  for (const a of realAccounts(all)) users.set(a.uid, { ...a, waiting: 0, wallet: null });
   for (const w of wallets) {
     let u = users.get(w.uid);
     if (!u) {
@@ -813,6 +883,62 @@ async function tokenCancel(body, env) {
   const path = `tokenGifts/${body.id}`, raw = await fs(env, "GET", `/${path}`), g = unfields(raw);
   if (!g || g.status !== "wait" || !await claim(env, path, raw, { status: "cancel", open: false })) throw new HttpError(409, "이미 받아 갔거나 취소한 토큰이에요.", "late");
   return { ok: true };
+}
+
+/* ---------- 플러스 가입자 관리 ---------- */
+const PLUS_DAYS_MAX = 366;
+const okUid = (v) => typeof v === "string" && /^[A-Za-z0-9]{6,128}$/.test(v);
+async function plusList(env) {
+  const latest = (field, limit) => ({ orderBy: [{ field: { fieldPath: field }, direction: "DESCENDING" }], limit });
+  const [all, ents, bills, orders, logs] = await Promise.all([
+    accounts(env), query(env, "entitlements", { limit: 5000 }), query(env, "billing", { limit: 5000 }),
+    query(env, "payOrders", latest("createdAt", 50)), query(env, "plusLogs", latest("at", 50)),
+  ]);
+  const users = new Map(realAccounts(all).map((a) => [a.uid, a]));
+  // 계정 목록에 없어도 플러스 기록이 있으면 보여 준다(자동 결제가 남아 있을 수 있어서)
+  const of = (uid) => { if (!users.has(uid)) users.set(uid, { uid, email: "", name: "", seen: 0, gone: !!all }); return users.get(uid); };
+  for (const e of ents) if (e.plusUntil) of(e.id).plus = { until: e.plusUntil, web: e.webUntil || 0, play: e.playUntil || 0, free: e.freeUntil || 0, gift: e.giftUntil || 0 };
+  for (const b of bills) if (b.nextChargeAt || (users.has(b.id) && users.get(b.id).plus)) of(b.id).bill = { plan: b.plan || "", card: b.card || "", next: b.nextChargeAt || 0 };
+  return {
+    accounts: !!all, max: PLUS_DAYS_MAX, users: [...users.values()],
+    orders: orders.map((o) => ({ id: o.id, uid: o.uid, plan: o.plan, amount: o.amount, kind: o.kind, status: o.status, at: o.paidAt || o.createdAt, mulNo: o.mulNo || "" })),
+    logs: logs.map((l) => ({ id: l.id, uid: l.uid, kind: l.kind, days: l.days || 0, note: l.note || "", at: l.at, until: l.until || 0 })),
+  };
+}
+// id 는 화면이 만든다: 답을 못 받아 다시 눌러도 같은 id 라 두 번 늘지 않는다(끝나는 날을 먼저 적어 두고 그대로 반영한다)
+async function plusGive(user, body, env) {
+  const { id, uid, days } = body;
+  if (!okId(id) || !okUid(uid)) throw new HttpError(400, "사용자를 다시 골라 주세요.", "bad-input");
+  if (!Number.isInteger(days) || days < 1 || days > PLUS_DAYS_MAX) throw new HttpError(400, `플러스는 1일부터 ${PLUS_DAYS_MAX}일까지 줄 수 있어요.`, "bad-input");
+  const path = `plusLogs/${id}`, ent = await getDoc(env, `entitlements/${uid}`);
+  let log = { uid, kind: "give", days, note: cut(body.note, 200), by: user.uid, at: Date.now(), until: Math.max(Date.now(), Number(ent && ent.plusUntil) || 0) + days * DAY, done: false };
+  if (!await createOnce(env, path, log)) {
+    log = await getDoc(env, path);
+    if (!log || log.kind !== "give" || log.uid !== uid || log.days !== days) throw new HttpError(409, "다시 시도해 주세요.", "conflict");
+  }
+  if (!log.done) {
+    await writeEntitlement(env, uid, { giftUntil: log.until });
+    await patchDoc(env, path, { done: true });
+  }
+  return { ok: true, until: log.until };
+}
+const plusLog = (env, user, uid, kind, until) => createOnce(env, `plusLogs/${crypto.randomUUID()}`, { uid, kind, by: user.uid, at: Date.now(), until, done: true });
+async function plusEnd(user, body, env) {
+  if (!okUid(body.uid)) throw new HttpError(400, "사용자를 다시 골라 주세요.", "bad-input");
+  const ent = await getDoc(env, `entitlements/${body.uid}`);
+  if (!ent || !(ent.giftUntil > Date.now())) throw new HttpError(409, "거둘 플러스가 없어요. 이미 끝났거나 거뒀어요.", "late");
+  const { plusUntil } = await writeEntitlement(env, body.uid, { giftUntil: 0 });
+  await plusLog(env, user, body.uid, "end", plusUntil);
+  return { ok: true, until: plusUntil };
+}
+async function plusStop(user, body, env) {
+  if (!okUid(body.uid)) throw new HttpError(400, "사용자를 다시 골라 주세요.", "bad-input");
+  if (!configured(env)) throw new HttpError(503, "웹 결제가 설정되어 있지 않아요.", "not-configured");
+  const bill = await getDoc(env, `billing/${body.uid}`);
+  if (!bill || !bill.nextChargeAt) throw new HttpError(409, "자동 결제가 이미 꺼져 있어요.", "late");
+  const { plusUntil } = await setRenew({ uid: body.uid }, false, env);
+  await plusLog(env, user, body.uid, "stop", plusUntil);
+  return { ok: true, until: plusUntil };
 }
 
 /* ---------- 일본어 질문 챗봇 ---------- */

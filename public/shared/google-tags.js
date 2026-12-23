@@ -3,7 +3,7 @@
 //   시간대는 다른데 Google 이 접속 위치를 유럽으로 보는 경우에는 통계·광고 저장을 기본 거부로 둔다.
 // - 단어 한 장 앱(window.JDAndroid)과 점검용 주소(localhost)에서도 불러오지 않는다. 앱 빌드(android/tango/build.gradle)에서도 뺀다.
 // - 학습·가입·앱 받기·결제 이벤트는 Google Analytics 로만 보낸다(send_to). Google Ads 의 전환 기준은 페이지 열기 그대로다.
-//   퀴즈: quiz_start·quiz_complete, 외우기 카드: card_start·card_complete, 가입: sign_up, 앱 받기: store_click, 결제: begin_checkout·purchase
+//   퀴즈: quiz_start·quiz_complete, 외우기 카드: card_start·card_complete, 가입: sign_up, 가입 안내: signup_prompt_view·click·dismiss, 앱 받기: store_click, 결제: begin_checkout·purchase
 //   단어·입력한 글·계정·이메일은 보내지 않는다.
 // - 바꾸면 개인정보처리방침(privacy.html) 3번도 함께 맞춘다.
 (function () {
@@ -33,7 +33,9 @@
     var p = study(d); p.question_count = d.total || 0; p.correct_count = d.correct || 0;
     send(d.kind === 'flash' ? 'card_complete' : 'quiz_complete', p);
   });
-  on('nd:sign-up', function (d) { send('sign_up', { method: d.method }); });   // /shared/account.js, 새 계정일 때만
+  on('nd:sign-up', function (d) { send('sign_up', { method: d.method, trigger: d.trigger || 'other' }); });   // /shared/account.js, 새 계정일 때만
+  // 가입 안내(/shared/join.js)를 봄·누름·닫음. trigger: quiz_complete · daily_complete · wordbook · token_lock
+  on('nd:join', function (d) { if (/^(view|click|dismiss)$/.test(d.act)) send('signup_prompt_' + d.act, { trigger: d.trigger }); });
   // 웹 멤버십(/shared/plusbox.js). 결제 시작은 페이앱 화면으로 넘어갈 때, 완료는 돌아와서 결제가 확인됐을 때
   function order(d) { return { currency: 'KRW', value: d.amount, items: [{ item_id: 'plus_' + d.plan, item_name: '플러스 ' + d.plan, price: d.amount, quantity: 1 }] }; }
   on('nd:checkout', function (d) { send('begin_checkout', order(d)); });

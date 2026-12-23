@@ -902,6 +902,8 @@
         [list(false), list(true)].forEach((sec) => { if (sec) end.append(sec); });
         if (f.history.length) { const pv = el("button", { type: "button", className: "flash-prev flash-prev-end" }, "‹ " + T.flashPrev); pv.addEventListener("click", flashPrev); end.append(pv); }
         end.append(actions);
+        // 가입 안내: 로그인하지 않은 사람에게만 (/shared/join.js, /japanese/ 만)
+        if (f.done && window.NDJoin) window.NDJoin.slot(end, "daily_complete", f);
         box.replaceChildren(end);
         const first = actions.querySelector("button") || back;
         if (first) first.focus({ preventScroll: true });
@@ -1005,7 +1007,7 @@
        단원은 주소 # (#level=N5&lesson=3) 로 열린다: ${cfg.wordbook}#… 링크가 바로 그 단원 창으로 온다 */
     let wordList = null;
     function paintWords() {
-      if (wordList) { wordList.refresh(); return; }   // 퀴즈를 풀고 돌아오면 외운 단어·단계 표시를 새로 읽는다
+      if (wordList) { wordList.refresh(); joinWords(); return; }   // 퀴즈를 풀고 돌아오면 외운 단어·단계 표시를 새로 읽는다
       if (!cfg.wordList || !window.NDWordList) return;
       const wl = cfg.wordList();
       const box = $("words-card");
@@ -1026,7 +1028,17 @@
       const list = el("ul", { className: "vocabulary-list", id: "vocabulary-list" });
       box.replaceChildren(head, el("p", { className: "path-lead" }, T.wordsLead), levels, tools, count, list);
       wordList = NDWordList.mount(Object.assign({}, wl, { root: box }));
+      joinWords();
     }
+    // 단어를 모은 사람에게 단어장 위에 가입 안내 한 줄 (/shared/join.js, /japanese/ 만)
+    function joinWords() {
+      if (!window.NDJoin || view !== "words") return;
+      const wl = cfg.wordList(), size = (k) => new Set(wl.store.read(wl.keys[k])).size;
+      let spot = $("words-join");
+      if (!spot) { spot = el("div", { id: "words-join" }); $("words-card").querySelector(".path-lead").after(spot); }
+      window.NDJoin.slot(spot, "wordbook", spot, { saved: size("saved"), checked: size("checked") });
+    }
+    window.addEventListener("nd:join-ready", joinWords);
     // 오늘 복습 카드 (학습 진도 탭 맨 위): 복습할 단어가 있으면 시작 버튼, 다 했으면 한 줄. 외운 단어가 없으면 숨긴다(false)
     function paintReview() {
       const box = $("review-card"), c = cfg.steps.reviewCount(cfg.words);
@@ -1272,6 +1284,7 @@
         if (s.kind !== "test") button(T.random, false, () => { const level = s.level || urlLevel() || "N5"; leave(); cfg.random(level); });
       }
       box.append(actions);
+      if (window.NDJoin) window.NDJoin.slot(box, "quiz_complete", s);
       // 광고: 웹 무료 단계면 결과 아래 광고 칸(/shared/webads.js). 앱은 결과가 나올 때 전면 광고를 셀 수 있게 알린다(tango.js)
       if (window.NDAds) window.NDAds.slot(box, "result");
       // 교재 추천(쿠팡 파트너스, 웹 무료 단계만): 이 결과의 급수 교재 (/shared/books.js)

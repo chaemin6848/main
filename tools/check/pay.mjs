@@ -35,10 +35,12 @@ globalThis.fetch = async (u, o = {}) => {
   const url = new URL(u);
   if (url.pathname.endsWith("securetoken@system.gserviceaccount.com")) return J({ keys: [jwk] });
   if (url.host === "oauth2.googleapis.com") return J({ access_token: "t", expires_in: 1e9 });
+  if (url.host === "identitytoolkit.googleapis.com") return J({ users: ["adminuser", "userone1", "usertwo2"].map((u) => ({ localId: u, email: u + "@x.kr", providerUserInfo: [{}] })).concat({ localId: "anonymous" }) });
   if (url.host === "firestore.googleapis.com") {
     const p = url.pathname.split("/documents")[1].replace(/^\//, ""), body = o.body && JSON.parse(o.body);
     if (url.pathname.endsWith(":runQuery")) {
-      const q = body.structuredQuery, f = q.where.fieldFilter;
+      const q = body.structuredQuery, f = q.where && q.where.fieldFilter;
+      if (!f) return J([...docs.keys()].filter((k) => k.startsWith(q.from[0].collectionId + "/")).map((k) => ({ document: out(k) })));
       return J([...docs.keys()].filter((k) => k.startsWith(q.from[0].collectionId + "/") && val(docs.get(k).fields[f.field.fieldPath]) <= Number(f.value.integerValue)).map((k) => ({ document: out(k) })));
     }
     if (o.method === "GET") return docs.has(p) ? J(out(p)) : J({}, 404);
@@ -189,5 +191,46 @@ await test("계정 삭제: 정기결제를 해지하고, 못 하면 삭제하지
 await test("결제하지 않고 나간 가입은 하루 뒤 거둠. 못 거두면 남겨서 늦은 결제도 반영", async () => {
   await api("/subscribe", form("yearly")); let id = lastId(); now += 2 * DAY; await cron(); assert.equal(get(`payOrders/${id}`), null); assert.equal(calls.at(-1).cancelmode, "ready"); assert.equal((await api("/me")).signup, null);
   await api("/subscribe", form()); id = lastId(); mode = "no"; now += 2 * DAY; await cron(); mode = "ok"; assert.equal(get(`payOrders/${id}`).status, "left"); await payNote(id); assert.ok((await api("/me")).plusUntil > now);
+});
+/* ---- 관리 페이지의 플러스 탭 (/api/admin/plus) ---- */
+const U = "userone1";
+async function admin(path = "", body, uid = "adminuser") {
+  const r = await send(new Request(`https://nihongodic.com/api/admin/plus${path}`, { method: body ? "POST" : "GET", headers: { Authorization: `Bearer ${await token(uid)}` }, body: body && JSON.stringify(body) }));
+  return { status: r.status, ...(await r.json()) };
+}
+const asAdmin = () => docs.set("users/adminuser", { fields: { role: { stringValue: "admin" } }, updateTime: "t0" });
+const give = (id, days, uid = U) => admin("/give", { id, uid, days, note: "시험" });
+const joinU = async () => { assert.equal((await api("/subscribe", form(), U)).status, 200); const id = lastId(); await payNote(id); return id; };
+await test("플러스 관리는 관리자만, 입력 확인", async () => {
+  asAdmin();
+  for (const [p, b] of [[""], ["/give", { id: "give0001", uid: U, days: 30 }], ["/end", { uid: U }], ["/stop", { uid: U }]]) assert.equal((await admin(p, b, U)).status, 403);
+  for (const d of [0, -1, 1.5, 367, "30"]) assert.equal((await give("give0001", d)).status, 400);
+  assert.equal((await give("give0001", 30, "a/b")).status, 400); assert.equal(get(`entitlements/${U}`), null);
+});
+await test("플러스 주기: 같은 번호로 다시 보내도 한 번만, 더 주면 이어 붙음, 거두면 바로 끝남", async () => {
+  asAdmin(); const end = now + 30 * DAY;
+  assert.equal((await give("give0001", 30)).until, end); now += HOUR; assert.equal((await give("give0001", 30)).until, end); assert.equal((await give("give0001", 7)).status, 409);
+  let me = await api("/me", null, U); assert.deepEqual([me.plusUntil, me.giftUntil, me.renews], [end, end, false]);
+  assert.equal((await give("give0002", 7)).until, end + 7 * DAY);
+  assert.equal((await admin("/end", { uid: U })).status, 200); assert.equal((await api("/me", null, U)).plusUntil, 0); assert.equal((await admin("/end", { uid: U })).status, 409);
+  await give("give0002", 7); assert.equal((await api("/me", null, U)).plusUntil, 0, "거둔 뒤 예전 요청이 다시 와도 살아나면 안 됨");
+});
+await test("결제 중인 사람에게 주면 낸 기간 뒤에 붙고 다음 결제도 그 뒤로 이어짐. 거두어도 낸 기간은 남음", async () => {
+  asAdmin(); const id = await joinU(), web = (await api("/me", null, U)).plusUntil;
+  assert.equal((await give("give0001", 10)).until, web + 10 * DAY); assert.equal((await api("/me", null, U)).renews, true);
+  await admin("/end", { uid: U }); assert.equal((await api("/me", null, U)).plusUntil, web);
+  await give("give0002", 10); now = at(2, 9); await payNote(id, "2"); assert.equal((await api("/me", null, U)).webUntil, Date.UTC(2027, 2, 20, 3));
+});
+await test("자동 결제 멈추기: 낸 기간은 그대로, 페이앱이 안 되면 멈췄다고 하지 않음", async () => {
+  asAdmin(); assert.equal((await admin("/stop", { uid: U })).status, 409); await joinU(); const until = (await api("/me", null, U)).plusUntil;
+  mode = "lost"; assert.equal((await admin("/stop", { uid: U })).status, 502); assert.equal((await api("/me", null, U)).renews, true);
+  mode = "ok"; assert.equal((await admin("/stop", { uid: U })).until, until); const me = await api("/me", null, U); assert.deepEqual([me.renews, me.plusUntil, me.canResume], [false, until, true]);
+});
+await test("목록: 상태·결제·기록이 보이고 익명 계정은 빠짐, 계정이 없어도 플러스 기록이 있으면 보임", async () => {
+  asAdmin(); await joinU(); await give("give0001", 5, "usertwo2"); await give("give0002", 5, "ghostuser");
+  const d = await admin(), u = (x) => d.users.find((y) => y.uid === x);
+  assert.equal(d.users.length, 4); assert.equal(u("adminuser").plus, undefined); assert.equal(u("ghostuser").gone, true);
+  assert.equal(u(U).bill.plan, "monthly"); assert.equal(u(U).bill.next, at(2, 9, 1, 0)); assert.ok(u(U).plus.web > now); assert.equal(u("usertwo2").plus.gift, now + 5 * DAY);
+  assert.deepEqual([d.orders.length, d.orders[0].status, d.orders[0].amount], [1, "paid", 2500]); assert.equal(d.logs.length, 2); assert.ok(!JSON.stringify(d).includes("rebillNo"));
 });
 console.log(`결제 시험 ${n}개 통과`);

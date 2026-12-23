@@ -62,7 +62,7 @@ globalThis.fetch = async (u, o = {}) => {
   }
   if (q.cmd === "billRequest") return new Response("state=1&errorMessage=&payurl=" + encodeURIComponent("https://www.payapp.kr/L/abc"));
   if (q.cmd === "billPay") {
-    if (mode === "no") return new Response("state=0&errorMessage=" + encodeURIComponent("한도 초과"));
+    if (mode === "no") return new Response("state=0&errno=70001&errorMessage=" + encodeURIComponent("한도 초과"));
     if (mode === "lost") throw new Error("timeout");
     return new Response("state=1&mul_no=777&price=" + q.price);
   }
@@ -133,7 +133,7 @@ await test("가짜 통보는 거절", async () => {
 });
 await test("첫 결제 거절: 플러스 없음, 등록 키·전화번호 삭제, 다시 가입 가능", async () => {
   mode = "no"; await join1();
-  const me = await api("/me"); assert.equal(me.signup.status, "failed"); assert.equal(me.signup.error, "한도 초과"); assert.equal(me.plusUntil, 0);
+  const me = await api("/me"); assert.equal(me.signup.status, "failed"); assert.equal(me.signup.error, "한도 초과 (페이앱 오류 70001)"); assert.equal(me.plusUntil, 0);
   assert.equal(count("billDelete"), 1); assert.equal(get("billing/u1").encBill, undefined); assert.equal(get("billing/u1").phone, undefined);
   mode = "ok"; await join1(); assert.ok((await api("/me")).plusUntil > now);
 });

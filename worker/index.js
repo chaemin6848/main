@@ -267,7 +267,10 @@ async function payapp(env, params, signed) {
     d = Object.fromEntries(new URLSearchParams((await r.text()).trim()));
   } catch (e) { d = {}; }
   if (d.state === "1") return d;
-  if (d.state === "0") throw new HttpError(402, d.errorMessage || "결제를 하지 못했어요.", "payapp");
+  if (d.state === "0") {
+    console.error("payapp refused", params.cmd, d.errno, d.errorMessage);
+    throw new HttpError(402, `${d.errorMessage || "결제를 하지 못했어요."}${d.errno ? ` (페이앱 오류 ${d.errno})` : ""}`, "payapp");
+  }
   throw new HttpError(502, "결제 회사의 답을 받지 못했어요. 잠시 뒤에 다시 확인해 주세요.", "unknown");
 }
 async function sha256(text) {

@@ -3,7 +3,7 @@
 // 단어 한 장 웹 멤버십 (페이앱 등록결제. 아래 비밀 값을 넣기 전에는 /api/pay/* 가 503 "준비 중")
 //   흐름: subscribe → 페이앱 카드 등록 화면(payurl) → 페이앱이 /payapp/bill 로 등록 키(encBill)를 알려 줌 → 첫 결제(billPay) → 계정에 플러스 기록
 //   GET  /api/pay/me          내 멤버십 상태 + 진행 중인 가입(signup: card 카드 등록 기다림 · charging 결제 확인 중 · paid · failed)
-//   POST /api/pay/subscribe   { plan, name, phone }  → { payurl }  카드 등록 화면 주소. 이름·전화번호는 페이앱이 꼭 받는 값
+//   POST /api/pay/subscribe   { plan, name, phone, from }  → { payurl }  카드 등록 화면 주소. 이름·전화번호는 페이앱이 꼭 받는 값
 //   POST /api/pay/cancel      다음 결제부터 멈춤 (이미 낸 기간은 끝까지 씀)
 //   POST /api/pay/resume      멈춘 멤버십 다시 켜기 (남은 기간이 끝나는 날부터 다시 결제)
 //   POST /api/pay/close       계정을 지우기 전에: 자동 결제를 멈추고 등록 키·전화번호를 지움 (/shared/account.js deleteAccount)
@@ -424,7 +424,7 @@ async function subscribe(user, body, env) {
   await patchDoc(env, `billing/${uid}`, { signup: id });
   const r = await payapp(env, {
     cmd: "billRequest", buyerName: name, buyerPhone: phone, smsuse: "n", var1: id,
-    feedbackurl: `${SITE}/api/pay/payapp/bill`, returnurl: `${SITE}/japanese/plus/?card=1`, skip_regpage: "y",
+    feedbackurl: `${SITE}/api/pay/payapp/bill`, returnurl: `${SITE}${body.from === "mypage" ? "/mypage/" : "/japanese/plus/"}?card=1`, skip_regpage: "y",
   });
   if (!/^https:\/\//.test(r.payurl || "")) throw new HttpError(502, "카드 등록 화면을 열지 못했어요. 잠시 뒤에 다시 해 주세요.", "payurl");
   return { payurl: r.payurl };

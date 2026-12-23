@@ -2,7 +2,7 @@
 //   localStorage nd_plus_web = plusUntil(ms). 웹 멤버십이든 앱 Play 구독이든 같은 칸 (끝나는 시각이 지나면 플러스가 아님).
 //   앱(WebView)에서는 JDAndroid.setWebPlus(ms) 로 알려 광고를 끄게 하고, Play 플러스 구독 토큰이 있으면 하루 한 번 서버로 보내
 //   계정에 기록한다(그래야 웹에서도 플러스). 로그아웃하면 지운다. 바뀌면 "nd:plus-changed".
-// /japanese/sync.js 와 웹 멤버십 화면(/japanese/plus/)이 불러온다.
+// /japanese/sync.js 와 웹 멤버십 칸(/shared/plusbox.js)이 불러온다.
 import { onUser, idToken } from "/shared/account.js";
 import { getApps } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import { getFirestore, doc, onSnapshot } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";

@@ -1,0 +1,19 @@
+/* 웹 멤버십 칸 (/shared/plusbox.js). 플러스 화면과 마이페이지가 함께 쓴다 */
+.nd-plus *{box-sizing:border-box}
+.nd-plus :is(.fine,.agree) a{color:inherit}
+.nd-plus h2{margin:0 0 8px;font-size:1.05rem}
+.nd-plus .join fieldset{margin:0;padding:0;border:0}.nd-plus .join legend{padding:0;margin:0 0 10px;font-weight:700}
+.nd-plus .plan{display:flex;gap:12px;align-items:center;margin:0 0 10px;padding:14px 16px;border:1px solid var(--line,#e4dfea);border-radius:12px;background:var(--paper,#fbf8f4);cursor:pointer}
+.nd-plus .plan input,.nd-plus .agree input{flex:none;width:18px;height:18px;margin:0;accent-color:var(--ink,#2a2c35)}
+.nd-plus .plan:has(:checked){border-color:var(--ink,#2a2c35);box-shadow:inset 0 0 0 1px var(--ink,#2a2c35)}.nd-plus .plan b{display:block;font-size:1.05rem}.nd-plus .plan small{display:block;color:var(--muted,#5f6470);font-size:.88rem;margin-top:3px}
+.nd-plus .f{display:block;margin:14px 0 0;font-size:.9rem;font-weight:700}.nd-plus .f input{display:block;width:100%;box-sizing:border-box;margin:6px 0 0;padding:12px;border:1px solid var(--line,#ccc);border-radius:10px;background:var(--card,#fff);color:inherit;font:inherit;font-size:16px;font-weight:400}
+.nd-plus .btn.wide{width:100%;padding:14px}
+.nd-plus .btn{display:inline-block;padding:10px 16px;border-radius:999px;border:1px solid var(--line,#ccc);background:var(--card,#fff);color:inherit;font:inherit;cursor:pointer;text-decoration:none}
+.nd-plus .btn.primary{background:var(--ink,#2a2c35);color:var(--on-ink,#fff);border-color:transparent;font-weight:700}
+.nd-plus .msg{padding:12px 14px;border-radius:12px;margin:0 0 14px;line-height:1.5}
+.nd-plus .msg.ok{background:rgba(45,106,57,.12)}.nd-plus .msg.err{background:rgba(180,40,40,.12)}
+.nd-plus dl{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;margin:0 0 12px}.nd-plus dt{color:var(--muted,#5f6470)}.nd-plus dd{margin:0}
+.nd-plus label.agree{display:flex;gap:8px;align-items:flex-start;margin:14px 0;font-size:.9rem;line-height:1.5}
+.nd-plus .why{margin:0;font-size:.88rem;line-height:1.55;color:var(--muted,#5f6470)}
+.nd-plus .prices dd b{font-size:1.05rem}.nd-plus .linklike{padding:0;border:0;background:none;color:inherit;font:inherit;font-weight:700;text-decoration:underline;cursor:pointer}
+.nd-plus .fine{font-size:.8rem;color:var(--muted,#5f6470);line-height:1.6;margin:14px 0 0}

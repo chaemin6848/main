@@ -1,9 +1,11 @@
-// 마이페이지: 사이트 전체 이용 현황.
+// 마이페이지: 계정 관리(이름·로그인 방법·로그아웃·삭제), 단어 한 장 플러스(/shared/plusbox.js), 이용 현황.
 // 로그인하면 계정에 저장된 기록(userData·dexSaves·나가타초 노트 회원 정보)을, 로그인하지 않았거나 계정 기록이 없으면 이 기기의 기록을 보여 준다.
-// 제1당은 계정에 저장하지 않으므로 늘 이 기기 기록이다. 읽기만 하고 아무것도 쓰지 않는다.
+// 제1당은 계정에 저장하지 않으므로 늘 이 기기 기록이다. 학습 기록은 읽기만 한다.
 import { onUser, loginForm, signOut, linkGoogle, updateName, errorText } from "/shared/account.js";
 import { getApps } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import { getFirestore, doc, getDoc, collection, query, where, getDocs } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+import { mountPlus } from "/shared/plusbox.js";
 
 const db = getFirestore(getApps()[0]);
 const ND = window.ND || { lang: "ko", t: s => s };
@@ -17,8 +19,12 @@ const num = n => Number(n || 0).toLocaleString(lang === "ko" ? "ko-KR" : lang ==
 const T = {
   title: ["마이페이지 | nihongodic", "マイページ | nihongodic", "My page | nihongodic"],
   h1: ["마이페이지", "マイページ", "My page"],
-  lead: ["nihongodic 도구를 얼마나 쓰고 있는지 한곳에서 봐요.", "nihongodicのツールの利用状況をまとめて確認できます。", "Your progress across every nihongodic tool, in one place."],
-  foot: ["기록을 읽기만 하고 바꾸지 않아요. 저장 항목은", "記録は読み取るだけで変更しません。保存項目は", "This page only reads your data. See what is stored in the"],
+  lead: ["계정과 플러스를 관리하고 학습 기록을 봐요.", "アカウントとプラスの管理、学習記録の確認ができます。", "Manage your account and Plus, and see your progress."],
+  plus: ["단어 한 장 플러스", "단어 한 장 플러스（プラス）", "단어 한 장 플러스 (Plus)"],
+  plusGo: ["혜택 보기 →", "開く →", "Open →"],
+  plusOther: ["단어 한 장(한국어판)의 멤버십이에요.", "韓国語話者向けの日本語単語アプリ「단어 한 장」のメンバーシップです。加入・解約は韓国語の画面で行います。", "This is the membership for 단어 한 장, our Japanese vocabulary quiz for Korean speakers. Joining and cancelling are on a Korean-language page."],
+  del: ["계정 삭제", "アカウント削除", "Delete account"],
+  foot: ["학습 기록은 읽기만 하고 바꾸지 않아요. 저장 항목은", "学習記録は読み取るだけで変更しません。保存項目は", "This page only reads your data. See what is stored in the"],
   priv: ["개인정보처리방침", "プライバシーポリシー", "Privacy Policy"],
   foot2: ["에서 볼 수 있어요.", "をご覧ください。", "."],
   guest: ["로그인하지 않았어요", "ログインしていません", "Not signed in"],
@@ -227,7 +233,7 @@ let form = null;
 function acctCard(user, state) {
   const box = $("acct");
   if (!user) {
-    box.innerHTML = `<div class="acct"><span class="avatar" aria-hidden="true">?</span><span class="who"><b>${L("guest")}</b><span>${L("guestT")}</span></span></div><div id="loginbox"></div>`;
+    box.innerHTML = `<div class="acct"><span class="avatar" aria-hidden="true"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg></span><span class="who"><b>${L("guest")}</b><span>${L("guestT")}</span></span></div><div id="loginbox"></div>`;
     if (!form) form = loginForm(lang);
     $("loginbox").appendChild(form.el);
     return;
@@ -244,9 +250,11 @@ function acctCard(user, state) {
       ${hasG ? "" : `<p class="note">${L("linkHint")}</p>`}
       <p class="note" id="acct-msg" role="status"></p>
     </div>
-    <p class="note${state === "bad" ? " bad" : ""}">${L(state === "load" ? "acctNote" : state === "bad" ? "acctBad" : "acctOk")}</p>`;
+    <p class="note${state === "bad" ? " bad" : ""}">${L(state === "load" ? "acctNote" : state === "bad" ? "acctBad" : "acctOk")}</p>
+    <div class="del-row"><button type="button" class="nd-link" id="del">${L("del")}</button></div>`;
   const img = box.querySelector("img"); if (img) img.onerror = () => { img.parentNode.textContent = initial; };
   $("out").onclick = () => signOut();
+  $("del").onclick = () => { scrollTo(0, 0); ND.openDelete(); };   // 위쪽 메뉴의 계정 상자에서 본인 확인 뒤 지운다
   const msg = $("acct-msg"), say = (t, bad) => { msg.textContent = t || ""; msg.classList.toggle("bad", !!bad); };
   // 성공 문구는 다시 그린 뒤에도 남긴다 (연동·이름 변경은 계정 알림 → 카드 다시 그리기로 이어진다)
   if (acctFlash && Date.now() < acctFlash.until) say(acctFlash.t);
@@ -264,6 +272,7 @@ let acctFlash = null;
 function renderAll(user, cloud, state) {
   document.title = L("title"); $("t-h1").textContent = L("h1"); $("t-lead").textContent = L("lead");
   $("t-foot").textContent = L("foot"); $("t-priv").textContent = L("priv"); $("t-priv").href = "/privacy?lang=" + lang; $("t-foot2").textContent = L("foot2");
+  $("t-plus").textContent = L("plus"); $("t-plus-go").textContent = L("plusGo");
   acctCard(user, state);
   // 도감·나가타초 노트·제1당은 lumipomi.com 으로 옮겨서(12월 18일) 여기서는 일본어 도구만 보여 준다. dexCard·polCard·jdCard 는 lumipomi 쪽에서 다시 쓸 수 있게 남겨 둠
   $("tools").innerHTML = [wordsCard(cloud.userData), alarmCard(cloud.userData)].join("");
@@ -289,4 +298,7 @@ async function loadCloud(user) {
 }
 
 renderAll(null, {}, "ok");
+// 멤버십 칸은 한국어뿐이라 다른 언어에서는 안내와 링크만 둔다
+if (lang === "ko") mountPlus({ box: $("plus-box"), msg: $("plus-msg"), from: "mypage", login: () => { $("acct").scrollIntoView({ block: "start", behavior: "smooth" }); if (form) form.focus(); } });
+else $("plus-box").innerHTML = `<p class="note">${L("plusOther")}</p>`;
 onUser(u => { if (u) loadCloud(u); else { seq++; renderAll(null, {}, "ok"); } });

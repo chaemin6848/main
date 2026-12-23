@@ -292,7 +292,7 @@
     me: { ko: "내 계정", ja: "アカウント", en: "Account" },
     out: { ko: "로그아웃", ja: "ログアウト", en: "Log out" },
     wait: { ko: "로그인 준비 중…", ja: "ログインの準備中…", en: "Getting sign-in ready…" },
-    my: { ko: "마이페이지 · 이용 현황", ja: "マイページ・利用状況", en: "My page · your progress" },
+    my: { ko: "마이페이지 · 계정과 플러스", ja: "マイページ・アカウント管理", en: "My page · account and progress" },
     del: { ko: "계정 삭제", ja: "アカウント削除", en: "Delete account" },
     delWarn: { ko: "계정과 서버에 저장된 기록(기록 동기화, 도감, 나가타초 노트 회원 정보, 제1당 멀티 참가 기록)이 모두 지워지며 되돌릴 수 없습니다.",
       ja: "アカウントとサーバーに保存された記録（記録の同期、図鑑、永田町ノートの会員情報、第一党のマルチ参加記録）がすべて削除され、元に戻せません。",
@@ -347,6 +347,10 @@
     ".gear:hover{background:var(--line)}" +
     ".gear:focus-visible{outline:2px solid var(--ink);outline-offset:2px}" +
     ".gear svg{width:18px;height:18px;flex:none}" +
+    // 마이페이지 버튼: 로그인하면 프로필 사진(없으면 첫 글자), 아니면 사람 아이콘
+    ".prof{display:grid;place-items:center;flex:none;width:44px;height:44px;border-radius:50%;overflow:hidden;background:var(--cream,var(--card,var(--paper)));color:var(--ink);font-size:17px;font-weight:800;text-decoration:none;box-sizing:border-box}" +
+    ".prof:hover{background:var(--line)}.prof:focus-visible{outline:2px solid var(--ink);outline-offset:2px}" +
+    ".prof svg{width:21px;height:21px}.prof img{width:100%;height:100%;object-fit:cover;display:block}" +
     ".gear .av{width:22px;height:22px;margin-right:-4px;border-radius:50%;overflow:hidden;display:grid;place-items:center;background:var(--cream,var(--line));font-size:11px;font-weight:800}" +
     ".gear .av img{width:100%;height:100%;object-fit:cover;display:block}" +
     "@media (max-width:560px){.gear{padding:0 12px;font-size:13px}}" +
@@ -522,6 +526,7 @@
     close: { ko: "설정 닫기", ja: "設定を閉じる", en: "Close settings" },
     lang: { ko: "언어", ja: "言語", en: "Language" },
     acct: { ko: "계정", ja: "アカウント", en: "Account" },
+    my: { ko: "마이페이지", ja: "マイページ", en: "My page" },
     study: { ko: "학습", ja: "学習", en: "Learning" },
     app: { ko: "앱", ja: "アプリ", en: "App" },
     howto: { ko: "사용법 다시 보기", ja: "使い方をもう一度見る", en: "Show the tutorial again" }
@@ -567,8 +572,10 @@
     shost.id = "nd-settings";
     shost.className = "st" + (APP ? " inapp" : "");
     sroot = shost.attachShadow({ mode: "open" });
-    sroot.innerHTML = "<style>:host{all:initial;display:inline-block;font-family:inherit;color:var(--ink)}" + CSS + "</style>" +
+    sroot.innerHTML = "<style>:host{all:initial;display:inline-flex;align-items:center;gap:7px;font-family:inherit;color:var(--ink)}" + CSS + "</style>" +
       '<button type="button" class="gear" aria-haspopup="dialog" aria-expanded="false" aria-label="' + SET.open[lang] + '">' + GEAR + '<span class="t">' + SET.open[lang] + '</span><span class="av" aria-hidden="true" hidden></span></button>' +
+      // 앱 안에는 마이페이지가 없고 웹 결제도 보이면 안 되므로, 앱에서는 예전처럼 설정 버튼에 작은 사진만 붙인다
+      (APP ? "" : '<a class="prof" href="/mypage/" title="' + SET.my[lang] + '" aria-label="' + SET.my[lang] + '">' + PERSON + "</a>") +
       '<dialog class="sheet" aria-label="' + SET.open[lang] + '"><div class="sh">' +
       '<div class="sh-head"><b>' + SET.open[lang] + '</b><button type="button" class="x" aria-label="' + SET.close[lang] + '">×</button></div>' +
       langSection() +
@@ -633,10 +640,12 @@
     popMe.hidden = !u; popIn.hidden = !!u; popHint.hidden = !!u || !popHint.textContent;
     pop.classList.toggle("wide", !u);
     if (SETTINGS) {
-      // 설정 버튼에는 로그인했을 때만 작은 프로필 사진(없으면 첫 글자)을 붙인다
-      var av = accBtn.querySelector(".av");
-      av.textContent = ""; av.hidden = !u;
-      if (u) {
+      // 웹은 마이페이지 버튼, 앱은 설정 버튼에 프로필 사진(없으면 첫 글자)을 보인다
+      var prof = sroot.querySelector(".prof"), av = prof || accBtn.querySelector(".av");
+      if (!prof) av.hidden = !u;
+      if (!u) av.innerHTML = prof ? PERSON : "";
+      else {
+        av.textContent = "";
         var ini = function () { av.textContent = (u.name || u.email || "?").trim().charAt(0).toUpperCase(); };
         if (u.photo) { var im = document.createElement("img"); im.alt = ""; im.referrerPolicy = "no-referrer"; im.src = u.photo; im.onerror = function () { av.textContent = ""; ini(); }; av.appendChild(im); }
         else ini();

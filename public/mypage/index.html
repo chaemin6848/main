@@ -5,13 +5,14 @@
 <script async src="/shared/google-tags.js"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>마이페이지 | nihongodic</title>
-<meta name="description" content="nihongodic의 모든 도구 이용 현황을 한곳에서 봅니다."><meta property="og:image" content="https://nihongodic.com/shared/og/home.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:image" content="https://nihongodic.com/shared/og/home.png"><meta name="twitter:card" content="summary_large_image">
+<meta name="description" content="nihongodic 계정과 단어 한 장 플러스를 관리하고 학습 기록을 봅니다."><meta property="og:image" content="https://nihongodic.com/shared/og/home.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:image" content="https://nihongodic.com/shared/og/home.png"><meta name="twitter:card" content="summary_large_image">
 <meta name="robots" content="noindex">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2314284a'/%3E%3Ctext x='16' y='23' font-size='20' text-anchor='middle' fill='%23fff'%3E日%3C/text%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;700&family=Noto+Sans+KR:wght@400;500;700;800&display=swap" media="print" onload="this.media='all'"><noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;700&family=Noto+Sans+KR:wght@400;500;700;800&display=swap"></noscript>
 <link rel="stylesheet" href="/shared/site.css">
+<link rel="stylesheet" href="/shared/plusbox.css">
 <style>
 :root{--lime:#a9d9ff;--coral:#ffd9c7;--rose:#ffd9c7;--sand:#ffe38a}
 /* 색은 /shared/site.css. 위에 계정 카드, 아래에 도구별 현황 카드가 한 줄씩 쌓인다 */
@@ -63,6 +64,8 @@ h1{margin:6px 0 0;font-size:clamp(26px,6vw,38px);font-weight:800;letter-spacing:
 .ways>b{font-size:14px}
 .way{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:14px;border:1px solid var(--line);border-radius:12px;padding:8px 12px}
 .way .ok{color:var(--ok);font-weight:700;font-size:13px}.way .muted{color:var(--muted);font-size:13px}
+.del-row{border-top:1px solid var(--line);padding-top:12px}.del-row .nd-link{color:var(--red)}
+#plus-msg:empty{display:none}#plus-box>:first-child{margin-top:0}#plus-box>:last-child{margin-bottom:0}.nd-plus .msg{margin:0}
 .note:empty{display:none}
 /* 로그인 상자 (/shared/account.js loginForm) */
 .nd-login,.nd-form{display:grid;gap:8px;max-width:360px}.nd-login *{box-sizing:border-box}
@@ -93,11 +96,17 @@ footer a{color:var(--muted)}
     <p class="lead" id="t-lead"></p>
   </header>
   <section class="card" id="acct" style="--accent:var(--line)"></section>
+  <section class="card" id="plus" style="--accent:var(--lime)">
+    <div class="head"><span class="glyph" aria-hidden="true">＋</span><h2 id="t-plus">단어 한 장 플러스</h2><a class="go" href="/japanese/plus/" id="t-plus-go"></a></div>
+    <div id="plus-msg" class="nd-plus" role="status" aria-live="polite"></div>
+    <div id="plus-box" class="nd-plus"></div>
+  </section>
   <div id="tools" style="display:flex;flex-direction:column;gap:18px"></div>
   <footer><span id="t-foot"></span> <a href="/privacy" id="t-priv"></a><span id="t-foot2"></span></footer>
 </div>
 <script src="/alarm/data.js"></script>
 <script src="/alarm/i18n.js"></script>
+<script src="/shared/payconfig.js"></script>
 <script type="module" src="app.js"></script>
 </body>
 </html>

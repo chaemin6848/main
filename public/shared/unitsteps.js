@@ -318,6 +318,7 @@
     const why = typeof WHY[reason] === "function" ? WHY[reason]() : WHY[reason] || (pay && pay.ready() ? "플러스로 더 많은 기능을 쓸 수 있어요." : "플러스는 준비 중이에요. 열리면 이런 점이 달라져요.");
     box.innerHTML = `<div class="s"><h2 id="nd-tier-h">더 공부하려면</h2><p>${why}</p>
 <div data-reward></div>
+<div data-join></div>
 ${compareTable()}
 ${APP_OUT ? `<a class="b p" href="${PLAY}" target="_blank" rel="noopener">앱 받기 (무료)</a>` : `<button class="b" type="button" disabled>안드로이드 앱 (곧 출시)</button>`}
 ${pay && pay.ready() ? `<a class="b" href="/japanese/plus/">웹 멤버십 ${pay.plans.monthly.price}/월부터 (앱에서도 사용)</a>` : `<a class="b" href="/japanese/plus/">플러스 자세히 보기 (준비 중)</a>`}
@@ -326,6 +327,7 @@ ${pay && pay.ready() ? `<a class="b" href="/japanese/plus/">웹 멤버십 ${pay.
     box.addEventListener("click", (e) => { if (e.target === box || e.target.hasAttribute("data-close")) close(); });
     document.addEventListener("keydown", function esc(e) { if (e.key === "Escape") { close(); document.removeEventListener("keydown", esc); } });
     document.body.append(box);
+    if (window.NDJoin) window.NDJoin.slot(box.querySelector("[data-join]"), "token_lock", box, { close });   // 로그인 전이면 가입 안내 (/shared/join.js)
     // 웹 보상형 광고 버튼 (/shared/webreward.js): 하루 새 단원·오늘 복습 한도일 때만, 광고 단위가 있을 때만
     const rk = reason === "daily" ? "units" : reason === "review" ? "review" : "";
     const slotEl = box.querySelector("[data-reward]");
@@ -362,7 +364,7 @@ ${pay && pay.ready() ? `<a class="b" href="/japanese/plus/">웹 멤버십 ${pay.
     box.innerHTML = `<div class="s"><h2 id="nd-token-h">${id ? "토큰으로 단원 열기" : "내 토큰"}</h2>
 <div class="bal">🪙 ${w.b}<small>개 있어요${st >= 2 ? ` · 연속 ${st}일째` : ""}</small></div><p>${lead}</p>
 ${id && enough ? `<button type="button" class="b p" data-open>토큰 ${c}개로 열기</button>` : ""}
-<div data-reward></div>
+<div data-reward></div><div data-join></div>
 <ul><li>매일 처음 들어오면 토큰 ${r.tokens}개 (최대 ${TOKEN_CAP}개까지 모여요)</li><li>광고를 보면 토큰 ${REWARD.tokens}개 (하루 ${REWARD_MAX}번)</li>
 <li>날마다 이어서 단원 테스트를 통과하면 ${STREAK.every}일째마다 ${STREAK.gain}개</li><li>단원 하나 여는 값: ${costs}</li><li>${uidNow() ? "토큰은 계정에 저장돼서 로그인한 모든 기기에서 같아요" : "로그인하면 토큰이 계정에 저장돼서 어느 기기에서나 같아요"}</li></ul>
 <button type="button" class="b" data-plus>플러스는 토큰 없이 모든 단원</button>
@@ -375,6 +377,7 @@ ${id && enough ? `<button type="button" class="b p" data-open>토큰 ${c}개로 
     });
     document.addEventListener("keydown", function esc(e) { if (e.key === "Escape") { close(); document.removeEventListener("keydown", esc); } });
     document.body.append(box);
+    if (id && !enough && window.NDJoin) window.NDJoin.slot(box.querySelector("[data-join]"), "token_lock", box, { close, tokens: true });
     // 광고 보고 토큰 받기: 웹은 webreward.js(Ad Manager), 앱은 tango.js(AdMob). 광고를 못 쓰면 칸을 뺀다
     const slotEl = box.querySelector("[data-reward]");
     const ads = app() ? window.NDAppReward : window.NDWebReward;

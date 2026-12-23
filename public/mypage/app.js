@@ -1,7 +1,7 @@
 // 마이페이지: 계정 관리(이름·로그인 방법·로그아웃·삭제), 단어 한 장 플러스(/shared/plusbox.js), 이용 현황.
 // 로그인하면 계정에 저장된 기록(userData·dexSaves·나가타초 노트 회원 정보)을, 로그인하지 않았거나 계정 기록이 없으면 이 기기의 기록을 보여 준다.
 // 제1당은 계정에 저장하지 않으므로 늘 이 기기 기록이다. 학습 기록은 읽기만 한다.
-import { onUser, loginForm, signOut, linkGoogle, updateName, errorText } from "/shared/account.js";
+import { onUser, loginForm, signOut, linkGoogle, updateName, member, errorText } from "/shared/account.js";
 import { getApps } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import { getFirestore, doc, getDoc, collection, query, where, getDocs } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
@@ -54,6 +54,17 @@ const T = {
   none: ["아직 기록이 없어요.", "まだ記録がありません。", "Nothing here yet."],
   admin: ["관리", "管理", "Admin"],
   adminD: ["사용자 토큰과 과외 신청을 봐요. 관리자 계정에만 보여요.", "ユーザーのトークンと家庭教師の申し込みを確認します。管理者のアカウントにだけ表示されます。", "User tokens and tutoring requests. Only admin accounts see this."],
+  // 사전가입 혜택·메일 수신
+  pre: ["사전가입 혜택", "事前登録特典", "Early sign-up benefit"],
+  preWait: ["예약됨", "予約済み", "Reserved"],
+  preWaitD: ["앱이 출시되면 이 계정에 단어 한 장 플러스 1개월이 자동으로 적용돼요.", "アプリの公開後、このアカウントに「단어 한 장 플러스」1か月分が自動で適用されます。", "When the app launches, one free month of 단어 한 장 Plus is added to this account automatically."],
+  preHoldD: ["지금 쓰는 플러스 구독이 끝나면 이어서 30일이 적용돼요.", "ご利用中のプラスが終了したあと、続けて30日分が適用されます。", "Your 30 free days start after your current Plus subscription ends."],
+  preOn: ["적용 중 (~{d})", "適用中（{d}まで）", "Active (until {d})"],
+  preEnd: ["종료", "終了", "Ended"],
+  mkt: ["새 소식과 혜택을 이메일로 받기 (선택, 광고성 정보 수신 동의)", "お知らせや特典をメールで受け取る（任意、広告メールの受信に同意）", "Email me news and offers (optional, marketing emails)"],
+  mktOn: ["메일 수신에 동의했어요.", "メールの受信に同意しました。", "You'll get our emails."],
+  mktOff: ["메일 수신 동의를 거뒀어요.", "メールの受信同意を取り消しました。", "You won't get our emails."],
+  mktBad: ["저장하지 못했어요. 잠시 뒤에 다시 해 주세요.", "保存できませんでした。しばらくしてからお試しください。", "Couldn't save. Please try again later."],
   // 단어
   words: ["단어 퀴즈", "単語クイズ", "Vocabulary quizzes"],
   saved: ["내 단어장", "マイ単語帳", "My words"],
@@ -250,10 +261,12 @@ function acctCard(user, state) {
       <div class="way"><span>${L("wGoogle")}</span>${hasG ? `<span class="ok">${L("linked")}</span>` : `<button type="button" class="btn pri" id="link-g">${L("doLink")}</button>`}</div>
       <div class="way"><span>${L("wEmail")}</span><span class="${hasE ? "ok" : "muted"}">${L(hasE ? "linked" : "unlinked")}</span></div>
       ${hasG ? "" : `<p class="note">${L("linkHint")}</p>`}
+      <div id="member"></div>
       <p class="note" id="acct-msg" role="status"></p>
     </div>
     <p class="note${state === "bad" ? " bad" : ""}">${L(state === "load" ? "acctNote" : state === "bad" ? "acctBad" : "acctOk")}</p>
     <div class="del-row"><button type="button" class="nd-link" id="del">${L("del")}</button></div>`;
+  memberRow(user);
   const img = box.querySelector("img"); if (img) img.onerror = () => { img.parentNode.textContent = initial; };
   $("out").onclick = () => signOut();
   $("del").onclick = () => { scrollTo(0, 0); ND.openDelete(); };   // 위쪽 메뉴의 계정 상자에서 본인 확인 뒤 지운다
@@ -270,6 +283,33 @@ function acctCard(user, state) {
   $("nm-form").onsubmit = ev => { ev.preventDefault(); const v = $("nm").value.trim(); if (!v || v === user.name) return; run(ev.submitter || $("nm-form").querySelector("button"), () => updateName(v), L("savedOk")); };
 }
 let acctFlash = null;
+
+// 사전가입 혜택 상태와 광고성 메일 수신 동의 (worker/index.js 의 /api/member). 못 읽으면 칸을 비워 둔다
+let memberOf = null;   // { uid, m }
+async function memberRow(user) {
+  if (!memberOf || memberOf.uid !== user.uid) {
+    memberOf = { uid: user.uid, m: member().catch(() => null) };
+  }
+  const mine = memberOf, m = await mine.m, box = $("member");
+  if (!m) { if (memberOf === mine) memberOf = null; return; }
+  if (!box || memberOf !== mine) return;
+  let html = "";
+  if (m.prelaunch) {
+    const d = m.freeUntil && new Date(m.freeUntil).toLocaleDateString({ ko: "ko-KR", ja: "ja-JP", en: "en-US" }[lang], { year: "numeric", month: "long", day: "numeric" });
+    const on = m.freeUntil > Date.now(), state = !m.freeUntil ? L("preWait") : on ? L("preOn", { d }) : L("preEnd");
+    html += `<div class="way"><span>${L("pre")}</span><span class="${m.freeUntil && !on ? "muted" : "ok"}">${esc(state)}</span></div>`;
+    if (!m.freeUntil) html += `<p class="note">${L(m.launched ? "preHoldD" : "preWaitD")}</p>`;
+  }
+  html += `<label class="mkt"><input type="checkbox"${m.mkt ? " checked" : ""}><span>${L("mkt")}</span></label><p class="note" role="status"></p>`;
+  box.innerHTML = html;
+  const c = box.querySelector("input"), say = box.querySelector("[role=status]");
+  c.onchange = async () => {
+    const on = c.checked; c.disabled = true;
+    try { mine.m = Promise.resolve(await member({ mkt: on })); say.textContent = L(on ? "mktOn" : "mktOff"); }
+    catch (e) { c.checked = !on; say.textContent = L("mktBad"); }
+    c.disabled = false;
+  };
+}
 
 function renderAll(user, cloud, state) {
   document.title = L("title"); $("t-h1").textContent = L("h1"); $("t-lead").textContent = L("lead");

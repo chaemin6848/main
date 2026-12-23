@@ -76,13 +76,14 @@ export function mountPlus({ box, msg: msgEl, from = "", login = () => { if (wind
     const now = Date.now(), active = me.plusUntil > now, web = me.webUntil > now, play = me.playUntil > now;
     let html = "";
     if (active) {
-      html += `<dl><dt>상태</dt><dd>${play && !web ? "앱(Google Play) 구독으로 플러스 사용 중" : "플러스 사용 중"}</dd>`;
+      html += `<dl><dt>상태</dt><dd>${play && !web ? "앱(Google Play) 구독으로 플러스 사용 중" : !web ? "사전가입 혜택으로 플러스 사용 중" : "플러스 사용 중"}</dd>`;
       html += `<dt>${me.renews ? "다음 결제" : "끝나는 날"}</dt><dd>${date(me.renews ? me.nextChargeAt : me.plusUntil)}</dd>`;
       if (web && me.plan && P.plans[me.plan]) html += `<dt>요금제</dt><dd>${P.plans[me.plan].label} ${P.plans[me.plan].price}</dd>`;
       if (web && me.card) html += `<dt>카드</dt><dd>${esc(me.card)}</dd>`;
       html += `</dl>`;
       if (web && me.renews) html += `<button type="button" class="btn" data-act="cancel">멤버십 해지 (다음 결제부터 멈춤)</button>`;
       else if (web) html += `<p>${me.plan === "yearly" ? "1년 이용권이라 자동으로 다시 결제되지 않아요." : "자동 결제가 꺼져 있어요."} ${date(me.plusUntil)}까지 쓸 수 있어요.</p>${me.canResume ? '<button type="button" class="btn primary" data-act="resume">자동 결제 다시 켜기</button>' : ""}`;
+      else if (!play) html += `<p>무료 기간이 끝나도 자동으로 결제되지 않아요.</p>`;
       else html += `<p class="fine">구독 관리와 해지는 Google Play 의 정기 결제에서 할 수 있어요.</p>`;
       box.innerHTML = html;
     } else if (!P.ready() && !me.canJoin) {   // canJoin: 열기 전에 시험하는 계정(Worker 의 PAY_TESTERS)

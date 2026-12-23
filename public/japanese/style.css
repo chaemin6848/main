@@ -712,3 +712,15 @@ html.nd-app .web-only { display:none; }
 .level-hint span { color:var(--muted); font-size:14px; }
 .level-hint::after { content:""; position:absolute; right:20px; top:50%; width:9px; height:9px; border:solid var(--muted); border-width:2.5px 2.5px 0 0; transform:translateY(-50%) rotate(45deg); }
 .level-hint:hover { background:var(--hl); }
+
+/* ── 불러오는 동안: 단어 자료를 받아 quizsession.js paintChrome 이 화면을 그리기(data-view) 전에는 빈 퀴즈 뼈대 대신 탭과 카드 자리만 보인다.
+   처음 온 사람은 오늘의 한 장이 먼저 나와 있으니 자리도 안 보인다. 네 단어장이 함께 쓴다 ── */
+.app-shell:not([data-view]) .quiz-card, .app-shell:not([data-view]):has(.today-card:not([hidden])) #test-controls { display:none; }
+.app-shell:not([data-view]) #test-controls { display:block; margin:0; padding:0; border:0; background:none; box-shadow:none; }
+.app-shell:not([data-view]) #test-controls > * { display:none; }
+.app-shell:not([data-view]) #test-controls::before { content:""; display:block; height:56px; margin:0 0 16px; border-radius:16px; background:var(--cream); }
+.app-shell:not([data-view]) #test-controls::after { content:"불러오는 중…"; display:grid; place-items:center; height:240px; border-radius:24px; background:var(--card); color:var(--muted); font-size:16px; animation:nd-wait 1.4s ease-in-out infinite alternate; }
+.app-shell:not([data-view]) #test-controls:lang(ja)::after { content:"読み込み中…"; }
+.app-shell:not([data-view]) #test-controls:lang(en)::after { content:"Loading…"; }
+@keyframes nd-wait { to { color:color-mix(in srgb, var(--muted) 45%, transparent); } }
+@media (prefers-reduced-motion:reduce) { .app-shell:not([data-view]) #test-controls::after { animation:none; } }

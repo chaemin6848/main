@@ -105,6 +105,21 @@
       animation: msgIn 0.25s ease-out forwards;
     }
 
+    /* 로그인 상자 (/shared/account.js 의 nd-*) */
+    .nd-login, .nd-form { display: grid; gap: 9px; }
+    .nd-login p { margin: 0; }
+    .nd-google, .nd-submit { min-height: 44px; padding: 10px 14px; border-radius: 12px; font-size: 14px; font-weight: 700; background: #4f46e5; color: #fff; }
+    .nd-submit { background: #eef2ff; color: #4338ca; }
+    .nd-google:disabled, .nd-submit:disabled { opacity: .6; }
+    .nd-or { text-align: center; }
+    .nd-or, .nd-note, .nd-field, .nd-agree, .nd-link, .nd-msg { font-size: 12.5px; color: #64748b; }
+    .nd-field { display: grid; gap: 4px; }
+    .nd-field[hidden], .nd-agree[hidden], .nd-link[hidden], .nd-google[hidden], .nd-or[hidden], .nd-msg:empty { display: none; }
+    .nd-field input { width: 100%; min-width: 0; box-sizing: border-box; padding: 9px 12px; border: 1px solid #94a3b8; border-radius: 12px; background: #fff; color: #1e293b; font-size: 16px; }
+    .nd-agree { display: flex; gap: 7px; align-items: flex-start; }
+    .nd-agree a, .nd-link { text-decoration: underline; }
+    .nd-links { display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+    .nd-msg.bad { color: #be123c; }
     button {
       touch-action: manipulation;
     }
@@ -219,6 +234,7 @@
             placeholder="AI 튜터에게 뭐든 물어보세요 (예: 이 문장 맞나요?)"
             class="w-full bg-transparent text-sm text-slate-800 placeholder:text-slate-400 outline-none"
             autocomplete="off"
+            maxlength="500"
           />
         </div>
         <button
@@ -230,6 +246,10 @@
           <i data-lucide="send" class="w-4 h-4"></i>
         </button>
       </form>
+      <p class="text-[11px] text-slate-500 text-center">
+        <span id="ask-usage" class="font-semibold">로그인하면 물어볼 수 있어요.</span>
+        AI가 쓴 답이라 틀릴 수 있어요. 질문은 Anthropic으로 보내져요.
+      </p>
     </footer>
 
     <!-- 4. SAVED VOCABULARY SLIDE-OVER DRAWER -->
@@ -328,8 +348,12 @@
     let savedWords = JSON.parse(localStorage.getItem('onewordcard_chat_saved') || '[]');
     let isBusy = false;
 
-    // Gemini API configuration (Leave apiKey empty; Canvas runtime injects it)
-    const apiKey = "";
+    // AI 답은 단어 한 장의 질문 창과 같은 서버(nihongodic.com/api/ask, 저장소 worker/index.js)가 준다.
+    // 로그인한 사람만, 하루 횟수도 질문 창과 함께 센다. AI 키는 서버에만 있다(이 페이지에 넣지 말 것)
+    const ASK_API = 'https://nihongodic.com/api/ask';
+    let account = null;      // /shared/account.js (아래 module 스크립트가 넣는다)
+    let user = null;
+    let chatTurns = [];      // 이 화면에서 나눈 질문·답. 최근 8개만 보낸다
 
     // =========================================================================
     // 3. Init
@@ -578,7 +602,7 @@
     }
 
     // =========================================================================
-    // 6. Quick Actions & Gemini API Integration
+    // 6. Quick Actions & AI 질문
     // =========================================================================
     function handleQuickAction(action) {
       if (isBusy) return;
@@ -595,11 +619,11 @@
         appendUserMessage('🧩 방금 단어 퀴즈 내줘');
         appendQuizBubble(currentWord);
       } else if (action === 'dialogue') {
-        sendToGemini(`'${currentWord.kanji}(${currentWord.reading})' 단어를 넣어서 실제 일본인 친구와 나누는 짧은 대화(2~3턴)와 한국어 해석을 만들어줘.`);
+        askAi(`'${currentWord.kanji}(${currentWord.reading})' 단어를 넣어서 실제 일본인 친구와 나누는 짧은 대화(2~3턴)와 한국어 해석을 만들어줘.`);
       } else if (action === 'nuance') {
-        sendToGemini(`'${currentWord.kanji}(${currentWord.reading}, ${currentWord.meaning})'의 뉘앙스와 비슷한 유의어와의 차이점을 쉽게 알려줘.`);
+        askAi(`'${currentWord.kanji}(${currentWord.reading}, ${currentWord.meaning})'의 뉘앙스와 비슷한 유의어와의 차이점을 쉽게 알려줘.`);
       } else if (action === 'keigo') {
-        sendToGemini(`'${currentWord.kanji}(${currentWord.reading})'를 경어(존댓말/겸양어/정중어)나 직장/격식 있는 자리에서는 어떻게 표현하는지 알려줘.`);
+        askAi(`'${currentWord.kanji}(${currentWord.reading})'를 경어(존댓말/겸양어/정중어)나 직장/격식 있는 자리에서는 어떻게 표현하는지 알려줘.`);
       }
     }
 
@@ -610,60 +634,84 @@
       const text = input.value.trim();
       if (!text) return;
       input.value = '';
-      sendToGemini(text);
+      askAi(text);
     }
 
-    async function sendToGemini(userPrompt) {
+    async function askAi(userPrompt) {
+      if (!user) { showLogin(userPrompt); return; }
       isBusy = true;
       document.getElementById('send-btn').disabled = true;
       appendUserMessage(userPrompt);
       const typingEl = appendTypingIndicator();
 
-      const wordCtx = currentWord
-        ? `- 급수: ${currentWord.level}\n- 한자: ${currentWord.kanji}\n- 히라가나: ${currentWord.reading}\n- 뜻: ${currentWord.meaning}\n- 예문: ${currentWord.exampleJp} (${currentWord.exampleKo})`
-        : '선택된 단어 없음';
-
-      const systemInstruction = `당신은 '단어 한 장 - AI 챗' 앱의 친절하고 다정한 개인 일본어 튜터입니다.
-마치 카카오톡/라인에서 친한 선생님에게 1:1로 배우는 것처럼 따뜻하고 자연스러운 한국어 반말/해요체(친근한 해요체)로 답변하세요.
-
-현재 학습 중인 단어:
-${wordCtx}
-
-규칙:
-1. 모바일 채팅 화면에서 읽기 좋게 핵심만 간결하고 깔끔하게 답변하세요.
-2. 일본어 단어와 예문에는 읽기(히라가나)와 한국어 해석을 함께 적어주세요.
-3. 문법, 경어(존댓말/겸양어), 유의어 뉘앙스, 한자 읽는 법을 물으면 이유까지 쉽게 설명하세요.
-4. 너무 길지 않게 3~7줄 내외로 답하고, 필요하면 다음 질문을 가볍게 유도해 주세요.`;
-
-      const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
-      const payload = {
-        contents: [{ role: 'user', parts: [{ text: userPrompt }] }],
-        systemInstruction: { parts: [{ text: systemInstruction }] }
-      };
-
       try {
-        const res = await fetch(url, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(payload)
-        });
-
-        const data = await res.json();
-        const reply = data?.candidates?.[0]?.content?.parts?.[0]?.text;
-
+        const data = await callAsk({ messages: [...chatTurns, { role: 'user', content: withWord(userPrompt) }].slice(-8) });
         typingEl.remove();
-        if (reply) {
-          appendAiMessage(formatSimpleMarkdown(reply));
-        } else {
-          appendAiMessage('앗, 지금은 답변을 불러오지 못했어요. 잠시 후 다시 말씀해 주세요!');
-        }
+        appendAiMessage(formatSimpleMarkdown(data.answer));
+        if (!data.offTopic) chatTurns.push({ role: 'user', content: withWord(userPrompt) }, { role: 'assistant', content: data.answer });
+        showUsage(data);
       } catch (err) {
         typingEl.remove();
-        appendAiMessage('네트워크 연결에 문제가 생겼어요. 잠시 후 다시 시도해 주세요.');
+        if (err.code === 'login') { user = null; showUsage(null); showLogin(userPrompt); }
+        else {
+          appendAiMessage(escapeHtml(err.message));
+          document.getElementById('chat-input').value = userPrompt.slice(0, 500);
+        }
       } finally {
         isBusy = false;
         document.getElementById('send-btn').disabled = false;
       }
+    }
+
+    // 지금 보는 단어를 질문 앞에 붙인다 ("이 단어 예문 더 줘"처럼 물어도 알아듣게)
+    function withWord(text) {
+      return currentWord ? `(지금 보는 단어: ${currentWord.kanji}, ${currentWord.reading}, ${currentWord.meaning})\n${text}` : text;
+    }
+
+    async function callAsk(body) {
+      const token = await account.idToken().catch(() => '');
+      let res;
+      try {
+        res = await fetch(ASK_API, {
+          method: body ? 'POST' : 'GET',
+          headers: { ...(token ? { Authorization: `Bearer ${token}` } : {}), ...(body ? { 'Content-Type': 'application/json' } : {}) },
+          body: body ? JSON.stringify(body) : undefined
+        });
+      } catch (e) {
+        throw new Error('네트워크 연결에 문제가 생겼어요. 잠시 후 다시 시도해 주세요.');
+      }
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw Object.assign(new Error(data.error || '답을 받지 못했어요. 잠시 뒤에 다시 물어봐 주세요.'), { code: data.code || '' });
+      return data;
+    }
+
+    function showUsage(s) {
+      document.getElementById('ask-usage').textContent = !user ? '로그인하면 물어볼 수 있어요.' : s && s.limit != null ? `오늘 ${s.used || 0}/${s.limit}번` : '';
+    }
+
+    // 로그인 상자를 대화 안에 띄운다. 로그인하면 묻던 질문을 입력칸에 되돌려 놓는다
+    function showLogin(question) {
+      document.querySelectorAll('.login-msg').forEach(el => el.remove());
+      if (question) document.getElementById('chat-input').value = question.slice(0, 500);
+      if (!account) { appendAiMessage('로그인 준비 중이에요. 잠시 후 다시 보내 주세요.'); return; }
+      const msg = appendAiMessage('AI에게 물어보려면 로그인해 주세요. <strong>단어 한 장</strong>과 같은 계정이에요.<div class="login-slot mt-2.5"></div>');
+      msg.classList.add('login-msg');
+      msg.querySelector('.login-slot').append(account.loginForm('ko').el);
+      scrollToBottom();
+    }
+
+    // /shared/account.js 를 다 읽으면 불린다
+    function startAccount(mod) {
+      account = mod;
+      mod.onUser(u => {
+        const before = user && user.uid;
+        user = u || null;
+        if (before && before !== (user && user.uid)) chatTurns = [];
+        showUsage(null);
+        if (!user) return;
+        document.querySelectorAll('.login-msg').forEach(el => el.remove());
+        callAsk().then(showUsage).catch(() => {});
+      });
     }
 
     // =========================================================================
@@ -828,6 +876,10 @@ ${wordCtx}
         toast.classList.add('opacity-0', 'pointer-events-none');
       }, 1900);
     }
+  </script>
+  <script type="module">
+    import * as account from '/shared/account.js';
+    startAccount(account);
   </script>
 </body>
 </html>

@@ -723,3 +723,24 @@ html.nd-app .web-only { display:none; }
 .review-card .path-lead { flex-basis:100%; order:1; margin:0; }
 .review-card .path-row { margin:0; }
 @media (max-width:767px) { .today-face { margin:38px auto 26px; } }
+
+/* 따라 하기 튜토리얼 (12월 24일, shared/tour.js): 진짜 화면에 하나씩 붙는 말풍선. 로고의 말풍선처럼 굵은 테두리, 남색 무대 위에서도 보이게 노란색.
+   꼬리는 가리키는 쪽(기본 위, 카드 단계는 아래). 지금 누를 것은 .tour-on 이 천천히 반짝인다 */
+.tour { position:relative; margin:16px 0 14px; padding:13px 16px 8px; border:3px solid var(--edge); border-radius:18px; background:#ffe38a; color:#14284a; word-break:keep-all; }
+.tour:lang(ja) { word-break:normal; }
+.tour::before { content:""; position:absolute; left:50%; top:-10px; width:14px; height:14px; margin-left:-7px; border:solid var(--edge); border-width:3px 0 0 3px; background:inherit; transform:rotate(45deg); }
+.tour strong { display:block; font-size:17px; font-weight:800; letter-spacing:-.02em; line-height:1.35; }
+.tour p { margin:3px 0 0; font-size:14.5px; line-height:1.5; }
+.tour-row { display:flex; align-items:center; gap:4px 14px; flex-wrap:wrap; }
+.tour-dots { display:flex; gap:4px; margin-right:auto; }
+.tour-dots i { width:7px; height:7px; border-radius:50%; background:rgba(20,40,74,.22); }
+.tour-dots i.is-on { background:#14284a; }
+.tour-row button, .tour-row a { min-height:44px; padding:0 2px; border:0; background:none; color:#14284a; font:inherit; font-size:14px; font-weight:700; line-height:44px; text-decoration:underline; text-underline-offset:3px; cursor:pointer; }
+.tour-row button:focus-visible { outline-color:#14284a; }
+/* 카드 단계에서는 단계 줄 자리를 말풍선이 대신 쓴다: 카드가 아래로 밀리지 않는다 */
+.tour-cards #unit-bar { display:none; }
+.tour-cards .tour { margin-top:0; min-height:104px; }
+.tour-cards .tour::before { top:auto; bottom:-10px; border-width:0 3px 3px 0; }
+.tour-on { animation:tour-on 1.6s ease-in-out infinite; border-radius:14px; }
+@keyframes tour-on { 50% { box-shadow:0 0 0 5px rgba(255,227,138,.75); } }
+@media (prefers-reduced-motion:reduce) { .tour-on { animation:none; box-shadow:0 0 0 3px #ffe38a; } }

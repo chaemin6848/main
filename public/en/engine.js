@@ -155,22 +155,13 @@
     // 단어 사전의 ★과 같은 모양·동작: 누를 때마다 넣고 빼며, 상태는 ★/☆와 aria-pressed로만 알린다
     function updateSave() { const saved = readSet(KEYS.saved).has(wordKey(state.current)); els.save.hidden = false; els.save.setAttribute("aria-pressed", String(saved)); els.save.firstElementChild.textContent = saved ? "★" : "☆"; }
     /* Practice sets (lesson · missed words · My words): /shared/quizsession.js */
-    // The guide waits until the first card or question has been seen, then shows once on the way back to a tab
-    let studiedHere = false;
-    window.addEventListener("nd:session-start", () => { studiedHere = true; });
-    const openTutorial = () => { const d = $("tutorial-dialog"); if (d && !d.open && !get(KEYS.tutorial)) { d.showModal(); $("tutorial-start").focus(); } };
     const session = NDQuizSession.create({
       lang: "en", words, levelName: shortLevel, lessons: lessonsOf, wordKey,
       keys: { saved: KEYS.saved, wrong: KEYS.wrong, prefs: PREFIX + "test_prefs" }, store: { read: readSet, save: saveSet },
       wordbook: LIST_URL,
       steps: unitSteps(),
       wordList: listConfig,
-      // First visit: one word card (/shared/quizsession.js paintToday)
-      today: {
-        title: "Today's card", flip: "Show meaning", go: "Start today's card →",
-        free: () => "Free to start, no login needed"
-      },
-      onTab: () => { if (studiedHere) openTutorial(); },
+      tour: KEYS.tutorial,
       missed: (w) => (JA
         ? { head: w.word, headLang: "ja", sub: `${w.reading && w.reading !== w.word ? `${w.reading} · ` : ""}${w.english}` }
         : { head: koFirst(w.korean), headLang: "ko", sub: w.english }),
@@ -271,10 +262,9 @@
       pick();
     });
     const dialog = $("tutorial-dialog");
-    // The guide shows once: however it closes (button, ×, Esc), it stays hidden afterwards
+    // The tutorial itself is the speech bubbles in /shared/tour.js; this dialog only opens from Settings
     const close = () => dialog.close();
-    if (dialog) dialog.addEventListener("close", () => set(KEYS.tutorial, "1"));
-    $("tutorial-start").addEventListener("click", close);
+    $("tutorial-start").addEventListener("click", () => { close(); NDTour.restart(); session.showTab("home"); });
     $("tutorial-close").addEventListener("click", close);
     if (els.score) els.score.textContent = state.score;
     // 로그인한 계정에서 더 새 기록을 받으면(/shared/sync.js) 맞힌 개수와 저장 버튼을 다시 그린다

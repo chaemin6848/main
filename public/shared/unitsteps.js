@@ -179,7 +179,7 @@
       act(w, { k: "open", u: id, c, t: Date.now() + OPEN_MS }); saveWallet(w); changed();
       return true;
     },
-    // 첫 화면의 "오늘의 한 장"(quizsession.js): 처음 한 번만 그 단원을 토큰 없이 24시간 연다. 이미 썼으면 false (그다음부터는 토큰 창)
+    // 처음 온 사람의 "첫 단원"(quizsession.js paintPath): 처음 한 번만 그 단원을 토큰 없이 24시간 연다. 이미 썼으면 false (그다음부터는 토큰 창)
     openFirst(id) {
       if (!rule()) return true;
       const w = wallet();

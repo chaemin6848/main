@@ -6,7 +6,7 @@ const BLIND = 20, GOAL = 200;
 const box = document.getElementById("tutor");
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
 const button = (text, cls, fn) => { const b = el("button", cls, text); b.type = "button"; b.onclick = fn; return b; };
-let drafts = [], saved = {}, at = "", back = [], skipped = new Set(), turn = 0, running = false, message = "", checkBtn = null;
+let drafts = [], saved = {}, at = "", back = [], skipped = new Set(), turn = 0, running = false, message = "", checkBtn = null, onlyBad = true;
 
 async function call(path, body) {
   const r = await fetch("/api/admin/tutor" + path, {
@@ -20,10 +20,12 @@ async function call(path, body) {
 const mine = (d) => saved[d.id] || {};
 const flags = (d) => Object.values(mine(d).chk || {}).filter((c) => !c.ok);
 const done = () => drafts.filter((d) => mine(d).status);
+const suspects = () => drafts.filter((d) => !mine(d).status && flags(d).length);
+const filtering = () => onlyBad && done().length >= BLIND && drafts.some((d) => flags(d).length);   // 처음 20개는 검사 결과를 감추므로 거르지 않는다
 
 // 다음에 볼 것: 처음 20개는 순서대로, 그 뒤로는 검사 모델이 의심한 것부터
 function next() {
-  const left = drafts.filter((d) => !mine(d).status), fresh = left.filter((d) => !skipped.has(d.id));
+  const left = filtering() ? suspects() : drafts.filter((d) => !mine(d).status), fresh = left.filter((d) => !skipped.has(d.id));
   if (!fresh.length) skipped.clear();
   const list = fresh.length ? fresh : left;
   if (done().length >= BLIND) list.sort((a, b) => flags(b).length - flags(a).length);
@@ -36,9 +38,14 @@ function render() {
   const n = done(), ok = n.filter((d) => mine(d).status === "ok");
   box.append(el("p", "note", `통과 ${ok.length} · 버림 ${n.length - ok.length} · 남음 ${drafts.length - n.length} (목표 ${GOAL}개)`));
   const m = el("p", "note", message); m.setAttribute("role", "status"); box.append(m);
+  if (n.length >= BLIND && drafts.some((x) => flags(x).length)) {
+    const l = el("label", "tt-only"), c = el("input"); c.type = "checkbox"; c.checked = onlyBad;
+    c.onchange = () => { onlyBad = c.checked; skipped.clear(); at = next(); render(); box.querySelector(".tt-only input").focus(); };
+    l.append(c, `AI가 의심한 답만 보기 (남은 것 ${suspects().length}개)`); box.append(l);
+  }
   const d = drafts.find((x) => x.id === at);
   if (d) box.append(card(d, m));
-  else box.append(el("p", "", drafts.length ? "모두 확인했어요." : "아직 초안이 없어요."));
+  else box.append(el("p", "", !drafts.length ? "아직 초안이 없어요." : filtering() && n.length < drafts.length ? "AI가 의심한 답은 모두 확인했어요. 나머지도 보려면 위의 표시를 끄세요." : "모두 확인했어요."));
   const tools = el("div", "ctl"), left = drafts.filter((x) => !mine(x).chk);
   if (left.length) { checkBtn = button(running ? "AI 검사 멈추기" : `AI 검사 돌리기 (${left.length}개)`, "", () => running ? (running = false) : check()); tools.append(checkBtn); }
   if (ok.length) tools.append(button("통과한 답 내려받기", "", download));
@@ -93,6 +100,7 @@ async function check() {
   };
   await Promise.all([work(), work(), work()]);
   if (t !== turn) return;
+  if (!at) { at = next(); if (at) { message = ""; running = false; render(); } }
   running = false; message = error || `AI 검사 ${count}개를 마쳤어요.`;
   if (status()) status().textContent = message;
   const rest = drafts.filter((d) => !mine(d).chk).length;

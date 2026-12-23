@@ -47,6 +47,7 @@ python3 tools/check/links.py     # 사이트 안 깨진 링크. --live 는 배�
 python3 tools/check/sitemap.py   # sitemap.xml 날짜를 고친 날에 맞춤(고쳐지면 함께 커밋). Actions 는 --check
 node tools/check/pay.mjs         # 웹 멤버십 결제(worker/index.js)를 가짜 페이앱으로 시험. 결제 코드를 고쳤을 때
 node tools/check/tokens.mjs      # 사용자 토큰(worker/index.js 의 /api/tokens·/api/admin/tokens, 토큰 지갑). 그 코드를 고쳤을 때
+node tools/check/ask.mjs         # 질문 AI 서버(worker/index.js 의 /api/ask). 그 코드를 고쳤을 때. 답의 품질은 tools/ask-eval/README.md
 node tools/check/smoke.js        # 모든 페이지를 360px로 열어 JS 오류·가로 넘침·메뉴 확인
 ```
 

@@ -97,7 +97,7 @@ const session = NDQuizSession.create({
   }),
   // 初めての人の最初の画面: 単語カード一枚 (/shared/quizsession.js paintToday)
   today: {
-    title: "今日の一枚", unit: (level) => `${level} 第1課`, flip: "カードを押すと意味が見えます", go: "今日の一枚を始める →", goNote: (n) => `このカードから${n}枚を覚えます`,
+    title: "今日の一枚", flip: "意味を見る", go: "今日の一枚を始める →",
     free: () => "ログインなしで無料で始められます"
   },
   onTab: () => { if (studiedHere) openTutorial(); },

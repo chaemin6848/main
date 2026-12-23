@@ -167,7 +167,7 @@
       wordList: listConfig,
       // First visit: one word card (/shared/quizsession.js paintToday)
       today: {
-        title: "Today's card", unit: (level) => `${level} · Lesson 1`, flip: "Tap the card to see the meaning", go: "Start today's card →", goNote: (n) => `Learn ${n} cards, starting with this one`,
+        title: "Today's card", flip: "Show meaning", go: "Start today's card →",
         free: () => "Free to start, no login needed"
       },
       onTab: () => { if (studiedHere) openTutorial(); },

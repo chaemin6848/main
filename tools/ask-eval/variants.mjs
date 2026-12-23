@@ -10,9 +10,9 @@ const BASE = `너는 한국어를 쓰는 일본어 학습자를 돕는 "단어 �
 // worker 의 <선생님 지시> 구간을 그대로 떼어 와 실행한다. 서버와 시험이 늘 같은 글·같은 사전 찾기를 쓴다
 const src = readFileSync(new URL("../../worker/index.js", import.meta.url), "utf8").match(/\/\/ <선생님 지시>[\s\S]*?\/\/ <\/선생님 지시>/);
 if (!src) throw new Error("worker/index.js 에서 <선생님 지시> 구간을 찾지 못함");
-const tutor = new Function(`${src[0]}\nreturn { ASK_SYSTEM, dictIndex, dictFind, tutorSystem, tutorTidy, tutorLeak };`)();
+const tutor = new Function(`${src[0]}\nreturn { ASK_SYSTEM, dictIndex, dictFind, tutorSystem, tutorTidy, tutorBad };`)();
 const vocab = readFileSync(new URL("../../public/japanese/vocab-core.js", import.meta.url), "utf8");
-export const { tutorTidy: tidy, tutorLeak: leak } = tutor;
+export const { tutorTidy: tidy, tutorBad: bad } = tutor;
 export const dict = tutor.dictIndex(vocab);
 const nodict = tutor.dictIndex("");
 const now = (m, lv) => tutor.tutorSystem(m, lv, dict);

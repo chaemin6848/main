@@ -1,1 +1,1 @@
-variants=now,nodict sets=dev reps=3
+variants=base,now sets=test reps=3

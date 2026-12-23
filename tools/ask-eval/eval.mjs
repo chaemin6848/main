@@ -2,7 +2,7 @@
 // 실행: ANTHROPIC_API_KEY=… node tools/ask-eval/eval.mjs "variants=base,now sets=dev,test reps=2"
 //   GitHub 에서는 run.txt 첫 줄이 그 인자다(.github/workflows/ask-eval.yml). 질문 하나에 약 ₩0.3
 import { readFileSync, writeFileSync, mkdirSync } from "node:fs";
-import { VARIANTS, dict, tidy, leak } from "./variants.mjs";
+import { VARIANTS, dict, tidy, bad } from "./variants.mjs";
 import { grade } from "./grade.mjs";
 
 const arg = Object.fromEntries((process.argv[2] || "").trim().split(/\s+/).filter(Boolean).map((s) => s.split("=")));
@@ -16,7 +16,7 @@ const MODEL = "claude-haiku-5-5", PRICE = { in: 0.10, out: 0.50 }, KRW = 1450;
 async function answer(v, item) {
   const a = await askOnce(v, item);
   if (a.error || v.raw) return a;
-  if (!a.text || leak(a.text)) {
+  if (bad(a.text)) {
     const b = await askOnce(v, item);
     if (b.error) return b;
     return { ...b, text: tidy(b.text), ms: a.ms + b.ms, inTok: a.inTok + b.inTok, outTok: a.outTok + b.outTok, again: true };

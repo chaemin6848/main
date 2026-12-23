@@ -860,10 +860,15 @@ function dictFind(dict, text, max = 6) {
   }
   return [...new Set(out)].slice(0, max);
 }
-// 답에서 지시문으로 막히지 않는 것을 글로 고친다: 가나에 똑같은 읽기 よかった(よかった), 보기를 따라 붙인 "답:"
-const tutorTidy = (text) => text.replace(/([ぁ-んァ-ヶー]{2,})[((]\1[))]/g, "$1").replace(/^답:\s*/, "").trim();
-// 다듬지 않은 혼잣말이 섞인 답 ("Wait, …"). 드물지만 나오면 한 번 더 묻는다
-const tutorLeak = (text) => /(^|[\s(])(Wait|Hmm|Let me|Actually|I need to|I should)\b|\(정정\)/.test(text);
+// 답에서 지시문으로 막히지 않는 것을 글로 고친다: 가나에 똑같은 읽기 よかった(よかった), 보기를 따라 붙인 "답:", 다시 물어도 남은 혼잣말
+const tutorTidy = (text) => (tutorMutter(text) > 40 ? text.slice(0, tutorMutter(text)) : text).replace(/([ぁ-んァ-ヶー]{2,})[((]\1[))]/g, "$1").replace(/^답:\s*/, "").trim();
+// 다듬지 않은 혼잣말("Wait, …")이 시작되는 곳. 없으면 -1
+const tutorMutter = (text) => text.search(/(^|[\s(])(Wait|Hmm|Let me|Actually|I need to|I should)\b|\(정정\)/);
+// 다시 물어야 할 답: 비었거나, 혼잣말이 섞였거나, 설명까지 일본어로 쓴 답(한글이 다섯 글자에 하나도 안 됨). 드물지만 나오면 한 번 더 묻는다
+const tutorBad = (text) => {
+  const ko = (text.match(/[가-힣]/g) || []).length, jp = (text.match(/[ぁ-んァ-ヶ一-龯々]/g) || []).length;
+  return !text || tutorMutter(text) >= 0 || ko * 4 < jp;
+};
 // 지시문 뒤에 배우는 급수와, 질문에 나온 단어의 단어장 내용을 붙인다
 function tutorSystem(messages, level, dict) {
   const found = dictFind(dict, messages[messages.length - 1].content);
@@ -988,7 +993,7 @@ async function claude(env, system, messages, again = true) {
   const res = await r.json();
   if (res.stop_reason === "refusal") throw new HttpError(422, "이 질문에는 답할 수 없어요. 다른 일본어 질문을 해 주세요.", "refusal");
   let text = (res.content || []).filter((b) => b.type === "text").map((b) => b.text).join("").trim();
-  if (again && (!text || tutorLeak(text))) return claude(env, system, messages, false);
+  if (again && tutorBad(text)) return claude(env, system, messages, false);
   if (!text) throw new HttpError(502, "답을 받지 못했어요. 잠시 뒤에 다시 물어봐 주세요.", "ai");
   if (res.stop_reason === "max_tokens") text += "…";
   return askAnswer(text);

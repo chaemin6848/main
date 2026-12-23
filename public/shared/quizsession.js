@@ -559,12 +559,12 @@
       if (cfg.steps && cfg.steps.reviewCount && path && !$("review-card")) {
         const rc = el("section", { id: "review-card", className: "path-card review-card" });
         rc.setAttribute("aria-label", T.review); rc.hidden = true;
-        path.before(rc);
+        path.after(rc);
       }
       if (cfg.steps && !$("level-progress") && (path || tc)) {
         const box = el("section", { id: "level-progress", className: "level-progress" });
         box.setAttribute("aria-label", T.progressTitle); box.hidden = true;
-        if (path) path.after(box); else tc.before(box);
+        if (path) ($("review-card") || path).after(box); else tc.before(box);
         // 처음 온 사람: 자기 수준부터 알고 싶으면 레벨 테스트로
         const hint = el("button", { type: "button", id: "level-hint", className: "level-hint" });
         hint.append(el("b", {}, T.placeTitle));

@@ -1,6 +1,7 @@
 package com.nihongodic.jeildang;
 
 import android.annotation.SuppressLint;
+import android.annotation.TargetApi;
 import android.app.Activity;
 import android.content.Intent;
 import android.content.SharedPreferences;
@@ -16,6 +17,7 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.view.WindowInsets;
 import android.webkit.JavascriptInterface;
+import android.webkit.RenderProcessGoneDetail;
 import android.webkit.WebChromeClient;
 import android.webkit.WebResourceRequest;
 import android.webkit.WebResourceResponse;
@@ -68,10 +70,12 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.util.Collections;
 import java.util.EnumMap;
+import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.Executors;
 import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.regex.Pattern;
 
 /**
  * 제1당 앱 화면 하나.
@@ -80,12 +84,12 @@ import java.util.concurrent.atomic.AtomicBoolean;
  * - 페이지에는 window.JDAndroid 를 연다: showBanner(보일지), hasGoogle(), googleSignIn(), version(),
  *   privacyOptionsRequired(), privacyOptions() (유럽 등에서 광고 동의를 다시 고르는 창),
  *   adFreeState(), buyAdFree(), restorePurchases() (광고 제거 결제),
- *   showInterstitial() (분기 전환 때 페이지가 부른다. 간격은 앱이 지킨다),
+ *   showInterstitial() (개표 화면을 닫은 뒤·끝난 판을 떠날 때 페이지가 부른다. 간격은 앱이 지킨다), logEvent(이름, JSON) (이용 통계),
  *   rewardReady(), showReward() (혼자 하기 '긴급 후원'. 결과는 __jdReward(받았는지)로 알린다)
  *   게임(index.html·nav.js·account.js)은 이걸 보고 앱 모드(메뉴 없음, 체험판 제한 없음)로 돈다.
  * - 광고: AdMob 하단 배너. 게임 화면에서만 보인다(키보드가 떠 있는 동안은 페이지가 숨긴다).
  *   유럽 등은 Google UMP 동의 창을 먼저 띄우고, 첫 화면 아래 '광고 개인정보 설정'으로 언제든 다시 고를 수 있다.
- * - 전면 광고: 페이지가 분기 전환 때 부르면, 앱을 연 뒤·지난 전면/보상형 광고 뒤 INTERSTITIAL_GAP 이 지났을 때만 띄운다.
+ * - 전면 광고: 페이지가 쉬는 지점(개표 화면을 닫은 뒤, 끝난 판을 떠날 때)에 부르면, 앱을 연 뒤·지난 전면/보상형 광고 뒤 INTERSTITIAL_GAP 이 지났을 때만 띄운다.
  * - 보상형 광고: 사용자가 직접 눌렀을 때만 띄우고, 끝까지 봐서 보상을 받았는지 페이지에 알린다(보상 내용은 페이지가 정한다).
  * - 광고 제거: Play 일회성 상품 no_ads(1회 결제, 소모 안 함). 산 사람은 배너·전면·보상형 광고를 띄우지 않는다
  *   (보상형은 광고 없이 바로 보상을 받은 것으로 알린다).
@@ -94,7 +98,7 @@ import java.util.concurrent.atomic.AtomicBoolean;
  *   전면 광고가 닫히면 페이지의 __jdAdClosed() 를 불러 페이지가 가끔 광고 제거를 권하게 한다.
  *   산 기록은 Play 가 기준이다(앱을 열 때마다 다시 확인, 환불되면 광고가 돌아온다). 기기에는 빨리 열기 위한 표시만 둔다.
  * - 바탕색은 페이지 종이색(res/values·values-night 의 bg)에 맞춘다.
- * - 이용 통계: Firebase Analytics(앱 안 SDK). 이용자 수·실시간 이용자·세션 같은 자동 수집만 쓰고, 사용자 ID·광고 ID는 보내지 않는다.
+ * - 이용 통계: Firebase Analytics(앱 안 SDK). 이용자 수·세션 같은 자동 수집과, 판 시작·끝, 튜토리얼, 광고·광고 제거 버튼 이벤트(목록은 android/README.md)를 쓴다. 사용자 ID·광고 ID·입력한 글은 보내지 않는다.
  *   app/build.gradle 의 FIREBASE_APP_ID 가 비어 있으면 꺼진 채로 빌드된다.
  *   통계 저장(analytics_storage)은 UMP 판정으로 정한다: 동의가 필요 없는 지역은 허용, 유럽 등은 TCF 동의(목적 1 + 8 또는 9)가 있을 때만.
  *   광고 제거를 산 사람은 동의 창을 띄우지 않지만, 지역 판정은 받아 와서 같은 규칙을 쓴다.
@@ -104,7 +108,11 @@ public class MainActivity extends Activity {
     static final String HOME = "https://" + HOST + "/jeildang/";
     static final String SITE = "https://nihongodic.com";
 
-    private WebView web;
+    private LinearLayout root;
+    private WebView web;   // 화면 프로세스가 종료되면 새로 만든다(recoverWebView)
+    private boolean resumed = false;
+    private long goneSince = 0;
+    private int goneCount = 0;
     private FrameLayout adBox;
     private AdView adView;
     private ConsentInformation consent;
@@ -135,17 +143,14 @@ public class MainActivity extends Activity {
     private String adFreeIssue = "loading"; // 가격을 못 받은 까닭: loading, billing-<코드>, not-found, no-offer, query-<코드>
     private BillingClientStateListener billingListener;
 
-    @SuppressLint({"SetJavaScriptEnabled", "JavascriptInterface"})
     @Override
     protected void onCreate(Bundle saved) {
         super.onCreate(saved);
 
-        LinearLayout root = new LinearLayout(this);
+        root = new LinearLayout(this);
         root.setOrientation(LinearLayout.VERTICAL);
         int bg = getColor(R.color.bg);   // 밝은/어두운 화면에 따라 values·values-night
         root.setBackgroundColor(bg);
-        web = new WebView(this);
-        root.addView(web, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f));
         adBox = new FrameLayout(this);
         adBox.setBackgroundColor(bg);
         // 광고가 페이지 아래 탭 바(결재·국회·규칙) 바로 밑에 붙어 잘못 눌리지 않게 위에 간격을 둔다
@@ -167,6 +172,22 @@ public class MainActivity extends Activity {
         });
         setContentView(root);
 
+        addWebView();
+        if (saved != null) web.restoreState(saved);
+        else web.loadUrl(HOME);
+        syncBack();
+
+        prefs = getSharedPreferences("jeildang", MODE_PRIVATE);
+        adFree = prefs.getBoolean("adFree", false);
+        if (!BuildConfig.FIREBASE_APP_ID.isEmpty()) analytics = FirebaseAnalytics.getInstance(this);
+        startBilling();
+        if (!adFree) startAds();
+        else startConsentOnly();
+    }
+
+    /** 게임 WebView 를 만들어 화면 맨 위에 넣는다. 처음 켤 때와, 화면 프로세스가 종료돼 다시 만들 때 쓴다 */
+    @SuppressLint({"SetJavaScriptEnabled", "JavascriptInterface"})
+    private void addWebView() {
         WebViewAssetLoader loader = new WebViewAssetLoader.Builder()
                 .setDomain(HOST)
                 .addPathHandler("/", path -> {
@@ -181,6 +202,8 @@ public class MainActivity extends Activity {
                 })
                 .build();
 
+        web = new WebView(this);
+        root.addView(web, 0, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f));
         WebSettings s = web.getSettings();
         s.setJavaScriptEnabled(true);
         s.setDomStorageEnabled(true);
@@ -189,7 +212,7 @@ public class MainActivity extends Activity {
         s.setAllowContentAccess(false);
         s.setMediaPlaybackRequiresUserGesture(true);
         s.setTextZoom(100);
-        web.setBackgroundColor(bg);
+        web.setBackgroundColor(getColor(R.color.bg));
         web.setWebChromeClient(new WebChromeClient());
         web.setWebViewClient(new WebViewClient() {
             @Override
@@ -211,19 +234,43 @@ public class MainActivity extends Activity {
             public void doUpdateVisitedHistory(WebView v, String url, boolean reload) { syncBack(); }
 
             @Override
+            public boolean onRenderProcessGone(WebView v, RenderProcessGoneDetail d) { return recoverWebView(v, d); }
+
+            @Override
             public void onPageFinished(WebView v, String url) { syncBack(); refreshPrivacy(); }
         });
         web.addJavascriptInterface(new Bridge(), "JDAndroid");
-        if (saved != null) web.restoreState(saved);
-        else web.loadUrl(HOME);
-        syncBack();
+    }
 
-        prefs = getSharedPreferences("jeildang", MODE_PRIVATE);
-        adFree = prefs.getBoolean("adFree", false);
-        if (!BuildConfig.FIREBASE_APP_ID.isEmpty()) analytics = FirebaseAnalytics.getInstance(this);
-        startBilling();
-        if (!adFree) startAds();
-        else startConsentOnly();
+    /**
+     * 메모리 부족 등으로 WebView 의 화면 프로세스가 종료됐을 때. 처리하지 않으면 앱도 함께 꺼진다.
+     * 죽은 WebView 는 다시 쓸 수 없어 버리고 새로 만든다. 페이지는 열릴 때 마지막 판(party1:last)을 스스로 이어 연다.
+     * 1분 안에 세 번째면 같은 까닭으로 되풀이되는 것이므로 화면을 닫는다(다시 열면 처음부터).
+     */
+    @TargetApi(26)
+    private boolean recoverWebView(WebView dead, RenderProcessGoneDetail d) {
+        logApp("webview_gone", "crash", d.didCrash() ? "1" : "0");
+        root.removeView(dead);
+        dead.destroy();
+        if (dead != web) return true;
+        web = null;
+        // 광고도 같은 프로세스를 쓰므로 새로 받는다
+        if (adView != null) { adBox.removeView(adView); adView.destroy(); adView = null; }
+        adBox.setVisibility(View.GONE);
+        wantBanner = false;
+        interstitial = null;
+        rewarded = null;
+        if (isFinishing() || isDestroyed()) return true;
+        long now = SystemClock.elapsedRealtime();
+        if (now - goneSince > 60_000L) { goneSince = now; goneCount = 0; }
+        if (++goneCount >= 3) { finish(); return true; }
+        addWebView();
+        if (!resumed) web.onPause();
+        web.loadUrl(HOME);
+        syncBack();
+        loadInterstitial();
+        loadRewarded();
+        return true;
     }
 
     /** 경로("jeildang/", "privacy") → assets/site 안 파일 이름. 없으면 null */
@@ -297,6 +344,37 @@ public class MainActivity extends Activity {
         return c.length() >= 9 && c.charAt(0) == '1' && (c.charAt(7) == '1' || c.charAt(8) == '1');
     }
 
+    private static final Pattern EVENT_NAME = Pattern.compile("[a-z][a-z0-9_]{0,39}");
+
+    /** 앱 쪽 이벤트 하나. 값은 없거나 짧은 글자 하나 */
+    private void logApp(String name, String key, String value) {
+        if (analytics == null) return;
+        Bundle b = new Bundle();
+        if (key != null) b.putString(key, value);
+        analytics.logEvent(name, b);
+    }
+
+    /** 페이지가 보내는 이벤트. 이름·키는 소문자·숫자·밑줄, 값은 글자(100자까지)·숫자·참거짓만, 10개까지 */
+    private void logPage(String name, String json) {
+        if (analytics == null || name == null || !EVENT_NAME.matcher(name).matches()) return;
+        Bundle b = new Bundle();
+        try {
+            JSONObject o = new JSONObject(json == null || json.isEmpty() ? "{}" : json);
+            int n = 0;
+            for (Iterator<String> it = o.keys(); it.hasNext() && n < 10; ) {
+                String k = it.next();
+                Object v = o.get(k);
+                if (!EVENT_NAME.matcher(k).matches()) continue;
+                if (v instanceof Boolean) b.putLong(k, (Boolean) v ? 1 : 0);
+                else if (v instanceof Number) b.putLong(k, ((Number) v).longValue());
+                else if (v instanceof String) { String t = (String) v; b.putString(k, t.length() > 100 ? t.substring(0, 100) : t); }
+                else continue;
+                n++;
+            }
+        } catch (Exception ignored) {}
+        analytics.logEvent(name, b);
+    }
+
     private void initAds() {
         if (!consent.canRequestAds() || adsReady.getAndSet(true)) return;
         Executors.newSingleThreadExecutor().execute(() -> {
@@ -314,6 +392,7 @@ public class MainActivity extends Activity {
             @Override public void onAdLoaded(InterstitialAd ad) { interstitialLoading = false; interstitialFails = 0; interstitial = adFree ? null : ad; }
             @Override public void onAdFailedToLoad(LoadAdError e) {
                 interstitialLoading = false;
+                if (interstitialFails == 0) logApp("fullad_load_fail", "code", String.valueOf(e.getCode()));
                 // 실패하면 1·2·4·8분 … 최대 16분 뒤 다시
                 ui.postDelayed(MainActivity.this::loadInterstitial, 60_000L << Math.min(4, interstitialFails++));
             }
@@ -327,19 +406,21 @@ public class MainActivity extends Activity {
             @Override public void onAdLoaded(RewardedAd ad) { rewardedLoading = false; rewardedFails = 0; rewarded = adFree ? null : ad; notifyReward(null); }
             @Override public void onAdFailedToLoad(LoadAdError e) {
                 rewardedLoading = false;
+                if (rewardedFails == 0) logApp("gift_load_fail", "code", String.valueOf(e.getCode()));
                 ui.postDelayed(MainActivity.this::loadRewarded, 30_000L << Math.min(4, rewardedFails++));
             }
         });
     }
 
-    /** 분기 전환 때 페이지가 부른다. 간격이 안 됐거나 준비된 광고가 없으면 아무것도 안 한다 */
+    /** 쉬는 지점에서 페이지가 부른다. 간격이 안 됐거나 준비된 광고가 없으면 아무것도 안 한다 */
     private void showInterstitial() {
-        if (!adsUsable() || fullScreenShowing || interstitial == null) { loadInterstitial(); return; }
-        if (SystemClock.elapsedRealtime() - lastFullScreen < INTERSTITIAL_GAP) return;
+        if (adFree) return;
+        if (!adsUsable() || fullScreenShowing || interstitial == null) { logApp("fullad_skip", "reason", adsReady.get() ? "not_loaded" : "not_ready"); loadInterstitial(); return; }
+        if (SystemClock.elapsedRealtime() - lastFullScreen < INTERSTITIAL_GAP) { logApp("fullad_skip", "reason", "gap"); return; }
         InterstitialAd ad = interstitial;
         interstitial = null;
         ad.setFullScreenContentCallback(new FullScreenContentCallback() {
-            @Override public void onAdShowedFullScreenContent() { fullScreenShowing = true; lastFullScreen = SystemClock.elapsedRealtime(); pageAudio(false); }
+            @Override public void onAdShowedFullScreenContent() { fullScreenShowing = true; lastFullScreen = SystemClock.elapsedRealtime(); logApp("fullad_shown", null, null); pageAudio(false); }
             @Override public void onAdDismissedFullScreenContent() {
                 fullScreenShowing = false; lastFullScreen = SystemClock.elapsedRealtime(); pageAudio(true); loadInterstitial();
                 runOnUiThread(() -> { if (web != null) web.evaluateJavascript("window.__jdAdClosed&&window.__jdAdClosed()", null); });
@@ -577,7 +658,7 @@ public class MainActivity extends Activity {
 
     private void answerGoogle(String token, String err) {
         String js = "window.__jdGoogle&&window.__jdGoogle(" + JSONObject.quote(token == null ? "" : token) + "," + JSONObject.quote(err == null ? "" : err) + ")";
-        runOnUiThread(() -> web.evaluateJavascript(js, null));
+        runOnUiThread(() -> { if (web != null) web.evaluateJavascript(js, null); });
     }
 
     /** 페이지에서 부르는 앱 기능 (window.JDAndroid) */
@@ -593,6 +674,7 @@ public class MainActivity extends Activity {
         @JavascriptInterface public void buyAdFree() { runOnUiThread(MainActivity.this::buyAdFree); }
         @JavascriptInterface public void restorePurchases() { runOnUiThread(() -> refreshPurchases("restore")); }
         @JavascriptInterface public void showInterstitial() { runOnUiThread(MainActivity.this::showInterstitial); }
+        @JavascriptInterface public void logEvent(String name, String json) { logPage(name, json); }
         @JavascriptInterface public boolean rewardReady() { return MainActivity.this.rewardReady(); }
         @JavascriptInterface public boolean rewardFree() { return adFree; }
         @JavascriptInterface public void showReward() { runOnUiThread(MainActivity.this::showReward); }
@@ -618,7 +700,7 @@ public class MainActivity extends Activity {
     private void syncBack() {
         if (android.os.Build.VERSION.SDK_INT < 33 || web == null) return;
         android.window.OnBackInvokedDispatcher d = getOnBackInvokedDispatcher();
-        if (backCallback == null) backCallback = (android.window.OnBackInvokedCallback) () -> { if (web.canGoBack()) web.goBack(); syncBack(); };
+        if (backCallback == null) backCallback = (android.window.OnBackInvokedCallback) () -> { if (web != null && web.canGoBack()) web.goBack(); syncBack(); };
         boolean want = web.canGoBack();
         if (want == backRegistered) return;
         if (want) d.registerOnBackInvokedCallback(android.window.OnBackInvokedDispatcher.PRIORITY_DEFAULT, (android.window.OnBackInvokedCallback) backCallback);
@@ -628,12 +710,12 @@ public class MainActivity extends Activity {
 
     @Override
     public void onBackPressed() {   // 안드로이드 12까지
-        if (web.canGoBack()) web.goBack();
+        if (web != null && web.canGoBack()) web.goBack();
         else super.onBackPressed();
     }
 
-    @Override protected void onSaveInstanceState(Bundle out) { super.onSaveInstanceState(out); web.saveState(out); }
-    @Override protected void onPause() { if (adView != null) adView.pause(); web.onPause(); super.onPause(); }
-    @Override protected void onResume() { super.onResume(); web.onResume(); syncBack(); if (billingReady) { refreshPurchases(""); if (adFreeProduct == null) queryAdFreeProduct(); } else connectBilling(); if (adView != null && adBox.getVisibility() == View.VISIBLE) adView.resume(); }
-    @Override protected void onDestroy() { ui.removeCallbacksAndMessages(null); if (billing != null) billing.endConnection(); if (adView != null) adView.destroy(); web.destroy(); super.onDestroy(); }
+    @Override protected void onSaveInstanceState(Bundle out) { super.onSaveInstanceState(out); if (web != null) web.saveState(out); }
+    @Override protected void onPause() { resumed = false; if (adView != null) adView.pause(); if (web != null) web.onPause(); super.onPause(); }
+    @Override protected void onResume() { super.onResume(); resumed = true; if (web != null) web.onResume(); syncBack(); if (billingReady) { refreshPurchases(""); if (adFreeProduct == null) queryAdFreeProduct(); } else connectBilling(); if (adView != null && adBox.getVisibility() == View.VISIBLE) adView.resume(); }
+    @Override protected void onDestroy() { ui.removeCallbacksAndMessages(null); if (billing != null) billing.endConnection(); if (adView != null) adView.destroy(); if (web != null) web.destroy(); super.onDestroy(); }
 }

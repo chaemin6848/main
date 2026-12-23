@@ -36,7 +36,11 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           mkdir -p /tmp/llama && cd /tmp/llama
-          gh release download -R ggml-org/llama.cpp -p '*-bin-ubuntu-x64.*'
+          # 막 나온 판은 파일이 아직 안 올라와 있을 때가 있어, 리눅스 CPU 파일이 있는 가장 새 판을 쓴다
+          gh api 'repos/ggml-org/llama.cpp/releases?per_page=20' --jq '.[].assets[] | select(.name | test("ubuntu.*x64|linux.*x64|linux.*x86_64")) | .name + " " + .browser_download_url' > /tmp/assets
+          head -12 /tmp/assets
+          url=$(grep -viE '^[^ ]*(vulkan|cuda|rocm|sycl|openvino|hip)' /tmp/assets | head -1 | cut -d' ' -f2)
+          curl -sfLO "$url"
           for f in *; do case "$f" in *.zip) unzip -q "$f" ;; *) tar xf "$f" ;; esac; done
       - name: Ask and grade
         env:

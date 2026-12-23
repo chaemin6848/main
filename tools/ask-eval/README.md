@@ -11,7 +11,7 @@
 서버 코드가 도는지는 돈이 안 드는 `node tools/check/ask.mjs` 로 본다.
 
 ## 공개 모델 재기
-`claude/…` 가지에서 `open-models.json` 을 고쳐 푸시하면 `.github/workflows/open-eval.yml` 이 GitHub 의 무료 서버(그래픽카드 없음)에서 모델을 직접 돌려 `test` 32개를 묻는다.
+`claude/…` 가지에서 `open-models.json` 을 고쳐 푸시하면 `.github/workflows/open-eval.yml` 이 GitHub 의 무료 서버(그래픽카드 없음)에서 모델을 직접 돌려 `test` 32개를 묻는다(`"sets": "dev"` 를 적으면 `dev` 32개).
 돈은 안 들지만 느려서 모델 하나에 한 시간쯤 걸린다. 4비트로 줄인 파일이라 원래 모델보다 조금 낮게 나올 수 있고, 걸린 시간은 실제 서비스 속도와 상관없다.
 
 ## 파일

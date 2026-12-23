@@ -46,6 +46,7 @@ jobs:
         env:
           HF: ${{ matrix.model.hf }}
           OPEN_NAME: ${{ matrix.model.name }}
+          SETS: ${{ matrix.model.sets }}
           OPEN_URL: http://127.0.0.1:8080
         run: |
           bin=$(find /tmp/llama -name llama-server -type f | head -1)
@@ -53,7 +54,7 @@ jobs:
           "$bin" -hf "$HF" --no-mmproj --no-repack -c 6144 -np 1 -t 4 --jinja --port 8080 > /tmp/server.log 2>&1 &
           for i in $(seq 240); do curl -sf "$OPEN_URL/health" > /dev/null && break; kill -0 $! || break; sleep 5; done
           curl -sf "$OPEN_URL/health" || { tail -40 /tmp/server.log; exit 1; }
-          node tools/ask-eval/eval.mjs "sets=test reps=1"
+          node tools/ask-eval/eval.mjs "sets=${SETS:-test} reps=1"
           tail -5 /tmp/server.log
       - uses: actions/upload-artifact@v4
         with:

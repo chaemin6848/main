@@ -1096,7 +1096,9 @@ const ASK_MAX = { turns: 8, user: 600, assistant: 2000, total: 6000 };
 const askReady = (env) => !!(env.ANTHROPIC_API_KEY && env.GOOGLE_SA);
 const ASK_WAIT = 25000;   // AI 한 곳을 기다리는 시간(ms)
 const solarModel = (env) => env.SOLAR_MODEL || "solar-mini-4-5";
-// 어려운 질문(tutorHard)만 큰 모델이 답한다. 하루에 전체 ASK_BIG_MAX 번째 질문까지만(기본 300, 0 이면 끔), 그 뒤는 모두 작은 모델
+// 먼저 Gemma(공개 모델, Cloudflare Workers AI. 하루 1만 뉴런 무료라 400번쯤)에게 묻고, 안 되면 Claude, 그다음 Solar. ASK_FIRST=claude 로 두면 Gemma 를 건너뛴다
+const askGemma = (env) => !!env.AI && env.ASK_FIRST !== "claude";
+// Claude 로 넘어왔을 때만: 어려운 질문(tutorHard)만 큰 모델이 답한다. 하루에 전체 ASK_BIG_MAX 번째 질문까지만(기본 300, 0 이면 끔), 그 뒤는 모두 작은 모델
 const askBigModel = (env) => env.ASK_BIG_MODEL || "claude-sonnet-5-6";
 const askBigMax = (env) => (/^\d+$/.test(env.ASK_BIG_MAX || "") ? Number(env.ASK_BIG_MAX) : 300);
 const askModel = (env) => env.ASK_MODEL || "claude-haiku-5-5";
@@ -1136,7 +1138,8 @@ async function ask(request, env) {
   }
   let out;
   try {
-    const big = allN <= askBigMax(env) && tutorHard(messages[messages.length - 1].content);
+    if (askGemma(env)) out = await gemma(env, system, messages).catch((e) => { console.error("ask: Claude 로 대신", e && e.message); });
+    const big = !out && allN <= askBigMax(env) && tutorHard(messages[messages.length - 1].content);
     try {
       // 큰 모델이 멈추면 작은 모델에게 묻는다
       if (big) out = await claude(env, askBigModel(env), system, messages, false).catch((e) => { if (e && e.code === "refusal") throw e; console.error("ask: 작은 모델로 대신", e && e.message); });
@@ -1208,6 +1211,15 @@ async function claude(env, model, system, messages, again = true) {
   if (!text) throw new HttpError(502, "답을 받지 못했어요. 잠시 뒤에 다시 물어봐 주세요.", "ai");
   if (res.stop_reason === "max_tokens") text += "…";
   return askAnswer(text);
+}
+
+async function gemma(env, system, messages, again = true) {
+  let timer;
+  const wait = new Promise((_, no) => { timer = setTimeout(() => no(new Error("gemma 시간 초과")), ASK_WAIT); });
+  const res = await Promise.race([env.AI.run(TUTOR_WRITER, { max_tokens: 900, chat_template_kwargs: { enable_thinking: false }, messages: [{ role: "system", content: system }, ...messages] }), wait]).finally(() => clearTimeout(timer));
+  const c = (res.choices && res.choices[0]) || {}, text = ((c.message && c.message.content) || "").trim();
+  if (tutorBad(text)) { if (again) return gemma(env, system, messages, false); throw new Error("gemma 답 모양"); }
+  return askAnswer(c.finish_reason === "length" ? text + "…" : text);
 }
 
 async function solar(env, system, messages) {

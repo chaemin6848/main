@@ -77,6 +77,14 @@ await test("큰 모델이 멈추면 작은 모델, 그것도 멈추면 Solar", a
 });
 await test("모두 멈추면 센 횟수를 되돌린다", async () => { const a = await ask(HARD, { r: () => ({ status: 500 }) }); assert.ok(a.status >= 500); assert.equal(a.left, 0); });
 await test("거절은 다른 모델에 다시 묻지 않는다", async () => { const a = await ask(HARD, { r: () => ({ text: "", stop: "refusal" }) }); assert.equal(a.status, 422); assert.equal(a.models, "sonnet"); assert.equal(a.left, 0); });
+await test("Gemma 가 먼저 답하고, 멈추거나 답이 이상하면 Claude", async () => {
+  let runs = 0; const AI = (f) => ({ run: async (m, o) => { runs++; assert.ok(m.includes("gemma")); assert.equal(o.messages[0].role, "system"); return f(); } }), say = (content) => () => ({ choices: [{ message: { content } }] });
+  let a = await ask(HARD, { extra: { AI: AI(say(OK)) } }); assert.equal(a.answer, OK); assert.equal(a.models, ""); assert.equal(a.left, 1);
+  a = await ask(EASY, { extra: { AI: AI(say("[OFF]\n일본어 질문만 받아요.")) } }); assert.equal(a.offTopic, true);
+  runs = 0; a = await ask(HARD, { extra: { AI: AI(() => { throw new Error("한도"); }) } }); assert.equal(a.models, "sonnet"); assert.equal(runs, 1);
+  runs = 0; a = await ask(EASY, { extra: { AI: AI(say("")) } }); assert.equal(a.models, "haiku"); assert.equal(runs, 2);
+  runs = 0; a = await ask(EASY, { extra: { AI: AI(say(OK)), ASK_FIRST: "claude" } }); assert.equal(a.models, "haiku"); assert.equal(runs, 0);
+});
 await test("혼잣말이 섞인 답은 한 번만 다시 묻는다", async () => {
   const a = await ask(EASY, { r: (m, i) => ({ text: i === 1 ? "Wait, let me check. 다시 볼게요." : OK }) });
   assert.equal(a.models, "haiku,haiku"); assert.equal(a.answer, OK);

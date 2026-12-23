@@ -50,7 +50,7 @@ const ORIGINS = ["https://nihongodic.com", "https://www.nihongodic.com", "https:
   "https://lumipomi.com", "https://jeildang.lumipomi.com"];   // 두 곳은 계정 삭제(/api/pay/close) 때문에
 // 웹 멤버십 새 가입을 받을지. 비밀 값을 넣어 두어도 false 면 가입할 수 없다(이미 가입한 사람의 갱신·해지·환불은 그대로).
 // 열 때는 /shared/payconfig.js 의 open 과 함께 true 로 바꾼다. 그전에 실제 카드로 시험할 사람은 PAY_TESTERS 에 넣는다
-const PAY_OPEN = false;
+const PAY_OPEN = true;
 const PAYAPP = "https://api.payapp.kr/oapi/v2";
 const SITE = "https://nihongodic.com";
 const FS = `https://firestore.googleapis.com/v1/projects/${PROJECT}/databases/(default)/documents`;

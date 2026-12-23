@@ -6,7 +6,7 @@
    가격은 서버(worker/index.js PLANS)가 정한다. 여기 값은 화면에 보이는 글자일 뿐이니 바꿀 때는 두 곳을 함께.
    api: 앱(WebView, 주소가 appassets…)에서도 부를 수 있게 사이트 주소를 적는다. */
 window.NDPay = {
-  open: false,
+  open: true,
   api: "https://nihongodic.com/api/pay",
   plans: {
     monthly: { label: "월간", price: "₩2,500", every: "매달", amount: 2500 },

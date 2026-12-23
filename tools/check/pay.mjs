@@ -26,7 +26,7 @@ Date.now = () => now;
 const HOUR = 3600000, DAY = 24 * HOUR;
 
 /* ---- 가짜 Firestore 와 페이앱 ---- */
-let docs, calls, mode, tick = 0;
+let docs, calls, mode, rebills = 0, tick = 0;
 const val = (v) => v && ("integerValue" in v ? Number(v.integerValue) : "booleanValue" in v ? v.booleanValue : v.stringValue);
 const get = (p) => docs.has(p) ? Object.fromEntries(Object.entries(docs.get(p).fields).map(([k, v]) => [k, val(v)])) : null;
 const out = (p) => ({ name: `projects/nihongodic/databases/(default)/documents/${p}`, ...docs.get(p) });
@@ -56,16 +56,15 @@ globalThis.fetch = async (u, o = {}) => {
   const q = Object.fromEntries(new URLSearchParams(o.body));
   calls.push(q);
   assert.equal(q.userid, "shop");
-  if (q.cmd !== "billRequest") {
+  if (!["rebillRegist", "payrequest"].includes(q.cmd)) {
     assert.equal(q.linkkey, "LK"); assert.equal(q.hash, sha("shop" + q.requestdate + "RK"));
     const d = new Date(now + 9 * HOUR).toISOString().replace(/\D/g, "").slice(0, 14); assert.equal(q.requestdate, d);
   }
-  if (q.cmd === "billRequest") return new Response("state=1&errorMessage=&payurl=" + encodeURIComponent("https://www.payapp.kr/L/abc"));
-  if (q.cmd === "billPay") {
-    if (mode === "no") return new Response("state=0&errno=70001&errorMessage=" + encodeURIComponent("한도 초과"));
-    if (mode === "lost") throw new Error("timeout");
-    return new Response("state=1&mul_no=777&price=" + q.price);
-  }
+  if (mode === "lost") throw new Error("timeout");
+  if (mode === "no" || mode === q.cmd) return new Response("state=0&errno=70001&errorMessage=" + encodeURIComponent("거절"));
+  const pay = "&errorMessage=&payurl=" + encodeURIComponent("https://www.payapp.kr/L/abc");
+  if (q.cmd === "rebillRegist") return new Response(`state=1&rebill_no=${++rebills}${pay}`);
+  if (q.cmd === "payrequest") return new Response(`state=1&mul_no=9000${pay}`);
   return new Response("state=1");
 };
 
@@ -79,16 +78,17 @@ async function api(path, body, uid = "u1", e = env) {
   const r = await send(new Request(`https://nihongodic.com/api/pay${path}`, { method: body ? "POST" : "GET", headers: { Authorization: `Bearer ${await token(uid)}` }, body: body && JSON.stringify(body) }), e);
   return { status: r.status, ...(await r.json()) };
 }
-async function note(kind, data) {
-  const r = await send(new Request(`https://nihongodic.com/api/pay/payapp/${kind}`, { method: "POST", body: new URLSearchParams({ userid: "shop", linkkey: "LK", linkval: "LV", ...data }).toString() }));
+async function note(id, data, kind = "paid", inUrl = false) {
+  const r = await send(new Request(`https://nihongodic.com/api/pay/payapp/${kind}${inUrl ? "?o=" + id : ""}`, { method: "POST", body: new URLSearchParams({ userid: "shop", linkkey: "LK", linkval: "LV", ...(inUrl ? {} : { var1: id }), ...data }).toString() }));
   return r.text();
 }
-const cardNote = (id, enc = "ENC", extra = {}) => note("bill", { responsedate: "20270110", hash: sha("shop20270110RK").toUpperCase(), var1: id, encBill: enc, card_name: "신한", cardno: "1234-56**-****-7890", ...extra });
+const payNote = (id, mul = "1", price = "2500", extra = {}, inUrl) => note(id, { pay_state: "4", price, mul_no: mul, card_name: "신한", card_num: "1234-56**-****-7890", responsedate: "20270110", hash: sha("shop20270110RK").toUpperCase(), ...extra }, "paid", inUrl);
 async function cron() { const wait = []; await worker.scheduled({}, env, { waitUntil: (p) => wait.push(p) }); await Promise.all(wait); }
 const count = (cmd) => calls.filter((c) => c.cmd === cmd).length;
-const lastId = () => calls.filter((c) => c.cmd === "billRequest").at(-1).var1;
+const lastId = () => calls.filter((c) => c.cmd === "rebillRegist" || c.cmd === "payrequest").at(-1).var1;
 const form = (plan = "monthly") => ({ plan, name: "홍길동", phone: "010-1234-5678" });
-async function join1(plan) { const r = await api("/subscribe", form(plan)); assert.equal(r.status, 200, r.error); const id = lastId(); await cardNote(id); return id; }
+async function join1(plan) { const r = await api("/subscribe", form(plan)); assert.equal(r.status, 200, r.error); const id = lastId(); assert.equal(await payNote(id, plan === "yearly" ? "9000" : "1", plan === "yearly" ? "16900" : "2500"), "SUCCESS"); return id; }
+const at = (m, d, h = 1, min = 5) => Date.UTC(2027, m - 1, d, h, min);   // 1시 = 한국 오전 10시
 
 let n = 0;
 async function test(name, fn) { docs = new Map(); calls = []; mode = "ok"; now = Date.UTC(2027, 0, 10, 3); await fn(); n++; console.log("  ✓", name); }
@@ -97,93 +97,97 @@ await test("비밀 값이 없으면 503, 로그인 안 하면 401", async () => 
   assert.equal((await api("/me", null, "u1", {})).status, 503);
   assert.equal((await send(new Request("https://nihongodic.com/api/pay/me"))).status, 401);
 });
-await test("가입: 카드 등록 → 첫 결제 → 플러스, 같은 통보가 겹쳐도 한 번만 결제", async () => {
-  const r = await api("/subscribe", form());
+await test("월간 가입: 정기결제 등록 → 결제 통보 → 플러스, 통보가 겹쳐도 한 달만", async () => {
+  const r = await api("/subscribe", form()), q = calls[0], id = lastId();
   assert.equal(r.payurl, "https://www.payapp.kr/L/abc");
-  const id = lastId();
-  assert.ok(!JSON.stringify(calls).includes("u1") && !JSON.stringify([...docs]).includes("홍길동"), "계정 식별값을 보내거나 이름을 저장하면 안 됨");
-  assert.equal((await api("/me")).signup.status, "card");
-  assert.deepEqual(await Promise.all([cardNote(id), cardNote(id)]), ["SUCCESS", "SUCCESS"]);
-  await cardNote(id);
-  assert.equal(count("billPay"), 1);
-  assert.equal(calls.find((c) => c.cmd === "billPay").price, "2500");
+  assert.equal(q.cmd, "rebillRegist"); assert.equal(q.goodprice, "2500"); assert.equal(q.rebillCycleType, "Month"); assert.equal(q.rebillCycleMonth, "9"); assert.equal(q.rebillExpire, "2032-01-10");
+  assert.ok(!JSON.stringify(calls).includes("u1") && !/홍길동|01012345678/.test(JSON.stringify([...docs])), "계정 식별값을 보내거나 이름·전화번호를 저장하면 안 됨");
+  assert.equal(await note(id, { pay_state: "1", price: "2500", mul_no: "1" }), "SUCCESS");
+  assert.equal((await api("/me")).signup.status, "card"); assert.equal((await api("/me")).plusUntil, 0);
+  assert.deepEqual(await Promise.all([payNote(id), payNote(id)]), ["SUCCESS", "SUCCESS"]); await payNote(id);
   const me = await api("/me");
   assert.equal(me.signup.status, "paid"); assert.equal(me.plusUntil, Date.UTC(2027, 1, 10, 3)); assert.equal(me.renews, true); assert.equal(me.card, "신한 ****7890");
-  assert.equal(await note("paid", { var1: id, pay_state: "4", price: "2500", mul_no: "777" }), "SUCCESS");
-  assert.equal((await api("/me")).plusUntil, me.plusUntil);
-  assert.equal((await api("/subscribe", form())).code, "active");
+  assert.equal(me.nextChargeAt, at(2, 9, 1, 0)); assert.equal((await api("/subscribe", form())).code, "active");
 });
 if (/const PAY_OPEN = false/.test(source)) await test("닫혀 있으면 키가 있어도 시험 계정 말고는 가입할 수 없음", async () => {
   assert.equal((await api("/subscribe", form(), "u2")).code, "closed"); assert.equal((await api("/me", null, "u2")).canJoin, false); assert.equal(calls.length, 0); assert.equal(docs.size, 0);
   assert.equal((await api("/subscribe", form(), "u1", { ...env, PAY_TESTERS: "" })).code, "closed"); assert.equal((await api("/me")).canJoin, true);
 });
-await test("연간은 16,900원에 12개월", async () => {
-  await join1("yearly"); assert.equal(calls.find((c) => c.cmd === "billPay").price, "16900");
-  assert.equal((await api("/me")).plusUntil, Date.UTC(2028, 0, 10, 3));
+await test("연간은 16,900원을 한 번 결제하고 1년 뒤 끝남", async () => {
+  await join1("yearly"); assert.equal(calls[0].cmd, "payrequest"); assert.equal(calls[0].price, "16900");
+  const me = await api("/me"); assert.equal(me.plusUntil, Date.UTC(2028, 0, 10, 3)); assert.equal(me.renews, false); assert.equal(me.canResume, false); assert.equal(me.plan, "yearly");
+  assert.equal((await api("/cancel", {})).status, 404);
+  now = me.plusUntil + DAY; await cron(); assert.equal(get("billing/u1").card, undefined); assert.equal(count("rebillCancel"), 0);
+  assert.equal((await api("/subscribe", form("yearly"))).status, 200);
 });
 await test("입력 확인: 요금제·이름·전화번호", async () => {
   for (const b of [{ ...form(), plan: "constructor" }, { ...form(), name: " " }, { ...form(), phone: "02-123-4567" }]) assert.equal((await api("/subscribe", b)).status, 400);
   assert.equal(calls.length, 0);
 });
-await test("가짜 통보는 거절", async () => {
+await test("가짜 통보와 금액이 다른 통보는 반영하지 않음", async () => {
   await api("/subscribe", form()); const id = lastId();
-  assert.equal(await cardNote(id, "E", { linkval: "x" }), "FAIL"); assert.equal(await cardNote(id, "E", { hash: "x" }), "FAIL"); assert.equal(await cardNote(id, "E", { hash: "" }), "FAIL");
-  assert.equal(await note("paid", { var1: id, pay_state: "4", price: "2500", linkval: "" }), "FAIL");
-  assert.equal(count("billPay"), 0); assert.equal((await api("/me")).plusUntil, 0);
+  assert.equal(await payNote(id, "1", "2500", { linkval: "x" }), "FAIL"); assert.equal(await payNote(id, "1", "2500", { hash: "x" }), "FAIL"); assert.equal(await payNote(id, "1", "2500", { userid: "y" }), "FAIL");
+  assert.equal(await payNote(id, "1", "1000"), "SUCCESS"); assert.equal((await api("/me")).plusUntil, 0);
 });
-await test("첫 결제 거절: 플러스 없음, 등록 키·전화번호 삭제, 다시 가입 가능", async () => {
-  mode = "no"; await join1();
-  const me = await api("/me"); assert.equal(me.signup.status, "failed"); assert.equal(me.signup.error, "한도 초과 (페이앱 오류 70001)"); assert.equal(me.plusUntil, 0);
-  assert.equal(count("billDelete"), 1); assert.equal(get("billing/u1").encBill, undefined); assert.equal(get("billing/u1").phone, undefined);
+await test("페이앱이 거절하면 오류 번호를 보여 주고, 다시 가입할 수 있음", async () => {
+  mode = "no"; const r = await api("/subscribe", form()); assert.equal(r.status, 402); assert.equal(r.error, "거절 (페이앱 오류 70001)");
+  mode = "lost"; assert.equal((await api("/subscribe", form())).code, "unknown");
   mode = "ok"; await join1(); assert.ok((await api("/me")).plusUntil > now);
 });
-await test("첫 결제 답을 못 받음: 다시 청구하지 않고 결제 통보로 맞춤", async () => {
-  mode = "lost"; const id = await join1();
-  assert.equal((await api("/me")).signup.status, "charging"); assert.equal((await api("/subscribe", form())).code, "pending");
-  await cardNote(id); assert.equal(count("billPay"), 1);
-  assert.equal(await note("paid", { var1: id, pay_state: "4", price: "2500", mul_no: "9" }), "SUCCESS");
-  assert.ok((await api("/me")).plusUntil > now); assert.equal(get("billing/u1").endsAt, undefined);
+await test("월말 가입은 28일에 결제, 매달 결제마다 한 달씩 이어짐(1년)", async () => {
+  now = Date.UTC(2027, 0, 31, 3); const id = await join1(); assert.equal(calls[0].rebillCycleMonth, "28");
+  for (let m = 2; m <= 13; m++) {
+    const me = await api("/me"); assert.equal(me.nextChargeAt, at(m, 28, 1, 0)); assert.ok(me.plusUntil > me.nextChargeAt, "결제 전에 끊기면 안 됨");
+    now = at(m, 28); assert.equal(await payNote(id, `m${m}`, "2500", {}, m % 2 === 0), "SUCCESS"); await payNote(id, `m${m}`);
+  }
+  assert.ok((await api("/me")).plusUntil < at(14, 28) + 7 * DAY, "겹친 통보로 더 늘면 안 됨");
 });
-await test("금액이 다른 결제 통보는 반영하지 않음", async () => {
-  mode = "lost"; const id = await join1(); await note("paid", { var1: id, pay_state: "4", price: "1000" });
-  assert.equal((await api("/me")).plusUntil, 0);
+await test("다음 달 결제 실패: 정기결제를 끝내고 낸 기간까지만", async () => {
+  const id = await join1(), until = (await api("/me")).plusUntil; now = at(2, 9);
+  assert.equal(await note(id, { pay_state: "99" }, "fail"), "SUCCESS");
+  const me = await api("/me"); assert.equal(me.plusUntil, until); assert.equal(me.renews, false); assert.equal(me.canResume, false); assert.equal(count("rebillCancel"), 1);
+  now = until + DAY; await cron(); await join1(); assert.equal((await api("/me")).renews, true);
 });
-await test("늦은 카드 등록·다시 시작한 가입의 예전 카드 등록은 결제하지 않음", async () => {
-  await api("/subscribe", form()); const a = lastId(); await api("/subscribe", form("yearly")); const b = lastId();
-  await cardNote(a, "OLD"); assert.equal(count("billPay"), 0); assert.equal(count("billDelete"), 1);
-  now += 2 * HOUR; await cardNote(b, "LATE"); assert.equal(count("billPay"), 0); assert.equal((await api("/me")).signup.status, "failed");
+await test("결제 통보가 3일 넘게 없으면 정기결제를 멈춤", async () => {
+  await join1(); now = at(2, 11); await cron(); assert.equal((await api("/me")).renews, true);
+  now = at(2, 13); await cron(); assert.equal((await api("/me")).renews, false); assert.equal(count("rebillCancel"), 1);
 });
-await test("자동 갱신: 결제일에 한 번, 겹쳐 돌아도 한 번", async () => {
-  await join1(); await cron(); assert.equal(count("billPay"), 1);
-  now = Date.UTC(2027, 1, 11, 1); await Promise.all([cron(), cron()]); await cron();
-  assert.equal(count("billPay"), 2); assert.equal((await api("/me")).plusUntil, Date.UTC(2027, 2, 10, 3));
+await test("해지·다시 켜기: 결제일 전까지만, 기간이 끝나면 정기결제 해지", async () => {
+  await join1(); const { plusUntil: until, nextChargeAt } = await api("/me");
+  assert.equal((await api("/cancel", {})).plusUntil, until); let me = await api("/me"); assert.equal(me.renews, false); assert.equal(me.canResume, true); assert.equal(count("rebillStop"), 1);
+  await api("/resume", {}); me = await api("/me"); assert.equal(me.nextChargeAt, nextChargeAt); assert.equal(count("rebillStart"), 1); await api("/cancel", {});
+  now = at(2, 9); assert.equal((await api("/me")).canResume, false); assert.equal((await api("/resume", {})).code, "expired");
+  now = until + DAY; await cron(); assert.equal(count("rebillCancel"), 1); assert.equal(get("billing/u1").rebillNo, undefined);
 });
-await test("갱신 실패: 하루에 한 번씩 3번 뒤 멈추고 카드 정보 삭제", async () => {
-  await join1(); mode = "no"; now = Date.UTC(2027, 1, 11, 1);
-  for (let i = 0; i < 5; i++) { await cron(); now += DAY; }
-  assert.equal(count("billPay"), 4); const me = await api("/me"); assert.equal(me.renews, false); assert.equal(me.canResume, false);
-  assert.equal(get("billing/u1").encBill, undefined); assert.equal(get("billing/u1").phone, undefined);
+await test("해지가 페이앱에서 안 되면 해지됐다고 하지 않음, 일시정지만 안 되면 아예 해지", async () => {
+  await join1();
+  for (mode of ["no", "lost"]) { assert.ok((await api("/cancel", {})).status >= 400); assert.equal((await api("/me")).renews, true); }
+  mode = "rebillStop"; assert.equal((await api("/cancel", {})).status, 200); const me = await api("/me"); assert.equal(me.renews, false); assert.equal(me.canResume, false); assert.equal(count("rebillCancel"), 2);
 });
-await test("갱신 답을 못 받음: 그날 다시 청구하지 않고, 통보가 오면 반영", async () => {
-  await join1(); mode = "lost"; now = Date.UTC(2027, 1, 11, 1); await cron(); await cron(); assert.equal(count("billPay"), 2);
-  await note("paid", { var1: calls.filter((c) => c.cmd === "billPay").at(-1).var1, pay_state: "4", price: "2500", mul_no: "5" });
-  now += DAY; await cron(); assert.equal(count("billPay"), 2); assert.equal((await api("/me")).plusUntil, Date.UTC(2027, 2, 10, 3));
+await test("해지한 뒤에 결제 통보가 와도 자동 결제를 다시 켜지 않음", async () => {
+  const id = await join1(); await api("/cancel", {}); now = at(2, 9); await payNote(id, "2");
+  const me = await api("/me"); assert.equal(me.renews, false); assert.equal(me.plusUntil, Date.UTC(2027, 2, 10, 3));
 });
-await test("해지하면 더 청구하지 않고 기간 끝까지 쓰고, 끝나면 카드 정보 삭제. 다시 켜기 가능", async () => {
-  await join1(); const until = (await api("/me")).plusUntil;
-  assert.equal((await api("/cancel", {})).plusUntil, until); assert.equal((await api("/me")).renews, false);
-  await api("/resume", {}); assert.equal((await api("/me")).nextChargeAt, until); await api("/cancel", {});
-  now = until + DAY; await cron(); assert.equal(count("billPay"), 1); assert.equal(count("billDelete"), 1); assert.equal(get("billing/u1").encBill, undefined);
+await test("환불하면 멤버십이 끝나고 자동 결제도 멈춤. 지난달 환불은 이번 달을 건드리지 않음", async () => {
+  for (const st of ["9", "70"]) { docs.clear(); calls.length = 0; now = at(1, 10, 3, 0); const id = await join1(); now = at(2, 9); await payNote(id, "2");
+    const { plusUntil } = await api("/me"); await note(id, { pay_state: st, price: "2500", mul_no: "1" }); assert.equal((await api("/me")).plusUntil, plusUntil);
+    await note(id, st === "70" ? { pay_state: st, mul_no: "55", orig_mul_no: "2" } : { pay_state: st, mul_no: "2" });
+    const me = await api("/me"); assert.ok(me.plusUntil < plusUntil && me.plusUntil <= Date.UTC(2027, 1, 10, 3)); assert.equal(me.renews, false); assert.equal(count("rebillCancel"), 1); }
+  docs.clear(); const y = await join1("yearly"); now += DAY; await note(y, { pay_state: "9", mul_no: "9000" }); assert.ok((await api("/me")).plusUntil <= now);
 });
-await test("환불(페이앱에서 취소)하면 멤버십이 끝나고 자동 결제도 멈춤", async () => {
-  for (const st of ["9", "70"]) { docs.clear(); const id = await join1("yearly"); now += DAY; await note("paid", { var1: id, pay_state: st, price: "16900" });
-    const me = await api("/me"); assert.ok(me.plusUntil <= now); assert.equal(me.renews, false); }
+await test("요금제를 바꿔 다시 가입하면 앞 요청을 거두고, 못 거둔 것을 나중에 결제하면 새 것만 이어짐", async () => {
+  await api("/subscribe", form()); const a = lastId(); mode = "rebillCancel"; await api("/subscribe", form()); const b = lastId(); mode = "ok";
+  assert.equal(count("rebillCancel"), 1); await payNote(b, "1"); const nob = get("billing/u1").rebillNo; await payNote(a, "2");
+  assert.notEqual(get("billing/u1").rebillNo, nob); assert.equal(calls.at(-1).cmd, "rebillCancel"); assert.equal(calls.at(-1).rebill_no, nob); assert.equal((await api("/me")).plusUntil, Date.UTC(2027, 2, 10, 3));
+  await payNote(b, "3"); assert.equal(calls.at(-1).rebill_no, nob); assert.equal((await api("/me")).renews, true); assert.equal((await api("/me")).plusUntil, Date.UTC(2027, 3, 10, 3));
 });
-await test("계정 삭제: 등록 키를 지우고 다시 청구하지 않음", async () => {
-  await join1(); assert.equal((await api("/close", {})).ok, true); now += 60 * DAY; await cron();
-  assert.equal(count("billPay"), 1); assert.equal(count("billDelete"), 1); assert.equal(get("billing/u1"), null); assert.equal(get("entitlements/u1"), null);
+await test("계정 삭제: 정기결제를 해지하고, 못 하면 삭제하지 않음", async () => {
+  const id = await join1(); mode = "lost"; assert.ok((await api("/close", {})).status >= 400); assert.ok(get("billing/u1"));
+  mode = "ok"; assert.equal((await api("/close", {})).ok, true); assert.equal(get("billing/u1"), null); assert.equal(get("entitlements/u1"), null);
+  const c = count("rebillCancel"); now = at(2, 9); await payNote(id, "2"); assert.equal(get("entitlements/u1"), null); assert.equal(count("rebillCancel"), c + 1);
 });
-await test("카드를 등록하지 않고 나간 가입은 하루 뒤 지움", async () => {
-  await api("/subscribe", form()); const id = lastId(); now += 2 * DAY; await cron(); assert.equal(get(`payOrders/${id}`), null); assert.equal((await api("/me")).signup, null);
+await test("결제하지 않고 나간 가입은 하루 뒤 거둠. 못 거두면 남겨서 늦은 결제도 반영", async () => {
+  await api("/subscribe", form("yearly")); let id = lastId(); now += 2 * DAY; await cron(); assert.equal(get(`payOrders/${id}`), null); assert.equal(calls.at(-1).cancelmode, "ready"); assert.equal((await api("/me")).signup, null);
+  await api("/subscribe", form()); id = lastId(); mode = "no"; now += 2 * DAY; await cron(); mode = "ok"; assert.equal(get(`payOrders/${id}`).status, "left"); await payNote(id); assert.ok((await api("/me")).plusUntil > now);
 });
 console.log(`결제 시험 ${n}개 통과`);

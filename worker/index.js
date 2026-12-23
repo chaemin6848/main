@@ -1,26 +1,28 @@
 // nihongodic.com Worker: 정적 사이트(public/)는 그대로 내주고, /api/* 만 여기서 처리한다 (wrangler.jsonc 의 run_worker_first).
 //
-// 단어 한 장 웹 멤버십 (페이앱 등록결제. 아래 비밀 값을 넣기 전에는 /api/pay/* 가 503 "준비 중")
-//   흐름: subscribe → 페이앱 카드 등록 화면(payurl) → 페이앱이 /payapp/bill 로 등록 키(encBill)를 알려 줌 → 첫 결제(billPay) → 계정에 플러스 기록
-//   GET  /api/pay/me          내 멤버십 상태 + 진행 중인 가입(signup: card 카드 등록 기다림 · charging 결제 확인 중 · paid · failed)
-//   POST /api/pay/subscribe   { plan, name, phone, from }  → { payurl }  카드 등록 화면 주소. 이름·전화번호는 페이앱이 꼭 받는 값
+// 단어 한 장 웹 멤버십 (페이앱. 아래 비밀 값을 넣기 전에는 /api/pay/* 가 503 "준비 중")
+//   월간 = 페이앱 정기결제(rebillRegist): 첫 결제만 사용자가 하고, 다음 달부터는 페이앱이 정해진 날 오전 10시쯤 청구해 통보한다
+//   연간 = 페이앱 결제요청(payrequest) 한 번: 정기결제에 "매년"이 없어서 자동으로 이어지지 않는 1년 이용권
+//   흐름: subscribe → 페이앱 결제 화면(payurl) → 페이앱이 /payapp/paid 로 결제를 알려 줌 → 계정에 플러스 기록
+//   GET  /api/pay/me          내 멤버십 상태 + 마지막 가입(signup: card 결제 기다림 · paid · refunded)
+//   POST /api/pay/subscribe   { plan, name, phone, from }  → { payurl }  결제 화면 주소. 전화번호는 페이앱이 꼭 받는 값
 //   POST /api/pay/cancel      다음 결제부터 멈춤 (이미 낸 기간은 끝까지 씀)
-//   POST /api/pay/resume      멈춘 멤버십 다시 켜기 (남은 기간이 끝나는 날부터 다시 결제)
-//   POST /api/pay/close       계정을 지우기 전에: 자동 결제를 멈추고 등록 키·전화번호를 지움 (/shared/account.js deleteAccount)
+//   POST /api/pay/resume      멈춘 월간 멤버십 다시 켜기 (다음 결제일이 오기 전까지만)
+//   POST /api/pay/close       계정을 지우기 전에: 정기결제를 해지하고 기록을 지움 (/shared/account.js deleteAccount)
 //   POST /api/pay/play        { token }  앱 Play 플러스 구독을 확인해 계정에 기록 (앱 구독 = 웹에서도 플러스)
-//   POST /api/pay/payapp/bill · /payapp/paid   페이앱이 부르는 통보(카드 등록 / 결제·취소). 로그인 대신 연동 VALUE·hash 로 확인하고 SUCCESS 로 답한다
-//   매일 01:00 UTC(10:00 KST) scheduled: 결제일이 된 멤버십을 청구. 실패하면 하루 뒤 다시, 3번 실패하면 멈춘다. 끝난 멤버십의 등록 키·전화번호도 지운다.
+//   POST /api/pay/payapp/paid · /payapp/fail   페이앱이 부르는 통보(결제·취소 / 다음 달 결제 실패). 로그인 대신 연동 VALUE·hash 로 확인하고 SUCCESS 로 답한다
+//   매일 01:00 UTC(10:00 KST) scheduled: 끝난 정기결제 해지, 결제하지 않은 가입 지우기, 결제 통보가 3일 넘게 없는 정기결제 멈추기
 // 통보 말고 모든 요청은 로그인한 Firebase 사용자만 (Authorization: Bearer <ID 토큰>). 금액은 서버의 PLANS 로만 정한다.
-// 페이앱의 "정기결제"는 월·주·일 주기뿐이라 연간을 못 해서, 카드만 등록받고(등록결제) 날짜마다 여기서 청구한다. 문서: docs.payapp.kr/dev_center01.html
+// 문서: docs.payapp.kr/dev_center01.html
 //
 // Firestore (서비스 계정으로 REST 사용, 클라이언트 규칙과 무관):
 //   entitlements/{uid}  플러스 기록. 본인만 읽고 아무도 못 쓴다(firestore.rules). 페이지(/shared/plusweb.js)가 plusUntil 을 읽는다
 //     plusUntil(ms) = max(webUntil, playUntil), webUntil, playUntil, plan, renews(자동 결제 켜짐), card("신한 ****1234")
-//   billing/{uid}       등록 키·다음 결제일 (클라이언트 접근 불가)
-//     encBill, phone, plan, nextChargeAt(ms, 멈추면 지움), endsAt(멈춘 멤버십이 끝나는 때), fails, card, signup(마지막 가입 주문 번호)
-//   payOrders/{주문 번호}  결제 한 번에 하나 (클라이언트 접근 불가)
-//     uid, plan, amount, kind(first|renew), status(card → charging → paid | failed, 환불되면 refunded), start, until, mulNo(페이앱 결제요청번호)
-//     두 번 청구하지 않게: 청구 전에 status 를 charging 으로 한 번만 바꿀 수 있고, 답을 못 받으면 그대로 두었다가 결제 통보로 맞춘다
+//   billing/{uid}       정기결제 번호·다음 결제일 (클라이언트 접근 불가)
+//     plan, card, signup(마지막 가입 주문 번호), rebillNo(페이앱 정기결제 등록번호), cycleDay(매달 결제일), nextChargeAt(ms, 멈추면 지움),
+//     resumeBy(멈춘 정기결제를 다시 켤 수 있는 때까지), endsAt(이어지지 않는 멤버십이 끝나는 때)
+//   payOrders/{주문 번호}  결제 한 번에 하나. 첫 결제는 가입할 때 만든 번호, 다음 달부터는 p-{페이앱 결제요청번호} (클라이언트 접근 불가)
+//     uid, plan, amount, kind(first|renew), status(card → charging → paid, 환불되면 refunded, 하루 넘게 결제하지 않으면 left), start, until, mulNo, rebillNo, cycleDay
 //
 // 비밀 값 (Cloudflare 대시보드 → Workers → nihongodic → 설정 → 변수와 비밀, 또는 wrangler secret put):
 //   PAYAPP_USERID      페이앱 판매자 아이디
@@ -54,7 +56,6 @@ const PAY_OPEN = true;
 const PAYAPP = "https://api.payapp.kr/oapi/v2";
 const SITE = "https://nihongodic.com";
 const FS = `https://firestore.googleapis.com/v1/projects/${PROJECT}/databases/(default)/documents`;
-const MAX_FAILS = 3;
 const DAY = 86400000, HOUR = 3600000;
 
 // lumipomi.com 으로 옮긴 곳(12월 18일): 옛 주소는 여기서 301 로 넘긴다(wrangler.jsonc 의 run_worker_first 에 같은 경로).
@@ -102,7 +103,7 @@ export default {
       Vary: "Origin",
     };
     if (request.method === "OPTIONS") return new Response(null, { status: 204, headers: cors });
-    if (request.method === "POST" && url.pathname.startsWith("/api/pay/payapp/")) return notice(url.pathname, request, env, ctx);
+    if (request.method === "POST" && url.pathname.startsWith("/api/pay/payapp/")) return notice(url, request, env);
     try {
       const res = url.pathname === "/api/ask" ? await ask(request, env) : await route(url.pathname, request, env);
       return json(res.body, res.status || 200, cors);
@@ -115,7 +116,7 @@ export default {
 
   async scheduled(event, env, ctx) {
     if (!configured(env)) return;
-    ctx.waitUntil(renewDue(env).finally(() => tidy(env)));
+    ctx.waitUntil(stopMissed(env).finally(() => tidy(env)));
   },
 };
 
@@ -277,52 +278,71 @@ async function sha256(text) {
   const d = new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text)));
   return [...d].map((b) => b.toString(16).padStart(2, "0")).join("");
 }
-// 등록 키를 페이앱에서도 지운다. 못 지워도 하던 일은 계속한다(우리 쪽에서 지우면 다시 청구할 수 없다)
-async function dropBill(env, encBill) {
-  if (!encBill) return;
-  try { await payapp(env, { cmd: "billDelete", encBill }, true); } catch (e) { console.error("billDelete", e.message); }
+// 정기결제를 해지한다. 답을 못 받았으면 false (다음에 다시 한다). 거절은 이미 해지된 것 등이라 적어 두고 넘어간다
+async function endRebill(env, rebillNo) {
+  if (!rebillNo) return true;
+  try { await payapp(env, { cmd: "rebillCancel", rebill_no: rebillNo }, true); return true; }
+  catch (e) { console.error("rebillCancel", rebillNo, e.message); return e.code === "payapp"; }
+}
+// 결제하지 않은 가입을 페이앱에서도 거둔다(예전 결제 화면으로 나중에 결제하지 않게). 거두었으면 true
+async function withdraw(env, order) {
+  if (!order.rebillNo && !order.mulNo) return true;   // 페이앱에 요청이 만들어지지 않음
+  try {
+    await payapp(env, order.rebillNo ? { cmd: "rebillCancel", rebill_no: order.rebillNo }
+      : { cmd: "paycancel", mul_no: order.mulNo, cancelmode: "ready", cancelmemo: "결제하지 않은 가입" }, true);
+    return true;
+  } catch (e) { console.error("withdraw", order.rebillNo || order.mulNo, e.message); return false; }
 }
 function addMonths(ms, n) { const d = new Date(ms); d.setUTCMonth(d.getUTCMonth() + n); return d.getTime(); }
-
-// 주문 하나를 청구한다. 부르기 전에 주문은 charging 이어야 한다. 거절이면 402, 답을 못 받았으면 502 를 던진다
-async function charge(env, id, order, bill) {
-  const p = PLANS[order.plan];
-  const r = await payapp(env, {
-    cmd: "billPay", encBill: bill.encBill, goodname: p.name, price: String(order.amount), recvphone: bill.phone,
-    feedbackurl: `${SITE}/api/pay/payapp/paid`, checkretry: "y", var1: id,
-  }, true);
-  await settle(env, id, order, r.mul_no);
+const kst = (ms) => new Date(ms + 9 * HOUR);
+// 매달 결제일: 가입 전날의 날짜. 가입한 날로 하면 오전 10시 청구와 겹쳐 그날 두 번 결제될 수 있다. 29~31일은 없는 달이 있어 28일로.
+// 기간은 늘 남은 끝에서 이어 붙이므로 일찍 결제돼도 잃는 날은 없다
+const cycleDayOf = (ms) => Math.min(28, kst(ms - DAY).getUTCDate());
+// 오늘(한국 날짜)보다 뒤에 처음 오는 결제일 오전 10시
+function nextCycle(ms, day) {
+  const d = kst(ms), m = d.getUTCMonth() + (d.getUTCDate() < day ? 0 : 1);
+  return Date.UTC(d.getUTCFullYear(), m, day, 10) - 9 * HOUR;
 }
 
-// 결제된 주문을 계정에 반영한다. 응답과 통보 두 곳에서 불려도 결과가 같다(기간은 주문을 만들 때 정해 둔다)
-async function settle(env, id, order, mulNo) {
-  const uid = order.uid, bill = (await getDoc(env, `billing/${uid}`)) || {};
-  // 계정이 지워졌으면(billing 없음) 플러스 기록을 되살리지 않는다. 갱신 결제 중에 해지했으면 다음 결제를 다시 켜지 않는다
-  if (bill.encBill) {
-    const renews = order.kind === "first" || !!bill.nextChargeAt;
-    await patchDoc(env, `billing/${uid}`, renews ? { nextChargeAt: order.until, fails: 0, plan: order.plan } : { endsAt: order.until, fails: 0 }, renews ? ["endsAt"] : []);
+// 결제된 주문을 계정에 반영한다. 중간에 끊겨 통보가 다시 와도 결과가 같다(기간은 주문에 적어 두었다)
+async function settle(env, id, order, card) {
+  const uid = order.uid, bill = await getDoc(env, `billing/${uid}`), now = Date.now(), path = `billing/${uid}`;
+  if (bill) {
+    const first = order.kind === "first", mine = !!order.rebillNo && bill.rebillNo === order.rebillNo;
+    let renews = !!bill.nextChargeAt;
+    if (first) {
+      renews = !!order.rebillNo && !order.withdrawn;
+      if (bill.rebillNo && !mine) await endRebill(env, bill.rebillNo);   // 새로 가입하면 예전 정기결제는 끝낸다
+    } else if (!mine) await endRebill(env, order.rebillNo);   // 끝낸 정기결제에서 또 결제됨: 기간은 주고 다시 멈춘다
+    const own = { ...(first ? { plan: order.plan } : {}), ...(card ? { card } : {}) };
+    if (renews && (first || mine)) await patchDoc(env, path, { ...own, rebillNo: order.rebillNo, cycleDay: order.cycleDay, nextChargeAt: nextCycle(now, order.cycleDay) }, ["endsAt", "resumeBy"]);
+    else if (first) await patchDoc(env, path, { ...own, endsAt: order.until }, ["rebillNo", "cycleDay", "nextChargeAt", "resumeBy"]);
+    else if (!renews) await patchDoc(env, path, { ...own, endsAt: order.until });
     const ent = (await getDoc(env, `entitlements/${uid}`)) || {};
-    await writeEntitlement(env, uid, { webUntil: Math.max(Number(ent.webUntil) || 0, order.until), plan: order.plan, renews, card: bill.card || "" });
-  } else console.error("paid without billing", id);
-  await patchDoc(env, `payOrders/${id}`, { status: "paid", mulNo: String(mulNo || ""), paidAt: Date.now() }, ["error"]);
+    await writeEntitlement(env, uid, { webUntil: Math.max(Number(ent.webUntil) || 0, order.until), plan: first ? order.plan : ent.plan || order.plan, renews, card: card || bill.card || "" });
+  } else {   // 계정이 지워졌으면 플러스 기록을 되살리지 않고, 다음 결제가 없게 한다. 받은 돈은 직접 환불해야 한다
+    console.error("paid without billing", id);
+    await endRebill(env, order.rebillNo);
+  }
+  await patchDoc(env, `payOrders/${id}`, { status: "paid", paidAt: now });
 }
 
 /* ---------- 페이앱 통보 ---------- */
 // 본문이 SUCCESS 가 아니면 페이앱이 5분마다 10번까지 다시 보낸다. 그래서 다시 받아도 되는 오류만 FAIL 로 답한다
-async function notice(path, request, env, ctx) {
+async function notice(url, request, env) {
   const answer = (text, status) => new Response(text, { status, headers: { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "no-store" } });
   if (!configured(env)) return answer("FAIL", 503);
+  if (!/^\/api\/pay\/payapp\/(paid|fail)$/.test(url.pathname)) return answer("FAIL", 404);
   try {
     const n = Object.fromEntries(new URLSearchParams(await request.text()));
+    // hash 는 결제·취소 통보에만 있다고 되어 있어 있을 때만 본다
     const signed = n.hash ? n.hash.toLowerCase() === await sha256(env.PAYAPP_USERID + (n.responsedate || "") + env.PAYAPP_REQUESTKEY) : null;
     const known = n.userid === env.PAYAPP_USERID && n.linkkey === env.PAYAPP_LINKKEY && n.linkval === env.PAYAPP_LINKVAL;
-    // 카드 등록 통보는 hash 가 꼭 있고, 결제 통보는 문서에 hash 가 없어 있을 때만 본다
-    const bill = path === "/api/pay/payapp/bill";
-    if (!known || signed === false || (bill && !signed)) { console.error("payapp notice refused", path); return answer("FAIL", 403); }
-    if (!/^[\w-]{16,64}$/.test(n.var1 || "")) return answer("SUCCESS", 200);
-    if (bill) await billNotice(n, env, ctx);
-    else if (path === "/api/pay/payapp/paid") await paidNotice(n, env);
-    else return answer("FAIL", 404);
+    if (!known || signed === false) { console.error("payapp notice refused", url.pathname); return answer("FAIL", 403); }
+    // 다음 달 통보에 var1 이 빠져도 찾을 수 있게 통보 주소에도 주문 번호를 붙여 둔다
+    const id = n.var1 || url.searchParams.get("o") || "";
+    if (!/^[\w-]{16,64}$/.test(id)) { console.error("payapp notice without order", n.mul_no || "", n.rebill_no || ""); return answer("SUCCESS", 200); }
+    await orderNotice(id, n, env);
     return answer("SUCCESS", 200);
   } catch (e) {
     console.error("payapp notice", e && e.stack || e);
@@ -330,57 +350,66 @@ async function notice(path, request, env, ctx) {
   }
 }
 
-// 카드가 등록됨 → 첫 결제. 청구는 답을 보낸 뒤에 한다(페이앱을 기다리게 하지 않게)
-async function billNotice(n, env, ctx) {
-  const id = n.var1, path = `payOrders/${id}`, raw = await fs(env, "GET", `/${path}`), order = unfields(raw);
-  if (!n.encBill) return;
-  if (!order || order.kind !== "first") { await dropBill(env, n.encBill); return; }
-  if (order.status !== "card") return;   // 같은 통보가 다시 옴
-  const uid = order.uid;
-  const [bill, ent] = await Promise.all([getDoc(env, `billing/${uid}`), getDoc(env, `entitlements/${uid}`)]);
-  const now = Date.now();
-  const stop = !bill || bill.signup !== id || bill.nextChargeAt || now > order.createdAt + HOUR
-    ? "카드 등록 시간이 지났어요. 결제되지 않았으니 다시 가입해 주세요." : "";
-  const start = Math.max(now, Number(ent && ent.webUntil) || 0);   // 남은 기간이 있으면 그 끝에서 이어 붙인다
-  const next = stop ? { status: "failed", error: stop } : { status: "charging", chargedAt: now, start, until: addMonths(start, PLANS[order.plan].months) };
-  if (!await claim(env, path, raw, next, ["expiresAt", "phone"])) return;
-  if (stop) { await dropBill(env, n.encBill); return; }
-  const last4 = (/(\d{4})\D*$/.exec(n.cardno || "") || [])[1];
-  const card = `${n.card_name || "카드"}${last4 ? " ****" + last4 : ""}`;
-  // endsAt: 끝내 결제되지 않으면 하루 뒤 tidy 가 등록 키와 전화번호를 지운다. 결제되면 settle 이 뗀다
-  const fresh = { encBill: n.encBill, phone: order.phone, plan: order.plan, card, endsAt: now + DAY };
-  await patchDoc(env, `billing/${uid}`, fresh);
-  ctx.waitUntil((async () => {
-    try {
-      await charge(env, id, { ...order, ...next }, fresh);
-      if (bill.encBill && bill.encBill !== n.encBill) await dropBill(env, bill.encBill);   // 예전에 등록한 카드
-    } catch (e) {
-      console.error("first charge", id, e && (e.code || e.message));
-      if (e.code !== "payapp") return;   // 됐는지 모름: 결제 통보가 오면 settle, 안 오면 두 시간 뒤 다시 가입할 수 있다
-      await patchDoc(env, `payOrders/${id}`, { status: "failed", error: e.message });
-      await patchDoc(env, `billing/${uid}`, {}, ["encBill", "phone", "card", "endsAt"]);
-      await dropBill(env, n.encBill);
-    }
-  })());
+// id 는 가입할 때 만든 주문 번호(다음 달 결제에도 같은 번호가 온다).
+// pay_state 4 결제 완료, 9·64 승인 취소, 70·71 부분 취소, 99 다음 달 결제 실패. 나머지(1 요청 등)는 할 일이 없다
+async function orderNotice(id, n, env) {
+  const state = Number(n.pay_state), refund = [9, 64, 70, 71].includes(state);
+  if (state !== 4 && state !== 99 && !refund) return;
+  const path = `payOrders/${id}`, raw = await fs(env, "GET", `/${path}`), first = unfields(raw);
+  if (!first) { console.error("notice without order", id, state, n.mul_no); return; }
+  if (state === 4) return paid(id, path, raw, first, n, env);
+  if (state === 99) return failed(first, env);
+
+  // 환불하면 그날 멤버십이 끝난다(환불 정책 2·3번). 이미 다음 기간을 결제했으면 그 기간은 그대로 둔다
+  const mul = String(n.orig_mul_no || n.mul_no || ""), own = !first.rebillNo || first.mulNo === mul;
+  const at = own ? path : `payOrders/p-${mul}`, order = own ? first : await getDoc(env, at);
+  if (!order || !order.until) { console.error("refund without payment", id, mul); return; }
+  if (order.status === "refunded") return;
+  const uid = order.uid, now = Date.now(), ent = await getDoc(env, `entitlements/${uid}`);
+  if (ent && Number(ent.webUntil) === order.until) {
+    const end = Math.max(now, order.start), bill = await getDoc(env, `billing/${uid}`);
+    await patchDoc(env, `billing/${uid}`, { endsAt: end }, ["nextChargeAt", "resumeBy"]);
+    await writeEntitlement(env, uid, { webUntil: end, renews: false });
+    if (bill && bill.rebillNo && await endRebill(env, bill.rebillNo)) await patchDoc(env, `billing/${uid}`, {}, ["rebillNo"]);   // 못 하면 tidy 가 다시
+  }
+  await patchDoc(env, at, { status: "refunded", refundedAt: now });
 }
 
-// 결제 완료·취소 통보. pay_state 4 결제 완료, 9·64 승인 취소, 70·71 부분 취소
-async function paidNotice(n, env) {
-  const id = n.var1, order = await getDoc(env, `payOrders/${id}`), state = Number(n.pay_state);
-  if (!order) { console.error("paid notice without order", id); return; }
-  if (state === 4) {
-    if (Number(n.price) !== order.amount) { console.error("paid notice price", id, n.price); return; }
-    if (order.status === "charging" || order.status === "failed" && order.until) await settle(env, id, order, n.mul_no);
-  } else if ([9, 64, 70, 71].includes(state) && order.status !== "refunded") {
-    // 환불하면 그날 멤버십이 끝난다(환불 정책 2·3번). 이미 다음 기간을 결제했으면 그 기간은 그대로 둔다
-    const uid = order.uid, now = Date.now(), ent = await getDoc(env, `entitlements/${uid}`);
-    if (ent && Number(ent.webUntil) === order.until) {
-      const end = Math.max(now, order.start);
-      await patchDoc(env, `billing/${uid}`, { endsAt: end }, ["nextChargeAt"]);
-      await writeEntitlement(env, uid, { webUntil: end, renews: false });
-    }
-    await patchDoc(env, `payOrders/${id}`, { status: "refunded", refundedAt: now });
+async function paid(id, path, raw, first, n, env) {
+  if (Number(n.price) !== first.amount) { console.error("paid notice price", id, n.price); return; }
+  const mulNo = String(n.mul_no || ""), last4 = (/(\d{4})\D*$/.exec(n.card_num || "") || [])[1];
+  const card = n.card_name || last4 ? `${n.card_name || "카드"}${last4 ? " ****" + last4 : ""}` : "";
+  const ent = await getDoc(env, `entitlements/${first.uid}`), start = Math.max(Date.now(), Number(ent && ent.webUntil) || 0);   // 남은 기간 끝에서 이어 붙인다
+  const span = { start, until: addMonths(start, PLANS[first.plan].months) };
+  if (first.status === "card" || first.status === "left") {
+    const next = { status: "charging", mulNo, ...span, ...(first.rebillNo || !n.rebill_no ? {} : { rebillNo: String(n.rebill_no) }) };
+    if (await claim(env, path, raw, next, ["expiresAt"])) await settle(env, id, { ...first, ...next }, card);
+    return;
   }
+  if (first.mulNo === mulNo) {   // 같은 통보가 다시 옴. 지난번에 끝내지 못했을 때만 이어서 한다
+    if (first.status === "charging") await settle(env, id, first, card);
+    return;
+  }
+  if (!first.rebillNo || !mulNo) { console.error("second payment on one order", id, mulNo); return; }
+  const rid = `p-${mulNo}`;
+  let order = { uid: first.uid, plan: first.plan, amount: first.amount, kind: "renew", status: "charging", createdAt: Date.now(), mulNo, rebillNo: first.rebillNo, cycleDay: first.cycleDay, ...span };
+  if (!await createOnce(env, `payOrders/${rid}`, order)) {
+    order = await getDoc(env, `payOrders/${rid}`);
+    if (order.status !== "charging") return;
+  }
+  await settle(env, rid, order, card);
+}
+
+// 다음 달 결제가 안 됨: 정기결제를 끝낸다. 낸 기간은 끝까지 쓰고, 그 뒤에 다시 가입할 수 있다
+async function failed(first, env) {
+  const bill = await getDoc(env, `billing/${first.uid}`);
+  if (bill && bill.rebillNo && bill.rebillNo === first.rebillNo) await stopFor(env, first.uid, bill);
+}
+async function stopFor(env, uid, bill) {
+  const ent = await getDoc(env, `entitlements/${uid}`);
+  await patchDoc(env, `billing/${uid}`, { endsAt: Math.max(Number(ent && ent.webUntil) || 0, Date.now()) }, ["nextChargeAt", "resumeBy"]);
+  await writeEntitlement(env, uid, { renews: false });
+  if (await endRebill(env, bill.rebillNo)) await patchDoc(env, `billing/${uid}`, {}, ["rebillNo"]);
 }
 
 // 계정 플러스 기록을 다시 계산해 쓴다 (웹·Play 중 늦게 끝나는 쪽)
@@ -404,7 +433,7 @@ async function me(user, env) {
     plans: Object.fromEntries(Object.entries(PLANS).map(([k, v]) => [k, { amount: v.amount, months: v.months, name: v.name }])),
     plusUntil: (ent && ent.plusUntil) || 0, webUntil: (ent && ent.webUntil) || 0, playUntil: (ent && ent.playUntil) || 0,
     plan: (bill && bill.plan) || "", renews: !!(bill && bill.nextChargeAt), nextChargeAt: (bill && bill.nextChargeAt) || 0,
-    canJoin: canJoin(user, env), canResume: !!(bill && bill.encBill), card: (bill && bill.card) || "",
+    canJoin: canJoin(user, env), canResume: !!(bill && bill.rebillNo && bill.resumeBy > Date.now()), card: (bill && bill.card) || "",
     signup: order ? { status: order.status, at: order.createdAt, error: order.error || "" } : null,
   };
 }
@@ -420,39 +449,54 @@ async function subscribe(user, body, env) {
   if (old && old.nextChargeAt) throw new HttpError(409, "이미 멤버십을 쓰고 있어요.", "active");
   if (ent && Number(ent.playUntil) > Date.now()) throw new HttpError(409, "앱에서 플러스를 구독 중이라 웹 멤버십이 따로 필요 없어요.", "play");
   const last = old && old.signup ? await getDoc(env, `payOrders/${old.signup}`) : null;
-  if (last && last.status === "charging" && Date.now() < last.chargedAt + 2 * HOUR) throw new HttpError(409, "앞서 한 결제를 확인하는 중이에요. 잠시 뒤에 새로고침해 주세요.", "pending");
+  if (last && last.status === "card" && await withdraw(env, last)) await patchDoc(env, `payOrders/${old.signup}`, { withdrawn: true });
   const id = crypto.randomUUID(), now = Date.now();
-  // 페이앱에는 계정 식별값 대신 이 주문 번호만 보낸다. 이름은 페이앱에만 넘기고 저장하지 않는다
-  await createOnce(env, `payOrders/${id}`, { uid, plan, amount: PLANS[plan].amount, kind: "first", status: "card", phone, createdAt: now, expiresAt: now + DAY });
+  const amount = PLANS[plan].amount, month = plan === "monthly", cycleDay = month ? cycleDayOf(now) : undefined, path = `payOrders/${id}`;
+  // 페이앱에는 계정 식별값 대신 이 주문 번호만 보낸다. 이름과 전화번호는 페이앱에만 넘기고 저장하지 않는다
+  await createOnce(env, path, { uid, plan, amount, kind: "first", status: "card", cycleDay, createdAt: now, expiresAt: now + DAY });
   await patchDoc(env, `billing/${uid}`, { signup: id });
-  const r = await payapp(env, {
-    cmd: "billRequest", buyerName: name, buyerPhone: phone, smsuse: "n", var1: id,
-    feedbackurl: `${SITE}/api/pay/payapp/bill`, returnurl: `${SITE}${body.from === "mypage" ? "/mypage/" : "/japanese/plus/"}?card=1`, skip_regpage: "y",
-  });
-  if (!/^https:\/\//.test(r.payurl || "")) throw new HttpError(502, "카드 등록 화면을 열지 못했어요. 잠시 뒤에 다시 해 주세요.", "payurl");
-  return { payurl: r.payurl };
+  const common = {
+    goodname: PLANS[plan].name, recvphone: phone, memo: name, smsuse: "n", openpaytype: "card", var1: id,
+    feedbackurl: `${SITE}/api/pay/payapp/paid?o=${id}`, returnurl: `${SITE}${body.from === "mypage" ? "/mypage/" : "/japanese/plus/"}?pay=1`,
+  };
+  const r = await payapp(env, month
+    ? { cmd: "rebillRegist", goodprice: String(amount), rebillCycleType: "Month", rebillCycleMonth: String(cycleDay),
+      rebillExpire: kst(addMonths(now, 60)).toISOString().slice(0, 10), failurl: `${SITE}/api/pay/payapp/fail?o=${id}`, ...common }   // 끝나는 날이 꼭 있어야 해서 5년 뒤
+    : { cmd: "payrequest", price: String(amount), shopname: "단어 한 장", checkretry: "y", skip_cstpage: "y", ...common });
+  await patchDoc(env, path, month ? { rebillNo: String(r.rebill_no || "") } : { mulNo: String(r.mul_no || "") });
+  if (!/^https?:\/\//.test(r.payurl || "")) throw new HttpError(502, "결제 화면을 열지 못했어요. 잠시 뒤에 다시 해 주세요.", "payurl");
+  return { payurl: r.payurl.replace(/^http:/, "https:") };
 }
 
 async function setRenew(user, on, env) {
-  const [bill, ent] = await Promise.all([getDoc(env, `billing/${user.uid}`), getDoc(env, `entitlements/${user.uid}`)]);
-  if (!bill || !bill.encBill) throw new HttpError(404, on ? "등록된 카드가 없어요. 새로 가입해 주세요." : "웹 멤버십이 없어요.");
-  const until = Number(ent && ent.webUntil) || 0;
+  const path = `billing/${user.uid}`, [bill, ent] = await Promise.all([getDoc(env, path), getDoc(env, `entitlements/${user.uid}`)]);
+  if (!bill || !bill.rebillNo) throw new HttpError(404, on ? "다시 켤 수 있는 자동 결제가 없어요. 기간이 끝난 뒤 새로 가입해 주세요." : "자동 결제 중인 웹 멤버십이 없어요.");
+  if (on === !!bill.nextChargeAt) return { ok: true, renews: on, plusUntil: Number(ent && ent.plusUntil) || 0 };
+  // 페이앱에서 바뀐 것을 확인한 다음에만 우리 기록을 바꾼다
   if (on) {
-    if (until <= Date.now()) throw new HttpError(409, "멤버십 기간이 끝났어요. 새로 가입해 주세요.", "expired");
-    await patchDoc(env, `billing/${user.uid}`, { nextChargeAt: until, fails: 0 }, ["endsAt"]);
+    if (!(bill.resumeBy > Date.now())) throw new HttpError(409, "다음 결제일이 지나 다시 켤 수 없어요. 기간이 끝난 뒤 새로 가입해 주세요.", "expired");
+    await payapp(env, { cmd: "rebillStart", rebill_no: bill.rebillNo }, true);
+    await patchDoc(env, path, { nextChargeAt: bill.resumeBy }, ["endsAt", "resumeBy"]);
   } else {
-    await patchDoc(env, `billing/${user.uid}`, { endsAt: Math.max(until, Date.now()) }, ["nextChargeAt"]);
+    let ended = false;
+    try { await payapp(env, { cmd: "rebillStop", rebill_no: bill.rebillNo }, true); }
+    catch (e) {   // 일시정지가 안 되면 아예 해지한다(다시 켤 수는 없음)
+      if (e.code !== "payapp") throw e;
+      await payapp(env, { cmd: "rebillCancel", rebill_no: bill.rebillNo }, true); ended = true;
+    }
+    await patchDoc(env, path, { endsAt: Math.max(Number(ent && ent.webUntil) || 0, Date.now()), ...(ended ? {} : { resumeBy: bill.nextChargeAt }) }, ["nextChargeAt", ...(ended ? ["rebillNo"] : [])]);
   }
   const e = await writeEntitlement(env, user.uid, { renews: on });
   return { ok: true, renews: on, plusUntil: e.plusUntil };
 }
 
-// 계정 삭제 직전. 결제 기록(payOrders)은 전자상거래법 보관 의무가 있어 남긴다
+// 계정 삭제 직전. 자동 결제를 못 멈추면 오류를 내서 계정도 지우지 않게 한다. 결제 기록(payOrders)은 전자상거래법 보관 의무가 있어 남긴다
 async function close(user, env) {
   const bill = await getDoc(env, `billing/${user.uid}`);
+  if (bill && bill.nextChargeAt) await payapp(env, { cmd: "rebillCancel", rebill_no: bill.rebillNo }, true);
+  else if (bill) await endRebill(env, bill.rebillNo);
   await fs(env, "DELETE", `/billing/${user.uid}`);
   await fs(env, "DELETE", `/entitlements/${user.uid}`);
-  if (bill) await dropBill(env, bill.encBill);
   return { ok: true };
 }
 
@@ -478,50 +522,26 @@ async function uidTag(uid) {
   return sha256(`tango:${uid}`);
 }
 
-/* ---------- 정기 청구 ---------- */
-async function renewDue(env) {
-  for (const bill of await olderThan(env, "billing", "nextChargeAt", Date.now())) {
-    try { await renewOne(env, bill.id, bill); }
-    catch (e) { console.error("renew", bill.id, e && (e.code || e.message)); }   // 한 사람의 오류로 나머지를 멈추지 않는다
+/* ---------- 매일 정리 ---------- */
+// 결제일이 3일 넘게 지났는데 결제도 실패도 통보가 없으면 정기결제를 멈춘다(페이앱 관리자에서 직접 해지한 경우 등)
+async function stopMissed(env) {
+  for (const b of await olderThan(env, "billing", "nextChargeAt", Date.now() - 3 * DAY)) {
+    console.error("no payment notice", b.id, b.rebillNo);
+    try { await stopFor(env, b.id, b); }
+    catch (e) { console.error("stop", b.id, e && e.message); }   // 한 사람의 오류로 나머지를 멈추지 않는다
   }
 }
-async function renewOne(env, uid, bill) {
-  const now = Date.now(), plan = PLANS[bill.plan] ? bill.plan : "monthly";
-  const start = Math.max(Number(bill.nextChargeAt) || now, now - DAY);
-  // 결제일마다 주문 번호가 하나로 정해져서, 스케줄이 겹쳐 돌아도 두 번 청구하지 않는다
-  const id = "r-" + (await sha256(`${uid}:${bill.nextChargeAt}`)).slice(0, 40);
-  const order = { uid, plan, amount: PLANS[plan].amount, kind: "renew", status: "charging", createdAt: now, chargedAt: now, start, until: addMonths(start, PLANS[plan].months) };
-  try {
-    if (!await createOnce(env, `payOrders/${id}`, order)) {
-      const old = await getDoc(env, `payOrders/${id}`);
-      if (old.status === "paid") return settle(env, id, old, old.mulNo);
-      // 답도 결제 통보(약 50분 동안 다시 옴)도 없이 반나절이 지났으면 결제되지 않은 것으로 본다
-      if (old.status === "charging" && now < old.chargedAt + DAY / 2) return;
-      throw new HttpError(402, old.error || "결제가 확인되지 않았어요.", "payapp");
-    }
-    await charge(env, id, order, bill);
-  } catch (e) {
-    if (e.code !== "payapp") throw e;   // 됐는지 모름: 주문을 charging 으로 두고 통보나 다음 날을 기다린다
-    await patchDoc(env, `payOrders/${id}`, { status: "failed", error: e.message });
-    const fails = (Number(bill.fails) || 0) + 1;
-    console.error("renew failed", id, fails, e.message);
-    // 그사이 해지했으면 다음 결제를 되살리지 않는다
-    const cur = await getDoc(env, `billing/${uid}`);
-    if (!cur || !cur.nextChargeAt) return;
-    if (fails >= MAX_FAILS) {
-      await patchDoc(env, `billing/${uid}`, { fails, endsAt: now }, ["nextChargeAt"]);
-      await writeEntitlement(env, uid, { renews: false });
-    } else await patchDoc(env, `billing/${uid}`, { fails, nextChargeAt: now + DAY - HOUR });   // 다음 날 같은 시각 실행에 걸리게 한 시간 앞
-  }
-}
-// 끝난 멤버십의 등록 키·전화번호, 카드를 등록하지 않고 나간 가입을 지운다
+// 끝난 멤버십의 정기결제와 카드 표시, 결제하지 않고 나간 가입을 지운다
 async function tidy(env) {
   for (const b of await olderThan(env, "billing", "endsAt", Date.now())) {
-    if (b.nextChargeAt) continue;
-    await dropBill(env, b.encBill);
-    await patchDoc(env, `billing/${b.id}`, {}, ["encBill", "phone", "card", "endsAt"]);
+    if (b.nextChargeAt || !await endRebill(env, b.rebillNo)) continue;
+    await patchDoc(env, `billing/${b.id}`, {}, ["rebillNo", "cycleDay", "resumeBy", "card", "endsAt"]);
   }
-  for (const o of await olderThan(env, "payOrders", "expiresAt", Date.now())) await fs(env, "DELETE", `/payOrders/${o.id}`);
+  for (const o of await olderThan(env, "payOrders", "expiresAt", Date.now())) {
+    // 페이앱에서 거두지 못했으면 늦게라도 결제될 수 있으니 주문을 남겨 둔다
+    if (o.withdrawn || await withdraw(env, o)) await fs(env, "DELETE", `/payOrders/${o.id}`);
+    else await patchDoc(env, `payOrders/${o.id}`, { status: "left" }, ["expiresAt"]);
+  }
 }
 
 /* ---------- 일본어 질문 챗봇 ---------- */

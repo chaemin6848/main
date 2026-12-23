@@ -1,15 +1,15 @@
 // 단어 한 장 웹 멤버십 칸: 상태·가입·해지. 플러스 화면(/japanese/plus/)과 마이페이지(/mypage/)가 함께 쓴다. 모양은 /shared/plusbox.css (.nd-plus).
-//   mountPlus({ box, msg, from, login })  from: 카드 등록 뒤 돌아올 곳("mypage" 또는 없음), login: 로그인 버튼을 눌렀을 때
+//   mountPlus({ box, msg, from, login })  from: 결제 뒤 돌아올 곳("mypage" 또는 없음), login: 로그인 버튼을 눌렀을 때
 // 한국어 화면에서만 쓴다. /shared/payconfig.js 를 먼저 불러와야 한다. 서버는 worker/index.js 의 /api/pay/*, 설정은 /shared/payconfig.js (window.NDPay).
-// 가입: 요금제·이름·전화번호 → 서버가 준 페이앱 카드 등록 화면(payurl)으로 이동 → 카드가 등록되면 페이앱이 서버에 알리고 서버가 첫 결제
-// 돌아오는 주소(?card=1)에는 결과가 실려 오지 않아서, 서버의 /me 에 signup 상태를 물어 가며 기다린다.
+// 가입: 요금제·이름·전화번호 → 서버가 준 페이앱 결제 화면(payurl)으로 이동 → 결제되면 페이앱이 서버에 알림
+// 돌아오는 주소(?pay=1)에는 결과가 실려 오지 않아서, 서버의 /me 에 signup 상태를 물어 가며 기다린다.
 import { onUser, idToken } from "/shared/account.js";
 import "/shared/plusweb.js";
 
 const P = window.NDPay;
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const date = (ms) => new Date(ms).toLocaleDateString("ko-KR", { year: "numeric", month: "long", day: "numeric" });
-const GO = "카드 등록하고 결제하기";
+const GO = "결제하기";
 
 export function mountPlus({ box, msg: msgEl, from = "", login = () => { if (window.ND && ND.openLogin) ND.openLogin(); } }) {
   function say(text, ok) {
@@ -34,8 +34,8 @@ export function mountPlus({ box, msg: msgEl, from = "", login = () => { if (wind
     const phone = String(data.get("phone") || "").replace(/\D/g, "");
     if (!String(data.get("name") || "").trim()) { say("이름을 적어 주세요."); form.elements.name.focus(); return; }
     if (!/^01[016789]\d{7,8}$/.test(phone)) { say("휴대전화 번호를 확인해 주세요."); form.elements.phone.focus(); return; }
-    if (!form.elements.agree.checked) { say("자동 결제 안내를 확인하고 체크해 주세요."); form.elements.agree.focus(); return; }
-    say(""); go.disabled = true; go.textContent = "카드 등록 화면을 여는 중…";
+    if (!form.elements.agree.checked) { say("결제 안내를 확인하고 체크해 주세요."); form.elements.agree.focus(); return; }
+    say(""); go.disabled = true; go.textContent = "결제 화면을 여는 중…";
     try { location.href = (await api("/subscribe", { plan: data.get("plan"), name: data.get("name"), phone, from })).payurl; }
     catch (e) { say(e.message); go.disabled = false; go.textContent = GO; }
   }
@@ -43,7 +43,7 @@ export function mountPlus({ box, msg: msgEl, from = "", login = () => { if (wind
   function priceBox() {
     const plans = document.createElement("div"), open = P.ready();
     plans.innerHTML = `<h2>${open ? "요금" : "출시 예정 요금"}</h2><dl class="prices">` +
-      ["yearly", "monthly"].map((k) => { const x = P.plans[k]; return `<dt>${x.label}</dt><dd><b>${x.price}</b>${open ? ` ${x.every} 자동 결제` : ""}${x.note ? " · " + x.note : ""}</dd>`; }).join("") + "</dl>" +
+      ["yearly", "monthly"].map((k) => { const x = P.plans[k]; return `<dt>${x.label}</dt><dd><b>${x.price}</b>${open ? ` ${x.pay}` : ""}${x.note ? " · " + x.note : ""}</dd>`; }).join("") + "</dl>" +
       `<p class="why">앱(Google Play)에서는 월 ${P.app.monthly} · 연 ${P.app.yearly}이에요. 앱 결제는 수수료가 더 높아서 웹이 더 싸요. 혜택은 같아요.</p>`;
     return plans;
   }
@@ -76,26 +76,22 @@ export function mountPlus({ box, msg: msgEl, from = "", login = () => { if (wind
       if (web && me.card) html += `<dt>카드</dt><dd>${esc(me.card)}</dd>`;
       html += `</dl>`;
       if (web && me.renews) html += `<button type="button" class="btn" data-act="cancel">멤버십 해지 (다음 결제부터 멈춤)</button>`;
-      else if (web) html += `<p>자동 결제가 꺼져 있어요. ${date(me.plusUntil)}까지 쓸 수 있어요.</p>${me.canResume ? '<button type="button" class="btn primary" data-act="resume">자동 결제 다시 켜기</button>' : ""}`;
+      else if (web) html += `<p>${me.plan === "yearly" ? "1년 이용권이라 자동으로 다시 결제되지 않아요." : "자동 결제가 꺼져 있어요."} ${date(me.plusUntil)}까지 쓸 수 있어요.</p>${me.canResume ? '<button type="button" class="btn primary" data-act="resume">자동 결제 다시 켜기</button>' : ""}`;
       else html += `<p class="fine">구독 관리와 해지는 Google Play 의 정기 결제에서 할 수 있어요.</p>`;
       box.innerHTML = html;
     } else if (!P.ready() && !me.canJoin) {   // canJoin: 열기 전에 시험하는 계정(Worker 의 PAY_TESTERS)
       box.replaceChildren(priceBox());
       return;
-    } else if (me.signup && me.signup.status === "charging" && now < me.signup.at + 2 * 3600000) {
-      box.innerHTML = `<p>카드는 등록됐고 결제 결과를 확인하고 있어요. 두 번 결제되지 않으니 잠시 뒤에 다시 확인해 주세요.</p><button type="button" class="btn" data-again>다시 확인하기</button>`;
-      box.querySelector("[data-again]").addEventListener("click", () => load(user));
-      return;
     } else {
       html += `<form class="join" novalidate><fieldset><legend>요금제를 골라 주세요</legend>`;
       html += ["yearly", "monthly"].map((k, i) => {
         const x = P.plans[k];
-        return `<label class="plan"><input type="radio" name="plan" value="${k}"${i === 0 ? " checked" : ""}><span><b>${x.label} ${x.price}</b><small>${x.every} 자동 결제${x.note ? " · " + x.note : ""}</small></span></label>`;
+        return `<label class="plan"><input type="radio" name="plan" value="${k}"${i === 0 ? " checked" : ""}><span><b>${x.label} ${x.price}</b><small>${x.pay}${x.note ? " · " + x.note : ""}</small></span></label>`;
       }).join("") + `</fieldset>`;
       html += `<label class="f">이름<input name="name" autocomplete="name" maxlength="30" required></label>`;
       html += `<label class="f">휴대전화 번호<input name="phone" type="tel" inputmode="numeric" autocomplete="tel-national" maxlength="13" placeholder="01012345678" required></label>`;
-      html += `<p class="fine">이름과 번호는 카드 등록과 결제 안내에 필요해서 결제 회사인 페이앱에 전달돼요. 카드 정보는 다음 화면에서 페이앱에 직접 입력해요. <a href="/privacy" target="_blank" rel="noopener">개인정보처리방침</a></p>`;
-      html += `<label class="agree"><input type="checkbox" name="agree"> <span>카드를 등록하면 바로 첫 결제가 되고, 고른 주기마다 자동으로 결제되는 것과 해지 방법(이 화면에서 언제든), <a href="/refund" target="_blank" rel="noopener">환불 정책</a>을 확인했어요.</span></label>`;
+      html += `<p class="fine">이름과 번호는 결제에 필요해서 결제 회사인 페이앱에 전달돼요. 카드 정보는 다음 화면에서 페이앱에 직접 입력해요. <a href="/privacy" target="_blank" rel="noopener">개인정보처리방침</a></p>`;
+      html += `<label class="agree"><input type="checkbox" name="agree"> <span>월간은 해지할 때까지 매달 자동으로 결제되고 이 화면에서 언제든 해지할 수 있는 것, 연간은 한 번 결제하고 1년 뒤 끝나는 것, <a href="/refund" target="_blank" rel="noopener">환불 정책</a>을 확인했어요.</span></label>`;
       html += `<button type="submit" class="btn primary wide">${GO}</button></form>`;
       box.innerHTML = html;
       box.querySelector("form").addEventListener("submit", (e) => { e.preventDefault(); startSignup(e.target); });
@@ -119,20 +115,18 @@ export function mountPlus({ box, msg: msgEl, from = "", login = () => { if (wind
     }
   }
 
-  // 카드 등록 화면에서 돌아왔을 때: 서버가 페이앱의 통보를 받아 첫 결제를 마칠 때까지 기다린다
+  // 결제 화면에서 돌아왔을 때: 서버가 페이앱의 결제 통보를 받을 때까지 기다린다
   async function finish() {
-    if (!new URLSearchParams(location.search).get("card")) return;
+    if (!new URLSearchParams(location.search).get("pay")) return;
     history.replaceState(null, "", location.pathname);
-    box.innerHTML = "<p>카드 등록과 결제를 확인하는 중이에요. 잠시만 기다려 주세요…</p>";
+    box.innerHTML = "<p>결제를 확인하는 중이에요. 잠시만 기다려 주세요…</p>";
     busy = true;
-    // 카드를 등록하지 않고 돌아온 사람은 15초, 결제가 시작된 사람은 45초까지
-    for (let t = 0; t < 45; t += 3) {
+    for (let t = 0; t < 30; t += 3) {
       let me = null;
       try { me = await api("/me"); } catch (e) {}
       const s = me && me.signup && me.signup.status;
-      if (s === "paid") { say(`가입했어요! ${date(me.plusUntil)}까지 플러스를 쓸 수 있고, 그날 다음 결제가 돼요. 앱에서도 같은 계정으로 로그인하면 켜져요.`, true); break; }
-      if (s === "failed") { say(`결제하지 못했어요. ${me.signup.error}`); break; }
-      if (s === "card" && t >= 15) { say("카드 등록이 확인되지 않았어요. 등록을 마쳤다면 잠시 뒤에 이 화면을 새로고침해 주세요. 그만뒀다면 결제된 것은 없어요."); break; }
+      if (s === "paid") { say(`가입했어요! ${date(me.plusUntil)}까지 플러스를 쓸 수 있어요.${me.renews ? ` 다음 결제일은 ${date(me.nextChargeAt)}이에요.` : ""} 앱에서도 같은 계정으로 로그인하면 켜져요.`, true); break; }
+      if (t >= 27) say("결제가 아직 확인되지 않았어요. 결제를 마쳤다면 다시 결제하지 말고 잠시 뒤에 이 화면을 새로고침해 주세요. 그만뒀다면 결제된 것은 없어요.");
       await new Promise((ok) => setTimeout(ok, 3000));
     }
     busy = false;
@@ -145,6 +139,6 @@ export function mountPlus({ box, msg: msgEl, from = "", login = () => { if (wind
     if (!started) { started = true; await finish(); }
     if (!busy) load(u);
   });
-  // 카드 등록 화면에서 '뒤로'로 돌아오면 멈춘 화면이 그대로 나오므로 다시 그린다
+  // 결제 화면에서 '뒤로'로 돌아오면 멈춘 화면이 그대로 나오므로 다시 그린다
   window.addEventListener("pageshow", (e) => { if (e.persisted && last && !busy) load(last); });
 }

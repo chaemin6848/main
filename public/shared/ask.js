@@ -143,7 +143,7 @@ function open(prefill) {
 <div class="nd-ask-head"><b>일본어 질문</b><button type="button" class="nd-ask-new">새 대화</button><button type="button" class="nd-ask-x" aria-label="닫기">×</button></div>
 <p class="nd-ask-meta"></p><div class="nd-ask-list" aria-live="polite"></div>
 <form class="nd-ask-form"><textarea rows="2" maxlength="${MAXLEN}" placeholder="일본어 단어·문법·표현을 물어보세요"></textarea><button type="submit" class="nd-ask-send">보내기</button></form>
-<p class="nd-ask-foot">AI가 쓴 답이라 틀릴 수 있어요. 질문은 답을 만들기 위해 Anthropic으로 보내져요.</p></div>`;
+<p class="nd-ask-foot">AI가 쓴 답이라 틀릴 수 있어요. 질문은 답을 만들기 위해 Anthropic(안 될 때는 업스테이지)으로 보내져요.</p></div>`;
   document.body.append(box);
   document.documentElement.classList.add("nd-ask-on");
   box.addEventListener("click", (e) => { if (e.target === box || e.target.closest(".nd-ask-x")) close(); });

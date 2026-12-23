@@ -11,6 +11,7 @@ Cloudflare Workers(정적 자산)로 배포되는 사이트. `main`에 올라가
 - `public/tutoring/`: 과외 신청서 하나에 EJU·유학(`track: "exam"`)과 취미·회화(`track: "hobby"`, 예전 `/kaiwa`는 `?track=hobby`로 301)를 함께 받는다(Firestore `tutoringRequests`). 신청서 확인·상태 변경은 `/admin/`
 - `public/jeildang/`: 제1당 웹 체험판. `public/jeildang/play/`는 안드로이드 앱이 여는 전체판으로 **생성물**(`tools/jeildang/app/build_play.py`). `jeildang/index.html`을 고치면 다시 돌린다
 - `public/shared/nav.js`: 모든 페이지 위쪽 공통 메뉴 + 한/일/영 번역 엔진 + 로그인 버튼
+- `public/shared/join.js`: 단어 한 장의 가입 안내(퀴즈 결과·외우기 완료·단어장·토큰 창)와 사전가입 혜택. **앱을 출시할 때** `shared/payconfig.js`의 `launchAt`과 `worker/index.js`의 `LAUNCH_AT`에 같은 출시 시각을 넣으면, 그전에 가입한 계정에 플러스 30일이 켜지고 혜택 문구가 사라진다
 - `public/shared/site.css`: 메인·유학·과외·마이페이지·안내 문서가 함께 쓰는 색과 목록 모양(단어 한 장 계열은 `public/japanese/style.css`에 같은 색이 있다. 색을 바꾸면 둘 다 고친다)
 - `public/shared/i18n-home.js`: 메인과 묶음 페이지 번역(키는 한국어 원문)
 - `public/shared/og/`: 공유 미리보기 이미지. **생성물**(`tools/og/build.js`)
@@ -47,6 +48,7 @@ python3 tools/check/links.py     # 사이트 안 깨진 링크. --live 는 배�
 python3 tools/check/sitemap.py   # sitemap.xml 날짜를 고친 날에 맞춤(고쳐지면 함께 커밋). Actions 는 --check
 node tools/check/pay.mjs         # 웹 멤버십 결제(worker/index.js)를 가짜 페이앱으로 시험. 결제 코드를 고쳤을 때
 node tools/check/tokens.mjs      # 사용자 토큰(worker/index.js 의 /api/tokens·/api/admin/tokens, 토큰 지갑). 그 코드를 고쳤을 때
+node tools/check/member.mjs      # 사전가입 혜택·메일 수신 동의(worker/index.js 의 /api/member). 그 코드를 고쳤거나 출시 시각을 넣었을 때
 node tools/check/ask.mjs         # 질문 AI 서버(worker/index.js 의 /api/ask). 그 코드를 고쳤을 때. 답의 품질은 tools/ask-eval/README.md
 node tools/check/smoke.js        # 모든 페이지를 360px로 열어 JS 오류·가로 넘침·메뉴 확인
 ```

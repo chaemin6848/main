@@ -19,6 +19,8 @@
     .pm .card{border:1px solid var(--line,#e4dfea);border-radius:14px;padding:16px;margin:0 0 14px;background:var(--card,#fff)}
     .pm .fine{font-size:.8rem;color:var(--muted,#5f6470);line-height:1.6;margin:14px 0 0}
     .pm .card h2{margin:0 0 8px;font-size:1.05rem}.pm .soon{margin:0 0 12px;padding:10px 12px;border-radius:12px;background:var(--cream,#e0e9f4);line-height:1.5}
+    .pm #prelaunch{margin-bottom:18px;word-break:keep-all}
+    .pm .pre{margin:6px 0 0;padding-left:18px;font-size:.88rem;line-height:1.6}
     .pm .cmp-h{margin:26px 0 10px;font-size:1.15rem}.pm [hidden]{display:none}
     .pm .nd-compare{width:100%;border-collapse:collapse;font-size:13.5px}.pm .nd-compare :is(th,td){padding:8px 3px;border-bottom:1px solid var(--line,#ddd);text-align:center;word-break:keep-all}
     .pm .nd-compare tr:last-child>*{border-bottom:0}.pm .nd-compare tbody th{text-align:left;font-weight:400;color:var(--muted,#5f6470)}.pm .nd-compare small{display:block;font-size:11px;color:var(--muted,#5f6470)}.pm .nd-compare td:last-child{font-weight:700}
@@ -28,6 +30,15 @@
 <main class="pm">
   <p><a href="../">← 단어 한 장으로</a> · <a href="/mypage/">마이페이지</a></p>
   <h1>단어 한 장 플러스</h1>
+  <div class="soon" id="prelaunch" hidden>
+    <b>앱 출시 전 가입 혜택 진행 중 — 출시 시 플러스 1개월 무료</b>
+    <ul class="pre">
+      <li>앱 정식 출시일 전에 회원가입을 마친 계정이면 받아요. 이미 가입한 계정도 돼요.</li>
+      <li>출시일부터 30일 동안 플러스가 무료예요. 카드 등록은 필요 없어요.</li>
+      <li>출시 후 같은 계정으로 로그인하면 자동으로 켜져요.</li>
+      <li>계정마다 한 번이고, 다른 사람에게 넘길 수 없어요.</li>
+    </ul>
+  </div>
   <p class="soon" data-pay="soon"><b>플러스는 준비 중이에요.</b> 아직 결제할 수 없고, 돈이 나가는 일도 없어요.</p>
   <p class="lead" data-pay="open" hidden>웹에서 가입하면 같은 계정으로 로그인한 앱에서도 플러스를 쓸 수 있어요. 안드로이드 앱은 곧 출시돼요.</p>
   <p class="lead" data-pay="soon">열리면 웹과 앱에서 같은 계정으로 이렇게 쓸 수 있어요.</p>

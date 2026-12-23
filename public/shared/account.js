@@ -21,8 +21,15 @@ const auth = getAuth(app);
 getRedirectResult(auth).then((res) => told(res, "google")).catch(() => {}); // 팝업이 막혀 리디렉트로 로그인한 경우 마무리
 
 // 새 계정이 만들어졌을 때만 알린다(통계의 가입 이벤트, /shared/google-tags.js). 계정 정보는 넘기지 않는다
-function told(res, method, made) {
-  try { if (res && (made || (getAdditionalUserInfo(res) || {}).isNewUser)) window.dispatchEvent(new CustomEvent("nd:sign-up", { detail: { method } })); } catch (e) {}
+//   trigger: 어느 가입 안내를 보고 눌렀는지 (/shared/join.js 가 30분 안에 적어 둔 것)
+function told(res, method, made, mkt) {
+  try {
+    if (res && (made || (getAdditionalUserInfo(res) || {}).isNewUser)) {
+      let from = null; try { from = JSON.parse(sessionStorage.getItem("nd_join_from")); sessionStorage.removeItem("nd_join_from"); } catch (e) {}
+      const trigger = from && Date.now() - from.at < 1800000 ? from.trigger : "";
+      window.dispatchEvent(new CustomEvent("nd:sign-up", { detail: { method, trigger, mkt: !!mkt } }));
+    }
+  } catch (e) {}
   return res;
 }
 
@@ -71,7 +78,7 @@ export async function signIn() {
   try {
     if (cur && cur.isAnonymous) {
       // 제1당 익명 계정은 Google 계정으로 '승격'해서 uid(참가한 방)를 그대로 유지한다
-      try { return await linkWithPopup(cur, provider); }
+      try { return told(await linkWithPopup(cur, provider), "google", true); }
       catch (e) {
         if (e.code === "auth/credential-already-in-use") {
           const cred = GoogleAuthProvider.credentialFromError(e);
@@ -91,16 +98,25 @@ export const signOut = () => fbSignOut(auth);
 
 /* ---------- 이메일(아이디) 로그인 — 나가타초 노트 회원가입과 같은 계정 ---------- */
 export function signInEmail(email, pw) { return signInWithEmailAndPassword(auth, email.trim(), pw); }
-export async function signUpEmail(email, pw, name) {
+// mkt: 광고성 메일 수신에 동의했는지 (선택 체크)
+export async function signUpEmail(email, pw, name, mkt) {
   const cur = auth.currentUser, cred = EmailAuthProvider.credential(email.trim(), pw);
   // 제1당 익명 계정이면 승격해서 uid(참가한 방)를 그대로 유지한다
   const res = cur && cur.isAnonymous ? await linkWithCredential(cur, cred) : await createUserWithEmailAndPassword(auth, email.trim(), pw);
-  told(res, "email", true);
+  told(res, "email", true, mkt);
+  if (mkt) member({ mkt: true }).catch(() => {});   // 저장하지 못하면 동의하지 않은 것으로 남는다. 마이페이지에서 켤 수 있다
   const dn = (name || "").trim().slice(0, 30) || email.trim().split("@")[0].slice(0, 30);
   try { await updateProfile(res.user, { displayName: dn }); await res.user.reload(); } catch (e) {}
   // 이름을 바꾼 뒤 화면에 다시 알린다 (토큰 변경 알림은 이름 변경을 알려 주지 않음)
   notify();
   return res;
+}
+// 회원 기록(사전가입 혜택, 메일 수신 동의). worker/index.js 의 /api/member
+export async function member(change) {
+  const t = await idToken(); if (!t) throw notSignedIn();
+  const r = await fetch("https://nihongodic.com/api/member", { method: "POST", headers: { Authorization: `Bearer ${t}`, "Content-Type": "application/json" }, body: JSON.stringify(change || {}) });
+  if (!r.ok) throw new Error(`member ${r.status}`);
+  return r.json();
 }
 export function resetPassword(email) { return sendPasswordResetEmail(auth, email.trim()); }
 
@@ -160,7 +176,7 @@ export async function deleteAccount(pw) {
       const ok = await cur.getIdToken().then(t => fetch("https://nihongodic.com/api/pay/close", { method: "POST", headers: { Authorization: `Bearer ${t}` } })).then(r => r.ok, () => false);
       if (!ok && ent.renews) throw Object.assign(new Error("close"), { code: "pay/close" });
     }
-    await cur.getIdToken().then(t => fetch("https://nihongodic.com/api/tokens/forget", { method: "POST", headers: { Authorization: `Bearer ${t}` } })).catch(() => {});   // 토큰 기록
+    await cur.getIdToken().then(t => fetch("https://nihongodic.com/api/tokens/forget", { method: "POST", headers: { Authorization: `Bearer ${t}` } })).catch(() => {});   // 토큰 기록과 회원 기록
     const del = p => fs.deleteDoc(fs.doc(db, p)).catch(() => {});
     await Promise.all([del(`userData/${uid}`), del(`dexSaves/${uid}`), del(`users/${uid}`)]);
     const rooms = await fs.getDocs(fs.query(fs.collection(db, "jeilGames"), fs.orderBy("createdAt", "desc"), fs.limit(50))).catch(() => null);
@@ -222,6 +238,7 @@ const F = {
   forgot: ["비밀번호를 잊었어요", "パスワードを忘れた", "Forgot password"],
   agree: ["개인정보 수집·이용에 동의하며 만 14세 이상이에요. (필수)", "個人情報の収集・利用に同意し、14歳以上です。（必須）", "I agree to the collection and use of my information and I'm 14 or older. (required)"],
   privacy: ["개인정보처리방침", "プライバシーポリシー", "Privacy Policy"],
+  mkt: ["새 소식과 혜택을 이메일로 받을게요. (선택, 광고성 정보 수신 동의)", "お知らせや特典をメールで受け取ります。（任意、広告メールの受信に同意）", "Email me news and offers. (optional, marketing emails)"],
   needAgree: ["개인정보 수집·이용에 동의해야 가입할 수 있어요.", "個人情報の収集・利用への同意が必要です。", "Please agree to continue."],
   needEmail: ["위 칸에 이메일을 먼저 입력해 주세요.", "上の欄にメールアドレスを入力してください。", "Enter your email above first."],
   sent: ["비밀번호 재설정 메일을 보냈어요. 메일함을 확인해 주세요.", "パスワード再設定メールを送りました。メールを確認してください。", "We sent a password reset email. Check your inbox."],
@@ -245,6 +262,7 @@ export function loginForm(lang, { onDone } = {}) {
   const agreeT = el("span", null, L("agree") + " ");
   const pv = el("a", null, L("privacy")); pv.href = "/privacy?lang=" + lang; pv.target = "_blank"; pv.rel = "noopener";
   agreeT.append(pv); agreeL.append(agreeI, agreeT);
+  const mktL = el("label", "nd-agree"), mktI = el("input"); mktI.type = "checkbox"; mktL.append(mktI, el("span", null, L("mkt")));
   const submit = el("button", "nd-submit"); submit.type = "submit";
   const links = el("div", "nd-links");
   const mode = el("button", "nd-link"); mode.type = "button";
@@ -252,13 +270,13 @@ export function loginForm(lang, { onDone } = {}) {
   links.append(mode, forgot);
   const msg = el("p", "nd-msg"); msg.setAttribute("role", "status");
   const note = el("p", "nd-note", L("shared"));
-  form.append(nameL, emailL, pwL, agreeL, submit, links, msg);
+  form.append(nameL, emailL, pwL, agreeL, mktL, submit, links, msg);
   box.append(g, or, form, note);
 
   let signup = false, busy = false;
   const say = (t, bad) => { msg.textContent = t || ""; msg.classList.toggle("bad", !!bad); };
   function setMode(v) {
-    signup = v; nameL.hidden = agreeL.hidden = !v; forgot.hidden = v;
+    signup = v; nameL.hidden = agreeL.hidden = mktL.hidden = !v; forgot.hidden = v;
     submit.textContent = L(v ? "signup" : "login"); mode.textContent = L(v ? "toLogin" : "toSignup");
     pwS.textContent = L(v ? "pwNew" : "pw"); pwI.autocomplete = v ? "new-password" : "current-password";
     say("");
@@ -280,12 +298,12 @@ export function loginForm(lang, { onDone } = {}) {
   form.addEventListener("submit", ev => {
     ev.preventDefault();
     if (signup && !agreeI.checked) { say(L("needAgree"), true); return; }
-    run(() => signup ? signUpEmail(emailI.value, pwI.value, nameI.value) : signInEmail(emailI.value, pwI.value));
+    run(() => signup ? signUpEmail(emailI.value, pwI.value, nameI.value, mktI.checked) : signInEmail(emailI.value, pwI.value));
   });
-  return { el: box, reset() { setMode(false); pwI.value = ""; say(""); }, focus() { emailI.focus(); } };
+  return { el: box, signup() { setMode(true); }, reset() { setMode(false); pwI.value = ""; say(""); }, focus() { emailI.focus(); } };
 }
 
 // nav.js 가 기다리는 신호 (모듈이 늦게 떠도 상관없게 ND 에 걸어 두고 알린다)
 window.ND = window.ND || {};
-window.ND.account = { onUser, currentUser, signIn, signOut, errorText, signInEmail, signUpEmail, resetPassword, loginForm, linkGoogle, updateName, deleteAccount, accountNeedsPassword };
+window.ND.account = { onUser, currentUser, signIn, signOut, errorText, signInEmail, signUpEmail, resetPassword, loginForm, linkGoogle, updateName, member, deleteAccount, accountNeedsPassword };
 document.dispatchEvent(new CustomEvent("nd:account-ready"));

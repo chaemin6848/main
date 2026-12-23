@@ -683,16 +683,18 @@
     if (SETTINGS ? sheet.open : !pop.hidden) { setOpen(false); return; }
     openBox();
   });
-  function openBox() {
+  function openBox(signup) {
     setOpen(true);
     if (me) return;
     withAccount(function (A) {
       if (!form) { form = A.loginForm(lang); popIn.textContent = ""; popIn.appendChild(form.el); place(); }
+      if (signup === true && form.signup) form.signup();
       if (!pop.hidden && !me) form.focus();
     });
   }
   // 다른 도구(제1당 멀티 등)가 로그인 상자를 열 때 쓴다. 클릭 이벤트가 문서까지 올라가 바로 닫히지 않게 다음 틱에 연다
-  ND.openLogin = function () { setTimeout(function () { try { host.scrollIntoView({ block: "start", behavior: "smooth" }); } catch (e) {} if (SETTINGS ? !sheet.open : pop.hidden) openBox(); }, 0); };
+  // 회원가입 칸으로 열려면 ND.openLogin(true)
+  ND.openLogin = function (signup) { setTimeout(function () { try { host.scrollIntoView({ block: "start", behavior: "smooth" }); } catch (e) {} if (SETTINGS ? !sheet.open : pop.hidden) openBox(signup); }, 0); };
   pop.querySelector(".out").addEventListener("click", function () { withAccount(function (A) { A.signOut(); }); });
   /* 계정 삭제 (Play 정책: 앱 안에서도 직접 삭제). 본인 확인 → 기록·계정 삭제 (/shared/account.js deleteAccount) */
   var delBox = pop.querySelector(".delbox"), delPw = delBox.querySelector("input"), delMsg = delBox.querySelector(".msg"),

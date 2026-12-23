@@ -24,6 +24,7 @@ export function grade(item, raw, dict) {
   // 「단어(읽기)」를 단어장과 맞춰 봄. 단어장에 읽기가 하나만 있는 말은 틀리지 않아도 걸릴 수 있어 점수에 넣지 않고 따로 모은다
   const badReadings = [];
   for (const m of text.matchAll(new RegExp(`([${KANJI}][${KANJI}ぁ-ん]*)[((]([ぁ-んー]+)[))]`, "g"))) {
+    if (m[1].length === 1 && /[ぁ-ん]/.test(text[m.index + m[0].length] || "")) continue;   // 食(た)べる 처럼 한 글자에 단 것
     const hits = dict.words.get(m[1]);
     if (hits && !hits.some((h) => h.reading.split(/[;/・、\s]+/).includes(m[2]))) badReadings.push(`${m[1]}(${m[2]}) ≠ ${hits.map((h) => h.reading).join("/")}`);
   }

@@ -2,7 +2,7 @@
 // 실행: ANTHROPIC_API_KEY=… node tools/ask-eval/eval.mjs "variants=base,now sets=dev,test reps=2"
 //   GitHub 에서는 run.txt 첫 줄이 그 인자다(.github/workflows/ask-eval.yml). 질문 하나에 약 ₩0.3
 import { readFileSync, writeFileSync, mkdirSync } from "node:fs";
-import { VARIANTS, dict } from "./variants.mjs";
+import { VARIANTS, dict, tidy, leak } from "./variants.mjs";
 import { grade } from "./grade.mjs";
 
 const arg = Object.fromEntries((process.argv[2] || "").trim().split(/\s+/).filter(Boolean).map((s) => s.split("=")));
@@ -12,13 +12,24 @@ const KEY = ((process.env.ANTHROPIC_API_KEY || "").match(/sk-ant-[A-Za-z0-9_-]{2
 if (!KEY) { console.log("ANTHROPIC_API_KEY 가 없음"); process.exit(1); }
 const MODEL = "claude-haiku-5-5", PRICE = { in: 0.10, out: 0.50 }, KRW = 1450;
 
+// 서버(claude())와 같이: 비었거나 혼잣말이 섞이면 한 번 더 묻고, 답을 다듬는다. base 는 예전 서버처럼 그대로
+async function answer(v, item) {
+  const a = await askOnce(v, item);
+  if (a.error || v.raw) return a;
+  if (!a.text || leak(a.text)) {
+    const b = await askOnce(v, item);
+    if (b.error) return b;
+    return { ...b, text: tidy(b.text), ms: a.ms + b.ms, inTok: a.inTok + b.inTok, outTok: a.outTok + b.outTok, again: true };
+  }
+  return { ...a, text: tidy(a.text) };
+}
 async function askOnce(v, item) {
   const messages = [...(item.history || []).flatMap(([q, a]) => [{ role: "user", content: q }, { role: "assistant", content: a }]), { role: "user", content: item.q }];
   for (let i = 0; ; i++) {
     const t = Date.now();
     const r = await fetch("https://api.anthropic.com/v1/messages", {
       method: "POST", headers: { "x-api-key": KEY, "anthropic-version": "2026-10-21", "content-type": "application/json" },
-      body: JSON.stringify({ model: MODEL, max_tokens: 2000, system: v.system(messages, item.level), messages, output_config: { effort: v.effort } }),
+      body: JSON.stringify({ model: MODEL, max_tokens: v.max || 6000, system: v.system(messages, item.level), messages, output_config: { effort: v.effort } }),
     });
     const b = await r.json().catch(() => ({}));
     if (r.ok) return { ms: Date.now() - t, model: b.model, stop: b.stop_reason, text: b.content.filter((x) => x.type === "text").map((x) => x.text).join("").trim(), inTok: b.usage.input_tokens, outTok: b.usage.output_tokens };
@@ -30,9 +41,9 @@ async function askOnce(v, item) {
 const jobs = names.flatMap((name) => items.flatMap((item) => Array.from({ length: reps }, (_, rep) => ({ name, item, rep }))));
 const rows = new Array(jobs.length);
 let next = 0;
-await Promise.all(Array.from({ length: 6 }, async () => {
+await Promise.all(Array.from({ length: 12 }, async () => {
   while (next < jobs.length) {
-    const i = next++, { name, item, rep } = jobs[i], a = await askOnce(VARIANTS[name], item);
+    const i = next++, { name, item, rep } = jobs[i], a = await answer(VARIANTS[name], item);
     const g = a.error ? { fails: [`오류 ${a.error}`], chars: 0, badReadings: [] } : grade(item, a.text, dict);
     rows[i] = { variant: name, id: item.id, set: item.set, kind: item.kind, q: item.q, rep, ...a, ...g };
   }
@@ -50,6 +61,6 @@ let md = `# 질문 AI 시험 ${stamp} (${MODEL}, ${reps}번씩)\n\n| 방식 | �
 for (const t of table) md += `| ${t.variant} | ${t.set} | ${t.pass} | ${t.chars} | ${t.ms} | ${t.krw} | ${t.badReadings} |\n`;
 for (const item of items) {
   md += `\n## ${item.id} [${item.kind}] ${item.q.replace(/\n/g, " / ")}\n`;
-  for (const r of rows.filter((x) => x.id === item.id)) md += `\n**${r.variant}#${r.rep + 1}** ${r.fails.length ? "✗ " + r.fails.join(" · ") : "✓"} (${r.chars}자)${r.badReadings.length ? " 읽기? " + r.badReadings.join(", ") : ""}\n\n${r.text || r.error}\n`;
+  for (const r of rows.filter((x) => x.id === item.id)) md += `\n**${r.variant}#${r.rep + 1}** ${r.fails.length ? "✗ " + r.fails.join(" · ") : "✓"} (${r.chars}자${r.stop && r.stop !== "end_turn" ? " " + r.stop : ""}${r.again ? " 다시 물음" : ""})${r.badReadings.length ? " 읽기? " + r.badReadings.join(", ") : ""}\n\n${r.text || r.error}\n`;
 }
 writeFileSync(new URL(`${stamp}.md`, dir), md);

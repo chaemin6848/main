@@ -795,7 +795,7 @@ const ASK_SYSTEM = `너는 "단어 한 장"의 일본어 선생님이다. 한국
 
 # 글
 - 설명하는 문장은 언제나 한국어 "~해요"체로 쓴다. 질문이 일본어거나 일본어가 많이 섞여 있어도 그렇다. 일본어는 배우는 단어와 예문에만 쓴다.
-- 한자가 든 단어는 설명에서든 예문에서든 처음 나올 때 한 번, 단어 전체 뒤에 히라가나 읽기를 붙인다: 食べる(たべる). 글자마다 나누어 食(た)べる 로 쓰지 않는다. わかりました 나 コーヒー 처럼 한자가 없는 말에는 괄호 읽기를 붙이지 않는다.
+- 한자가 든 단어는 설명에서든 예문에서든 처음 나올 때 한 번 히라가나 읽기를 붙인다. 설명하는 단어는 단어 전체 뒤에 食べる(たべる), 예문 안에서는 한자 바로 뒤에 ご飯(はん)を食(た)べる.
 - 꾸밈은 **굵게** 와 "- " 만 쓴다. 제목, 표, 코드 블록은 화면에 깨져 보인다.
 
 # 정확하게
@@ -860,6 +860,10 @@ function dictFind(dict, text, max = 6) {
   }
   return [...new Set(out)].slice(0, max);
 }
+// 답에서 지시문으로 막히지 않는 것을 글로 고친다: 가나에 똑같은 읽기 よかった(よかった), 보기를 따라 붙인 "답:"
+const tutorTidy = (text) => text.replace(/([ぁ-んァ-ヶー]{2,})[((]\1[))]/g, "$1").replace(/^답:\s*/, "").trim();
+// 다듬지 않은 혼잣말이 섞인 답 ("Wait, …"). 드물지만 나오면 한 번 더 묻는다
+const tutorLeak = (text) => /(^|[\s(])(Wait|Hmm|Let me|Actually|I need to|I should)\b|\(정정\)/.test(text);
 // 지시문 뒤에 배우는 급수와, 질문에 나온 단어의 단어장 내용을 붙인다
 function tutorSystem(messages, level, dict) {
   const found = dictFind(dict, messages[messages.length - 1].content);
@@ -964,7 +968,7 @@ function cleanMessages(list) {
   return msgs;
 }
 
-async function claude(env, system, messages) {
+async function claude(env, system, messages, again = true) {
   const model = askModel(env), fallback = /opus-5-5|sonnet-5-5/.test(model);
   const headers = { "x-api-key": env.ANTHROPIC_API_KEY, "anthropic-version": "2026-10-21", "content-type": "application/json" };
   // 안전 장치가 답을 거절하면 서버가 다른 모델로 한 번 더 해 본다 (Opus·Sonnet 5.5)
@@ -972,7 +976,7 @@ async function claude(env, system, messages) {
   const r = await fetch("https://api.anthropic.com/v1/messages", {
     method: "POST", headers, signal: AbortSignal.timeout(ASK_WAIT),
     body: JSON.stringify({
-      model, max_tokens: 2000, system, messages,
+      model, max_tokens: 6000, system, messages,   // 생각하는 글자도 여기에 든다. 2000 이면 답이 비거나 끊긴다
       output_config: { effort: "medium" },   // low 는 답에 "Wait, …" 같은 혼잣말이 섞인다 (12월 23일 시험, tools/ask-eval)
       ...(fallback ? { fallbacks: "default" } : {}),
     }),
@@ -984,6 +988,7 @@ async function claude(env, system, messages) {
   const res = await r.json();
   if (res.stop_reason === "refusal") throw new HttpError(422, "이 질문에는 답할 수 없어요. 다른 일본어 질문을 해 주세요.", "refusal");
   let text = (res.content || []).filter((b) => b.type === "text").map((b) => b.text).join("").trim();
+  if (again && (!text || tutorLeak(text))) return claude(env, system, messages, false);
   if (!text) throw new HttpError(502, "답을 받지 못했어요. 잠시 뒤에 다시 물어봐 주세요.", "ai");
   if (res.stop_reason === "max_tokens") text += "…";
   return askAnswer(text);
@@ -1008,6 +1013,7 @@ async function solar(env, system, messages) {
 }
 
 function askAnswer(text) {
+  text = tutorTidy(text);
   const offTopic = /^\s*\[OFF\]/.test(text);
   if (offTopic) text = text.replace(/^\s*\[OFF\]\s*/, "") || "일본어 공부에 관한 질문만 받을 수 있어요.";
   return { answer: text, offTopic };

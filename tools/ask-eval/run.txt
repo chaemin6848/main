@@ -1,1 +1,1 @@
-variants=base,now,low sets=dev reps=2
+variants=now,nodict sets=dev reps=3

@@ -4,7 +4,7 @@
 // 바깥 주소(광고·글꼴·Firebase)는 막고 본다. 그 때문에 생기는 오류는 무시한다.
 const http = require("http"), fs = require("fs"), path = require("path");
 require("child_process").execFileSync(process.execPath, [path.join(__dirname, "../vocab/build.js"), "--check"], { stdio: "inherit" });   // 나눈 단어 자료가 원본과 같은지
-require("./today.js");   // 오늘의 한 장 목록이 N5 1단원과 같은지
+require("./early.js");   // 자료보다 먼저 그리는 첫 화면의 글이 실제와 같은지
 const { chromium } = require("playwright");
 const ROOT = path.join(__dirname, "../../public");
 const TYPES = { ".html": "text/html; charset=utf-8", ".js": "text/javascript", ".css": "text/css", ".json": "application/json", ".png": "image/png", ".jpg": "image/jpeg", ".svg": "image/svg+xml", ".webp": "image/webp" };

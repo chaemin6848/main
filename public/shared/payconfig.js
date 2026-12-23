@@ -1,7 +1,8 @@
 /* 단어 한 장 웹 멤버십 설정 (window.NDPay). 결제 대행은 페이앱(등록결제), 결제 코드는 worker/index.js.
-   open 을 true 로 바꾸면 웹 결제가 열린다(플러스 화면·비교 창·환불 정책 문구가 함께 바뀜). 그전에 할 일:
+   open 과 worker/index.js 의 PAY_OPEN 을 함께 true 로 바꾸면 웹 결제가 열린다(플러스 화면·비교 창·환불 정책 문구가 함께 바뀜). 그전에 할 일:
      1. Worker 비밀 값 PAYAPP_USERID · PAYAPP_LINKKEY · PAYAPP_LINKVAL · PAYAPP_REQUESTKEY 넣기 (여기에는 어떤 키도 적지 않는다)
      2. refund.html 에 통신판매업 신고번호 넣기
+     3. PAY_TESTERS 에 넣은 계정으로 실제 카드 결제와 취소를 한 번 해 보기
    가격은 서버(worker/index.js PLANS)가 정한다. 여기 값은 화면에 보이는 글자일 뿐이니 바꿀 때는 두 곳을 함께.
    api: 앱(WebView, 주소가 appassets…)에서도 부를 수 있게 사이트 주소를 적는다. */
 window.NDPay = {

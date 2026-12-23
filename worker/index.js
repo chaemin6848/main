@@ -25,6 +25,7 @@
 // 비밀 값 (Cloudflare 대시보드 → Workers → nihongodic → 설정 → 변수와 비밀, 또는 wrangler secret put):
 //   PAYAPP_USERID      페이앱 판매자 아이디
 //   PAYAPP_LINKKEY · PAYAPP_LINKVAL · PAYAPP_REQUESTKEY   페이앱 판매자 관리자 → 설정 → 연동 정보의 연동 KEY · 연동 VALUE · 요청 키
+//   PAY_TESTERS        선택. 결제를 열기 전에 가입을 시험할 계정의 이메일(인증된 것) 또는 uid, 쉼표로 구분
 //   GOOGLE_SA          Firebase 서비스 계정 JSON 전체 (Firestore 쓰기, Play 구독 확인에도 같은 계정. Play Console 에 초대 필요)
 //
 // 일본어 질문 챗봇 (/shared/ask.js, 결제 키와 따로 켜진다: ANTHROPIC_API_KEY 와 GOOGLE_SA 만 있으면 됨)
@@ -47,6 +48,9 @@ const PLANS = {
 };
 const ORIGINS = ["https://nihongodic.com", "https://www.nihongodic.com", "https://appassets.androidplatform.net",
   "https://lumipomi.com", "https://jeildang.lumipomi.com"];   // 두 곳은 계정 삭제(/api/pay/close) 때문에
+// 웹 멤버십 새 가입을 받을지. 비밀 값을 넣어 두어도 false 면 가입할 수 없다(이미 가입한 사람의 갱신·해지·환불은 그대로).
+// 열 때는 /shared/payconfig.js 의 open 과 함께 true 로 바꾼다. 그전에 실제 카드로 시험할 사람은 PAY_TESTERS 에 넣는다
+const PAY_OPEN = false;
 const PAYAPP = "https://api.payapp.kr/oapi/v2";
 const SITE = "https://nihongodic.com";
 const FS = `https://firestore.googleapis.com/v1/projects/${PROJECT}/databases/(default)/documents`;
@@ -161,7 +165,7 @@ async function verifyUser(request, env) {
   if (!ok || claims.aud !== PROJECT || claims.iss !== `https://securetoken.google.com/${PROJECT}` || !claims.sub
     || claims.exp < now || claims.iat > now + 300 || (claims.firebase && claims.firebase.sign_in_provider === "anonymous"))
     throw new HttpError(401, "다시 로그인해 주세요.", "login");
-  return { uid: claims.sub, email: claims.email || "" };
+  return { uid: claims.sub, email: claims.email_verified === true && claims.email || "" };
 }
 
 /* ---------- 서비스 계정 토큰 (Firestore·Play) ---------- */
@@ -387,6 +391,9 @@ async function writeEntitlement(env, uid, change) {
 }
 
 /* ---------- 엔드포인트 ---------- */
+const canJoin = (user, env) => PAY_OPEN || String(env.PAY_TESTERS || "").split(",").map((x) => x.trim().toLowerCase()).filter(Boolean)
+  .some((x) => x === user.uid.toLowerCase() || x === user.email.toLowerCase());
+
 async function me(user, env) {
   const [ent, bill] = await Promise.all([getDoc(env, `entitlements/${user.uid}`), getDoc(env, `billing/${user.uid}`)]);
   const order = bill && bill.signup ? await getDoc(env, `payOrders/${bill.signup}`) : null;
@@ -394,12 +401,13 @@ async function me(user, env) {
     plans: Object.fromEntries(Object.entries(PLANS).map(([k, v]) => [k, { amount: v.amount, months: v.months, name: v.name }])),
     plusUntil: (ent && ent.plusUntil) || 0, webUntil: (ent && ent.webUntil) || 0, playUntil: (ent && ent.playUntil) || 0,
     plan: (bill && bill.plan) || "", renews: !!(bill && bill.nextChargeAt), nextChargeAt: (bill && bill.nextChargeAt) || 0,
-    canResume: !!(bill && bill.encBill), card: (bill && bill.card) || "",
+    canJoin: canJoin(user, env), canResume: !!(bill && bill.encBill), card: (bill && bill.card) || "",
     signup: order ? { status: order.status, at: order.createdAt, error: order.error || "" } : null,
   };
 }
 
 async function subscribe(user, body, env) {
+  if (!canJoin(user, env)) throw new HttpError(403, "웹 결제는 준비 중이에요.", "closed");
   const plan = body.plan, name = String(body.name || "").trim(), phone = String(body.phone || "").replace(/\D/g, "");
   if (!Object.hasOwn(PLANS, plan)) throw new HttpError(400, "요금제를 골라 주세요.");
   if (!name || name.length > 30) throw new HttpError(400, "이름을 적어 주세요.");

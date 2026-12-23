@@ -79,7 +79,7 @@ function paint(me, user) {
     else if (web) html += `<p>자동 결제가 꺼져 있어요. ${date(me.plusUntil)}까지 쓸 수 있어요.</p>${me.canResume ? '<button type="button" class="btn primary" data-act="resume">자동 결제 다시 켜기</button>' : ""}`;
     else html += `<p class="fine">구독 관리와 해지는 Google Play 의 정기 결제에서 할 수 있어요.</p>`;
     box.innerHTML = html;
-  } else if (!P.ready()) {
+  } else if (!P.ready() && !me.canJoin) {   // canJoin: 열기 전에 시험하는 계정(Worker 의 PAY_TESTERS)
     box.replaceChildren(priceBox());
     return;
   } else if (me.signup && me.signup.status === "charging" && now < me.signup.at + 2 * 3600000) {

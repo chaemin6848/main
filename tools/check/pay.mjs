@@ -7,7 +7,8 @@ import { join } from "node:path";
 import assert from "node:assert/strict";
 
 const file = join(mkdtempSync(join(tmpdir(), "pay-")), "worker.mjs");
-writeFileSync(file, readFileSync(new URL("../../worker/index.js", import.meta.url)));
+const source = readFileSync(new URL("../../worker/index.js", import.meta.url));
+writeFileSync(file, source);
 const worker = (await import(file)).default;
 
 const sha = (s) => createHash("sha256").update(s).digest("hex");
@@ -16,7 +17,7 @@ const rsa = await webcrypto.subtle.generateKey({ name: "RSASSA-PKCS1-v1_5", modu
 const pem = Buffer.from(await webcrypto.subtle.exportKey("pkcs8", rsa.privateKey)).toString("base64");
 const jwk = { ...(await webcrypto.subtle.exportKey("jwk", rsa.publicKey)), kid: "k" };
 const env = {
-  PAYAPP_USERID: "shop", PAYAPP_LINKKEY: "LK", PAYAPP_LINKVAL: "LV", PAYAPP_REQUESTKEY: "RK",
+  PAY_TESTERS: "u1", PAYAPP_USERID: "shop", PAYAPP_LINKKEY: "LK", PAYAPP_LINKVAL: "LV", PAYAPP_REQUESTKEY: "RK",
   GOOGLE_SA: JSON.stringify({ client_email: "x@y", private_key: `-----BEGIN PRIVATE KEY-----\n${pem}\n-----END PRIVATE KEY-----` }),
 };
 
@@ -111,6 +112,10 @@ await test("가입: 카드 등록 → 첫 결제 → 플러스, 같은 통보가
   assert.equal(await note("paid", { var1: id, pay_state: "4", price: "2500", mul_no: "777" }), "SUCCESS");
   assert.equal((await api("/me")).plusUntil, me.plusUntil);
   assert.equal((await api("/subscribe", form())).code, "active");
+});
+if (/const PAY_OPEN = false/.test(source)) await test("닫혀 있으면 키가 있어도 시험 계정 말고는 가입할 수 없음", async () => {
+  assert.equal((await api("/subscribe", form(), "u2")).code, "closed"); assert.equal((await api("/me", null, "u2")).canJoin, false); assert.equal(calls.length, 0); assert.equal(docs.size, 0);
+  assert.equal((await api("/subscribe", form(), "u1", { ...env, PAY_TESTERS: "" })).code, "closed"); assert.equal((await api("/me")).canJoin, true);
 });
 await test("연간은 16,900원에 12개월", async () => {
   await join1("yearly"); assert.equal(calls.find((c) => c.cmd === "billPay").price, "16900");

@@ -711,11 +711,8 @@ html.nd-app .web-only { display:none; }
 .app-shell:not([data-view]) #test-controls:lang(en)::after { content:"Loading…"; }
 @keyframes nd-wait { to { color:color-mix(in srgb, var(--muted) 45%, transparent); } }
 @media (prefers-reduced-motion:reduce) { .app-shell:not([data-view]) #test-controls::after { animation:none; } }
-/* 첫 화면은 짧게 (12월 23일 채민 요청): 이어서 하기는 단원 이름·시작 버튼·네 칸 막대만, 급수 줄은 이름과 완벽한 단원 수만 */
+/* 첫 화면은 짧게 (12월 23일 채민 요청): 이어서 하기는 단원 이름·시작 버튼·단계 버튼만, 급수 줄은 이름과 완벽한 단원 수만 */
 #path-card .path-head h2 { color:var(--muted); font-size:15px; font-weight:700; letter-spacing:0; }
-.path-steps { display:grid; grid-template-columns:repeat(4, 1fr); gap:5px; margin-top:14px; }
-.path-steps i { height:6px; border-radius:99px; background:var(--card); }
-.path-steps i.is-done { background:var(--ok); }
 .level-row-text { justify-content:space-between; flex-wrap:nowrap; }
 .level-row-meta { font-size:14px; font-variant-numeric:tabular-nums; }
 .level-about { margin:12px 0 0; color:var(--muted); font-size:13.5px; }

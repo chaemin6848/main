@@ -107,15 +107,20 @@ function unlock(){for(var i=0;i<ctxs.length;i++){var c=ctxs[i];if(c.state!=="run
   try{var b=c.createBuffer(1,1,22050),s=c.createBufferSource();s.buffer=b;s.connect(c.destination);s.start(0)}catch(e){}}}}
 ["touchstart","touchend","pointerdown","pointerup","mousedown","keydown","click"].forEach(function(e){document.addEventListener(e,unlock,{capture:true,passive:true})});})();
 </script>
+<link rel="preload" href="index.wasm.gz" as="fetch" crossorigin>
+<link rel="preload" href="index.pck.gz" as="fetch" crossorigin>
 <script>
-// 압축 파일(.gz)을 받아 브라우저에서 풀어 쓴다 — 엔진 38MB → 약 10MB 다운로드
+// 압축 파일(.gz)을 받으면서 바로 풀어 엔진에 넘긴다 — 엔진 38MB → 약 9.7MB 다운로드
+// 다 받을 때까지 기다리지 않으므로 진행 막대가 실제로 움직이고, 받는 동안 wasm 컴파일이 함께 진행되며, 메모리에 사본을 여러 벌 두지 않는다
 (function(){const of=window.fetch.bind(window);if(typeof DecompressionStream==="undefined")return;
 window.fetch=async function(input,init){const url=typeof input==="string"?input:(input&&input.url)||"";
  const m=url.match(/\.(wasm|pck)(\?.*)?$/);
  if(m){try{const r=await of(url.replace(/\.(wasm|pck)(\?.*)?$/,".$1.gz$2"),init);
-  if(r.ok){let blob=await r.blob();const h=new Uint8Array(await blob.slice(0,2).arrayBuffer());
-   if(h[0]===0x1f&&h[1]===0x8b)blob=await new Response(blob.stream().pipeThrough(new DecompressionStream("gzip"))).blob();
-   return new Response(blob,{status:200,headers:{"Content-Type":m[1]==="wasm"?"application/wasm":"application/octet-stream","Content-Length":String(blob.size)}});}}catch(e){console.warn("gz load failed",e)}}
+  if(r.ok&&r.body){const rd=r.body.getReader(),first=await rd.read(),head=first.value||new Uint8Array(0);
+   let body=new ReadableStream({start(c){if(head.length)c.enqueue(head);if(first.done)c.close();},
+    async pull(c){const x=await rd.read();if(x.done)c.close();else c.enqueue(x.value);},cancel(e){return rd.cancel(e);}});
+   if(head.length>1&&head[0]===0x1f&&head[1]===0x8b)body=body.pipeThrough(new DecompressionStream("gzip"));
+   return new Response(body,{status:200,headers:{"Content-Type":m[1]==="wasm"?"application/wasm":"application/octet-stream"}});}}catch(e){console.warn("gz load failed",e)}}
  return of(input,init);};})();
 </script>
 <style>html,body{background:#1b120c}
@@ -140,7 +145,7 @@ window.fetch=async function(input,init){const url=typeof input==="string"?input:
 
 		<script src="index.js"></script>
 		<script>
-const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":5452600,"index.wasm":39514754},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
+const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":5470060,"index.wasm":39514754},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
 const GODOT_THREADS_ENABLED = false;
 const engine = new Engine(GODOT_CONFIG);
 

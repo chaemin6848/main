@@ -69,7 +69,7 @@
 
 // 선생님 모델의 학습 자료 확인 (/admin/ 의 학습 자료 탭, GOOGLE_SA. 초안은 public/admin/tutor-drafts.json)
 //   GET  /api/admin/tutor         확인한 것과 검사 결과   POST /api/admin/tutor/save { id, q, a, status: ok|drop, edited }
-//   POST /api/admin/tutor/check   { id, q, a } → 다른 공개 모델 둘이 틀린 곳을 찾음(wrangler.jsonc 의 ai 연결, Cloudflare Workers AI)
+//   POST /api/admin/tutor/check   { id, q, a } → 다른 공개 모델이 틀린 곳을 찾음(wrangler.jsonc 의 ai 연결, Cloudflare Workers AI)
 //   Claude·GPT·Gemini 의 답은 학습에 못 써서 이 검사에도 쓰지 않는다. tutorRows/{id}: 위 칸들, by, at, chk(JSON)
 
 const PROJECT = "nihongodic";
@@ -663,7 +663,9 @@ async function tokenRoute(path, request, env) {
 }
 
 /* ---------- 학습 자료 확인 ---------- */
-const TUTOR_CHECKERS = { gpt: "@cf/openai/gpt-oss-120b", qwen: "@cf/qwen/qwen3.8-27b" };   // 둘 다 Apache 2.0
+// Apache 2.0. 한 번에 30뉴런쯤이라 초안 250개를 하루 무료 한도(1만 뉴런) 안에서 본다
+// Qwen3.8 27B 는 뺐다: 생각을 켜면 한 번에 수백 뉴런을 쓰고 가끔 끊기고, 끄면 틀린 읽기를 놓치고 맞는 답을 의심한다
+const TUTOR_CHECKERS = { gpt: "@cf/openai/gpt-oss-120b" };
 const TUTOR_CHECK = `너는 일본어 교육 자료를 검수한다. 한국어를 쓰는 학습자의 질문과 거기에 쓴 답을 읽고, 답에 사실과 다른 내용이 있는지만 찾는다.
 볼 것: 한자 읽기, 단어 뜻, 문법 설명, 예문의 문법과 자연스러움, 예문과 한국어 뜻이 맞는지, 질문에 제대로 답했는지, 맞는 문장을 틀렸다고 하거나 틀린 문장을 맞다고 했는지.
 말투, 길이, 덜 다룬 내용은 문제로 보지 않는다. 확실한 잘못만 적는다.

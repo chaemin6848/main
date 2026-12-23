@@ -7,7 +7,8 @@
 1. `data/*.jsonl` 에 질문과 답을 넣는다.
 2. `node tools/tutor-model/check.mjs` 로 검사한다. 통과한 것만 학습에 들어간다.
 3. `node tools/tutor-model/check.mjs --out /tmp/train.jsonl` 이 서버와 같은 지시문을 붙여 학습 파일을 만든다.
-4. 학습한 모델은 `tools/ask-eval` 의 `test` 32개로 재고, 바탕 모델보다 나을 때만 다음으로 간다.
+4. 그래픽카드 24GB 이상인 서버에서 `python3 tools/tutor-model/train.py train.jsonl` 로 가르친다. **아직 그래픽카드에서 돌려 본 적이 없다.** 처음에는 자료 40개로 끝까지 도는지부터 본다.
+5. 학습한 모델은 `tools/ask-eval` 의 `test` 32개로 재고, 바탕 모델보다 나을 때만 다음으로 간다.
 
 ## 자료 한 줄
 ```json

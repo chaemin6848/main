@@ -16,6 +16,8 @@ let pending = "", chat = 0, draft = "";
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
 const load = () => { try { const a = JSON.parse(localStorage.getItem(KEY) || "[]"); return Array.isArray(a) ? a.filter((m) => m && (m.role === "user" || m.role === "assistant") && typeof m.content === "string") : []; } catch (e) { return []; } };
 const save = (list) => { try { localStorage.setItem(KEY, JSON.stringify(list.slice(-KEEP))); } catch (e) {} };
+// 퀴즈에서 고른 급수. 서버가 설명과 예문의 어려움을 여기에 맞춘다 (N5~N1 이 아니면 서버가 무시)
+const level = () => { try { return JSON.parse(localStorage.getItem("nihongodic_test_prefs") || "{}").level; } catch (e) { return undefined; } };
 // 무료 단계면 토큰을 쓴다 (서버가 플러스라고 하면 안 씀)
 const paysToken = () => !!(P() && P().free() && !P().on() && !(status && status.plus));
 
@@ -102,7 +104,7 @@ async function send() {
   // 기다리는 동안 창을 닫거나 다시 열 수 있으니, 기록을 먼저 저장하고 화면은 지금 열린 창에 새로 그린다
   let after = null;
   try {
-    const r = await call("POST", { messages: hist.slice(-SEND) });
+    const r = await call("POST", { messages: hist.slice(-SEND), level: level() });
     if (r.offTopic) {
       if (charge) P().refund(P().ASK_COST);
       after = () => { bubble("user", q); notice(r.answer); };

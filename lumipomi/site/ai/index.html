@@ -645,7 +645,7 @@
       const typingEl = appendTypingIndicator();
 
       try {
-        const data = await callAsk({ messages: [...chatTurns, { role: 'user', content: withWord(userPrompt) }].slice(-8) });
+        const data = await callAsk({ messages: [...chatTurns, { role: 'user', content: withWord(userPrompt) }].slice(-8), level: currentLevel });
         typingEl.remove();
         appendAiMessage(formatSimpleMarkdown(data.answer));
         if (!data.offTopic) chatTurns.push({ role: 'user', content: withWord(userPrompt) }, { role: 'assistant', content: data.answer });

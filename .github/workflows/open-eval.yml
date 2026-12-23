@@ -1,0 +1,82 @@
+# 공개 모델 시험. tools/ask-eval/open-models.json 을 고쳐 claude/* 가지에 올리면 모델마다 서버 하나에서
+# llama.cpp 로 직접 돌려 질문하고, 결과를 tools/ask-eval/results/ 에 모아 커밋한다. 비밀 값은 쓰지 않는다.
+name: Open model eval
+on:
+  push:
+    branches: ["claude/**"]
+    paths: ["tools/ask-eval/open-models.json"]
+permissions:
+  contents: read
+jobs:
+  list:
+    runs-on: ubuntu-latest
+    outputs:
+      models: ${{ steps.m.outputs.models }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: m
+        run: echo "models=$(jq -c . tools/ask-eval/open-models.json)" >> "$GITHUB_OUTPUT"
+  eval:
+    needs: list
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    strategy:
+      fail-fast: false
+      matrix:
+        model: ${{ fromJSON(needs.list.outputs.models) }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Get llama.cpp
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p /tmp/llama && cd /tmp/llama
+          # 막 나온 판은 파일이 아직 안 올라와 있을 때가 있어, 리눅스 CPU 파일이 있는 가장 새 판을 쓴다
+          gh api 'repos/ggml-org/llama.cpp/releases?per_page=20' --jq '.[].assets[] | select(.name | test("ubuntu.*x64|linux.*x64|linux.*x86_64")) | .name + " " + .browser_download_url' > /tmp/assets
+          head -12 /tmp/assets
+          url=$(grep -viE '^[^ ]*(vulkan|cuda|rocm|sycl|openvino|hip)' /tmp/assets | head -1 | cut -d' ' -f2)
+          curl -sfLO "$url"
+          for f in *; do case "$f" in *.zip) unzip -q "$f" ;; *) tar xf "$f" ;; esac; done
+      - name: Ask and grade
+        env:
+          HF: ${{ matrix.model.hf }}
+          OPEN_NAME: ${{ matrix.model.name }}
+          OPEN_URL: http://127.0.0.1:8080
+        run: |
+          bin=$(find /tmp/llama -name llama-server -type f | head -1)
+          export LD_LIBRARY_PATH=$(dirname "$bin")
+          "$bin" -hf "$HF" --no-mmproj --no-repack -c 6144 -np 1 -t 4 --jinja --port 8080 > /tmp/server.log 2>&1 &
+          for i in $(seq 240); do curl -sf "$OPEN_URL/health" > /dev/null && break; kill -0 $! || break; sleep 5; done
+          curl -sf "$OPEN_URL/health" || { tail -40 /tmp/server.log; exit 1; }
+          node tools/ask-eval/eval.mjs "sets=test reps=1"
+          tail -5 /tmp/server.log
+      - uses: actions/upload-artifact@v4
+        with:
+          name: result-${{ matrix.model.name }}
+          path: tools/ask-eval/results/*-${{ matrix.model.name }}.md
+  save:
+    needs: eval
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_name }}
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: result-*
+          merge-multiple: true
+          path: tools/ask-eval/results
+      - name: Commit results
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
+          git add tools/ask-eval/results
+          git commit -m "공개 모델 시험 결과" && git push

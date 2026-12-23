@@ -168,4 +168,17 @@ await test("연속 학습·광고 보상도 계정에 한 번씩", async () => {
   await b.sync(U); assert.equal(b.P.streak(), 6); assert.equal(b.P.studied().gained, 3); await b.sync(U); await a.sync(U); assert.equal(a.P.studied().gained, 0);
   const n = a.P.tokens(); a.P.reward("units"); a.P.reward("units"); b.P.reward("units"); b.P.reward("units"); await a.sync(U); await b.sync(U); assert.equal(acct().b, n + 6);
 });
+await test("학습 자료 확인: 관리자만, 저장과 검사가 서로 지우지 않음, 한 모델이 답을 못 줘도 나머지로", async () => {
+  const row = { id: "d001", q: "질문", a: "답", status: "ok", edited: true };
+  assert.equal((await api(U, "/admin/tutor/save", row)).status, 403); assert.equal((await api("", "/admin/tutor")).status, 401);
+  for (const bad of [{ id: "../x" }, { a: "" }, { status: "wait" }]) assert.equal((await api("adminuser", "/admin/tutor/save", { ...row, ...bad })).status, 400);
+  assert.equal((await api("adminuser", "/admin/tutor/check", row)).status, 503);
+  env.AI = { run: async (m) => { if (m.includes("qwen")) throw new Error("quota"); return { choices: [{ message: { content: '생각… {"ok":false,"why":"읽기가 달라요"}' } }] }; } };
+  assert.equal((await api("adminuser", "/admin/tutor/save", row)).status, 200);
+  assert.deepEqual((await api("adminuser", "/admin/tutor/check", row)).chk, { gpt: { ok: false, why: "읽기가 달라요" } });
+  const { rows } = await api("adminuser", "/admin/tutor"); assert.equal(rows.length, 1);
+  assert.deepEqual([rows[0].id, rows[0].status, rows[0].edited, rows[0].chk.gpt.ok, rows[0].raw], ["d001", "ok", true, false, undefined]);
+  env.AI = { run: async () => { throw new Error("quota"); } };
+  assert.equal((await api("adminuser", "/admin/tutor/check", row)).status, 502); delete env.AI;
+});
 console.log(`토큰 시험 ${count}개 통과`);

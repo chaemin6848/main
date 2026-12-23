@@ -1,0 +1,31 @@
+# 질문 AI(worker/index.js 의 /api/ask) 시험. tools/ask-eval/run.txt 를 고쳐 claude/* 가지에 올리면
+# 그 첫 줄의 인자로 Claude 에게 묻고, 결과를 tools/ask-eval/results/ 에 커밋한다. 키는 저장소 비밀 값 ANTHROPIC_API_KEY.
+name: Ask model eval
+on:
+  push:
+    branches: ["claude/**"]
+    paths: ["tools/ask-eval/run.txt"]
+permissions:
+  contents: write
+concurrency:
+  group: ask-eval
+  cancel-in-progress: false
+jobs:
+  eval:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Ask and grade
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+        run: node tools/ask-eval/eval.mjs "$(head -n 1 tools/ask-eval/run.txt)"
+      - name: Commit results
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
+          git add tools/ask-eval/results
+          git commit -m "질문 AI 시험 결과" && git push

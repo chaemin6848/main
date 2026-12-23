@@ -90,20 +90,61 @@
     return { units: 0, review: 0, seen: 0 };
   }
   const limit = () => (rule() ? rule().review + bonus().review : Infinity);
-  // 토큰 지갑 {g: 마지막 지급 날, b: 토큰 수, sd: 마지막 학습 날, s: 연속 날 수, f: 첫 카드로 토큰 없이 연 적 있음(1), open: {단원 id: 열림 끝 시각 ms},
-  //   gf: {관리자가 준 선물 id: 서버에 받았다고 알렸으면 1, 아직이면 0}}. 선물은 한도(TOKEN_CAP)를 넘겨 쌓이고, 넘은 토큰은 깎지 않는다
+  // 토큰 지갑. 로그인하지 않았으면 이 기기 것(nd_tokens), 로그인하면 계정 것(nd_tokens:{uid}, nd_token_uid 가 지금 계정)을 쓴다.
+  //   계정 잔액의 원본은 서버에 있고(worker/index.js /api/tokens/sync), 여기에는 받은 값에 아직 못 보낸 일(q)을 얹은 것을 둔다 → 오프라인에서도 쓴다
+  //   {g: 마지막 지급 날, gn: 그날 받은 수, b: 토큰 수, sd: 마지막 학습 날, s: 연속 날 수, f: 첫 카드로 토큰 없이 연 적 있음(1), r: 마지막 질문에 쓴 수,
+  //    ad·an: 광고 본 날·횟수, open: {단원 id: 열림 끝 시각 ms}}
+  //   계정 지갑에만: dev(이 기기 번호), n(마지막 일 번호), q([{i: 번호, k: 종류, …}]), v(서버 판 번호), got(예전 방식으로 받은 선물 id). 기기 지갑에만: l(계정에 합친 적 있음)
   const changed = () => { try { window.dispatchEvent(new CustomEvent("nd:plus-changed")); } catch (e) {} };
-  function saveWallet(w) { try { localStorage.setItem(TOKEN_KEY, JSON.stringify(w)); } catch (e) {} }
-  const earn = (w, n) => { w.b = Math.max(w.b, Math.min(TOKEN_CAP, w.b + n)); };
+  // <토큰 규칙> worker/index.js 와 shared/unitsteps.js 에 글자까지 같은 것이 있다(tools/check/tokens.mjs 가 비교). 함께 고친다
+  const tokenEarn = (w, n) => { w.b = Math.max(w.b, Math.min(20, w.b + n)); };   // 모이는 최대 20개. 넘게 갖고 있어도 깎지 않는다
+  function tokenApply(w, o) {
+    if (o.k === "day") {   // 하루 지급: 계정에 하루 한 번. 같은 날 앱(6개)에서도 쓰면 웹(4개)과의 차이만
+      const had = o.d === w.g ? w.gn : 0;
+      if (o.d < w.g || o.n <= had) return;
+      tokenEarn(w, o.n - had); w.g = o.d; w.gn = o.n;
+    } else if (o.k === "open") {   // t: 열림이 끝나는 때. 다른 기기에서 이미 열어 둔 단원이면 또 받지 않는다
+      if (w.open[o.u] > o.t - 86400000) return;
+      w.b = Math.max(0, w.b - o.c); w.open[o.u] = o.t;
+    } else if (o.k === "first") { w.f = 1; w.open[o.u] = Math.max(o.t, w.open[o.u] || 0); }
+    else if (o.k === "ask") { w.r = Math.min(w.b, o.n); w.b -= w.r; }
+    else if (o.k === "back") { w.b += w.r; w.r = 0; }   // 마지막 질문에 쓴 것만 돌려준다
+    else if (o.k === "study") {
+      if (o.d <= w.sd) return;
+      w.s = w.sd === o.d - 1 ? w.s + 1 : 1; w.sd = o.d;
+      if (w.s % 7 === 0) tokenEarn(w, 3);
+    } else if (o.k === "ad") {   // 광고 보상: 하루 3번
+      if (o.d < w.ad || (o.d === w.ad && w.an >= 3)) return;
+      w.an = o.d === w.ad ? w.an + 1 : 1; w.ad = o.d; tokenEarn(w, 2);
+    } else if (o.k === "join") {   // 로그인 전에 이 기기에 모은 것을 계정에 합친다. x: 이 기기가 처음 합칠 때는 더하고, 그 뒤로는 큰 쪽
+      w.b = o.x ? w.b + o.n : Math.max(w.b, o.n);
+      for (const u in o.o) w.open[u] = Math.max(o.o[u], w.open[u] || 0);
+      if (o.sd > w.sd || (o.sd === w.sd && o.s > w.s)) { w.sd = o.sd; w.s = o.s; }
+      if (o.f) w.f = 1;
+    }
+  }
+  // </토큰 규칙>
+  const UID_KEY = "nd_token_uid";
+  const uidNow = () => { try { return localStorage.getItem(UID_KEY) || ""; } catch (e) { return ""; } };
+  const keyOf = (uid) => (uid ? `${TOKEN_KEY}:${uid}` : TOKEN_KEY);
+  const readKey = (k) => { try { const w = JSON.parse(localStorage.getItem(k) || "null"); return w && typeof w === "object" ? w : null; } catch (e) { return null; } };
+  const saveWallet = (w, uid = uidNow()) => { try { localStorage.setItem(keyOf(uid), JSON.stringify(w)); return true; } catch (e) { return false; } };
+  function shape(w) {
+    w = w || {};
+    const o = { b: Math.max(0, +w.b || 0), open: w.open && typeof w.open === "object" ? { ...w.open } : {} };
+    for (const k of ["g", "gn", "sd", "s", "f", "r", "ad", "an"]) o[k] = +w[k] || 0;
+    if (o.g && w.gn === undefined) o.gn = 99;   // 예전 지갑: 그날 몫은 다 받은 것으로
+    if (w.dev) Object.assign(o, { dev: w.dev, n: +w.n || 0, q: Array.isArray(w.q) ? w.q : [], v: +w.v || 0, got: Array.isArray(w.got) ? w.got : [] });
+    if (w.l) o.l = 1;
+    if (w.gf) o.gf = w.gf;
+    return o;
+  }
+  function act(w, op) { tokenApply(w, op); if (w.dev) w.q.push({ i: ++w.n, ...op }); }
   function wallet() {
-    let w = null;
-    try { w = JSON.parse(localStorage.getItem(TOKEN_KEY) || "null"); } catch (e) {}
-    if (!w || typeof w !== "object") w = {};
-    w = { g: +w.g || 0, b: Math.max(0, +w.b || 0), sd: +w.sd || 0, s: +w.s || 0, f: w.f ? 1 : 0, gf: w.gf && typeof w.gf === "object" ? w.gf : {}, open: w.open && typeof w.open === "object" ? w.open : {} };
-    const r = rule(), d = day(), now = Date.now();
+    const w = shape(readKey(keyOf(uidNow()))), r = rule(), d = day(), now = Date.now();
     let dirty = false;
     Object.keys(w.open).forEach((k) => { if (!(Number(w.open[k]) > now)) { delete w.open[k]; dirty = true; } });
-    if (r && w.g !== d) { earn(w, r.tokens); w.g = d; dirty = true; }
+    if (r && (d > w.g || (d === w.g && w.gn < r.tokens))) { act(w, { k: "day", d, n: r.tokens }); dirty = true; }
     if (dirty) saveWallet(w);
     return w;
   }
@@ -135,7 +176,7 @@
       const w = wallet(), c = unitCost(id);
       if (Number(w.open[id]) > Date.now()) return true;
       if (w.b < c) return false;
-      w.b -= c; w.open[id] = Date.now() + OPEN_MS; saveWallet(w); changed();
+      act(w, { k: "open", u: id, c, t: Date.now() + OPEN_MS }); saveWallet(w); changed();
       return true;
     },
     // 첫 화면의 "오늘의 한 장"(quizsession.js): 처음 한 번만 그 단원을 토큰 없이 24시간 연다. 이미 썼으면 false (그다음부터는 토큰 창)
@@ -143,7 +184,7 @@
       if (!rule()) return true;
       const w = wallet();
       if (w.f) return false;
-      w.f = 1; w.open[id] = Date.now() + OPEN_MS; saveWallet(w); changed();
+      act(w, { k: "first", u: id, t: Date.now() + OPEN_MS }); saveWallet(w); changed();
       return true;
     },
     // AI 질문 (/shared/ask.js): 무료 단계는 한 번에 ASK_COST 개. 답을 못 받았거나 일본어 질문이 아니면 refund 로 돌려준다
@@ -151,32 +192,44 @@
     spend(n) {
       if (!rule()) return true;
       const w = wallet(); if (w.b < n) return false;
-      w.b -= n; saveWallet(w); changed(); return true;
+      act(w, { k: "ask", n }); saveWallet(w); changed(); return true;
     },
-    refund(n) { if (!rule()) return; const w = wallet(); w.b += n; saveWallet(w); changed(); },
-    // 관리자가 준 토큰 (/shared/tokensync.js). 같은 id 는 한 번만 더한다. 토큰과 받은 표시를 한 번에 저장한다 → 이번에 받은 토큰 수
-    gift(list) {
-      if (!rule()) return 0;
-      const w = wallet(); let n = 0;
-      for (const g of list) if (!(g.id in w.gf) && Number.isInteger(g.n) && g.n > 0) { w.b += g.n; w.gf[g.id] = 0; n += g.n; }
-      if (n) { saveWallet(w); changed(); }
-      return n;
+    refund() { if (!rule()) return; const w = wallet(); act(w, { k: "back" }); saveWallet(w); changed(); },
+    // 계정 연동 (/shared/tokensync.js)
+    // 로그인: 계정 지갑으로 바꾼다. 이 기기에 로그인 전에 모은 토큰은 계정으로 옮기고 기기 지갑은 비운다(오늘 받은 몫은 계정이 따로 받으니 빼고. 한도를 넘게 갖고 있으면 계정이 더 주지 않으니 그대로)
+    tokenLogin(uid) {
+      if (uidNow() === uid && readKey(keyOf(uid))) return true;
+      try { localStorage.removeItem(UID_KEY); } catch (e) { return false; }
+      const g = wallet(), d = day(), old = readKey(keyOf(uid)), w = shape(old);
+      if (!w.dev) Object.assign(w, { dev: [...crypto.getRandomValues(new Uint8Array(12))].map((x) => x.toString(16).padStart(2, "0")).join(""), n: 0, q: [], v: 0, got: Object.keys(g.gf || {}) });
+      const n = Math.max(0, g.b - (g.g === d && g.b <= TOKEN_CAP ? Math.min(g.gn, (rule() || TIERS.web).tokens) : 0));
+      if (!g.l || n || Object.keys(g.open).length || g.sd) act(w, { k: "join", x: g.l ? 0 : 1, n, o: g.open, sd: g.sd, s: g.s, f: g.f });
+      if (!saveWallet(w, uid)) return false;
+      try { localStorage.setItem(UID_KEY, uid); } catch (e) { return false; }
+      if (uidNow() !== uid) return false;
+      saveWallet({ ...shape(null), g: d, gn: 99, f: g.f, l: 1 }, "");
+      changed();
+      return true;
     },
-    giftsToTell: () => { const f = wallet().gf; return Object.keys(f).filter((k) => !f[k]); },
-    giftsTold(ids) {
-      const w = wallet(); ids.forEach((id) => { if (id in w.gf) w.gf[id] = 1; });
-      const told = Object.keys(w.gf).filter((k) => w.gf[k]); told.slice(0, Math.max(0, told.length - 50)).forEach((k) => delete w.gf[k]);
-      saveWallet(w);
+    tokenLogout() { if (!uidNow()) return; try { localStorage.removeItem(UID_KEY); } catch (e) {} changed(); },
+    // 서버로 보낼 것: 이 기기 번호와 아직 못 보낸 일
+    tokenOut() { const w = wallet(); return { device: w.dev, b: w.b, ops: w.q.slice(0, 100), got: w.got }; },
+    // 서버가 준 계정 지갑을 받아, 그 사이에 이 기기에서 한 일을 다시 얹는다. 늦게 온 예전 답은 버린다
+    tokenIn(uid, j) {
+      if (uidNow() !== uid || !j || !j.w || !Number.isInteger(j.w.v)) return false;
+      const old = wallet(); if (j.w.v < old.v) return false;
+      const w = Object.assign(shape(j.w), { dev: old.dev, n: Math.max(old.n, j.ack), v: j.w.v, got: [], q: old.q.filter((o) => o.i > j.ack) });
+      w.q.forEach((o) => tokenApply(w, o)); saveWallet(w);
+      if (w.b !== old.b || JSON.stringify(w.open) !== JSON.stringify(old.open)) changed();
+      return true;
     },
     // 단원 테스트 한 단계를 통과했을 때 (quizsession.js). 그날 처음이면 연속 날을 세고 보상 토큰을 준다
     studied() {
       if (!rule()) return null;
       const w = wallet(), d = day();
       if (w.sd === d) return { streak: w.s, gained: 0 };
-      w.s = w.sd === d - 1 ? w.s + 1 : 1; w.sd = d;
-      let gained = 0;
-      if (w.s % STREAK.every === 0) gained += STREAK.gain;
-      earn(w, gained); saveWallet(w); changed();
+      act(w, { k: "study", d }); saveWallet(w); changed();
+      const gained = w.s % STREAK.every === 0 ? STREAK.gain : 0;
       return { streak: w.s, gained };
     },
     streak: streakNow,
@@ -195,7 +248,7 @@
       if (!(tier() === "app" || tier() === "web") || !REWARD[kind]) return false;
       const b = bonus(); if (b.seen >= REWARD_MAX) return false;
       if (kind === "review") b.review += REWARD.review;
-      else { const w = wallet(); earn(w, REWARD.tokens); saveWallet(w); }
+      else { const w = wallet(); act(w, { k: "ad", d: day() }); saveWallet(w); }
       b.seen += 1;
       try { localStorage.setItem(BONUS_KEY, `${day()}|0|${b.review}|${b.seen}`); } catch (e) {}
       changed();
@@ -311,7 +364,7 @@ ${pay && pay.ready() ? `<a class="b" href="/japanese/plus/">웹 멤버십 ${pay.
 ${id && enough ? `<button type="button" class="b p" data-open>토큰 ${c}개로 열기</button>` : ""}
 <div data-reward></div>
 <ul><li>매일 처음 들어오면 토큰 ${r.tokens}개 (최대 ${TOKEN_CAP}개까지 모여요)</li><li>광고를 보면 토큰 ${REWARD.tokens}개 (하루 ${REWARD_MAX}번)</li>
-<li>날마다 이어서 단원 테스트를 통과하면 ${STREAK.every}일째마다 ${STREAK.gain}개</li><li>단원 하나 여는 값: ${costs}</li></ul>
+<li>날마다 이어서 단원 테스트를 통과하면 ${STREAK.every}일째마다 ${STREAK.gain}개</li><li>단원 하나 여는 값: ${costs}</li><li>${uidNow() ? "토큰은 계정에 저장돼서 로그인한 모든 기기에서 같아요" : "로그인하면 토큰이 계정에 저장돼서 어느 기기에서나 같아요"}</li></ul>
 <button type="button" class="b" data-plus>플러스는 토큰 없이 모든 단원</button>
 <button type="button" class="b" data-close>닫기</button></div>`;
     const close = () => box.remove();

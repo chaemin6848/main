@@ -1,51 +1,37 @@
-// 단어 한 장 토큰을 계정과 잇는다 (서버 worker/index.js 의 /api/tokens/sync). /japanese/sync.js 가 불러온다.
-//   토큰 지갑은 기기에 그대로 있다(NDPlus, /shared/unitsteps.js). 로그인한 사람만:
-//   - 남은 토큰 수를 서버에 알린다 → 관리 화면 /admin/ 에서 보인다. 토큰이 바뀌면 3초 뒤에 한 번
-//   - 관리자가 준 토큰을 받아 지갑에 더하고, 받았다고 서버에 알린다(선물 id 로 한 번만)
+// 단어 한 장 토큰을 계정에 맞춘다 (서버 worker/index.js 의 /api/tokens/sync). /japanese/sync.js 가 불러온다.
+//   로그인하면 계정 지갑을 쓴다(NDPlus.tokenLogin, /shared/unitsteps.js): 어느 기기에서나 토큰·열어 둔 단원·연속 학습이 같다.
+//   이 기기에서 한 일(하루 지급, 단원 열기, 질문…)을 보내고, 서버가 반영한 지갑을 받아 바꾼다. 관리자가 준 토큰도 서버가 더해 준다.
+//   오프라인이면 기기에 쌓아 두었다가 다음에 보낸다. 로그아웃하면 이 기기만의 지갑으로 돌아간다.
 import { onUser, idToken } from "/shared/account.js";
 
 const API = ((window.NDPay && window.NDPay.api) || "https://nihongodic.com/api/pay").replace(/\/pay$/, "/tokens/sync");
-const DEVICE = "nd_device", AGAIN = 5 * 60000;
-let user = null, busy = false, again = false, timer = null, told = "", at = 0;
-
-function device() {
-  let id = "";
-  try {
-    id = localStorage.getItem(DEVICE) || "";
-    if (!id) { id = [...crypto.getRandomValues(new Uint8Array(12))].map((b) => b.toString(16).padStart(2, "0")).join(""); localStorage.setItem(DEVICE, id); }
-    return localStorage.getItem(DEVICE) === id ? id : "";
-  } catch (e) { return ""; }   // 저장을 못 하는 브라우저에서는 선물을 받아도 잃어버리니 하지 않는다
-}
-const state = () => { const P = window.NDPlus, tier = P.tier(); return tier === "plus" ? { tier } : { tier, b: P.tokens() }; };
-const key = (s) => `${user && user.uid}|${s.tier}|${s.b}`;
+const AGAIN = 60000;
+const P = window.NDPlus;
+let user = null, busy = false, again = false, timer = null, at = 0, count = 0;
 
 async function sync() {
   clearTimeout(timer); timer = null;
-  const P = window.NDPlus;
-  if (!user || !P || !P.gift || P.tier() === "none") return;
+  if (!user || P.tier() === "none") return;
   if (busy) { again = true; return; }
-  const id = device(); if (!id) return;
-  busy = true;
   const uid = user.uid;
+  if (!P.tokenLogin(uid)) return;   // 저장을 못 하는 브라우저
+  busy = true;
   try {
-    const s = state(), k = key(s), got = P.giftsToTell(), t = await idToken();
+    const t = await idToken();
     if (!t || !user || user.uid !== uid) return;
+    const { device, ops, got } = P.tokenOut();
+    let old = ""; try { old = localStorage.getItem("nd_device") || ""; } catch (e) {}
     const r = await fetch(API, {
       method: "POST", headers: { Authorization: `Bearer ${t}`, "Content-Type": "application/json" },
-      body: JSON.stringify({ device: id, ...s, take: s.tier !== "plus", got }),
+      body: JSON.stringify({ v: 2, device, tier: P.tier(), ops, got, old }), keepalive: true,
     });
     if (!r.ok) return;
     const j = await r.json();
-    told = k; at = Date.now();
-    if (j.done && j.done.length) P.giftsTold(j.done);
-    // 답을 기다리는 사이 다른 계정으로 바뀌었어도, 이 기기에 묶인 선물이라 다음에 그 계정으로 다시 받는다
-    if (user && user.uid === uid && j.gifts && j.gifts.length) {
-      const n = P.gift(j.gifts);
-      if (n) thanks(n);
-      if (P.giftsToTell().length) again = true;   // 받았다고 바로 알린다
-    }
+    at = Date.now(); count++;
+    if (P.tokenIn(uid, j) && j.gift) thanks(j.gift);
+    if (user && user.uid === uid && P.tokenOut().ops.length) again = true;   // 기다리는 사이에 한 일
   } catch (e) { /* 오프라인: 다음에 */ }
-  finally { busy = false; if (again) { again = false; later(300); } }
+  finally { busy = false; if (again) { again = false; later(500 * count); } }   // 되풀이될수록 천천히
 }
 function later(ms) { clearTimeout(timer); timer = setTimeout(sync, ms); }
 
@@ -57,10 +43,16 @@ function thanks(n) {
   setTimeout(() => t.remove(), 7000);
 }
 
-onUser((u) => { user = u || null; if (user) later(0); else { clearTimeout(timer); timer = null; } });
-window.addEventListener("nd:plus-changed", () => { if (user && window.NDPlus && key(state()) !== told) later(3000); });
-document.addEventListener("visibilitychange", () => {
-  if (!user) return;
-  if (document.visibilityState === "hidden") { if (timer) sync(); }
-  else if (Date.now() - at > AGAIN) later(0);
-});
+if (P && P.tokenLogin) {
+  onUser((u) => {
+    user = u || null;
+    if (user) sync(); else { clearTimeout(timer); timer = null; P.tokenLogout(); }
+  });
+  window.addEventListener("nd:plus-changed", () => { if (user && !timer && P.tokenOut().ops && P.tokenOut().ops.length) later(1500); });
+  window.addEventListener("online", () => { if (user) later(0); });
+  document.addEventListener("visibilitychange", () => {
+    if (!user) return;
+    if (document.visibilityState === "hidden") { if (timer) sync(); }
+    else if (Date.now() - at > AGAIN) later(0);
+  });
+}

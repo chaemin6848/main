@@ -36,8 +36,8 @@ async function load() {
 function render() {
   const q = $("q").value.trim().toLowerCase();
   const found = data.users.filter((u) => !q || `${u.email} ${u.name}`.toLowerCase().includes(q));
-  const known = found.filter((u) => u.devices.length).length;
-  $("count").textContent = `${q ? `${found.length}명 찾음` : `가입한 사람 ${found.length}명`} · 토큰 기록이 있는 사람 ${known}명`;
+  const known = found.filter((u) => u.wallet).length;
+  $("count").textContent = `${q ? `${found.length}명 찾음` : `가입한 사람 ${found.length}명`} · 토큰이 계정에 저장된 사람 ${known}명`;
   $("users").replaceChildren(...(found.length ? found.slice(0, shown).map(person) : [el("li", "note", "찾는 사람이 없어요.")]));
   $("more").hidden = found.length <= shown;
   const names = new Map(data.users.map((u) => [u.uid, u.email || u.name]));
@@ -45,12 +45,11 @@ function render() {
 }
 
 function person(u) {
-  const li = el("li"), top = el("div", "top"), who = el("div", "who"), bal = el("div", "bal"), last = u.devices[0];
+  const li = el("li"), top = el("div", "top"), who = el("div", "who"), bal = el("div", "bal"), last = u.wallet;
   who.append(el("b", "", u.name || u.email || "이름 없음"));
   if (u.name && u.email) who.append(el("div", "", u.email));
   if (!last) bal.append(el("b", "none", "아직 안 열어 봄"), el("div", "", u.seen ? `로그인 ${day(u.seen)}` : ""));
   else bal.append(el("b", "", last.tier === "plus" ? "플러스" : `🪙 ${last.b ?? 0}개`), el("div", "", `${last.tier === "plus" ? "" : PLACE[last.tier] + " · "}${when(last.at)}`));
-  if (u.devices.length > 1) who.append(el("div", "", "다른 기기: " + u.devices.slice(1).map((d) => (d.tier === "plus" ? "플러스" : `${PLACE[d.tier]} ${d.b ?? 0}개`)).join(", ")));
   if (u.waiting) who.append(el("div", "wait", `받을 토큰 ${u.waiting}개`));
   const toggle = button(open === u.uid ? "닫기" : "토큰 주기", "", () => { open = open === u.uid ? "" : u.uid; message = null; render(); });
   toggle.setAttribute("aria-expanded", String(open === u.uid));

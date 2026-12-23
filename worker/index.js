@@ -70,6 +70,7 @@
 // 선생님 모델의 학습 자료 확인 (/admin/ 의 학습 자료 탭, GOOGLE_SA. 초안은 public/admin/tutor-drafts.json)
 //   GET  /api/admin/tutor         확인한 것과 검사 결과   POST /api/admin/tutor/save { id, q, a, status: ok|drop, edited }
 //   POST /api/admin/tutor/check   { id, q, a } → 다른 공개 모델이 틀린 곳을 찾음(wrangler.jsonc 의 ai 연결, Cloudflare Workers AI)
+//   POST /api/admin/tutor/auto    { id, q, a, level, why } → 의심한 답(why)을 Gemma 가 고치고 다시 검사, 통과나 버림까지 저장(auto: true). why 가 없으면 그대로 통과
 //   Claude·GPT·Gemini 의 답은 학습에 못 써서 이 검사에도 쓰지 않는다. tutorRows/{id}: 위 칸들, by, at, chk(JSON)
 
 const PROJECT = "nihongodic";
@@ -658,6 +659,7 @@ async function tokenRoute(path, request, env) {
     case "GET /api/admin/tutor": return { body: { rows: (await query(env, "tutorRows", { limit: 2000 })).map(({ raw, chk, ...r }) => ({ ...r, chk: chk ? JSON.parse(chk) : null })) } };
     case "POST /api/admin/tutor/save": return { body: await tutorSave(user, body, env) };
     case "POST /api/admin/tutor/check": return { body: await tutorCheck(body, env) };
+    case "POST /api/admin/tutor/auto": return { body: await tutorAuto(user, body, env) };
     default: throw new HttpError(404, "없는 주소예요.");
   }
 }
@@ -678,12 +680,11 @@ function tutorRow(body) {
 async function tutorSave(user, body, env) {
   const { id, q, a } = tutorRow(body);
   if (!["ok", "drop"].includes(body.status)) throw new HttpError(400, "통과나 버리기를 골라 주세요.", "bad-input");
-  await patchDoc(env, `tutorRows/${id}`, { q, a, status: body.status, edited: body.edited === true, by: user.uid, at: Date.now() });
+  await patchDoc(env, `tutorRows/${id}`, { q, a, status: body.status, edited: body.edited === true, auto: false, by: user.uid, at: Date.now() });
   return { ok: true };
 }
-async function tutorCheck(body, env) {
+async function tutorAsk(env, q, a) {   // { gpt: { ok, why } }. 아무도 답하지 못하면 오류
   if (!env.AI) throw new HttpError(503, "검사 모델이 아직 연결되지 않았어요.", "not-configured");
-  const { id, q, a } = tutorRow(body);
   const ask = async (model) => {
     try {
       const r = await env.AI.run(model, { messages: [{ role: "system", content: TUTOR_CHECK }, { role: "user", content: `[질문]\n${q}\n\n[답]\n${a}` }], max_tokens: 4000 });
@@ -693,9 +694,37 @@ async function tutorCheck(body, env) {
   };
   const names = Object.keys(TUTOR_CHECKERS), got = await Promise.all(names.map((n) => ask(TUTOR_CHECKERS[n])));
   if (!got.some(Boolean)) throw new HttpError(502, "검사 모델이 답하지 않았어요. 오늘 무료로 쓸 수 있는 양을 다 썼을 수 있어요.", "ai");
-  const chk = Object.fromEntries(names.map((n, i) => [n, got[i]]).filter(([, v]) => v));
+  return Object.fromEntries(names.map((n, i) => [n, got[i]]).filter(([, v]) => v));
+}
+async function tutorCheck(body, env) {
+  const { id, q, a } = tutorRow(body), chk = await tutorAsk(env, q, a);
   await patchDoc(env, `tutorRows/${id}`, { chk: JSON.stringify(chk) });
   return { chk };
+}
+// 사람이 보지 않고 끝낸다. 쓰는 모델(Gemma)과 검사하는 모델을 달리해서 자기 답을 자기가 통과시키지 않게 한다. 두 번 고쳐도 의심받으면 버린다
+const TUTOR_WRITER = "@cf/google/gemma-4-26b-a4b-it";
+async function tutorAuto(user, body, env) {
+  const { id, q, a: first } = tutorRow(body);
+  let a = first, why = cut(body.why, 1000), status = why ? "drop" : "ok";
+  if (why && !env.AI) throw new HttpError(503, "검사 모델이 아직 연결되지 않았어요.", "not-configured");
+  const dict = why ? await askDict(env) : null;
+  for (let i = 0; why && i < 2; i++) {
+    let text;
+    try {
+      const r = await env.AI.run(TUTOR_WRITER, { max_tokens: 900, chat_template_kwargs: { enable_thinking: false }, messages: [
+        { role: "system", content: tutorSystem([{ role: "user", content: q }], body.level, dict) }, { role: "user", content: q }, { role: "assistant", content: a },
+        { role: "user", content: `다른 검수자가 위의 답에서 이런 문제를 지적했다: ${why}\n지적이 맞으면 틀린 곳만 고치고 나머지는 그대로 둔 답 전체를 다시 쓴다. 지적이 틀렸으면 원래 답을 그대로 쓴다. 답만 쓰고 고쳤다는 말은 하지 않는다.` }] });
+      text = tutorTidy(r.choices[0].message.content || "");
+    } catch (e) { console.error("tutor fix", e && e.message); throw new HttpError(502, "답을 고치는 모델이 답하지 않았어요. 오늘 무료로 쓸 수 있는 양을 다 썼을 수 있어요.", "ai"); }
+    if (tutorBad(text) || text.length > 1500 || /^\[OFF\]/.test(text)) continue;
+    const bad = Object.values(await tutorAsk(env, q, text)).filter((c) => !c.ok);
+    a = text;
+    if (!bad.length) { status = "ok"; break; }
+    why = bad.map((c) => c.why).join(" ") || why;
+  }
+  const row = { q, a, status, edited: a !== first, auto: true };
+  await patchDoc(env, `tutorRows/${id}`, { ...row, by: user.uid, at: Date.now() });
+  return row;
 }
 
 // <토큰 규칙> worker/index.js 와 shared/unitsteps.js 에 글자까지 같은 것이 있다(tools/check/tokens.mjs 가 비교). 함께 고친다

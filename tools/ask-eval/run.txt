@@ -1,1 +1,1 @@
-variants=route,now sets=dev,test reps=2
+variants=route sets=dev,test reps=2

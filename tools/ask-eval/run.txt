@@ -1,0 +1,1 @@
+variants=base,prompt,now,medium sets=dev reps=2

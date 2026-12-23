@@ -1,0 +1,55 @@
+// 질문 AI 시험: questions.json 의 질문을 variants.mjs 의 방식마다 물어보고 채점해 results/ 에 남긴다.
+// 실행: ANTHROPIC_API_KEY=… node tools/ask-eval/eval.mjs "variants=base,now sets=dev,test reps=2"
+//   GitHub 에서는 run.txt 첫 줄이 그 인자다(.github/workflows/ask-eval.yml). 질문 하나에 약 ₩0.3
+import { readFileSync, writeFileSync, mkdirSync } from "node:fs";
+import { VARIANTS, dict } from "./variants.mjs";
+import { grade } from "./grade.mjs";
+
+const arg = Object.fromEntries((process.argv[2] || "").trim().split(/\s+/).filter(Boolean).map((s) => s.split("=")));
+const names = (arg.variants || "now").split(","), sets = (arg.sets || "dev").split(","), reps = Number(arg.reps || 1);
+const items = JSON.parse(readFileSync(new URL("./questions.json", import.meta.url), "utf8")).filter((q) => sets.includes(q.set));
+const KEY = ((process.env.ANTHROPIC_API_KEY || "").match(/sk-ant-[A-Za-z0-9_-]{20,}/) || [])[0];
+if (!KEY) { console.log("ANTHROPIC_API_KEY 가 없음"); process.exit(1); }
+const MODEL = "claude-haiku-5-5", PRICE = { in: 0.10, out: 0.50 }, KRW = 1450;
+
+async function askOnce(v, item) {
+  const messages = [...(item.history || []).flatMap(([q, a]) => [{ role: "user", content: q }, { role: "assistant", content: a }]), { role: "user", content: item.q }];
+  for (let i = 0; ; i++) {
+    const t = Date.now();
+    const r = await fetch("https://api.anthropic.com/v1/messages", {
+      method: "POST", headers: { "x-api-key": KEY, "anthropic-version": "2026-10-21", "content-type": "application/json" },
+      body: JSON.stringify({ model: MODEL, max_tokens: 2000, system: v.system(messages, item.level), messages, output_config: { effort: v.effort } }),
+    });
+    const b = await r.json().catch(() => ({}));
+    if (r.ok) return { ms: Date.now() - t, model: b.model, stop: b.stop_reason, text: b.content.filter((x) => x.type === "text").map((x) => x.text).join("").trim(), inTok: b.usage.input_tokens, outTok: b.usage.output_tokens };
+    if (i === 3 || ![429, 500, 502, 503, 529].includes(r.status)) return { error: `${r.status} ${JSON.stringify(b).slice(0, 200)}` };
+    await new Promise((s) => setTimeout(s, 2000 * 2 ** i + Math.random() * 1000));
+  }
+}
+
+const jobs = names.flatMap((name) => items.flatMap((item) => Array.from({ length: reps }, (_, rep) => ({ name, item, rep }))));
+const rows = new Array(jobs.length);
+let next = 0;
+await Promise.all(Array.from({ length: 6 }, async () => {
+  while (next < jobs.length) {
+    const i = next++, { name, item, rep } = jobs[i], a = await askOnce(VARIANTS[name], item);
+    const g = a.error ? { fails: [`오류 ${a.error}`], chars: 0, badReadings: [] } : grade(item, a.text, dict);
+    rows[i] = { variant: name, id: item.id, set: item.set, kind: item.kind, q: item.q, rep, ...a, ...g };
+  }
+}));
+
+const avg = (l, f) => l.reduce((s, x) => s + f(x), 0) / (l.length || 1);
+const table = names.flatMap((name) => sets.map((set) => {
+  const l = rows.filter((r) => r.variant === name && r.set === set), ok = l.filter((r) => !r.error), ans = ok.filter((r) => !/^\s*\[OFF\]/.test(r.text));
+  return { variant: name, set, pass: `${l.filter((r) => !r.fails.length).length}/${l.length}`, chars: Math.round(avg(ans, (r) => r.chars)), ms: Math.round(avg(ok, (r) => r.ms)), krw: +avg(ok, (r) => (r.inTok * PRICE.in + r.outTok * PRICE.out) / 1e6 * KRW).toFixed(2), badReadings: l.reduce((s, r) => s + r.badReadings.length, 0) };
+}));
+console.table(table);
+const stamp = new Date().toISOString().replace(/[:.]/g, "-").slice(0, 19), dir = new URL("./results/", import.meta.url);
+mkdirSync(dir, { recursive: true });
+let md = `# 질문 AI 시험 ${stamp} (${MODEL}, ${reps}번씩)\n\n| 방식 | 문항 | 통과 | 평균 글자 | 평균 ms | 질문당 원 | 단어장과 다른 읽기 |\n|---|---|---|---|---|---|---|\n`;
+for (const t of table) md += `| ${t.variant} | ${t.set} | ${t.pass} | ${t.chars} | ${t.ms} | ${t.krw} | ${t.badReadings} |\n`;
+for (const item of items) {
+  md += `\n## ${item.id} [${item.kind}] ${item.q.replace(/\n/g, " / ")}\n`;
+  for (const r of rows.filter((x) => x.id === item.id)) md += `\n**${r.variant}#${r.rep + 1}** ${r.fails.length ? "✗ " + r.fails.join(" · ") : "✓"} (${r.chars}자)${r.badReadings.length ? " 읽기? " + r.badReadings.join(", ") : ""}\n\n${r.text || r.error}\n`;
+}
+writeFileSync(new URL(`${stamp}.md`, dir), md);

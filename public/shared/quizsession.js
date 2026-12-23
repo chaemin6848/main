@@ -22,7 +22,7 @@
      show(word),                                    // 문제 하나를 화면에 (뱃지·진행 글자는 여기서 쓴다). 방식은 S.mode
      onMode(),                                      // 방식을 바꿨을 때: 지금 문제를 새 방식으로 다시 보인다
      onTab(tab),                                    // (선택) 탭 화면으로 옮기거나 돌아온 뒤
-     today: { title, unit(name), flip, go, goNote(카드 수), free(tier) }, // (선택) 처음 온 사람의 첫 화면에 단어 카드 한 장(#today-card)을 보인다. 글자는 페이지가 준다
+     today: { title, flip, go, free(tier) }, // (선택) 처음 온 사람의 첫 화면에 단어 카드 한 장(#today-card)을 보인다. 글자는 페이지가 준다
      random(level)                                  // 따로 테스트로 (문제 수가 정해져 있으면 새 테스트, 계속이면 랜덤)
    });
    페이지는 S.active 일 때 다음 문제를 S.next()로 받고, 답을 확인하면 S.record(word, correct)를 부른다.
@@ -58,12 +58,12 @@
       leftNext: (n) => `못 맞힌 ${n}개 다시 풀기 →`, left: (n) => `이 방식으로 아직 못 맞힌 단어가 ${n}개 남았어요. 그 단어만 다시 풀어 다 맞히면 통과예요.`,
       plusLock: "플러스", reviewFreeDone: (n) => `오늘 무료 복습 ${n}개를 다 했어요. 남은 단어는 내일 이어서 하거나 플러스로 더 복습할 수 있어요.`, reviewMore: "플러스로 더 복습하기 →",
       review: "오늘 복습", reviewDue: (n) => `오늘 복습할 단어 ${n}개`, reviewGo: (n) => `${n}개 복습하기 →`,
-      reviewLead: "외운 단어를 1·3·7·14·30일 간격으로 다시 확인해요. 맞히면 다음 복습이 멀어지고, 틀리면 내일 다시 나와요.",
-      reviewNone: (n) => `오늘 복습은 끝났어요. 외운 단어 ${n}개가 다음 복습을 기다려요.`, reviewEmpty: "오늘 복습할 단어가 없어요. 외운 단어가 날짜에 맞춰 여기에 나와요.",
+     
+      reviewEmpty: "오늘 복습할 단어가 없어요. 외운 단어가 날짜에 맞춰 여기에 나와요.",
       more: (n) => `남은 ${n}개 이어서 →`, perfect: "이 단원을 완벽하게 익혔어요!", studyNext: "다음 단원 외우기 →",
-      passed: (s) => `${s} 통과!`, pathTitle: "단원 학습", pathLead: "단원마다 단어를 외우고, 세 가지 테스트로 완벽하게 익혀요.",
+      passed: (s) => `${s} 통과!`, pathTitle: "단원 학습",
       pathResume: "이어서 하기", pathStart: (lv) => `${lv} 1단원부터 시작해요`, pathStudy: "단어 외우기 →", pathList: "단원 목록 →",
-      tokenCost: (n) => `단원당 🪙${n}`, tokenOpen: (h) => `열림 · ${h}시간`, tokenChip: (n) => `🪙 토큰 ${n}`, tokenWhat: "토큰 받는 법과 쓰는 법", plusBtn: "플러스", plusBtnPrice: (p) => `플러스 ${p}/월`, plusWhat: "플러스 멤버십: 토큰 없이 모든 단원·광고 없음",
+      tokenCost: (n) => `단원당 🪙${n}`, tokenOpen: (h) => `열림 · ${h}시간`, tokenChip: (n) => `🪙 토큰 ${n}`, tokenWhat: "토큰 받는 법과 쓰는 법", plusBtn: "플러스", plusWhat: "플러스 멤버십: 토큰 없이 모든 단원·광고 없음",
       streakGain: (d, g) => `연속 ${d}일째 공부했어요! 토큰 ${g}개를 받았어요.`,
       pathDone: "완벽", unitNow: "단원 학습 중", stepsLabel: "학습 순서",
       progressTitle: "급수별 진도", progressRow: (p, n) => `${n}단원 중 ${p}단원 완벽`, progressNext: (i) => `다음 ${i}단원`, unitNo: (i) => `${i}단원`, unitsOf: (lv) => `${lv} 단원 목록`,
@@ -91,12 +91,12 @@
       leftNext: (n) => `まだの${n}語をもう一度 →`, left: (n) => `この方式でまだ正解していない単語が${n}語あります。その単語だけもう一度解いて全部正解すれば合格です。`,
       plusLock: "プラス", reviewFreeDone: (n) => `今日の無料の復習${n}語が終わりました。残りは明日続けるか、プラスでもっと復習できます。`, reviewMore: "プラスでもっと復習する →",
       review: "今日の復習", reviewDue: (n) => `今日の復習 ${n}語`, reviewGo: (n) => `${n}語を復習する →`,
-      reviewLead: "覚えた単語を1・3・7・14・30日おきにもう一度確かめます。正解すると次の復習が先になり、間違えると明日また出ます。",
-      reviewNone: (n) => `今日の復習は終わりました。覚えた${n}語が次の復習を待っています。`, reviewEmpty: "今日復習する単語はありません。覚えた単語が日にちに合わせてここに出ます。",
+     
+      reviewEmpty: "今日復習する単語はありません。覚えた単語が日にちに合わせてここに出ます。",
       more: (n) => `残り${n}語を続ける →`, perfect: "この課は完璧です！", studyNext: "次の課を覚える →",
-      passed: (s) => `${s} 合格！`, pathTitle: "課で学ぶ", pathLead: "課ごとに単語を覚えて、3つのテストで完璧にしましょう。",
+      passed: (s) => `${s} 合格！`, pathTitle: "課で学ぶ",
       pathResume: "続きから", pathStart: (lv) => `${lv} 第1課から始めましょう`, pathStudy: "単語を覚える →", pathList: "課の一覧 →",
-      tokenCost: (n) => `1課 🪙${n}`, tokenOpen: (h) => `解放中 · ${h}時間`, tokenChip: (n) => `🪙 トークン ${n}`, tokenWhat: "トークンのもらい方と使い方", plusBtn: "プラス", plusBtnPrice: (p) => `プラス ${p}/月`, plusWhat: "プラス会員: トークンなしで全課・広告なし",
+      tokenCost: (n) => `1課 🪙${n}`, tokenOpen: (h) => `解放中 · ${h}時間`, tokenChip: (n) => `🪙 トークン ${n}`, tokenWhat: "トークンのもらい方と使い方", plusBtn: "プラス", plusWhat: "プラス会員: トークンなしで全課・広告なし",
       streakGain: (d, g) => `${d}日連続の学習です！トークンを${g}個もらいました。`,
       pathDone: "完璧", unitNow: "課で学習中", stepsLabel: "学習の順番",
       progressTitle: "レベル別の進み具合", progressRow: (p, n) => `${n}課中 ${p}課 完璧`, progressNext: (i) => `次は第${i}課`, unitNo: (i) => `第${i}課`, unitsOf: (lv) => `${lv} の課の一覧`,
@@ -124,12 +124,12 @@
       leftNext: (n) => `Retry the ${n} left →`, left: (n) => `${n} ${n === 1 ? "word" : "words"} left to get right this way. Get ${n === 1 ? "it" : "them"} right to pass.`,
       plusLock: "Plus", reviewFreeDone: (n) => `You've done today's ${n} free reviews. Continue tomorrow, or review more with Plus.`, reviewMore: "Review more with Plus →",
       review: "Today's review", reviewDue: (n) => `${n} ${n === 1 ? "word" : "words"} to review today`, reviewGo: (n) => `Review ${n} →`,
-      reviewLead: "Words you've learned come back after 1, 3, 7, 14 and 30 days. Get one right and the next review is further off; miss it and it's back tomorrow.",
-      reviewNone: (n) => `You're done for today. ${n} learned ${n === 1 ? "word is" : "words are"} waiting for the next review.`, reviewEmpty: "Nothing to review today. Words you've learned show up here when they're due.",
+     
+      reviewEmpty: "Nothing to review today. Words you've learned show up here when they're due.",
       more: (n) => `Continue with ${n} more →`, perfect: "You've mastered this lesson!", studyNext: "Study the next lesson →",
-      passed: (s) => `${s} passed!`, pathTitle: "Learn by lesson", pathLead: "Study each lesson's words, then master them with three kinds of test.",
+      passed: (s) => `${s} passed!`, pathTitle: "Learn by lesson",
       pathResume: "Pick up where you left off", pathStart: (lv) => `Start with ${lv} lesson 1`, pathStudy: "Study the words →", pathList: "All lessons →",
-      tokenCost: (n) => `🪙${n} per lesson`, tokenOpen: (h) => `Open · ${h}h`, tokenChip: (n) => `🪙 ${n} tokens`, tokenWhat: "How tokens work", plusBtn: "Plus", plusBtnPrice: (p) => `Plus ${p}/mo`, plusWhat: "Plus: every lesson without tokens, no ads",
+      tokenCost: (n) => `🪙${n} per lesson`, tokenOpen: (h) => `Open · ${h}h`, tokenChip: (n) => `🪙 ${n} tokens`, tokenWhat: "How tokens work", plusBtn: "Plus", plusWhat: "Plus: every lesson without tokens, no ads",
       streakGain: (d, g) => `${d}-day streak! You got ${g} ${g === 1 ? "token" : "tokens"}.`,
       pathDone: "Mastered", unitNow: "Lesson in progress", stepsLabel: "Steps",
       progressTitle: "Progress by level", progressRow: (p, n) => `${p} of ${n} lessons mastered`, progressNext: (i) => `Next: lesson ${i}`, unitNo: (i) => `Lesson ${i}`, unitsOf: (lv) => `${lv} lessons`,
@@ -567,9 +567,14 @@
         if (path) path.after(box); else tc.before(box);
         // 처음 온 사람: 자기 수준부터 알고 싶으면 레벨 테스트로
         const hint = el("button", { type: "button", id: "level-hint", className: "level-hint" });
-        hint.append(el("b", {}, T.placeTitle), el("span", {}, T.placeWhat(cfg.levelName(LEVELS[0]), cfg.levelName(LEVELS[LEVELS.length - 1]))));
+        hint.append(el("b", {}, T.placeTitle));
         hint.addEventListener("click", () => showTab("level", { click: true }));
         hint.hidden = true; box.before(hint);
+        // 처음 온 사람에게는 급수 목록을 한 줄로 접어 둔다. 누르면 펼친다
+        const units = el("button", { type: "button", id: "units-hint", className: "level-hint" });
+        units.append(el("b", {}, T.progressTitle));
+        units.addEventListener("click", () => { allLevels = true; paintChrome(); const r = document.querySelector("#level-progress .level-row"); if (r) r.focus(); });
+        units.hidden = true; box.before(units);
       }
       if (!$("test-bar") && card) { const bar = el("section", { id: "test-bar", className: "test-bar" }); bar.hidden = true; card.before(bar); }
       if (tc && !$("test-start")) {
@@ -631,13 +636,15 @@
       if (wc) { wc.hidden = view !== "words"; if (!wc.hidden) paintWords(); }
       if (kc) { kc.hidden = view !== "write"; if (!kc.hidden) KW.paintTab(kc, { lang: cfg.lang, words: cfg.words, levels: LEVELS, levelName: cfg.levelName, lessons: cfg.lessons }); }
       const rc = $("review-card");
-      if (rc) { rc.hidden = !atHome || !paintReview(); if (path) { if (rc.classList.contains("is-clear")) path.after(rc); else path.before(rc); } }   // 오늘 복습이 끝났으면 이어서 하기가 먼저
+      if (rc) { rc.hidden = !atHome || !paintReview(); }
       const dc = $("today-card"), today = !!dc && atHome && paintToday();
       if (dc) dc.hidden = !today;
       if (path) { path.hidden = !atHome || !cfg.steps || today; if (!path.hidden) paintPath(); }
       const hint = $("level-hint");
       if (hint) hint.hidden = !atHome || !firstVisit();
-      if (prog) { prog.hidden = !atHome || !cfg.steps; if (!prog.hidden) paintProgress(); }
+      const folded = today && !allLevels && !openLevel, units = $("units-hint");
+      if (units) units.hidden = !atHome || !folded;
+      if (prog) { prog.hidden = !atHome || !cfg.steps || folded; if (!prog.hidden) paintProgress(); }
       if (atTab) updateLink();
       if (tb) { tb.hidden = view !== "test"; if (!tb.hidden) paintTestBar(); }
       if (!bar) return;
@@ -671,7 +678,7 @@
     }
     // 급수별 진도: 단원 몇 개를 완벽하게 했는지 + 단계까지 센 막대. 급수를 누르면 그 자리에서 단원 목록이 펼쳐지고,
     // 단원마다 외우기·사지선다·뜻 맞추기·입력 칸을 눌러 바로 푼다 (외우기는 플래시카드)
-    let openLevel = "";
+    let openLevel = "", allLevels = false;
     function paintProgress() {
       const box = $("level-progress");
       const list = el("div", { className: "level-rows" });
@@ -691,7 +698,8 @@
         const track = el("span", { className: "lesson-bar" }), fill = el("i");
         fill.style.width = `${Math.round((part / ls.length) * 100)}%`; track.append(fill);
         const text = el("span", { className: "level-row-text" });
-        text.append(el("strong", {}, cfg.levelName(level)), el("span", { className: "level-row-meta" }, T.progressRow(perfect, ls.length) + (nextNo && perfect ? ` · ${T.progressNext(nextNo)}` : "") + (tokensOn() && PLUS().TOKEN_COST[level] ? ` · ${T.tokenCost(PLUS().TOKEN_COST[level])}` : "")));
+        text.append(el("strong", {}, cfg.levelName(level)), el("span", { className: "level-row-meta" }, `${perfect}/${ls.length}`));
+        row.setAttribute("aria-label", `${cfg.levelName(level)} · ${T.progressRow(perfect, ls.length)}`);
         const mark = el("span", { className: "topic-mark" }, open ? "−" : "+"); mark.setAttribute("aria-hidden", "true");
         row.append(text, mark, track);
         row.addEventListener("click", () => {
@@ -716,7 +724,8 @@
             li.append(head, stepChips(level, i, m.perfect ? "" : m.next).ol);
             ol.append(li);
           });
-          section.append(ol);
+          const about = [T.progressRow(perfect, ls.length), nextNo && perfect ? T.progressNext(nextNo) : "", tokensOn() && PLUS().TOKEN_COST[level] ? T.tokenCost(PLUS().TOKEN_COST[level]) : ""].filter(Boolean).join(" · ");
+          section.append(el("p", { className: "level-about" }, about), ol);
         }
         list.append(section);
       });
@@ -738,11 +747,9 @@
     function plusButton() {
       const P = PLUS(), t = P && P.tier ? P.tier() : "none";
       if (t !== "web" && t !== "app") return null;
-      const pay = window.NDPay;
       let b;
       if (t === "web") {
-        b = el("a", { className: "plus-btn", href: "/japanese/plus/", title: T.plusWhat },
-          pay && pay.ready && pay.ready() && pay.plans && pay.plans.monthly ? T.plusBtnPrice(pay.plans.monthly.price) : T.plusBtn);
+        b = el("a", { className: "plus-btn", href: "/japanese/plus/", title: T.plusWhat }, T.plusBtn);
       } else {
         b = el("button", { type: "button", className: "plus-btn", title: T.plusWhat }, T.plusBtn);
         b.addEventListener("click", () => P.ask("plus"));
@@ -752,7 +759,7 @@
     }
     // 단원 목록 (이어서 하기의 "단원 목록", 단원 학습의 "단원 목록으로"): 학습 진도 탭에서 그 급수를 펼치고 그 단원으로 내려간다
     function openUnits(level, lesson) {
-      openLevel = UNIT_LEVELS.includes(level) ? level : "";
+      openLevel = UNIT_LEVELS.includes(level) ? level : ""; allLevels = true;
       const reveal = () => {
         const row = lesson && document.querySelector(`#level-progress #level-units-${openLevel} [data-unit="${lesson}"]`);
         const target = row || document.querySelector(`#level-progress .level-row[data-level="${openLevel}"]`);
@@ -1023,11 +1030,9 @@
     // 오늘 복습 카드 (학습 진도 탭 맨 위): 복습할 단어가 있으면 시작 버튼, 다 했으면 한 줄. 외운 단어가 없으면 숨긴다(false)
     function paintReview() {
       const box = $("review-card"), c = cfg.steps.reviewCount(cfg.words);
-      if (!c.total) { box.replaceChildren(); return false; }
+      if (!c.due) { box.replaceChildren(); return false; }   // 오늘 복습할 것이 없으면 띄우지 않는다
       const head = el("div", { className: "path-head" });
-      box.classList.toggle("is-clear", !c.due);
       head.append(el("h2", {}, T.review));
-      if (!c.due) { box.replaceChildren(head, el("p", { className: "path-lead" }, T.reviewNone(c.total))); return true; }
       const row = el("div", { className: "path-row" }), n = reviewBatch();
       if (n <= 0) {
         const more = el("a", { className: "path-go", href: "?mode=review" }, T.reviewMore);
@@ -1043,8 +1048,8 @@
         if (!startReview()) showTab("home");
         window.scrollTo({ top: 0 });
       });
-      row.append(el("strong", { className: "path-title" }, T.reviewDue(c.due)), go);
-      box.replaceChildren(head, el("p", { className: "path-lead" }, T.reviewLead), row);
+      row.append(go);
+      box.replaceChildren(head, row);
       return true;
     }
     // 단원 학습 안내 카드: 마지막으로 연 단원의 다음 단계로 바로 가거나, 처음이면 N5 1단원부터
@@ -1060,8 +1065,7 @@
       const level = startLevel(), words = unitWords(level, 1);
       if (!words.length) return false;
       const word = todayWord(words), r = cardRow(word);
-      const head = el("div", { className: "today-head" });
-      head.append(el("h2", {}, D.title), el("span", { className: "today-unit" }, D.unit(cfg.levelName(level))));
+      const head = el("h2", { className: "today-title" }, D.title);
       const face = el("button", { type: "button", className: "today-face" });
       const answer = el("span", { className: "today-answer" });
       if (r.sub && r.sub !== r.head) answer.append(el("span", { className: "flash-sub", lang: r.subLang || "" }, r.sub));
@@ -1072,7 +1076,6 @@
       face.addEventListener("click", () => { todayShown = !todayShown; flip(); });
       flip();
       const go = el("button", { type: "button", className: "path-go today-go" }, D.go);
-      go.append(el("small", {}, D.goNote(words.length)));
       go.addEventListener("click", () => {
         if (PLUS() && PLUS().openFirst) PLUS().openFirst(`${level}:1`);
         goFlash(level, 1);
@@ -1092,13 +1095,13 @@
       let last = cfg.steps.last();
       if (last && !lessonOf(last.level, last.lesson)) last = null;
       const listBtn = el("button", { type: "button", className: "path-list" }, T.pathList);
-      head.append(el("h2", {}, T.pathTitle), listBtn);
+      head.append(el("h2", {}, last ? T.pathResume : T.pathTitle), listBtn);
       const row = el("div", { className: "path-row" });
       if (!last) {
         // 레벨 테스트를 봤으면 추천 급수부터
         const r = readPlace(), lv = startLevel();
         listBtn.addEventListener("click", () => openUnits(lv, 1));
-        body.push(el("p", { className: "path-lead" }, r && r.scores ? (r.known === r.start ? T.placeTop(cfg.levelName(lv)) : T.placeRec(cfg.levelName(lv))) : T.pathLead));
+        if (r && r.scores) body.push(el("p", { className: "path-lead" }, r.known === r.start ? T.placeTop(cfg.levelName(lv)) : T.placeRec(cfg.levelName(lv))));
         row.append(el("strong", { className: "path-title" }, T.pathStart(cfg.levelName(lv))));
         if (lessonOf(lv, 1)) row.append(el("a", { className: "path-go", href: studyHref(lv, 1) }, T.pathStudy));
         body.push(row);
@@ -1108,7 +1111,6 @@
         // 다 끝낸 단원이면 다음 단원으로 안내한다
         if (m.perfect && lessonOf(level, lesson + 1)) { lesson += 1; m = cfg.steps.summary(unitWords(level, lesson)); }
         listBtn.addEventListener("click", () => openUnits(level, lesson));
-        body.push(el("p", { className: "path-lead" }, T.pathResume));
         row.append(el("strong", { className: "path-title" }, lessonTitle(level, lesson)));
         if (m.perfect) row.append(el("span", { className: "path-done" }, T.pathDone));
         else if (m.next === "study") row.append(el("a", { className: "path-go", href: studyHref(level, lesson) }, T.pathStudy));
@@ -1117,7 +1119,11 @@
           go.addEventListener("click", (e) => { e.preventDefault(); goLesson(level, lesson, m.next); window.scrollTo({ top: 0 }); });
           row.append(go);
         }
-        body.push(row, stepChips(level, lesson, m.next).ol);
+        // 네 단계 중 어디까지 했는지: 글 없이 칸으로만 (단계 고르기는 단원 목록과 단원 화면에서)
+        const dots = el("div", { className: "path-steps" });
+        dots.setAttribute("aria-hidden", "true");
+        NDSteps.STEPS.forEach((k) => dots.append(el("i", { className: m.done[k] ? "is-done" : "" })));
+        body.push(row, dots);
       }
       box.replaceChildren(...body);
     }

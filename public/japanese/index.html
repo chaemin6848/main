@@ -47,9 +47,6 @@
 <script src="/shared/nav.js" data-langs="ko" data-settings></script>
 
   <main class="app-shell">
-    <aside class="app-soon" id="app-soon" aria-label="안드로이드 앱 출시 예정" hidden><span class="app-soon-badge">곧 출시</span>
-    <p class="app-soon-title"><b>안드로이드 앱</b>이 곧 나와요</p>
-    <button class="app-soon-close" id="app-soon-close" type="button" aria-label="앱 출시 안내 닫기">×</button></aside>
     <header><a class="brand" href="./" aria-label="첫 화면으로">
       <img class="brand-logo" src="icon/icon-192.png" width="40" height="40" alt="" /><span class="brand-name">단어 한 장</span>
     </a>
@@ -66,14 +63,14 @@
       try { if (localStorage.getItem("nihongodic_unit_last") || localStorage.getItem("nihongodic_test_prefs_placement")) return; } catch (e) { return; }
       if (q.get("level") || q.get("mode") || (tab && tab !== "home") || document.documentElement.classList.contains("nd-app")) return;
       var d = new Date(), w = W[Math.floor(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 864e5) % W.length];
-      box.innerHTML = '<div class="today-head"><h2>오늘의 한 장</h2><span class="today-unit">N5 1단원</span></div>' +
-        '<button type="button" class="today-face" aria-expanded="false"><span class="flash-head" lang="ja" style="--n:' + w[0].length + '">' + w[0] + '</span><span class="flash-hint">카드를 누르면 뜻이 보여요</span>' +
+      box.innerHTML = '<h2 class="today-title">오늘의 한 장</h2>' +
+        '<button type="button" class="today-face" aria-expanded="false"><span class="flash-head" lang="ja" style="--n:' + w[0].length + '">' + w[0] + '</span><span class="flash-hint">뜻 보기</span>' +
         '<span class="today-answer" hidden>' + (w[1] !== w[0] ? '<span class="flash-sub" lang="ja">' + w[1] + "</span>" : "") + '<span class="flash-meaning">' + w[2] + "</span></span></button>" +
-        '<button type="button" class="path-go today-go">오늘의 한 장 시작 →<small>이 카드부터 ' + W.length + '장을 외워요</small></button><p class="today-free">로그인 없이 무료로 시작해요\nN5·N4 테스트는 몇 번이든 무료</p>';
+        '<button type="button" class="path-go today-go">외우기 시작 →</button><p class="today-free">로그인 없이 무료</p>';
       box.hidden = false;
       var face = box.querySelector(".today-face"), go = box.querySelector(".today-go"), T = window.NDTodayEarly = { shown: false, go: false };
       face.onclick = function () { T.shown = !T.shown; face.setAttribute("aria-expanded", T.shown); face.querySelector(".flash-hint").hidden = T.shown; face.querySelector(".today-answer").hidden = !T.shown; };
-      go.onclick = function () { T.go = true; go.setAttribute("aria-busy", "true"); go.querySelector("small").textContent = "카드를 가져오는 중이에요"; };
+      go.onclick = function () { T.go = true; go.setAttribute("aria-busy", "true"); go.textContent = "카드를 가져오는 중이에요"; };
     })([["朝ご飯","あさごはん","아침밥"],["あめ","あめ","사탕"],["おかし","おかし","과자"],["おさけ","おさけ","술"],["おさら","おさら","접시"],["お茶","おちゃ","(녹)차"],["おべんとう","おべんとう","도시락"],["カレー","カレー","카레"],["牛肉","ぎゅうにく","소고기"],["ぎゅうにゅう","ぎゅうにゅう","우유"],["くだもの","くだもの","과일"],["こうちゃ","こうちゃ","홍차"],["コーヒー","コーヒー","커피"],["コップ; カップ","コップ; カップ","컵"],["ご飯","ごはん","밥"],["魚","さかな","물고기"],["さとう","さとう","설탕"]]);
     </script>
     <section class="path-card" id="path-card" aria-label="단원 학습" hidden></section>
@@ -98,6 +95,9 @@
         <div class="prompt-area"><p class="prompt-label" id="prompt-label">이 뜻의 일본어는 무엇일까요?</p>
           <h2 id="meaning">불러오는 중…</h2><p class="english-gloss" id="english-gloss"></p>
           <p class="part-of-speech" id="part-of-speech"></p></div><form id="answer-form" autocomplete="off"><label class="sr-only" for="answer">일본어 정답</label><input id="answer" type="text" placeholder="히라가나·한자 또는 로마자로 입력하세요" lang="ja" disabled /><button type="submit" id="check-button" disabled>정답 확인</button></form><div class="choices" id="choices" hidden></div><p class="feedback" id="feedback" role="status"></p><div class="answer-reveal" id="answer-reveal" hidden></div><button class="save-word-button" id="save-word-button" type="button" aria-pressed="false" hidden><span class="save-star" aria-hidden="true">☆</span> 내 단어장에 저장</button><div class="card-actions"><span class="text-buttons"><button class="text-button" id="hint-button" type="button" disabled>힌트 보기</button><button class="text-button" id="show-answer-button" type="button" disabled>정답 보기</button></span><button class="next-button" id="next-button" type="button" disabled>다음 단어 <span>→</span></button></div><div class="session-result" id="session-result" hidden></div></section>
+    <aside class="app-soon" id="app-soon" aria-label="안드로이드 앱 출시 예정" hidden><span class="app-soon-badge">곧 출시</span>
+    <p class="app-soon-title"><b>안드로이드 앱</b>이 곧 나와요</p>
+    <button class="app-soon-close" id="app-soon-close" type="button" aria-label="앱 출시 안내 닫기">×</button></aside>
     <p class="site-links kaiwa-link"><a href="/tutoring/?track=hobby">혼자 외우기 지루하다면? 일본어 회화 과외 신청 →</a></p><nav class="site-links" aria-label="사이트 안내"><a href="/privacy?lang=ko">개인정보처리방침</a> · <a class="web-only" href="/japanese/plus/">플러스</a> · <a href="/refund">환불 정책</a> · <a href="/refund#seller">사업자 정보</a> · <a href="/privacy?lang=ko#sources">데이터 출처</a><span class="web-only"> · <a href="https://buymeacoffee.com/attl6848" target="_blank" rel="noopener">후원하기</a></span></nav>
   </main>
   <dialog class="tutorial-dialog" id="tutorial-dialog" aria-labelledby="tutorial-title">

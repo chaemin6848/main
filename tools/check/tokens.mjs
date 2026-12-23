@@ -178,7 +178,18 @@ await test("학습 자료 확인: 관리자만, 저장과 검사가 서로 지�
   assert.deepEqual((await api("adminuser", "/admin/tutor/check", row)).chk, { gpt: { ok: false, why: "읽기가 달라요" } });
   const { rows } = await api("adminuser", "/admin/tutor"); assert.equal(rows.length, 1);
   assert.deepEqual([rows[0].id, rows[0].status, rows[0].edited, rows[0].chk.gpt.ok, rows[0].raw], ["d001", "ok", true, false, undefined]);
+  // 자동으로 끝내기: 의심 없으면 그대로 통과, 고쳐서 검사를 지나면 통과, 두 번 고쳐도 의심받으면 버림
+  assert.equal((await api(U, "/admin/tutor/auto", row)).status, 403);
+  const say = (text) => ({ choices: [{ message: { content: text } }] }); let checks = 0, passAt = 1;
+  env.ASSETS ||= { fetch: async () => new Response("", { status: 404 }) };
+  env.AI = { run: async (m) => (m.includes("gemma") ? say("**へた**라고 읽어요. 고친 답이에요.") : say(++checks >= passAt ? '{"ok":true}' : '{"ok":false,"why":"또 틀림"}')) };
+  const auto = async (id, why) => { checks = 0; const x = await api("adminuser", "/admin/tutor/auto", { id, q: "질문", a: "처음 답이에요", why }); return [x.status, x.edited, x.auto, checks]; };
+  assert.deepEqual(await auto("d002", ""), ["ok", false, true, 0]);
+  assert.deepEqual(await auto("d003", "틀림"), ["ok", true, true, 1]);
+  passAt = 2; assert.deepEqual(await auto("d004", "틀림"), ["ok", true, true, 2]);
+  passAt = 9; assert.deepEqual(await auto("d005", "틀림"), ["drop", true, true, 2]);
   env.AI = { run: async () => { throw new Error("quota"); } };
+  assert.equal((await api("adminuser", "/admin/tutor/auto", { ...row, why: "틀림" })).status, 502);
   assert.equal((await api("adminuser", "/admin/tutor/check", row)).status, 502); delete env.AI;
 });
 console.log(`토큰 시험 ${count}개 통과`);

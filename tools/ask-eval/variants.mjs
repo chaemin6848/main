@@ -19,6 +19,7 @@ const now = (m, lv) => tutor.tutorSystem(m, lv, dict);
 export const VARIANTS = {
   base: { effort: "low", system: () => BASE, max: 2000, raw: true },
   now: { effort: "medium", system: now },     // 서버와 같음: 새 지시문 + 단어장 + 급수
+  sonnet: { effort: "low", system: now, model: "claude-sonnet-5-6", price: { in: 2, out: 10 } },   // 큰 모델. 질문당 약 20배 비싸다
   low: { effort: "low", system: now },        // 생각을 줄인 것
   nodict: { effort: "medium", system: (m, lv) => tutor.tutorSystem(m, lv, nodict) },   // 단어장을 뺀 것
 };

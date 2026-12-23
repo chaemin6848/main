@@ -29,7 +29,7 @@ async function askOnce(v, item) {
     const t = Date.now();
     const r = await fetch("https://api.anthropic.com/v1/messages", {
       method: "POST", headers: { "x-api-key": KEY, "anthropic-version": "2026-10-21", "content-type": "application/json" },
-      body: JSON.stringify({ model: MODEL, max_tokens: v.max || 6000, system: v.system(messages, item.level), messages, output_config: { effort: v.effort } }),
+      body: JSON.stringify({ model: v.model || MODEL, max_tokens: v.max || 6000, system: v.system(messages, item.level), messages, output_config: { effort: v.effort } }),
     });
     const b = await r.json().catch(() => ({}));
     if (r.ok) return { ms: Date.now() - t, model: b.model, stop: b.stop_reason, text: b.content.filter((x) => x.type === "text").map((x) => x.text).join("").trim(), inTok: b.usage.input_tokens, outTok: b.usage.output_tokens };
@@ -52,7 +52,7 @@ await Promise.all(Array.from({ length: 12 }, async () => {
 const avg = (l, f) => l.reduce((s, x) => s + f(x), 0) / (l.length || 1);
 const table = names.flatMap((name) => sets.map((set) => {
   const l = rows.filter((r) => r.variant === name && r.set === set), ok = l.filter((r) => !r.error), ans = ok.filter((r) => !/^\s*\[OFF\]/.test(r.text));
-  return { variant: name, set, pass: `${l.filter((r) => !r.fails.length).length}/${l.length}`, chars: Math.round(avg(ans, (r) => r.chars)), ms: Math.round(avg(ok, (r) => r.ms)), krw: +avg(ok, (r) => (r.inTok * PRICE.in + r.outTok * PRICE.out) / 1e6 * KRW).toFixed(2), badReadings: l.reduce((s, r) => s + r.badReadings.length, 0) };
+  return { variant: name, set, pass: `${l.filter((r) => !r.fails.length).length}/${l.length}`, chars: Math.round(avg(ans, (r) => r.chars)), ms: Math.round(avg(ok, (r) => r.ms)), krw: +avg(ok, (r) => { const p = VARIANTS[name].price || PRICE; return (r.inTok * p.in + r.outTok * p.out) / 1e6 * KRW; }).toFixed(2), badReadings: l.reduce((s, r) => s + r.badReadings.length, 0) };
 }));
 console.table(table);
 const stamp = new Date().toISOString().replace(/[:.]/g, "-").slice(0, 19), dir = new URL("./results/", import.meta.url);

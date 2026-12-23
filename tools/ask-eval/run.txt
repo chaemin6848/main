@@ -1,1 +1,1 @@
-variants=base,now sets=test reps=3
+variants=now,sonnet sets=dev,test reps=1

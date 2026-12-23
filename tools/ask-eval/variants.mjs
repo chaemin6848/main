@@ -10,16 +10,17 @@ const BASE = `너는 한국어를 쓰는 일본어 학습자를 돕는 "단어 �
 // worker 의 <선생님 지시> 구간을 그대로 떼어 와 실행한다. 서버와 시험이 늘 같은 글·같은 사전 찾기를 쓴다
 const src = readFileSync(new URL("../../worker/index.js", import.meta.url), "utf8").match(/\/\/ <선생님 지시>[\s\S]*?\/\/ <\/선생님 지시>/);
 if (!src) throw new Error("worker/index.js 에서 <선생님 지시> 구간을 찾지 못함");
-const tutor = new Function(`${src[0]}\nreturn { ASK_SYSTEM, dictIndex, dictFind, tutorSystem, tutorTidy, tutorBad };`)();
+const tutor = new Function(`${src[0]}\nreturn { ASK_SYSTEM, dictIndex, dictFind, tutorSystem, tutorTidy, tutorBad, tutorHard };`)();
 const vocab = readFileSync(new URL("../../public/japanese/vocab-core.js", import.meta.url), "utf8");
-export const { tutorTidy: tidy, tutorBad: bad } = tutor;
+export const { tutorTidy: tidy, tutorBad: bad, tutorHard: hard } = tutor;
 export const dict = tutor.dictIndex(vocab);
 const nodict = tutor.dictIndex("");
 const now = (m, lv) => tutor.tutorSystem(m, lv, dict);
 export const VARIANTS = {
   base: { effort: "low", system: () => BASE, max: 2000, raw: true },
-  now: { effort: "medium", system: now },     // 서버와 같음: 새 지시문 + 단어장 + 급수
-  sonnet: { effort: "low", system: now, model: "claude-sonnet-5-6", price: { in: 2, out: 10 } },   // 큰 모델. 질문당 약 20배 비싸다
+  now: { effort: "medium", system: now },     // 작은 모델: 새 지시문 + 단어장 + 급수
+  sonnet: { effort: "low", system: now, model: "claude-sonnet-5-6", price: { in: 2, out: 10 } },   // 큰 모델. 질문당 약 12배 비싸다
+  route: { effort: "medium", system: now, pick: (q) => (hard(q) ? "sonnet" : "now") },   // 서버가 실제로 하는 것: 어려운 질문만 큰 모델
   low: { effort: "low", system: now },        // 생각을 줄인 것
   nodict: { effort: "medium", system: (m, lv) => tutor.tutorSystem(m, lv, nodict) },   // 단어장을 뺀 것
 };

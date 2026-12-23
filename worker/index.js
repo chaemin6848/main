@@ -37,7 +37,8 @@
 //   하루 전체 한도(ASK_DAILY_MAX)를 넘으면 모두 멈춘다 (비용 상한). 답을 못 받으면 센 것을 되돌린다.
 //   Firestore askDays/{KST 날짜} n(전체), askDays/{날짜}/users/{uid} n(사람마다). 지난 날짜 문서는 TTL 로 지워도 된다
 //   ANTHROPIC_API_KEY  Anthropic Console 의 API 키 (비밀 값)
-//   ASK_MODEL          선택. 기본 claude-opus-5-5. claude-sonnet-5-5 · claude-haiku-5-5 로 바꾸면 한도도 그 모델 기본값으로
+//   ASK_MODEL          선택. 보통 질문에 쓰는 모델. 기본 claude-haiku-5-5. claude-sonnet-5-6 · claude-opus-5-6 으로 바꾸면 한도도 그 모델 기본값으로
+//   ASK_BIG_MODEL · ASK_BIG_MAX  선택. 문법·첨삭·경어처럼 어려운 질문에 쓰는 큰 모델(기본 claude-sonnet-5-6)과, 하루 전체 몇 번째 질문까지 쓸지(기본 300, 0 이면 끔)
 //   ASK_FREE_MAX · ASK_PLUS_MAX · ASK_DAILY_MAX  선택. 무료 1인·플러스 1인·전체 하루 한도를 숫자로 덮어씀
 
 // 사용자 토큰 (관리 화면 /admin/, GOOGLE_SA 만 있으면 됨)
@@ -774,6 +775,7 @@ async function tokenCancel(body, env) {
 
 /* ---------- 일본어 질문 챗봇 ---------- */
 // 모델마다 하루 한도 기본값. 한 번에 드는 돈(입력 약 1,200·출력 약 700토큰): Opus 약 ₩27, Sonnet 약 ₩14, Haiku 약 ₩0.7
+// 어려운 질문만 Sonnet 으로 보낸다(12/23 실측 질문당 Haiku ₩0.7, Sonnet ₩8.6. 하루 큰 모델에 드는 돈은 많아야 ₩8.6 × ASK_BIG_MAX)
 // (12/18 실측 Haiku 질문당 ₩0.33. Solar Mini 는 ₩0.11 이지만 틀린 답이 더 많아 12/23 부터 Claude 가 답을 못 줄 때만 쓴다)
 const ASK_LIMITS = {
   opus: { free: 2, plus: 10, all: 300 },
@@ -869,6 +871,8 @@ const tutorBad = (text) => {
   const ko = (text.match(/[가-힣]/g) || []).length, jp = (text.match(/[ぁ-んァ-ヶ一-龯々]/g) || []).length;
   return !text || tutorMutter(text) >= 0 || ko * 4 < jp;
 };
+// 큰 모델에게 물을 질문인가: 문법·비슷한 말의 차이·첨삭·경어. 작은 모델이 자주 틀리는 것들이다. 읽기·뜻·옮기기는 작은 모델로 충분하다
+const tutorHard = (q) => !/읽(어|는|기|나|으)/.test(q) && /차이|다르|달라|다른가|구별|구분|왜|문법|맞아|맞나|맞는|맞지|틀린|틀렸|어색|자연스|고쳐|첨삭|경어|존댓말|존경어|겸양|공손|정중|뉘앙스|활용|[てた]형|과거형|해도 돼|써도 돼|違い|違う|正しい|なぜ|どうして|文法|使い分け/.test(q);
 // 지시문 뒤에 배우는 급수와, 질문에 나온 단어의 단어장 내용을 붙인다
 function tutorSystem(messages, level, dict) {
   const found = dictFind(dict, messages[messages.length - 1].content);
@@ -893,6 +897,9 @@ const ASK_MAX = { turns: 8, user: 600, assistant: 2000, total: 6000 };
 const askReady = (env) => !!(env.ANTHROPIC_API_KEY && env.GOOGLE_SA);
 const ASK_WAIT = 25000;   // AI 한 곳을 기다리는 시간(ms)
 const solarModel = (env) => env.SOLAR_MODEL || "solar-mini-4-5";
+// 어려운 질문(tutorHard)만 큰 모델이 답한다. 하루에 전체 ASK_BIG_MAX 번째 질문까지만(기본 300, 0 이면 끔), 그 뒤는 모두 작은 모델
+const askBigModel = (env) => env.ASK_BIG_MODEL || "claude-sonnet-5-6";
+const askBigMax = (env) => (/^\d+$/.test(env.ASK_BIG_MAX || "") ? Number(env.ASK_BIG_MAX) : 300);
 const askModel = (env) => env.ASK_MODEL || "claude-haiku-5-5";
 function askLimits(env) {
   const m = askModel(env), base = ASK_LIMITS[/haiku/.test(m) ? "haiku" : /sonnet/.test(m) ? "sonnet" : "opus"];
@@ -930,7 +937,12 @@ async function ask(request, env) {
   }
   let out;
   try {
-    try { out = await claude(env, system, messages); }
+    const big = allN <= askBigMax(env) && tutorHard(messages[messages.length - 1].content);
+    try {
+      // 큰 모델이 멈추면 작은 모델에게 묻는다
+      if (big) out = await claude(env, askBigModel(env), system, messages, false).catch((e) => { if (e && e.code === "refusal") throw e; console.error("ask: 작은 모델로 대신", e && e.message); });
+      out = out || await claude(env, askModel(env), system, messages);
+    }
     catch (e) {
       // Claude 가 멈췄거나 너무 오래 걸리면 예비로 Solar 에게 한 번 묻는다 (거절은 그대로 거절)
       if (!env.UPSTAGE_API_KEY || (e && e.code === "refusal")) throw e;
@@ -973,16 +985,16 @@ function cleanMessages(list) {
   return msgs;
 }
 
-async function claude(env, system, messages, again = true) {
-  const model = askModel(env), fallback = /opus-5-5|sonnet-5-5/.test(model);
+async function claude(env, model, system, messages, again = true) {
+  const fallback = /(opus|sonnet)-5-[56]/.test(model);
   const headers = { "x-api-key": env.ANTHROPIC_API_KEY, "anthropic-version": "2026-10-21", "content-type": "application/json" };
-  // 안전 장치가 답을 거절하면 서버가 다른 모델로 한 번 더 해 본다 (Opus·Sonnet 5.5)
+  // 안전 장치가 답을 거절하면 서버가 다른 모델로 한 번 더 해 본다 (Opus·Sonnet)
   if (fallback) headers["anthropic-beta"] = "server-side-fallback-2026-07-01";
   const r = await fetch("https://api.anthropic.com/v1/messages", {
     method: "POST", headers, signal: AbortSignal.timeout(ASK_WAIT),
     body: JSON.stringify({
       model, max_tokens: 6000, system, messages,   // 생각하는 글자도 여기에 든다. 2000 이면 답이 비거나 끊긴다
-      output_config: { effort: "medium" },   // low 는 답에 "Wait, …" 같은 혼잣말이 섞인다 (12월 23일 시험, tools/ask-eval)
+      output_config: { effort: /haiku/.test(model) ? "medium" : "low" },   // Haiku 는 low 면 답에 "Wait, …" 같은 혼잣말이 섞인다 (12월 23일 시험, tools/ask-eval)
       ...(fallback ? { fallbacks: "default" } : {}),
     }),
   });
@@ -993,7 +1005,7 @@ async function claude(env, system, messages, again = true) {
   const res = await r.json();
   if (res.stop_reason === "refusal") throw new HttpError(422, "이 질문에는 답할 수 없어요. 다른 일본어 질문을 해 주세요.", "refusal");
   let text = (res.content || []).filter((b) => b.type === "text").map((b) => b.text).join("").trim();
-  if (again && tutorBad(text)) return claude(env, system, messages, false);
+  if (again && tutorBad(text)) return claude(env, model, system, messages, false);
   if (!text) throw new HttpError(502, "답을 받지 못했어요. 잠시 뒤에 다시 물어봐 주세요.", "ai");
   if (res.stop_reason === "max_tokens") text += "…";
   return askAnswer(text);

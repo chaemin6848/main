@@ -54,6 +54,11 @@
 //     tokenGifts/{id}       uid, n, note, by, at, status(wait → sent → done, 취소하면 cancel), open(wait·sent 동안 참). 그 사람이 다음에 열 때 계정에 더한다
 //     tokenWallets/*        12월 23일 몇 시간 쓰던 기기별 기록. 이제 안 쓰고 scheduled 가 지운다
 
+// 선생님 모델의 학습 자료 확인 (/admin/ 의 학습 자료 탭, GOOGLE_SA. 초안은 public/admin/tutor-drafts.json)
+//   GET  /api/admin/tutor         확인한 것과 검사 결과   POST /api/admin/tutor/save { id, q, a, status: ok|drop, edited }
+//   POST /api/admin/tutor/check   { id, q, a } → 다른 공개 모델 둘이 틀린 곳을 찾음(wrangler.jsonc 의 ai 연결, Cloudflare Workers AI)
+//   Claude·GPT·Gemini 의 답은 학습에 못 써서 이 검사에도 쓰지 않는다. tutorRows/{id}: 위 칸들, by, at, chk(JSON)
+
 const PROJECT = "nihongodic";
 const PACKAGE = "com.nihongodic.tango";
 const PLAY_PRODUCT = "tango_plus";
@@ -587,8 +592,45 @@ async function tokenRoute(path, request, env) {
     case "GET /api/admin/tokens": return { body: await tokenList(env) };
     case "POST /api/admin/tokens/give": return { body: await tokenGive(user, body, env) };
     case "POST /api/admin/tokens/cancel": return { body: await tokenCancel(body, env) };
+    case "GET /api/admin/tutor": return { body: { rows: (await query(env, "tutorRows", { limit: 2000 })).map(({ raw, chk, ...r }) => ({ ...r, chk: chk ? JSON.parse(chk) : null })) } };
+    case "POST /api/admin/tutor/save": return { body: await tutorSave(user, body, env) };
+    case "POST /api/admin/tutor/check": return { body: await tutorCheck(body, env) };
     default: throw new HttpError(404, "없는 주소예요.");
   }
+}
+
+/* ---------- 학습 자료 확인 ---------- */
+const TUTOR_CHECKERS = { gpt: "@cf/openai/gpt-oss-120b", qwen: "@cf/qwen/qwen3.8-27b" };   // 둘 다 Apache 2.0
+const TUTOR_CHECK = `너는 일본어 교육 자료를 검수한다. 한국어를 쓰는 학습자의 질문과 거기에 쓴 답을 읽고, 답에 사실과 다른 내용이 있는지만 찾는다.
+볼 것: 한자 읽기, 단어 뜻, 문법 설명, 예문의 문법과 자연스러움, 예문과 한국어 뜻이 맞는지, 질문에 제대로 답했는지, 맞는 문장을 틀렸다고 하거나 틀린 문장을 맞다고 했는지.
+말투, 길이, 덜 다룬 내용은 문제로 보지 않는다. 확실한 잘못만 적는다.
+출력은 JSON 하나뿐이다. 잘못이 없으면 {"ok":true}, 있으면 {"ok":false,"why":"무엇이 틀렸고 무엇이 맞는지 한국어로 한두 문장"}. why 는 반드시 한국어로 쓴다.`;
+function tutorRow(body) {
+  const q = cut(body.q, 500), a = cut(body.a, 1500);
+  if (typeof body.id !== "string" || !/^d\d{3}$/.test(body.id) || !q || !a) throw new HttpError(400, "질문과 답을 다시 확인해 주세요.", "bad-input");
+  return { id: body.id, q, a };
+}
+async function tutorSave(user, body, env) {
+  const { id, q, a } = tutorRow(body);
+  if (!["ok", "drop"].includes(body.status)) throw new HttpError(400, "통과나 버리기를 골라 주세요.", "bad-input");
+  await patchDoc(env, `tutorRows/${id}`, { q, a, status: body.status, edited: body.edited === true, by: user.uid, at: Date.now() });
+  return { ok: true };
+}
+async function tutorCheck(body, env) {
+  if (!env.AI) throw new HttpError(503, "검사 모델이 아직 연결되지 않았어요.", "not-configured");
+  const { id, q, a } = tutorRow(body);
+  const ask = async (model) => {
+    try {
+      const r = await env.AI.run(model, { messages: [{ role: "system", content: TUTOR_CHECK }, { role: "user", content: `[질문]\n${q}\n\n[답]\n${a}` }], max_tokens: 4000 });
+      const j = JSON.parse(/\{[\s\S]*\}/.exec(r.choices[0].message.content)[0]);
+      return typeof j.ok === "boolean" ? { ok: j.ok, why: j.ok ? "" : cut(j.why, 400) } : null;
+    } catch (e) { console.error("tutor check", model, e && e.message); return null; }   // null: 이 모델은 답을 못 줌
+  };
+  const names = Object.keys(TUTOR_CHECKERS), got = await Promise.all(names.map((n) => ask(TUTOR_CHECKERS[n])));
+  if (!got.some(Boolean)) throw new HttpError(502, "검사 모델이 답하지 않았어요. 오늘 무료로 쓸 수 있는 양을 다 썼을 수 있어요.", "ai");
+  const chk = Object.fromEntries(names.map((n, i) => [n, got[i]]).filter(([, v]) => v));
+  await patchDoc(env, `tutorRows/${id}`, { chk: JSON.stringify(chk) });
+  return { chk };
 }
 
 // <토큰 규칙> worker/index.js 와 shared/unitsteps.js 에 글자까지 같은 것이 있다(tools/check/tokens.mjs 가 비교). 함께 고친다

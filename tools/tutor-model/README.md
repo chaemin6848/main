@@ -4,7 +4,8 @@
 설계와 까닭은 [설계서](https://claude.ai/artifact/DsJzE95rXMTjZ1wwdtaiiq), 바탕은 Gemma 4 26B-A4B(Apache 2.0)이고 고른 까닭은 `tools/ask-eval/README.md` 의 공개 모델 표.
 
 ## 순서
-1. `data/*.jsonl` 에 질문과 답을 넣는다.
+1. 초안: `drafts.mjs` 를 고쳐 올리면 GitHub 서버에서 Gemma 가 질문과 답을 쓴다(`drafts/`). `node tools/tutor-model/publish.mjs` 가 이상한 것을 거르고 `public/admin/tutor-drafts.json` 으로 모은다.
+   사람이 `/admin/?tab=tutor` 에서 고치고 통과시킨 뒤 "통과한 답 내려받기"로 받은 파일을 `data/` 에 넣는다. 저장소가 공개라 확인한 답은 커밋하지 않는다.
 2. `node tools/tutor-model/check.mjs` 로 검사한다. 통과한 것만 학습에 들어간다.
 3. `node tools/tutor-model/check.mjs --out /tmp/train.jsonl` 이 서버와 같은 지시문을 붙여 학습 파일을 만든다.
 4. 그래픽카드 메모리가 80GB인 서버에서(바탕인 Gemma 4 26B-A4B 는 40GB 넘게 든다) `python3 tools/tutor-model/train.py train.jsonl` 로 가르친다. **아직 그래픽카드에서 돌려 본 적이 없다.** 처음에는 자료 40개로 끝까지 도는지부터 본다.

@@ -36,7 +36,7 @@ h2{margin:0;font-size:18px;font-weight:800}
 .rows form .wide{grid-column:1/-1}
 .rows form label{grid-column:1/-1;display:grid;gap:4px;font-size:13px;color:var(--muted)}
 .wait{color:var(--fill);font-weight:700}
-.tabs{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;border-radius:14px;background:var(--cream)}
+.tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;padding:4px;border-radius:14px;background:var(--cream)}
 .shell .tabs button{border:0;border-radius:11px;background:none;font-size:15px}
 .shell .tabs button[aria-selected=true]{background:var(--sel);color:var(--on-sel)}
 .tabs span:not(:empty){margin-left:6px;padding:1px 8px;border-radius:999px;background:var(--yellow);color:var(--on-accent);font-size:12px}
@@ -57,6 +57,13 @@ dd{margin:0;overflow-wrap:anywhere;white-space:pre-wrap}
 .shell .ctl input{flex:1 1 180px;width:auto}
 .ctl select{min-height:44px;padding:5px 8px;border:1.5px solid var(--field);border-radius:12px;background:var(--card);color:var(--ink);font-size:16px}
 .shell .ctl .del{color:var(--red)}
+/* 학습 자료 */
+.shell textarea{width:100%;min-height:52px;padding:10px 12px;border:1.5px solid var(--field);border-radius:12px;background:var(--card);color:var(--ink);font:inherit;font-size:16px;line-height:1.6;resize:none;overflow:hidden}
+.shell :is(input,textarea,button):focus-visible{outline:2px solid var(--fill);outline-offset:2px}
+.tt-card{display:flex;flex-direction:column;gap:12px;padding:16px;border-radius:18px;background:var(--card)}
+.tt-card label{display:grid;gap:4px;font-size:13px;color:var(--muted)}
+.tt-act{display:grid;grid-template-columns:1fr 1fr 2fr;gap:8px}
+.tt-why{margin:0;padding:10px 12px;border-radius:12px;background:var(--paper);font-size:14px;overflow-wrap:anywhere}
 </style>
 </head>
 <body>
@@ -68,6 +75,7 @@ dd{margin:0;overflow-wrap:anywhere;white-space:pre-wrap}
     <div class="tabs" role="tablist" aria-label="관리할 것">
       <button type="button" role="tab" id="tab-tokens" aria-controls="tokens">사용자 토큰</button>
       <button type="button" role="tab" id="tab-tutoring" aria-controls="tutoring">과외 신청<span id="new"></span></button>
+      <button type="button" role="tab" id="tab-tutor" aria-controls="tutor">학습 자료</button>
     </div>
     <section class="pane" id="tokens" role="tabpanel" aria-labelledby="tab-tokens" style="padding-top:18px">
       <p class="note" id="tk-note" role="status"></p>
@@ -99,6 +107,7 @@ dd{margin:0;overflow-wrap:anywhere;white-space:pre-wrap}
     </div>
       <ul class="rows" id="tt-list"></ul>
     </section>
+    <section class="part" id="tutor" role="tabpanel" aria-labelledby="tab-tutor" style="padding-top:18px" hidden></section>
   </div>
   <p class="note"><a href="/mypage/">마이페이지로 가기</a></p>
 </div>
@@ -108,9 +117,10 @@ import { getApps } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app
 import { getFirestore, doc, getDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 import * as tokens from "./tokens.js";
 import * as tutoring from "./tutoring.js";
+import * as tutor from "./tutor.js";
 
 const $ = (id) => document.getElementById(id);
-const TABS = ["tokens", "tutoring"];
+const TABS = ["tokens", "tutoring", "tutor"];
 const say = (t, bad) => { $("note").textContent = t; $("note").classList.toggle("bad", !!bad); $("note").hidden = !t; };
 function pick(tab, keep) {
   for (const t of TABS) { $(t).hidden = t !== tab; $("tab-" + t).setAttribute("aria-selected", String(t === tab)); $("tab-" + t).tabIndex = t === tab ? 0 : -1; }
@@ -118,7 +128,7 @@ function pick(tab, keep) {
 }
 TABS.forEach((t, i) => {
   $("tab-" + t).onclick = () => pick(t);
-  $("tab-" + t).onkeydown = (e) => { if (e.key === "ArrowLeft" || e.key === "ArrowRight") { const o = TABS[1 - i]; pick(o); $("tab-" + o).focus(); } };
+  $("tab-" + t).onkeydown = (e) => { if (e.key === "ArrowLeft" || e.key === "ArrowRight") { const o = TABS[(i + (e.key === "ArrowLeft" ? TABS.length - 1 : 1)) % TABS.length]; pick(o); $("tab-" + o).focus(); } };
 });
 const want = new URLSearchParams(location.search).get("tab");
 pick(TABS.includes(want) ? want : "tokens", true);
@@ -127,7 +137,7 @@ let turn = 0;
 const badge = (n) => { $("new").textContent = n || ""; $("new").setAttribute("aria-label", n ? `새 신청 ${n}건` : ""); };
 onUser(async (u) => {
   const mine = ++turn;
-  $("admin").hidden = true; tokens.show(null); tutoring.show(null, badge);
+  $("admin").hidden = true; tokens.show(null); tutoring.show(null, badge); tutor.show(null);
   if (!u) { say("관리자 계정으로 로그인하세요. 위쪽 메뉴의 로그인 버튼을 쓰면 됩니다."); return; }
   say("관리자 계정인지 확인하는 중…");
   let role = "";
@@ -136,7 +146,7 @@ onUser(async (u) => {
   if (mine !== turn) return;
   if (role !== "admin") { say("볼 권한이 없어요. 나가타초 노트 관리자 계정만 볼 수 있습니다.", true); return; }
   say(""); $("admin").hidden = false;
-  tokens.show(u); tutoring.show(u, badge);
+  tokens.show(u); tutoring.show(u, badge); tutor.show(u);
 });
 </script>
 </body>

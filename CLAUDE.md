@@ -22,7 +22,7 @@ Cloudflare Workers(정적 자산)로 배포되는 사이트. `main`에 올라가
 - `desktop/`: 제1당 스팀용 데스크톱판(Electron)
 - `android/`: 제1당 Play 스토어용 안드로이드 앱(게임 파일을 앱 안에 넣은 WebView 앱 + AdMob). 빌드·등록 방법은 `android/README.md`. **사이트 배포로는 앱이 안 바뀐다**: 제1당을 고치면 앱도 다시 빌드한다
 - `android/tango/`: 단어 한 장 앱(퀴즈 `japanese/` + 단어장 `wordbook/`을 앱 안에 넣음, 읽어주기·매일 복습 알림은 앱 쪽 `assets/site/app/tango.js`와 자바 코드). 퀴즈·단어장을 고쳐도 앱은 다시 빌드해야 바뀐다
-- `public/admin/`: 관리 페이지(나가타초 노트 관리자만, 권한은 서버와 firestore.rules 가 지킨다). 탭마다 파일 하나: `tokens.js` 사용자 토큰 확인·추가, `tutoring.js` 과외 신청. 관리자로 로그인하면 마이페이지에 들어가는 버튼이 보인다. 새 관리 기능은 여기에 탭으로 넣는다. 로그인한 사람의 토큰은 계정에 하나(`shared/tokensync.js`, 규칙은 `worker/index.js`와 `shared/unitsteps.js`의 `<토큰 규칙>` 두 곳에 똑같이). 메뉴·사이트맵에 넣지 않는다
+- `public/admin/`: 관리 페이지(나가타초 노트 관리자만, 권한은 서버와 firestore.rules 가 지킨다). 탭마다 파일 하나: `tokens.js` 사용자 토큰 확인·추가, `tutoring.js` 과외 신청, `tutor.js` 선생님 모델의 학습 자료 확인(초안은 생성물 `tutor-drafts.json`, `tools/tutor-model/README.md`). 관리자로 로그인하면 마이페이지에 들어가는 버튼이 보인다. 새 관리 기능은 여기에 탭으로 넣는다. 로그인한 사람의 토큰은 계정에 하나(`shared/tokensync.js`, 규칙은 `worker/index.js`와 `shared/unitsteps.js`의 `<토큰 규칙>` 두 곳에 똑같이). 메뉴·사이트맵에 넣지 않는다
 - `public/judge/`: 개인용 페이지(검색 제외). 메뉴·사이트맵에 넣지 않는다
 
 ## 공통 파일은 여러 작업이 함께 고친다

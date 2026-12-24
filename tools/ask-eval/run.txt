@@ -1,1 +1,1 @@
-host=runpod sets=dev,test reps=1
+host=runpod lora=1 sets=dev,test reps=2

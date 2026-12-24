@@ -4,17 +4,24 @@
 import { readFileSync, writeFileSync, mkdirSync } from "node:fs";
 import { VARIANTS, dict, tidy, bad } from "./variants.mjs";
 import { grade } from "./grade.mjs";
-import { runpodEndpoint } from "./runpod-endpoint.mjs";
+import { runpodEndpoint, loraSpec, SPEC } from "./runpod-endpoint.mjs";
 
 // 공개 모델: OPEN_URL 에 llama-server 같은 OpenAI 방식 서버 주소를 주면 거기에 묻는다. OPEN_NAME 은 결과에 적을 이름
 const arg = Object.fromEntries((process.argv[2] || "").trim().split(/\s+/).filter(Boolean).map((s) => s.split("=")));
 // host=runpod: 서비스와 같은 RunPod 서버리스의 Gemma 에게 묻는다 (키 RUNPOD_API_KEY. RUNPOD_ENDPOINT_ID 가 없으면 만들어 쓴다)
+// lora=1: 추가 학습한 파일을 붙인 서버에 원래 모델과 학습본을 같은 조건으로 묻는다 (키 HF_TOKEN)
 const POD = arg.host === "runpod";
-const stopPod = (e) => { console.log("RunPod:", e.message); mkdirSync(new URL("./results/", import.meta.url), { recursive: true }); writeFileSync(new URL("./results/runpod-error.md", import.meta.url), `${new Date().toISOString()} ${e.message}\n`); process.exit(0); };
+let hide = [process.env.HF_TOKEN, process.env.RUNPOD_API_KEY];   // 결과와 기록은 공개된다. 키와 비공개 저장소 이름은 가린다
+const safe = (s) => hide.map((x) => (x || "").trim()).filter(Boolean).reduce((t, x) => t.replaceAll(x, "***"), String(s));
+const stopPod = (e) => { e = new Error(safe(e.message)); console.log("RunPod:", e.message); mkdirSync(new URL("./results/", import.meta.url), { recursive: true }); writeFileSync(new URL("./results/runpod-error.md", import.meta.url), `${new Date().toISOString()} ${e.message}\n`); process.exit(0); };
 if (POD && !process.env.RUNPOD_API_KEY) stopPod(new Error("저장소 비밀 값 RUNPOD_API_KEY 가 없음"));
-const OPEN = POD ? `https://api.runpod.ai/v2/${await runpodEndpoint().catch(stopPod)}` : process.env.OPEN_URL, NAME = POD ? "gemma-runpod" : process.env.OPEN_NAME || "open";
+if (POD && arg.lora && !process.env.HF_TOKEN) stopPod(new Error("저장소 비밀 값 HF_TOKEN 이 없음"));
+const LORA = POD && arg.lora ? await loraSpec().catch(stopPod) : null;
+if (LORA) hide = [...LORA.secret.sort((a, b) => b.length - a.length), ...hide];
+const OPEN = POD ? `https://api.runpod.ai/v2/${await runpodEndpoint(LORA ? LORA.spec : SPEC).catch(stopPod)}` : process.env.OPEN_URL, NAME = POD ? "gemma-runpod" : process.env.OPEN_NAME || "open";
 // RunPod 은 켜진 시간만큼 낸다. 질문당 원은 0 으로 두고 콘솔의 사용액을 본다
 if (OPEN) VARIANTS[NAME] = { open: true, system: VARIANTS.now.system, price: { in: 0, out: 0 } };
+for (const name of LORA ? LORA.names : []) VARIANTS[name] = { ...VARIANTS[NAME], lora: name };
 async function runpod(body, wait) {
   const head = { Authorization: `Bearer ${process.env.RUNPOD_API_KEY.trim()}`, "content-type": "application/json" };
   const until = Date.now() + wait;
@@ -40,7 +47,7 @@ if (POD) {   // 먼저 깨운다. 처음에는 모델을 내려받느라 오래 
   catch (e) { stopPod(new Error(`서버가 안 켜짐: ${e.message}`)); }
 }
 
-const names = OPEN ? [NAME] : (arg.variants || "now").split(","), sets = (arg.sets || "dev").split(","), reps = Number(arg.reps || 1);
+const names = OPEN ? [NAME, ...(LORA ? LORA.names : [])] : (arg.variants || "now").split(","), sets = (arg.sets || "dev").split(","), reps = Number(arg.reps || 1);
 const items = JSON.parse(readFileSync(new URL("./questions.json", import.meta.url), "utf8")).filter((q) => sets.includes(q.set));
 const KEY = ((process.env.ANTHROPIC_API_KEY || "").match(/sk-ant-[A-Za-z0-9_-]{20,}/) || [])[0];
 if (!KEY && !OPEN) { console.log("ANTHROPIC_API_KEY 가 없음"); process.exit(1); }
@@ -78,13 +85,13 @@ async function askOpen(v, item, messages) {
   const t = Date.now();
   try {
     const ask = [{ role: "system", content: v.system(messages, item.level) }, ...messages];
-    const body = { messages: ask, max_tokens: POD ? 900 : 700, chat_template_kwargs: { enable_thinking: false }, ...(POD ? {} : { temperature: 0.3, seed: 1 }) };   // RunPod 에는 서버(gemmaRunpod)와 똑같이 보낸다
+    const body = { ...(v.lora ? { model: v.lora } : LORA ? { model: SPEC.env.MODEL_NAME } : {}), messages: ask, max_tokens: POD ? 900 : 700, chat_template_kwargs: { enable_thinking: false }, ...(POD ? {} : { temperature: 0.3, seed: 1 }) };   // RunPod 에는 서버(gemmaRunpod)와 똑같이 보낸다
     const r = POD ? null : await fetch(`${OPEN}/v1/chat/completions`, { method: "POST", headers: { "content-type": "application/json" }, signal: AbortSignal.timeout(290000), body: JSON.stringify(body) });
     const b = POD ? await runpod(body, 60000) : await r.json(), c = b.choices && b.choices[0];
     if (!c) return { error: `${r ? r.status : ""} ${JSON.stringify(b).slice(0, 200)}` };
     console.log(item.id, Date.now() - t, "ms");
     return { ms: Date.now() - t, stop: c.finish_reason === "stop" ? "end_turn" : c.finish_reason, text: (c.message.content || "").replace(/<think>[\s\S]*?<\/think>/, "").trim(), inTok: b.usage.prompt_tokens, outTok: b.usage.completion_tokens };
-  } catch (e) { return { error: String(e).slice(0, 200) }; }
+  } catch (e) { return { error: safe(e).slice(0, 200) }; }
 }
 
 const jobs = names.flatMap((name) => items.flatMap((item) => Array.from({ length: reps }, (_, rep) => ({ name, item, rep }))));

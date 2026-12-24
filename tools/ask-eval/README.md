@@ -58,3 +58,4 @@ Cloudflare 하루 한도가 끝났을 때 쓴다. RunPod Hub 의 vLLM(worker-vll
 - 그래픽카드 24GB, Active workers 0, Max workers 1, Idle timeout 120초. 7일 동안 질문이 없으면 RunPod 이 Max workers 를 0 으로 내린다
 - `runpod-endpoint.mjs` 가 이 설정으로 `ask-gemma` 를 찾거나 만든다. 키에 serverless 쓰기 권한이 있어야 한다. `RUNPOD_ENDPOINT_ID` 를 넣으면 그 서버를 쓴다
 - 시험: 저장소 비밀 값 `RUNPOD_API_KEY` 를 넣고 `run.txt` 첫 줄을 `host=runpod sets=dev,test reps=1` 로. 안 되면 까닭이 `results/runpod-error.md` 에 남는다
+- 추가 학습본 시험: 비밀 값 `HF_TOKEN`(허깅페이스 읽기)을 넣고 첫 줄에 `lora=1` 을 더한다. 토큰 주인의 학습 파일을 모두 붙인 `ask-lora` 서버에 원래 모델과 학습본(`lora1`, `lora2`, 이름순)을 같은 조건으로 묻는다. 저장소 이름은 결과에 남기지 않는다

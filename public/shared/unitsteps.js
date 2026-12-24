@@ -1,7 +1,7 @@
 /* 단원 학습 단계 (단어 한 장·単語一枚·Wordcard 공통). 단어장(/shared/wordlist.js)과 퀴즈(/shared/quizsession.js)가 함께 쓴다.
    한 단원은 두 단계로 익힌다 (이 순서대로. 12월 24일 전에는 외우기 → 사지선다 → 뜻 맞추기 → 입력 네 단계였다):
      study   외우기      플래시카드로 넘기며 "알아요"면 외웠어요로 저장 (checked 저장 키, 단어장 탭의 체크와 같다)
-     mix     섞어서 풀기  카드에서 본 것만, 문제마다 유형을 바꿔서 (뜻 → 단어 고르기, 단어 → 뜻 고르기, 한자 → 읽기 고르기, 뜻 → 직접 쓰기)
+     mix     풀기  카드에서 본 것만, 문제마다 유형을 바꿔서 (뜻 → 단어 고르기, 단어 → 뜻 고르기, 한자 → 읽기 고르기, 뜻 → 직접 쓰기)
    방식 이름 pick·meaning·type 은 따로 테스트·모아서 풀기에서 쓴다
    테스트는 단원 단어를 한 번에 다 낸다 (12월 17일부터. 그전에는 10문제씩 라운드로 냈다).
    단원의 모든 단어를 그 방식으로 맞혀야 그 단계 통과다 (12월 13일부터, 그대로). 단어마다 "마지막에 맞혔는지"를 남기므로
@@ -390,7 +390,7 @@ ${id && enough ? `<button type="button" class="b p" data-open>토큰 ${c}개로 
   window.NDPlus.wallet = () => tokenSheet("", null);
 })();
 (function () {
-  // 12/24 채민 "문제는 유형을 섞어서 내고 암기 수준만 … 전체 단원을 그렇게": 단원은 외우기 → 섞어서 풀기(mix) 두 단계.
+  // 12/24 채민 "문제는 유형을 섞어서 내고 암기 수준만 … 전체 단원을 그렇게": 단원은 외우기 → 풀기(mix) 두 단계.
   // 카드에서 본 것만 묻는다. 어떤 유형을 섞는지는 quizsession.js 의 cfg.mixModes. 채민 "직접 쓰는 문제도 포함시켜"(같은 날)로 입력도 섞는다
   const MODES = ["mix"], OLD = ["pick", "meaning"];
   const STEPS = ["study", ...MODES];
@@ -403,17 +403,17 @@ ${id && enough ? `<button type="button" class="b p" data-open>토큰 ${c}개로 
 
   const TEXT = {
     ko: {
-      ja: { study: "외우기", type: "일본어 입력", pick: "사지선다", meaning: "뜻 맞추기", mix: "섞어서 풀기", mixDesc: "카드에서 본 단어를 고르기와 쓰기로 섞어서 풀기",
+      ja: { study: "외우기", type: "일본어 입력", pick: "사지선다", meaning: "뜻 맞추기", mix: "풀기", mixDesc: "카드에서 본 단어를 고르기와 쓰기로 풀기",
         studyDesc: "카드를 넘기며 알아요·아직이에요로 나누기", typeDesc: "뜻을 보고 일본어로 쓰기", pickDesc: "뜻을 보고 일본어 고르기", meaningDesc: "일본어를 보고 뜻 고르기" }
     },
     ja: {
-      ko: { study: "覚える", type: "韓国語入力", pick: "四択", meaning: "意味当て", mix: "ミックス問題", mixDesc: "カードで見た単語を、選ぶ問題と書く問題をまぜて解く",
+      ko: { study: "覚える", type: "韓国語入力", pick: "四択", meaning: "意味当て", mix: "解く", mixDesc: "カードで見た単語を、選ぶ問題と書く問題で解く",
         studyDesc: "カードをめくって覚えた・まだに分ける", typeDesc: "日本語を見てハングルで書く", pickDesc: "日本語を見て韓国語を選ぶ", meaningDesc: "韓国語を見て意味を選ぶ" }
     },
     en: {
-      ja: { study: "Study", type: "Type Japanese", pick: "Multiple choice", meaning: "Match the meaning", mix: "Mixed quiz", mixDesc: "Pick or type the words you saw on the cards, mixed together",
+      ja: { study: "Study", type: "Type Japanese", pick: "Multiple choice", meaning: "Match the meaning", mix: "Quiz", mixDesc: "Pick or type the words you saw on the cards",
         studyDesc: "Flip through cards: know it or still learning", typeDesc: "See the meaning, type the Japanese", pickDesc: "See the meaning, pick the Japanese", meaningDesc: "See the Japanese, pick the meaning" },
-      ko: { study: "Study", type: "Type Korean", pick: "Multiple choice", meaning: "Match the meaning", mix: "Mixed quiz", mixDesc: "Pick or type the words you saw on the cards, mixed together",
+      ko: { study: "Study", type: "Type Korean", pick: "Multiple choice", meaning: "Match the meaning", mix: "Quiz", mixDesc: "Pick or type the words you saw on the cards",
         studyDesc: "Flip through cards: know it or still learning", typeDesc: "See the meaning, type the Korean", pickDesc: "See the meaning, pick the Korean", meaningDesc: "See the Korean, pick the meaning" }
     }
   };

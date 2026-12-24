@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content" />
   <title>LUMI ai | 일본어 AI 선생님</title>
   <meta name="description" content="LUMI ai는 단어, 문법, 비슷한 말의 차이, 경어까지 일본어를 물어보면 바로 답해 주는 AI 선생님입니다. JLPT N5~N1 단어 카드와 퀴즈, 내 단어장도 함께 쓸 수 있습니다." />
   <link rel="canonical" href="https://lumipomi.com/ai/" />
@@ -17,291 +17,170 @@
   <meta property="og:site_name" content="LUMI ai" />
   <meta property="og:locale" content="ko_KR" />
   <script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "name": "LUMI ai", "url": "https://lumipomi.com/ai/", "applicationCategory": "EducationalApplication", "operatingSystem": "Web", "inLanguage": "ko", "description": "LUMI ai는 단어, 문법, 비슷한 말의 차이, 경어까지 일본어를 물어보면 바로 답해 주는 AI 선생님입니다. JLPT N5~N1 단어 카드와 퀴즈, 내 단어장도 함께 쓸 수 있습니다.", "publisher": {"@type": "Organization", "name": "LUMI company", "url": "https://lumipomi.com/"}}</script>
-  <!-- Tailwind CSS -->
-  <script src="https://cdn.tailwindcss.com"></script>
-  <!-- Google Fonts: Inter, Noto Sans KR, Noto Sans JP -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+JP:wght@400;500;700&family=Noto+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <!-- Lucide Icons -->
-  <script src="https://unpkg.com/lucide@latest"></script>
-  <script>
-    if (window.tailwind) {
-      tailwind.config = {
-        theme: {
-          extend: {
-            fontFamily: {
-              sans: ['Inter', 'Noto Sans KR', 'sans-serif'],
-              jp: ['Noto Sans JP', 'sans-serif'],
-            }
-          }
-        }
-      };
-    }
-  </script>
+  <link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@700&family=Noto+Sans+JP:wght@400;700&family=Noto+Sans+KR:wght@400;500;700;800;900&display=swap" rel="stylesheet">
+  <!-- 색과 기본 모양은 nihongodic.com 과 같은 파일이다 (public/shared/site.css 를 lumipomi/build.py 가 복사) -->
+  <link rel="stylesheet" href="/shared/site.css">
   <style>
-    /* Smooth scrollbars */
-    .custom-scroll::-webkit-scrollbar {
-      width: 5px;
-      height: 4px;
-    }
-    .custom-scroll::-webkit-scrollbar-track {
-      background: transparent;
-    }
-    .custom-scroll::-webkit-scrollbar-thumb {
-      background: #cbd5e1;
-      border-radius: 9999px;
-    }
+    html, body { height: 100%; }
+    body { display: flex; flex-direction: column; height: 100dvh; overflow: hidden; }
+    button, input { font: inherit; color: inherit; }
+    button { cursor: pointer; touch-action: manipulation; }
+    svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; display: block; }
+    #nihongodic-nav { flex: none; }
+    .app { flex: 1; min-height: 0; width: 100%; max-width: 760px; margin: 0 auto; display: flex; flex-direction: column; }
+    .app > * { padding-left: max(20px, env(safe-area-inset-left, 0px)); padding-right: max(20px, env(safe-area-inset-right, 0px)); }
 
-    /* Hide scrollbar for horizontal chips on mobile */
-    .no-scrollbar::-webkit-scrollbar {
-      display: none;
-    }
-    .no-scrollbar {
-      -ms-overflow-style: none;
-      scrollbar-width: none;
-    }
+    .top { flex: none; display: grid; gap: 14px; padding-top: 14px; padding-bottom: 12px; }
+    .top-row { display: flex; align-items: center; gap: 11px; }
+    .top-row img { width: 44px; height: 44px; padding: 3px; border-radius: 12px; background: #fff; object-fit: contain; }
+    .top-row h1 { flex: 1; margin: 0; font-size: 22px; font-weight: 900; letter-spacing: -.03em; }
+    .words-btn { display: inline-flex; align-items: center; gap: 7px; min-height: 44px; padding: 0 14px; border: 0; border-radius: 12px; background: var(--cream); font-size: 15px; font-weight: 700; }
+    .words-btn:hover { background: var(--line); }
+    .levels { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; padding: 4px; border-radius: 14px; background: var(--cream); }
+    .levels button { min-height: 40px; border: 0; border-radius: 11px; background: none; color: var(--muted); font-size: 15px; font-weight: 700; }
+    .levels button:hover { color: var(--ink); }
+    .levels button[aria-pressed="true"] { background: var(--sel); color: var(--on-sel); }
 
-    /* Typing indicator animation */
-    @keyframes bounceDot {
-      0%, 80%, 100% { transform: scale(0.75); opacity: 0.35; }
-      40% { transform: scale(1.1); opacity: 1; }
-    }
-    .typing-dot {
-      animation: bounceDot 1.3s infinite ease-in-out both;
-    }
-    .typing-dot:nth-child(2) { animation-delay: 0.16s; }
-    .typing-dot:nth-child(3) { animation-delay: 0.32s; }
+    #chat { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; display: flex; flex-direction: column; gap: 10px; padding-top: 6px; padding-bottom: 16px; }
+    .msg { max-width: 88%; padding: 11px 15px; border-radius: 16px; font-size: 15.5px; line-height: 1.65; }
+    .msg.ai { align-self: flex-start; background: var(--card); border: 1px solid var(--line); border-bottom-left-radius: 5px; }
+    .msg.me { align-self: flex-end; background: var(--sky); color: var(--on-accent); border-bottom-right-radius: 5px; white-space: pre-wrap; }
+    .msg.wait { color: var(--muted); }
+    .msg.login { width: 100%; max-width: 420px; }
 
-    /* Drawer slide transition */
-    .drawer-panel {
-      transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
-    }
-    .drawer-panel.closed {
-      transform: translateX(100%);
-    }
-    .drawer-panel.open {
-      transform: translateX(0);
-    }
+    /* 단어 카드: 단어 한 장과 같은 남색 무대, 흰 카드, 하늘색 말풍선 */
+    .stage { align-self: stretch; flex: none; display: grid; gap: 16px; padding: 30px 20px 18px; border-radius: 22px; background: var(--stage); color: #fff; }
+    .stage :focus-visible { outline-color: #fff; }
+    .face { position: relative; justify-self: center; min-width: 124px; max-width: 80%; padding: 24px 24px 20px; border: 3px solid var(--edge); border-radius: 18px; background: var(--face); color: #14284a; text-align: center; }
+    .face b { display: block; font: 700 38px/1.2 var(--round); }
+    .face small { display: block; margin-top: 4px; font: 700 15px/1.4 var(--round); color: #50607a; }
+    .face span { position: absolute; top: -20px; left: calc(100% - 34px); width: max-content; max-width: 130px; padding: 4px 13px; border: 3px solid var(--edge); border-radius: 18px; background: var(--pop); font-size: 15px; font-weight: 700; line-height: 1.35; }
+    .stage .ex { margin: 0; text-align: center; font: 500 17px/1.6 var(--jp); }
+    .stage .ex small { display: block; font: 400 14px/1.5 var(--sans); color: #c6d5e9; }
+    .stage-row { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
+    .stage-row button { display: flex; align-items: center; justify-content: center; gap: 6px; min-height: 46px; padding: 6px; border: 0; border-radius: 12px; background: #2b4a73; color: #fff; font-size: 14.5px; font-weight: 700; }
+    .stage-row button:hover { background: #3a5f90; }
+    .stage-row svg { width: 17px; height: 17px; flex: none; }
+    .stage-row [aria-pressed="true"] { background: var(--yellow); color: #14284a; }
+    .stage-row [aria-pressed="true"] svg { fill: currentColor; }
 
-    /* Backdrop transition */
-    .drawer-backdrop {
-      transition: opacity 0.25s ease;
-    }
-    .drawer-backdrop.hidden-fade {
-      opacity: 0;
-      pointer-events: none;
-    }
-    .drawer-backdrop.visible-fade {
-      opacity: 1;
-      pointer-events: auto;
-    }
+    .quiz { display: grid; gap: 7px; margin-top: 10px; }
+    .quiz button { min-height: 46px; padding: 9px 14px; border: 1.5px solid var(--line); border-radius: 12px; background: var(--paper); font-size: 15px; font-weight: 700; text-align: left; }
+    .quiz button:not(:disabled):hover { background: var(--hl); }
+    .quiz button:disabled { cursor: default; color: var(--muted); }
+    .quiz button.ok { border-color: var(--ok); background: var(--ok-soft); color: var(--ok); }
+    .quiz button.no { border-color: var(--red); background: var(--red-soft); color: var(--red); }
+    .quiz p { margin: 4px 0 0; font-weight: 700; }
 
-    /* Message pop-in animation */
-    @keyframes msgIn {
-      from { opacity: 0; transform: translateY(8px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-    .msg-animate {
-      animation: msgIn 0.25s ease-out forwards;
-    }
+    .bottom { flex: none; display: grid; grid-template-columns: minmax(0, 1fr); gap: 9px; padding-top: 11px; padding-bottom: max(10px, env(safe-area-inset-bottom, 0px)); border-top: 1px solid var(--line); }
+    .chips { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; margin: 0 -4px; padding: 4px; }
+    .chips::-webkit-scrollbar { display: none; }
+    .chips button { flex: 1 0 auto; min-height: 40px; padding: 0 12px; border: 0; border-radius: 12px; background: var(--cream); font-size: 14.5px; font-weight: 700; white-space: nowrap; }
+    .chips button:hover { background: var(--hl); }
+    .ask { display: flex; gap: 8px; }
+    .ask input { flex: 1; min-width: 0; height: 50px; padding: 0 15px; border: 1.5px solid var(--field); border-radius: 14px; background: var(--card); font-size: 16px; }
+    .ask input::placeholder { color: var(--muted); opacity: 1; }
+    .ask button { flex: none; height: 50px; padding: 0 19px; border: 0; border-radius: 14px; background: var(--pop); color: #14284a; font-weight: 800; }
+    .ask button:hover { background: #a3d7ff; }
+    .ask button:disabled { opacity: .5; cursor: default; }
+    .fine { margin: 0; font-size: 12.5px; line-height: 1.5; color: var(--muted); text-align: center; }
+    .fine .links { display: inline-block; white-space: nowrap; }
+    .fine a { color: inherit; text-underline-offset: 3px; }
+
+    #words { width: min(440px, calc(100vw - 24px)); max-height: min(86dvh, 720px); padding: 18px; border: 0; border-radius: 22px; background: var(--paper); color: var(--ink); }
+    #words::backdrop { background: rgba(12, 24, 44, .55); }
+    @media (max-width: 560px) { #words { width: 100%; max-width: none; margin: auto 0 0; border-radius: 22px 22px 0 0; padding-bottom: max(22px, env(safe-area-inset-bottom, 0px)); } }
+    .words-head { display: flex; align-items: center; justify-content: space-between; }
+    .words-head h2 { margin: 0; font-size: 19px; font-weight: 800; letter-spacing: -.02em; }
+    .round { display: grid; place-items: center; flex: none; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 12px; background: var(--cream); }
+    .round:hover { background: var(--line); }
+    #word-list { list-style: none; margin: 14px 0 0; padding: 0; border-radius: 18px; background: var(--card); overflow: hidden; }
+    #word-list li { display: flex; align-items: center; gap: 8px; padding: 12px 14px; }
+    #word-list li + li { border-top: 1px solid var(--line); }
+    #word-list div { flex: 1; min-width: 0; }
+    #word-list b { font: 700 19px/1.4 var(--round); }
+    #word-list small { margin-left: 6px; font-family: var(--round); font-size: 14px; color: var(--muted); }
+    #word-list p { margin: 0; font-size: 14.5px; }
+    #word-list .again { min-height: 44px; padding: 0 14px; border: 0; border-radius: 12px; background: var(--cream); font-size: 14.5px; font-weight: 700; }
+    #word-list .again:hover { background: var(--hl); }
+    .empty { margin: 14px 0 0; padding: 26px 18px; border-radius: 18px; background: var(--card); color: var(--muted); text-align: center; font-size: 15px; }
+    .clear { margin-top: 10px; min-height: 44px; padding: 0 6px; border: 0; background: none; color: var(--red); font-size: 14px; font-weight: 700; }
 
     /* 로그인 상자 (/shared/account.js 의 nd-*) */
     .nd-login, .nd-form { display: grid; gap: 9px; }
+    .nd-login { margin-top: 10px; }
     .nd-login p { margin: 0; }
-    .nd-google, .nd-submit { min-height: 44px; padding: 10px 14px; border-radius: 12px; font-size: 14px; font-weight: 700; background: #4f46e5; color: #fff; }
-    .nd-submit { background: #eef2ff; color: #4338ca; }
+    .nd-google, .nd-submit { min-height: 46px; padding: 10px 14px; border: 0; border-radius: 12px; font-size: 15px; font-weight: 700; background: var(--ink); color: var(--on-ink); }
+    .nd-submit { background: var(--cream); color: var(--ink); }
     .nd-google:disabled, .nd-submit:disabled { opacity: .6; }
     .nd-or { text-align: center; }
-    .nd-or, .nd-note, .nd-field, .nd-agree, .nd-link, .nd-msg { font-size: 12.5px; color: #64748b; }
+    .nd-or, .nd-note, .nd-field, .nd-agree, .nd-link { font-size: 13px; color: var(--muted); }
     .nd-field { display: grid; gap: 4px; }
-    .nd-field[hidden], .nd-agree[hidden], .nd-link[hidden], .nd-google[hidden], .nd-or[hidden], .nd-msg:empty { display: none; }
-    .nd-field input { width: 100%; min-width: 0; box-sizing: border-box; padding: 9px 12px; border: 1px solid #94a3b8; border-radius: 12px; background: #fff; color: #1e293b; font-size: 16px; }
+    .nd-field input { width: 100%; min-width: 0; padding: 10px 12px; border: 1.5px solid var(--field); border-radius: 12px; background: var(--card); color: var(--ink); font-size: 16px; }
     .nd-agree { display: flex; gap: 7px; align-items: flex-start; }
-    .nd-agree a, .nd-link { text-decoration: underline; }
+    .nd-agree a { color: inherit; }
     .nd-links { display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
-    .nd-msg.bad { color: #be123c; }
-    button {
-      touch-action: manipulation;
-    }
+    .nd-link { padding: 4px 0; border: 0; background: none; text-decoration: underline; }
+    .nd-msg { font-size: 13px; color: var(--ok); }
+    .nd-msg:empty { display: none; }
+    .nd-msg.bad { color: var(--red); }
 
-    body {
-      margin: 0;
-      overflow-x: hidden;
-    }
-
-    #saved-drawer {
-      position: fixed;
-      top: 0;
-      right: 0;
-      bottom: 0;
-      width: 88%;
-      max-width: 360px;
-    }
-
-    #drawer-backdrop {
-      position: fixed;
-      inset: 0;
-    }
+    @media (max-width: 480px) { .app > * { padding-left: 14px; padding-right: 14px; } .chips button { padding: 0 10px; font-size: 14px; } }
+    /* 키보드가 올라오거나 가로로 눕혀 화면이 낮을 때는 대화 자리를 넓힌다 */
+    @media (max-height: 560px) { .top { padding-top: 8px; padding-bottom: 8px; } .levels, .fine { display: none; } }
   </style>
 </head>
-<body class="bg-slate-100 text-slate-800 h-[100dvh] flex flex-col overflow-hidden antialiased selection:bg-indigo-100 selection:text-indigo-900">
-
-  <!-- App Shell (centered mobile-friendly messenger frame on desktop) -->
-  <div class="flex flex-col h-full w-full max-w-2xl mx-auto bg-white sm:shadow-xl sm:border-x sm:border-slate-200/80 relative overflow-hidden">
-
-    <!-- 1. TOP HEADER -->
-    <header class="shrink-0 bg-white/95 backdrop-blur-md border-b border-slate-200/80 z-20 px-4 pt-3 pb-2.5 space-y-2.5">
-      <div class="flex items-center justify-between gap-3">
-        <!-- Brand / Title -->
-        <div class="flex items-center gap-2.5 min-w-0">
-          <a href="/" title="lumipomi co." class="w-10 h-10 rounded-2xl bg-white border border-slate-200/90 shadow-sm flex items-center justify-center overflow-hidden shrink-0 hover:border-indigo-300 transition-colors">
-            <img src="./lumi-logo.png" alt="lumipomi co." class="w-full h-full object-contain p-0.5" />
-          </a>
-          <div class="min-w-0">
-            <div class="flex items-center gap-1.5">
-              <h1 class="text-sm sm:text-base font-bold text-slate-900 tracking-tight truncate">LUMI ai</h1>
-              <span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 text-[10px] font-semibold border border-emerald-100">
-                <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
-                온라인
-              </span>
-            </div>
-            <p class="text-[11px] text-slate-500 font-medium truncate">
-              <a href="/" class="hover:text-indigo-600 transition-colors">lumipomi co.</a> · 일본어 AI 선생님
-            </p>
-          </div>
-        </div>
-
-        <!-- Saved Words Drawer Trigger -->
-        <button
-          onclick="toggleDrawer(true)"
-          class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-100 hover:bg-indigo-50 text-slate-700 hover:text-indigo-700 text-xs font-semibold transition-colors shrink-0 border border-slate-200/70"
-          aria-label="내 단어장 열기"
-        >
-          <i data-lucide="bookmark" class="w-4 h-4 text-amber-500 fill-amber-500/20"></i>
-          <span>내 단어장</span>
-          <span id="saved-badge" class="inline-flex items-center justify-center min-w-[18px] h-[18px] px-1 text-[10px] font-bold rounded-full bg-indigo-600 text-white">0</span>
-        </button>
+<body>
+  <!-- nihongodic.com 과 같은 위쪽 메뉴 (lumipomi/build.py 가 public/shared/nav.js 에서 만든다) -->
+  <script src="/ai/nav.js" data-langs="ko"></script>
+  <div class="app">
+    <header class="top">
+      <div class="top-row">
+        <img src="./lumi-logo.png" alt="" width="44" height="44">
+        <h1>LUMI ai</h1>
+        <button type="button" class="words-btn" id="words-open"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5a2 2 0 0 1 2-2h5v17H6a2 2 0 0 0-2 2zM20 5a2 2 0 0 0-2-2h-5v17h5a2 2 0 0 1 2 2z"/></svg>내 단어장 <span id="words-count"></span></button>
       </div>
-
-      <!-- JLPT Level Selector Pills -->
-      <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
-        <span class="text-[11px] font-semibold text-slate-400 mr-1 shrink-0">급수</span>
-        <button onclick="selectLevel('N5')" data-level="N5" class="level-pill px-3 py-1 rounded-full text-xs font-bold transition-all bg-indigo-600 text-white shadow-sm shadow-indigo-200 shrink-0">N5</button>
-        <button onclick="selectLevel('N4')" data-level="N4" class="level-pill px-3 py-1 rounded-full text-xs font-semibold transition-all bg-slate-100 text-slate-600 hover:bg-slate-200 shrink-0">N4</button>
-        <button onclick="selectLevel('N3')" data-level="N3" class="level-pill px-3 py-1 rounded-full text-xs font-semibold transition-all bg-slate-100 text-slate-600 hover:bg-slate-200 shrink-0">N3</button>
-        <button onclick="selectLevel('N2')" data-level="N2" class="level-pill px-3 py-1 rounded-full text-xs font-semibold transition-all bg-slate-100 text-slate-600 hover:bg-slate-200 shrink-0">N2</button>
-        <button onclick="selectLevel('N1')" data-level="N1" class="level-pill px-3 py-1 rounded-full text-xs font-semibold transition-all bg-slate-100 text-slate-600 hover:bg-slate-200 shrink-0">N1</button>
-        <div class="ml-auto shrink-0 pl-2">
-          <span id="active-word-pill" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-indigo-50 text-indigo-700 text-[11px] font-medium border border-indigo-100/80 max-w-[140px] truncate">
-            현재: 없음
-          </span>
-        </div>
+      <div class="levels" role="group" aria-label="급수 고르기">
+        <button type="button" data-level="N5" aria-pressed="true">N5</button>
+        <button type="button" data-level="N4" aria-pressed="false">N4</button>
+        <button type="button" data-level="N3" aria-pressed="false">N3</button>
+        <button type="button" data-level="N2" aria-pressed="false">N2</button>
+        <button type="button" data-level="N1" aria-pressed="false">N1</button>
       </div>
     </header>
 
-    <!-- 2. MAIN CHAT AREA -->
-    <main id="chat-stream" class="flex-1 overflow-y-auto px-3.5 sm:px-5 py-4 space-y-4 bg-slate-50 custom-scroll">
-      <!-- Chat messages are injected dynamically -->
-    </main>
+    <main id="chat" aria-live="polite"></main>
 
-    <!-- 3. QUICK-REPLY CHIPS & BOTTOM INPUT BAR -->
-    <footer class="shrink-0 bg-white border-t border-slate-200/80 z-20 px-3 pt-2.5 pb-3 space-y-2.5">
-      <!-- Quick-Reply Action Chips -->
-      <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
-        <button onclick="handleQuickAction('new')" class="whitespace-nowrap px-3 py-1.5 rounded-full bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200/70 text-xs font-semibold transition-all active:scale-95 shrink-0">
-          ✨ 새 단어 알려줘
-        </button>
-        <button onclick="handleQuickAction('dialogue')" class="whitespace-nowrap px-3 py-1.5 rounded-full bg-slate-50 hover:bg-slate-100 text-slate-700 border border-slate-200 text-xs font-medium transition-all active:scale-95 shrink-0">
-          🗣️ 예문으로 대화하기
-        </button>
-        <button onclick="handleQuickAction('quiz')" class="whitespace-nowrap px-3 py-1.5 rounded-full bg-slate-50 hover:bg-slate-100 text-slate-700 border border-slate-200 text-xs font-medium transition-all active:scale-95 shrink-0">
-          🧩 방금 단어 퀴즈
-        </button>
-        <button onclick="handleQuickAction('nuance')" class="whitespace-nowrap px-3 py-1.5 rounded-full bg-slate-50 hover:bg-slate-100 text-slate-700 border border-slate-200 text-xs font-medium transition-all active:scale-95 shrink-0">
-          🔍 뉘앙스·유의어
-        </button>
-        <button onclick="handleQuickAction('keigo')" class="whitespace-nowrap px-3 py-1.5 rounded-full bg-slate-50 hover:bg-slate-100 text-slate-700 border border-slate-200 text-xs font-medium transition-all active:scale-95 shrink-0">
-          📖 경어 표현
-        </button>
+    <footer class="bottom">
+      <div class="chips" role="group" aria-label="지금 단어로 하기">
+        <button type="button" data-do="new">새 단어</button>
+        <button type="button" data-do="dialogue">예문 대화</button>
+        <button type="button" data-do="quiz">퀴즈</button>
+        <button type="button" data-do="nuance">비슷한 말</button>
+        <button type="button" data-do="keigo">경어</button>
       </div>
-
-      <!-- Message Input Form -->
-      <form onsubmit="handleUserSubmit(event)" class="flex items-end gap-2">
-        <div class="flex-1 bg-slate-100 border border-slate-200/80 focus-within:border-indigo-400 focus-within:bg-white rounded-2xl px-3.5 py-2 transition-all flex items-center">
-          <input
-            id="chat-input"
-            type="text"
-            placeholder="LUMI ai에게 뭐든 물어보세요 (예: 이 문장 맞나요?)"
-            class="w-full bg-transparent text-sm text-slate-800 placeholder:text-slate-400 outline-none"
-            autocomplete="off"
-            maxlength="500"
-          />
-        </div>
-        <button
-          id="send-btn"
-          type="submit"
-          aria-label="전송"
-          class="w-10 h-10 rounded-2xl bg-indigo-600 hover:bg-indigo-700 disabled:opacity-50 text-white flex items-center justify-center shadow-sm shadow-indigo-200 transition-all active:scale-95 shrink-0"
-        >
-          <i data-lucide="send" class="w-4 h-4"></i>
-        </button>
+      <form class="ask" id="ask">
+        <input id="q" type="text" aria-label="일본어 질문" placeholder="단어·문법·표현을 물어보세요" autocomplete="off" enterkeyhint="send" maxlength="500">
+        <button type="submit" id="send">보내기</button>
       </form>
-      <p class="text-[11px] text-slate-500 text-center">
-        <span id="ask-usage" class="font-semibold">로그인하면 물어볼 수 있어요.</span>
-        AI가 쓴 답이라 틀릴 수 있어요. 질문은 Anthropic(안 될 때는 업스테이지)으로 보내져요.
-      </p>
-      <p class="text-[11px] text-slate-500 text-center space-x-2">
-        <a href="https://nihongodic.com/japanese/" class="underline">단어 한 장</a>
-        <a href="https://nihongodic.com/privacy" class="underline">개인정보처리방침</a>
-        <a href="/contact/" class="underline">문의</a>
-      </p>
+      <p class="fine"><span id="usage">로그인하면 물어볼 수 있어요.</span> AI가 쓴 답이라 틀릴 수 있어요. 질문은 Anthropic(안 될 때는 업스테이지)으로 보내져요. <span class="links"><a href="https://nihongodic.com/privacy">개인정보처리방침</a> · <a href="/contact/">문의</a></span></p>
     </footer>
-
-    <!-- 4. SAVED VOCABULARY SLIDE-OVER DRAWER -->
-    <div id="drawer-backdrop" onclick="toggleDrawer(false)" class="drawer-backdrop hidden-fade fixed inset-0 bg-slate-900/40 backdrop-blur-[1px] z-40"></div>
-    <aside id="saved-drawer" class="drawer-panel closed fixed top-0 right-0 bottom-0 w-[88%] max-w-[360px] bg-white shadow-2xl z-50 flex flex-col">
-      <!-- Drawer Header -->
-      <div class="px-4 py-4 border-b border-slate-200 flex items-center justify-between shrink-0">
-        <div class="flex items-center gap-2">
-          <div class="w-8 h-8 rounded-xl bg-amber-50 text-amber-500 flex items-center justify-center border border-amber-100">
-            <i data-lucide="bookmark" class="w-4 h-4 fill-amber-500"></i>
-          </div>
-          <div>
-            <h2 class="text-sm font-bold text-slate-900">내 단어장</h2>
-            <p class="text-[11px] text-slate-500">저장한 단어를 챗으로 다시 복습하세요</p>
-          </div>
-        </div>
-        <button onclick="toggleDrawer(false)" class="p-1.5 rounded-lg hover:bg-slate-100 text-slate-500 transition-colors" aria-label="닫기">
-          <i data-lucide="x" class="w-5 h-5"></i>
-        </button>
-      </div>
-
-      <!-- Drawer Body -->
-      <div id="drawer-list" class="flex-1 overflow-y-auto p-3.5 space-y-2.5 bg-slate-50 custom-scroll">
-        <!-- Saved words injected here -->
-      </div>
-
-      <!-- Drawer Footer -->
-      <div id="drawer-footer" class="hidden px-4 py-3 border-t border-slate-200 bg-white flex items-center justify-between shrink-0">
-        <span id="drawer-count-text" class="text-xs font-medium text-slate-500">총 0개 저장됨</span>
-        <button onclick="clearAllSaved()" class="text-xs font-semibold text-rose-600 hover:text-rose-700 px-2.5 py-1.5 rounded-lg hover:bg-rose-50 transition-colors">
-          전체 삭제
-        </button>
-      </div>
-    </aside>
-
-    <!-- Toast Notification -->
-    <div id="toast" class="fixed top-20 left-1/2 -translate-x-1/2 z-50 bg-slate-900/90 text-white text-xs font-medium px-4 py-2 rounded-full shadow-lg opacity-0 pointer-events-none transition-all duration-250">
-      저장되었습니다
-    </div>
-
   </div>
 
+  <dialog id="words" aria-labelledby="words-title">
+    <div class="words-head">
+      <h2 id="words-title">내 단어장</h2>
+      <button type="button" class="round" id="words-close" aria-label="닫기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+    </div>
+    <p class="empty" id="words-empty">단어 카드의 '저장'을 누르면 여기에 모여요.</p>
+    <ul id="word-list"></ul>
+    <button type="button" class="clear" id="words-clear">모두 지우기</button>
+  </dialog>
+
   <script>
-    // =========================================================================
-    // 1. Curated JLPT N5 ~ N1 Sample Vocabulary Sets
-    // =========================================================================
+    // 급수마다 보여 주는 단어
     const VOCAB_DATA = {
       N5: [
         { id: 'n5-1', level: 'N5', kanji: '食べる', reading: 'たべる', romaji: 'taberu', pos: '동사', meaning: '먹다', exampleJp: '朝ごはんを食べます。', exampleKo: '아침밥을 먹습니다.' },
@@ -345,333 +224,120 @@
       ]
     };
 
-    // =========================================================================
-    // 2. App State
-    // =========================================================================
-    let currentLevel = 'N5';
-    let currentWord = null;
-    let levelPointer = { N5: 0, N4: 0, N3: 0, N2: 0, N1: 0 };
-    let savedWords = JSON.parse(localStorage.getItem('onewordcard_chat_saved') || '[]');
-    let isBusy = false;
+    const ALL = Object.values(VOCAB_DATA).flat();
+    const $ = id => document.getElementById(id);
+    const chat = $('chat');
+    const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+    const SPEAK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9zM16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg>';
+    const STAR = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 2.7 5.8 6.3.8-4.6 4.4 1.2 6.3L12 17.2l-5.6 3.1 1.2-6.3L3 9.6l6.3-.8z"/></svg>';
+    const TRASH = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg>';
+
+    let level = 'N5', word = null, busy = false;
+    const pointer = { N5: 0, N4: 0, N3: 0, N2: 0, N1: 0 };
+    let saved = [];
+    try { const a = JSON.parse(localStorage.getItem('onewordcard_chat_saved') || '[]'); if (Array.isArray(a)) saved = a; } catch (e) {}
 
     // AI 답은 단어 한 장의 질문 창과 같은 서버(nihongodic.com/api/ask, 저장소 worker/index.js)가 준다.
     // 로그인한 사람만, 하루 횟수도 질문 창과 함께 센다. AI 키는 서버에만 있다(이 페이지에 넣지 말 것)
     const ASK_API = 'https://nihongodic.com/api/ask';
     let account = null;      // /shared/account.js (아래 module 스크립트가 넣는다)
     let user = null;
-    let chatTurns = [];      // 이 화면에서 나눈 질문·답. 최근 8개만 보낸다
+    let turns = [];          // 이 화면에서 나눈 질문·답. 최근 8개만 보낸다
 
-    // =========================================================================
-    // 3. Init
-    // =========================================================================
-    function renderIcons() {
-      if (window.lucide && typeof window.lucide.createIcons === 'function') {
-        window.lucide.createIcons();
-      }
+    /* ---------- 대화 ---------- */
+    function put(node) { chat.append(node); chat.scrollTop = chat.scrollHeight; return node; }
+    const me = text => put(el('div', 'msg me', text));
+    const ai = (text, cls) => put(el('div', 'msg ai' + (cls ? ' ' + cls : ''), text));
+    function rich(text) {
+      const d = el('div', null, text);
+      return d.innerHTML.replace(/\*\*([^*\n]+)\*\*/g, '<b>$1</b>').replace(/\n/g, '<br>');
+    }
+    function aiRich(text) { const m = ai(''); m.innerHTML = rich(text); chat.scrollTop = chat.scrollHeight; }
+
+    const isSaved = w => saved.some(s => s.id === w.id);
+    function wordCard(w) {
+      const s = el('section', 'stage'); s.setAttribute('aria-label', `${w.level} ${w.pos}`);
+      const f = el('div', 'face');
+      const b = el('b', null, w.kanji), r = el('small', null, w.reading); b.lang = r.lang = 'ja';
+      f.append(b, r, el('span', null, w.meaning));
+      const ex = el('p', 'ex', w.exampleJp); ex.lang = 'ja';
+      const ko = el('small', null, w.exampleKo); ko.lang = 'ko'; ex.append(ko);
+      const row = el('div', 'stage-row');
+      const btn = (icon, text, fn) => { const x = el('button'); x.type = 'button'; x.innerHTML = icon; x.append(text); x.onclick = fn; row.append(x); return x; };
+      btn(SPEAK, '단어', () => speak(w.reading));
+      btn(SPEAK, '예문', () => speak(w.exampleJp));
+      const st = btn(STAR, '저장', () => toggleSave(w));
+      st.dataset.save = w.id; st.setAttribute('aria-pressed', isSaved(w));
+      s.append(f, ex, row);
+      put(s);
     }
 
-    window.addEventListener('DOMContentLoaded', () => {
-      renderIcons();
-      updateSavedBadge();
-      renderDrawerList();
-      showWelcomeMessage();
-    });
-
-    function showWelcomeMessage() {
-      const firstWord = pickNextWordForLevel('N5');
-      appendAiMessage(
-        `안녕하세요! 일본어 AI 선생님 <strong>LUMI ai</strong>예요 😊<br>
-        딱딱한 암기장 대신, 저와 편하게 대화하면서 일본어 단어를 익혀봐요.<br><br>
-        먼저 <strong>N5</strong> 급수에서 오늘의 첫 단어를 꺼내볼게요! 궁금한 문법이나 경어, 유의어 차이가 있으면 아래에 편하게 물어보세요.`,
-        firstWord
-      );
-    }
-
-    // =========================================================================
-    // 4. JLPT Level & Active Word Management
-    // =========================================================================
-    function selectLevel(level) {
-      if (currentLevel === level) return;
-      currentLevel = level;
-
-      document.querySelectorAll('.level-pill').forEach(btn => {
-        const active = btn.dataset.level === level;
-        btn.className = active
-          ? 'level-pill px-3 py-1 rounded-full text-xs font-bold transition-all bg-indigo-600 text-white shadow-sm shadow-indigo-200 shrink-0'
-          : 'level-pill px-3 py-1 rounded-full text-xs font-semibold transition-all bg-slate-100 text-slate-600 hover:bg-slate-200 shrink-0';
-      });
-
-      const nextWord = pickNextWordForLevel(level);
-      appendAiMessage(
-        `<strong>${level}</strong> 급수로 변경했어요! 바로 이 단어부터 같이 볼까요?`,
-        nextWord
-      );
-    }
-
-    function pickNextWordForLevel(level) {
+    function nextWord() {
       const list = VOCAB_DATA[level];
-      const idx = levelPointer[level] % list.length;
-      const word = list[idx];
-      levelPointer[level] = idx + 1;
-      setCurrentWord(word);
+      word = list[pointer[level]++ % list.length];
       return word;
     }
 
-    function setCurrentWord(word) {
-      currentWord = word;
-      const pill = document.getElementById('active-word-pill');
-      pill.textContent = `현재: ${word.kanji}`;
-      pill.title = `${word.kanji} (${word.reading}) - ${word.meaning}`;
+    function setLevel(l) {
+      if (level === l) return;
+      level = l;
+      document.querySelectorAll('.levels button').forEach(b => b.setAttribute('aria-pressed', b.dataset.level === l));
+      ai(`${l} 단어로 바꿨어요.`);
+      wordCard(nextWord());
     }
 
-    // =========================================================================
-    // 5. Chat Stream Rendering
-    // =========================================================================
-    function scrollToBottom() {
-      const stream = document.getElementById('chat-stream');
-      requestAnimationFrame(() => {
-        stream.scrollTop = stream.scrollHeight;
+    function quiz(w) {
+      const others = ALL.filter(x => x.meaning !== w.meaning).sort(() => Math.random() - 0.5).slice(0, 3);
+      const m = ai(`${w.kanji}의 뜻은 무엇일까요?`), box = el('div', 'quiz'), out = el('p');
+      out.hidden = true;
+      const opts = [w, ...others].sort(() => Math.random() - 0.5).map(x => {
+        const b = el('button', null, x.meaning); b.type = 'button';
+        b.onclick = () => {
+          opts.forEach(([o, y]) => { o.disabled = true; if (y === w) o.className = 'ok'; });
+          if (x !== w) b.className = 'no';
+          out.textContent = x === w ? '맞았어요!' : `정답은 '${w.meaning}'예요.`; out.hidden = false;
+          chat.scrollTop = chat.scrollHeight;
+        };
+        box.append(b); return [b, x];
       });
+      box.append(out); m.append(box); chat.scrollTop = chat.scrollHeight;
     }
 
-    function escapeHtml(str) {
-      const div = document.createElement('div');
-      div.textContent = str;
-      return div.innerHTML;
+    /* ---------- 질문 ---------- */
+    function act(what) {
+      if (busy) return;
+      const w = word, name = `${w.kanji}(${w.reading})`;
+      if (what === 'new') wordCard(nextWord());
+      else if (what === 'quiz') quiz(w);
+      else if (what === 'dialogue') ask(`${name}를 넣어서 일본인 친구와 나누는 짧은 대화(2~3턴)와 한국어 뜻을 만들어 줘.`);
+      else if (what === 'nuance') ask(`${name}의 뉘앙스와 비슷한 말과의 차이를 쉽게 알려 줘.`);
+      else if (what === 'keigo') ask(`${name}를 경어나 격식 있는 자리에서는 어떻게 말하는지 알려 줘.`);
     }
 
-    function formatSimpleMarkdown(text) {
-      return escapeHtml(text)
-        .replace(/\*\*(.*?)\*\*/g, '<strong class="font-semibold text-slate-900">$1</strong>')
-        .replace(/`(.*?)`/g, '<code class="px-1 py-0.5 rounded bg-slate-200/70 text-[12px] font-jp">$1</code>')
-        .replace(/\n/g, '<br>');
-    }
-
-    function buildWordCardHtml(word) {
-      const isSaved = savedWords.some(w => w.id === word.id);
-      const safeWordJson = escapeHtml(JSON.stringify(word));
-      return `
-        <div class="mt-2.5 bg-white rounded-2xl border border-indigo-100 shadow-sm p-3.5 space-y-2.5">
-          <div class="flex items-start justify-between gap-2">
-            <div>
-              <div class="flex items-center gap-1.5 mb-1">
-                <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-indigo-50 text-indigo-700 border border-indigo-100">${word.level}</span>
-                <span class="px-2 py-0.5 rounded-full text-[10px] font-medium bg-slate-100 text-slate-600">${word.pos}</span>
-              </div>
-              <div class="flex items-baseline gap-2 flex-wrap">
-                <span class="font-jp text-2xl font-bold text-slate-900 tracking-tight">${word.kanji}</span>
-                <span class="font-jp text-xs font-medium text-indigo-600">${word.reading}</span>
-              </div>
-              <p class="text-sm font-bold text-slate-800 mt-0.5">${word.meaning}</p>
-            </div>
-            <div class="flex items-center gap-1 shrink-0">
-              <button
-                onclick="speakJapanese('${word.reading.replace(/'/g, "\\'")}')"
-                title="발음 듣기"
-                class="p-2 rounded-xl bg-slate-50 hover:bg-indigo-50 text-slate-600 hover:text-indigo-600 border border-slate-200/70 transition-colors"
-              >
-                <i data-lucide="volume-2" class="w-4 h-4"></i>
-              </button>
-              <button
-                onclick='toggleBookmarkByCard(${safeWordJson})'
-                data-bookmark-id="${word.id}"
-                title="내 단어장에 저장"
-                class="bookmark-card-btn p-2 rounded-xl border transition-colors ${isSaved ? 'bg-amber-50 border-amber-200 text-amber-500' : 'bg-slate-50 border-slate-200/70 text-slate-400 hover:text-amber-500'}"
-              >
-                <i data-lucide="star" class="w-4 h-4 ${isSaved ? 'fill-amber-400' : ''}"></i>
-              </button>
-            </div>
-          </div>
-
-          <!-- Example sentence box -->
-          <div class="bg-slate-50 rounded-xl p-2.5 border border-slate-200/60 flex items-start justify-between gap-2">
-            <div class="min-w-0">
-              <p class="font-jp text-xs font-medium text-slate-800 leading-relaxed">${word.exampleJp}</p>
-              <p class="text-[11px] text-slate-500 mt-0.5">${word.exampleKo}</p>
-            </div>
-            <button
-              onclick="speakJapanese('${word.exampleJp.replace(/'/g, "\\'")}')"
-              title="예문 듣기"
-              class="p-1.5 rounded-lg hover:bg-indigo-100/70 text-slate-400 hover:text-indigo-600 shrink-0 transition-colors"
-            >
-              <i data-lucide="volume-2" class="w-3.5 h-3.5"></i>
-            </button>
-          </div>
-        </div>
-      `;
-    }
-
-    function appendAiMessage(htmlText, wordCard = null) {
-      const stream = document.getElementById('chat-stream');
-      const wrapper = document.createElement('div');
-      wrapper.className = 'flex items-start gap-2.5 msg-animate';
-
-      wrapper.innerHTML = `
-        <div class="w-8 h-8 rounded-2xl bg-indigo-600 text-white flex items-center justify-center shrink-0 shadow-sm mt-0.5">
-          <i data-lucide="sparkles" class="w-4 h-4"></i>
-        </div>
-        <div class="max-w-[85%] sm:max-w-[78%]">
-          <div class="text-[11px] font-semibold text-slate-500 mb-1 ml-1">LUMI ai</div>
-          <div class="bg-white text-slate-800 rounded-2xl rounded-tl-sm px-3.5 py-2.5 text-[13.5px] leading-relaxed border border-slate-200/80 shadow-sm">
-            <div>${htmlText}</div>
-            ${wordCard ? buildWordCardHtml(wordCard) : ''}
-          </div>
-        </div>
-      `;
-
-      stream.appendChild(wrapper);
-      renderIcons();
-      scrollToBottom();
-      return wrapper;
-    }
-
-    function appendUserMessage(text) {
-      const stream = document.getElementById('chat-stream');
-      const wrapper = document.createElement('div');
-      wrapper.className = 'flex justify-end msg-animate';
-      wrapper.innerHTML = `
-        <div class="max-w-[82%] bg-indigo-600 text-white rounded-2xl rounded-tr-sm px-3.5 py-2.5 text-[13.5px] leading-relaxed shadow-sm shadow-indigo-200">
-          ${escapeHtml(text)}
-        </div>
-      `;
-      stream.appendChild(wrapper);
-      scrollToBottom();
-    }
-
-    function appendTypingIndicator() {
-      const stream = document.getElementById('chat-stream');
-      const wrapper = document.createElement('div');
-      wrapper.className = 'flex items-start gap-2.5 msg-animate';
-      wrapper.innerHTML = `
-        <div class="w-8 h-8 rounded-2xl bg-indigo-600 text-white flex items-center justify-center shrink-0 shadow-sm mt-0.5">
-          <i data-lucide="sparkles" class="w-4 h-4"></i>
-        </div>
-        <div class="bg-white rounded-2xl rounded-tl-sm px-4 py-3 border border-slate-200/80 shadow-sm flex items-center gap-1.5">
-          <span class="typing-dot w-1.5 h-1.5 rounded-full bg-indigo-500"></span>
-          <span class="typing-dot w-1.5 h-1.5 rounded-full bg-indigo-500"></span>
-          <span class="typing-dot w-1.5 h-1.5 rounded-full bg-indigo-500"></span>
-        </div>
-      `;
-      stream.appendChild(wrapper);
-      renderIcons();
-      scrollToBottom();
-      return wrapper;
-    }
-
-    // Inline Interactive Quiz Bubble
-    function appendQuizBubble(word) {
-      const allWords = Object.values(VOCAB_DATA).flat().filter(w => w.id !== word.id);
-      const distractors = [...allWords].sort(() => Math.random() - 0.5).slice(0, 3);
-      const options = [word, ...distractors].sort(() => Math.random() - 0.5);
-      const quizId = 'qz-' + Date.now();
-
-      const optionsHtml = options.map(opt => `
-        <button
-          onclick="answerInlineQuiz('${quizId}', '${opt.id}', '${word.id}', '${escapeHtml(word.kanji)}', '${escapeHtml(word.reading)}', '${escapeHtml(word.meaning)}', this)"
-          data-opt-id="${opt.id}"
-          class="${quizId}-btn w-full text-left px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 hover:bg-indigo-50 hover:border-indigo-300 text-xs font-medium text-slate-800 transition-all"
-        >
-          ${opt.meaning}
-        </button>
-      `).join('');
-
-      appendAiMessage(`
-        방금 본 단어 <strong>${word.kanji}</strong>(${word.reading}), 기억나시나요? 알맞은 뜻을 골라보세요!
-        <div class="mt-2.5 grid grid-cols-1 gap-1.5" id="${quizId}">
-          ${optionsHtml}
-        </div>
-        <div id="${quizId}-feedback" class="hidden mt-2 text-xs font-semibold"></div>
-      `);
-    }
-
-    function answerInlineQuiz(quizId, selectedId, correctId, kanji, reading, meaning, btnEl) {
-      const buttons = document.querySelectorAll(`.${quizId}-btn`);
-      if (btnEl.disabled) return;
-      buttons.forEach(b => {
-        b.disabled = true;
-        if (b.dataset.optId === correctId) {
-          b.className = `${quizId}-btn w-full text-left px-3 py-2 rounded-xl border border-emerald-400 bg-emerald-50 text-emerald-800 text-xs font-bold`;
-        }
-      });
-
-      const fb = document.getElementById(`${quizId}-feedback`);
-      fb.classList.remove('hidden');
-      if (selectedId === correctId) {
-        fb.className = 'mt-2 text-xs font-semibold text-emerald-600';
-        fb.textContent = `정답이에요! 👏 ${kanji}(${reading}) = ${meaning}`;
-      } else {
-        btnEl.className = `${quizId}-btn w-full text-left px-3 py-2 rounded-xl border border-rose-300 bg-rose-50 text-rose-700 text-xs font-medium`;
-        fb.className = 'mt-2 text-xs font-semibold text-rose-600';
-        fb.textContent = `아쉬워요! 정답은 '${meaning}' 입니다.`;
-      }
-      scrollToBottom();
-    }
-
-    // =========================================================================
-    // 6. Quick Actions & AI 질문
-    // =========================================================================
-    function handleQuickAction(action) {
-      if (isBusy) return;
-      if (!currentWord) pickNextWordForLevel(currentLevel);
-
-      if (action === 'new') {
-        appendUserMessage(`✨ ${currentLevel} 새 단어 알려줘`);
-        const nextWord = pickNextWordForLevel(currentLevel);
-        appendAiMessage(
-          `좋아요! 다음 <strong>${currentLevel}</strong> 단어는 이거예요. 발음(🔊)도 눌러서 같이 읽어보세요!`,
-          nextWord
-        );
-      } else if (action === 'quiz') {
-        appendUserMessage('🧩 방금 단어 퀴즈 내줘');
-        appendQuizBubble(currentWord);
-      } else if (action === 'dialogue') {
-        askAi(`'${currentWord.kanji}(${currentWord.reading})' 단어를 넣어서 실제 일본인 친구와 나누는 짧은 대화(2~3턴)와 한국어 해석을 만들어줘.`);
-      } else if (action === 'nuance') {
-        askAi(`'${currentWord.kanji}(${currentWord.reading}, ${currentWord.meaning})'의 뉘앙스와 비슷한 유의어와의 차이점을 쉽게 알려줘.`);
-      } else if (action === 'keigo') {
-        askAi(`'${currentWord.kanji}(${currentWord.reading})'를 경어(존댓말/겸양어/정중어)나 직장/격식 있는 자리에서는 어떻게 표현하는지 알려줘.`);
-      }
-    }
-
-    function handleUserSubmit(e) {
-      e.preventDefault();
-      if (isBusy) return;
-      const input = document.getElementById('chat-input');
-      const text = input.value.trim();
-      if (!text) return;
-      input.value = '';
-      askAi(text);
-    }
-
-    async function askAi(userPrompt) {
-      if (!user) { showLogin(userPrompt); return; }
-      isBusy = true;
-      document.getElementById('send-btn').disabled = true;
-      appendUserMessage(userPrompt);
-      const typingEl = appendTypingIndicator();
-
+    async function ask(q) {
+      if (busy) return;
+      if (!user) { showLogin(q); return; }
+      busy = true; $('send').disabled = true;
+      me(q);
+      const wait = ai('답을 쓰고 있어요…', 'wait'), content = withWord(q), uid = user.uid;
       try {
-        const data = await callAsk({ messages: [...chatTurns, { role: 'user', content: withWord(userPrompt) }].slice(-8), level: currentLevel });
-        typingEl.remove();
-        appendAiMessage(formatSimpleMarkdown(data.answer));
-        if (!data.offTopic) chatTurns.push({ role: 'user', content: withWord(userPrompt) }, { role: 'assistant', content: data.answer });
-        showUsage(data);
+        const r = await callAsk({ messages: [...turns, { role: 'user', content }].slice(-8), level });
+        wait.remove();
+        aiRich(r.answer);
+        if (!r.offTopic && user && user.uid === uid) turns.push({ role: 'user', content }, { role: 'assistant', content: r.answer });
+        showUsage(r);
       } catch (err) {
-        typingEl.remove();
-        if (err.code === 'login') { user = null; showUsage(null); showLogin(userPrompt); }
-        else {
-          appendAiMessage(escapeHtml(err.message));
-          document.getElementById('chat-input').value = userPrompt.slice(0, 500);
-        }
+        wait.remove();
+        if (err.code === 'login') { user = null; showUsage(null); showLogin(q); }
+        else { ai(err.message); if (!$('q').value) $('q').value = q.slice(0, 500); }
       } finally {
-        isBusy = false;
-        document.getElementById('send-btn').disabled = false;
+        busy = false; $('send').disabled = false;
       }
     }
 
     // 지금 보는 단어를 질문 앞에 붙인다 ("이 단어 예문 더 줘"처럼 물어도 알아듣게)
     function withWord(text) {
-      return currentWord ? `(지금 보는 단어: ${currentWord.kanji}, ${currentWord.reading}, ${currentWord.meaning})\n${text}` : text;
+      return word ? `(지금 보는 단어: ${word.kanji}, ${word.reading}, ${word.meaning})\n${text}` : text;
     }
 
     async function callAsk(body) {
@@ -692,18 +358,17 @@
     }
 
     function showUsage(s) {
-      document.getElementById('ask-usage').textContent = !user ? '로그인하면 물어볼 수 있어요.' : s && s.limit != null ? `오늘 ${s.used || 0}/${s.limit}번` : '';
+      $('usage').textContent = !user ? '로그인하면 물어볼 수 있어요.' : s && s.limit != null ? `오늘 ${s.used || 0}/${s.limit}번 물어봤어요.` : '';
     }
 
-    // 로그인 상자를 대화 안에 띄운다. 로그인하면 묻던 질문을 입력칸에 되돌려 놓는다
-    function showLogin(question) {
-      document.querySelectorAll('.login-msg').forEach(el => el.remove());
-      if (question) document.getElementById('chat-input').value = question.slice(0, 500);
-      if (!account) { appendAiMessage('로그인 준비 중이에요. 잠시 후 다시 보내 주세요.'); return; }
-      const msg = appendAiMessage('LUMI ai에게 물어보려면 로그인해 주세요. <strong>nihongodic</strong> 계정을 그대로 써요.<div class="login-slot mt-2.5"></div>');
-      msg.classList.add('login-msg');
-      msg.querySelector('.login-slot').append(account.loginForm('ko').el);
-      scrollToBottom();
+    // 로그인 상자를 대화 안에 띄운다. 묻던 질문은 입력칸에 남겨 둔다
+    const dropLogin = () => document.querySelectorAll('.msg.login').forEach(m => m.remove());
+    function showLogin(q) {
+      dropLogin();
+      if (q) $('q').value = q.slice(0, 500);
+      if (!account) { ai('로그인 준비 중이에요. 잠시 뒤에 다시 보내 주세요.'); return; }
+      ai('로그인하면 물어볼 수 있어요. nihongodic 계정을 그대로 써요.', 'login').append(account.loginForm('ko').el);
+      chat.scrollTop = chat.scrollHeight;
     }
 
     // /shared/account.js 를 다 읽으면 불린다
@@ -712,176 +377,65 @@
       mod.onUser(u => {
         const before = user && user.uid;
         user = u || null;
-        if (before && before !== (user && user.uid)) chatTurns = [];
+        if (before && before !== (user && user.uid)) turns = [];
         showUsage(null);
         if (!user) return;
-        document.querySelectorAll('.login-msg').forEach(el => el.remove());
+        dropLogin();
         callAsk().then(showUsage).catch(() => {});
       });
     }
 
-    // =========================================================================
-    // 7. Web Speech API Pronunciation (ja-JP)
-    // =========================================================================
-    function speakJapanese(text) {
-      if (!('speechSynthesis' in window)) {
-        showToast('이 브라우저는 음성 합성을 지원하지 않아요.');
-        return;
-      }
-      window.speechSynthesis.cancel();
-      const utter = new SpeechSynthesisUtterance(text);
-      utter.lang = 'ja-JP';
-      utter.rate = 0.92;
-      window.speechSynthesis.speak(utter);
+    function speak(text) {
+      if (!('speechSynthesis' in window)) { ai('이 브라우저는 소리 내어 읽기를 지원하지 않아요.'); return; }
+      speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(text);
+      u.lang = 'ja-JP'; u.rate = 0.92;
+      speechSynthesis.speak(u);
     }
 
-    // =========================================================================
-    // 8. Saved Vocabulary Drawer (localStorage)
-    // =========================================================================
-    function toggleDrawer(open) {
-      const panel = document.getElementById('saved-drawer');
-      const backdrop = document.getElementById('drawer-backdrop');
-      if (open) {
-        renderDrawerList();
-        panel.classList.remove('closed');
-        panel.classList.add('open');
-        backdrop.classList.remove('hidden-fade');
-        backdrop.classList.add('visible-fade');
-      } else {
-        panel.classList.remove('open');
-        panel.classList.add('closed');
-        backdrop.classList.remove('visible-fade');
-        backdrop.classList.add('hidden-fade');
-      }
+    /* ---------- 내 단어장 (이 기기 localStorage) ---------- */
+    function toggleSave(w) {
+      saved = isSaved(w) ? saved.filter(s => s.id !== w.id) : [w, ...saved];
+      keep();
+    }
+    function keep() {
+      try { localStorage.setItem('onewordcard_chat_saved', JSON.stringify(saved)); } catch (e) {}
+      paintWords();
+    }
+    function paintWords() {
+      $('words-count').textContent = saved.length || '';
+      document.querySelectorAll('[data-save]').forEach(b => b.setAttribute('aria-pressed', saved.some(s => s.id === b.dataset.save)));
+      $('words-empty').hidden = saved.length > 0;
+      $('word-list').hidden = $('words-clear').hidden = !saved.length;
+      $('word-list').replaceChildren(...saved.map(w => {
+        const li = el('li'), d = el('div'), b = el('b', null, w.kanji), r = el('small', null, w.reading); b.lang = r.lang = 'ja';
+        d.append(b, r, el('p', null, w.meaning));
+        const again = el('button', 'again', '다시 보기'); again.type = 'button';
+        again.onclick = () => { $('words').close(); word = w; wordCard(w); };
+        const del = el('button', 'round'); del.type = 'button'; del.innerHTML = TRASH; del.setAttribute('aria-label', `${w.kanji} 지우기`);
+        del.onclick = () => toggleSave(w);
+        li.append(d, again, del); return li;
+      }));
     }
 
-    function persistSaved() {
-      localStorage.setItem('onewordcard_chat_saved', JSON.stringify(savedWords));
-      updateSavedBadge();
-      syncAllCardBookmarkIcons();
-    }
+    document.querySelectorAll('.levels button').forEach(b => { b.onclick = () => setLevel(b.dataset.level); });
+    document.querySelectorAll('[data-do]').forEach(b => { b.onclick = () => act(b.dataset.do); });
+    $('ask').onsubmit = e => {
+      e.preventDefault();
+      const q = $('q').value.trim();
+      if (!q || busy) return;
+      $('q').value = '';
+      ask(q);
+    };
+    $('words-open').onclick = () => $('words').showModal();
+    $('words-close').onclick = () => $('words').close();
+    $('words').onclick = e => { if (e.target === $('words')) $('words').close(); };
+    $('words-clear').onclick = () => { if (confirm('저장한 단어를 모두 지울까요?')) { saved = []; keep(); } };
 
-    function updateSavedBadge() {
-      document.getElementById('saved-badge').textContent = savedWords.length;
-    }
-
-    function syncAllCardBookmarkIcons() {
-      document.querySelectorAll('.bookmark-card-btn').forEach(btn => {
-        const id = btn.dataset.bookmarkId;
-        const saved = savedWords.some(w => w.id === id);
-        btn.className = `bookmark-card-btn p-2 rounded-xl border transition-colors ${saved ? 'bg-amber-50 border-amber-200 text-amber-500' : 'bg-slate-50 border-slate-200/70 text-slate-400 hover:text-amber-500'}`;
-        btn.innerHTML = `<i data-lucide="star" class="w-4 h-4 ${saved ? 'fill-amber-400' : ''}"></i>`;
-      });
-      renderIcons();
-    }
-
-    function toggleBookmarkByCard(word) {
-      const idx = savedWords.findIndex(w => w.id === word.id);
-      if (idx >= 0) {
-        savedWords.splice(idx, 1);
-        showToast('내 단어장에서 삭제했어요.');
-      } else {
-        savedWords.unshift(word);
-        showToast('⭐ 내 단어장에 저장했어요!');
-      }
-      persistSaved();
-      renderDrawerList();
-    }
-
-    function removeSavedWord(id) {
-      savedWords = savedWords.filter(w => w.id !== id);
-      persistSaved();
-      renderDrawerList();
-      showToast('단어를 삭제했어요.');
-    }
-
-    function clearAllSaved() {
-      savedWords = [];
-      persistSaved();
-      renderDrawerList();
-      showToast('내 단어장을 모두 비웠어요.');
-    }
-
-    function reviewInChat(id) {
-      const word = savedWords.find(w => w.id === id);
-      if (!word) return;
-      toggleDrawer(false);
-      setCurrentWord(word);
-      appendUserMessage(`📖 '${word.kanji}' 단어 다시 복습할래`);
-      appendAiMessage(
-        `저장해 두신 <strong>${word.kanji}</strong>(${word.reading}) 단어를 다시 꺼내왔어요! 예문을 함께 읽어보거나 뉘앙스·경어를 물어보세요.`,
-        word
-      );
-    }
-
-    function renderDrawerList() {
-      const container = document.getElementById('drawer-list');
-      const footer = document.getElementById('drawer-footer');
-      const countText = document.getElementById('drawer-count-text');
-
-      if (savedWords.length === 0) {
-        footer.classList.add('hidden');
-        container.innerHTML = `
-          <div class="h-full flex flex-col items-center justify-center text-center px-6 py-12 space-y-2.5">
-            <div class="w-12 h-12 rounded-2xl bg-slate-200/70 text-slate-400 flex items-center justify-center">
-              <i data-lucide="star" class="w-6 h-6"></i>
-            </div>
-            <p class="text-sm font-bold text-slate-700">아직 저장한 단어가 없어요</p>
-            <p class="text-xs text-slate-500 leading-relaxed">채팅 속 단어 카드의 ⭐ 버튼을 눌러<br>나만의 단어장을 모아보세요.</p>
-          </div>
-        `;
-        renderIcons();
-        return;
-      }
-
-      footer.classList.remove('hidden');
-      countText.textContent = `총 ${savedWords.length}개 저장됨`;
-
-      container.innerHTML = savedWords.map(w => `
-        <div class="bg-white rounded-2xl border border-slate-200/90 p-3 shadow-sm space-y-2">
-          <div class="flex items-start justify-between gap-2">
-            <div class="min-w-0">
-              <div class="flex items-center gap-1.5">
-                <span class="px-1.5 py-0.5 rounded-md text-[10px] font-bold bg-indigo-50 text-indigo-700">${w.level}</span>
-                <span class="font-jp text-base font-bold text-slate-900">${w.kanji}</span>
-                <span class="font-jp text-[11px] text-indigo-600 font-medium">${w.reading}</span>
-              </div>
-              <p class="text-xs font-semibold text-slate-700 mt-0.5">${w.meaning}</p>
-            </div>
-            <div class="flex items-center gap-1 shrink-0">
-              <button onclick="speakJapanese('${w.reading.replace(/'/g, "\\'")}')" title="발음 듣기" class="p-1.5 rounded-lg bg-slate-50 hover:bg-indigo-50 text-slate-500 hover:text-indigo-600 transition-colors">
-                <i data-lucide="volume-2" class="w-3.5 h-3.5"></i>
-              </button>
-              <button onclick="removeSavedWord('${w.id}')" title="삭제" class="p-1.5 rounded-lg bg-slate-50 hover:bg-rose-50 text-slate-400 hover:text-rose-600 transition-colors">
-                <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
-              </button>
-            </div>
-          </div>
-          <button onclick="reviewInChat('${w.id}')" class="w-full py-1.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-[11px] font-semibold transition-colors flex items-center justify-center gap-1">
-            <i data-lucide="message-circle" class="w-3.5 h-3.5"></i>
-            챗으로 복습
-          </button>
-        </div>
-      `).join('');
-
-      renderIcons();
-    }
-
-    // =========================================================================
-    // 9. Toast Helper
-    // =========================================================================
-    let toastTimer = null;
-    function showToast(msg) {
-      const toast = document.getElementById('toast');
-      toast.textContent = msg;
-      toast.classList.remove('opacity-0', 'pointer-events-none');
-      toast.classList.add('opacity-100');
-      clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => {
-        toast.classList.remove('opacity-100');
-        toast.classList.add('opacity-0', 'pointer-events-none');
-      }, 1900);
-    }
+    paintWords();
+    ai('안녕하세요, 일본어 AI 선생님 LUMI ai예요. 이 단어부터 볼까요? 궁금한 건 무엇이든 물어보세요.');
+    wordCard(nextWord());
+    chat.scrollTop = 0;   // 처음에는 인사부터 보이게
   </script>
   <script type="module">
     import * as account from '/shared/account.js';

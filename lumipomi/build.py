@@ -76,7 +76,7 @@ def rel(s, old, new):
 
 
 def sub_once(s, pattern, repl, what):
-    t, n = re.subn(pattern, lambda m: repl, s, count=1, flags=re.S)
+    t, n = re.subn(pattern, repl if callable(repl) else lambda m: repl, s, count=1, flags=re.S)
     if n != 1:
         fail('nav.js 에서 바꿀 자리를 못 찾음: ' + what)
     return t
@@ -132,6 +132,17 @@ def make_nav(b):
     return '/* 생성물: lumipomi/build.py 가 public/shared/nav.js 를 LUMI company 용으로 바꾼 사본. 직접 고치지 말 것 */\n' + s
 
 
+def make_ai_nav():
+    """LUMI ai(/ai/)는 nihongodic.com 의 한 서비스처럼 보이게 그쪽 메뉴를 그대로 쓴다. 안쪽 주소만 전체 주소로 바꾼다."""
+    with open(os.path.join(PUBLIC, 'shared', 'nav.js'), encoding='utf-8') as fh:
+        s = fh.read()
+    for name, end in (('NAMES', '};'), ('GROUPS', '];'), ('TOOLS', '];')):
+        s = sub_once(s, r'var ' + name + r' = [\[{].*?\n  ' + re.escape(end), lambda m: m.group(0).replace('"/', f'"{OLD}/'), f'{name} (/ai/)')
+    s = sub_once(s, re.escape('<a class="home" href="/">'), f'<a class="home" href="{OLD}/">', 'home 링크 (/ai/)')
+    s = s.replace('href="/mypage/"', f'href="{OLD}/mypage/"')
+    return '/* 생성물: lumipomi/build.py 가 public/shared/nav.js 의 주소를 바꾼 사본. 직접 고치지 말 것 */\n' + s
+
+
 def copy_shared(dist, base):
     sh = os.path.join(dist, 'shared')
     os.makedirs(sh, exist_ok=True)
@@ -147,6 +158,10 @@ def build_lumi():
     fresh(DIST)
     copytree(SITE, DIST)
     copy_shared(DIST, '')
+    # LUMI ai: nihongodic.com 과 같은 메뉴와 색
+    with open(os.path.join(DIST, 'ai', 'nav.js'), 'w', encoding='utf-8') as fh:
+        fh.write(make_ai_nav())
+    shutil.copy2(os.path.join(PUBLIC, 'shared', 'site.css'), os.path.join(DIST, 'shared', 'site.css'))
     og = os.path.join(DIST, 'shared', 'og')
     os.makedirs(og, exist_ok=True)
     for name in ('geumbaeji', 'guild', 'politics'):

@@ -3,6 +3,8 @@
 //   vocab-detail.js 영어 뜻·예문·출처. 화면이 뜬 뒤에 받아 같은 단어 객체에 채우고 "nd:vocab-detail" 을 알린다
 // 사용: node tools/vocab/build.js          (vocabulary.js 를 고친 뒤)
 //       node tools/vocab/build.js --check  (두 파일이 원본과 맞는지. 다르면 종료 코드 1. tools/check/smoke.js 가 부른다)
+// 예문의 source: "Tatoeba"(sourceId 는 그 문장 번호, 우리말 뜻은 고친 것도 있다) · "Reviewed"(예전에 고친 것) · "AI"(2026-12-25 검토 때 새로 쓴 것, sourceId 없음).
+//   "AI" 예문은 모델을 가르칠 때 정답으로 쓰지 않는다. N5 예문은 N5·N4 한자 밖의 말을 되도록 가나로 쓴다
 const fs = require("fs"), path = require("path"), vm = require("vm"), crypto = require("crypto");
 const dir = path.join(__dirname, "../../public/japanese");
 const read = (f) => fs.readFileSync(path.join(dir, f), "utf8");

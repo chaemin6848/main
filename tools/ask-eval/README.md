@@ -58,5 +58,5 @@ Cloudflare 하루 한도가 끝났을 때 쓴다. RunPod Hub 의 vLLM(worker-vll
 - 그래픽카드 24GB, Active workers 0, Max workers 1, Idle timeout 120초. 7일 동안 질문이 없으면 RunPod 이 Max workers 를 0 으로 내린다
 - `runpod-endpoint.mjs` 가 이 설정으로 `ask-gemma` 를 찾거나 만든다. 키에 serverless 쓰기 권한이 있어야 한다. `RUNPOD_ENDPOINT_ID` 를 넣으면 그 서버를 쓴다
 - 시험: 저장소 비밀 값 `RUNPOD_API_KEY` 를 넣고 `run.txt` 첫 줄을 `host=runpod sets=dev,test reps=1` 로. 안 되면 까닭이 `results/runpod-error.md` 에 남는다
-- 추가 학습본 시험: 비밀 값 `HF_TOKEN`(허깅페이스 읽기)을 넣고 첫 줄에 `lora=1` 을 더한다. 토큰 주인의 학습 파일을 모두 붙인 `ask-lora` 서버에 원래 모델과 학습본(`lora1`, `lora2`, 이름순)을 같은 조건으로 묻는다. 저장소 이름은 결과에 남기지 않는다
+- 추가 학습본 시험: 비밀 값 `HF_TOKEN`(허깅페이스 읽기)을 넣고 첫 줄에 `lora=1` 을 더한다. 토큰 주인의 학습 파일을 모두 붙인 `ask-lora` 서버에 원래 모델과 학습본(`lora1`, `lora2`, 이름순)을 같은 조건으로 묻는다. 저장소 이름은 결과에 남기지 않는다. `only=lora3` 을 더하면 원래 모델과 그 학습본에게만 물어 서버 시간을 아낀다
 - 12월 24일 결과(4비트, 64문제를 2번씩, 128번 중 통과): 원래 모델 112, `lora1` 114, `lora2` 107(시간 초과 2번). `lora1` 은 원래와 같은 수준이고 `lora2` 는 읽기와 설명이 더 자주 틀려 서비스에 쓰지 않는다. 학습본은 답도 7초에서 11~12초로 느려졌다(한꺼번에 4개씩 물음)

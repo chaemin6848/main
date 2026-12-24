@@ -1,2 +1,2 @@
-host=runpod lora=1 sets=dev,test reps=2
-(첫 줄만 읽는다. 다시 돌린 까닭: 추가 학습한 파일이 하나 늘어 함께 견줌)
+host=runpod lora=1 only=lora3 sets=dev,test reps=2
+(첫 줄만 읽는다. 다시 돌린 까닭: 새 학습 파일 하나만 원래 모델과 견줌)

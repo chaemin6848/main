@@ -9,7 +9,7 @@ import { runpodEndpoint, loraSpec, SPEC } from "./runpod-endpoint.mjs";
 // 공개 모델: OPEN_URL 에 llama-server 같은 OpenAI 방식 서버 주소를 주면 거기에 묻는다. OPEN_NAME 은 결과에 적을 이름
 const arg = Object.fromEntries((process.argv[2] || "").trim().split(/\s+/).filter(Boolean).map((s) => s.split("=")));
 // host=runpod: 서비스와 같은 RunPod 서버리스의 Gemma 에게 묻는다 (키 RUNPOD_API_KEY. RUNPOD_ENDPOINT_ID 가 없으면 만들어 쓴다)
-// lora=1: 추가 학습한 파일을 붙인 서버에 원래 모델과 학습본을 같은 조건으로 묻는다 (키 HF_TOKEN)
+// lora=1: 추가 학습한 파일을 붙인 서버에 원래 모델과 학습본을 같은 조건으로 묻는다 (키 HF_TOKEN). only=lora3 을 더하면 원래 모델과 그 학습본만
 const POD = arg.host === "runpod";
 let hide = [process.env.HF_TOKEN, process.env.RUNPOD_API_KEY];   // 결과와 기록은 공개된다. 키와 비공개 저장소 이름은 가린다
 const safe = (s) => hide.map((x) => (x || "").trim()).filter(Boolean).reduce((t, x) => t.replaceAll(x, "***"), String(s));
@@ -47,7 +47,7 @@ if (POD) {   // 먼저 깨운다. 처음에는 모델을 내려받느라 오래 
   catch (e) { stopPod(new Error(`서버가 안 켜짐: ${e.message}`)); }
 }
 
-const names = OPEN ? [NAME, ...(LORA ? LORA.names : [])] : (arg.variants || "now").split(","), sets = (arg.sets || "dev").split(","), reps = Number(arg.reps || 1);
+const names = OPEN ? [NAME, ...(LORA ? LORA.names.filter((n) => !arg.only || arg.only.split(",").includes(n)) : [])] : (arg.variants || "now").split(","), sets = (arg.sets || "dev").split(","), reps = Number(arg.reps || 1);
 const items = JSON.parse(readFileSync(new URL("./questions.json", import.meta.url), "utf8")).filter((q) => sets.includes(q.set));
 const KEY = ((process.env.ANTHROPIC_API_KEY || "").match(/sk-ant-[A-Za-z0-9_-]{20,}/) || [])[0];
 if (!KEY && !OPEN) { console.log("ANTHROPIC_API_KEY 가 없음"); process.exit(1); }

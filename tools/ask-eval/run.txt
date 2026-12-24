@@ -1,1 +1,1 @@
-host=runpod sets=dev reps=1
+host=runpod sets=dev,test reps=1

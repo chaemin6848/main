@@ -4,11 +4,11 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content" />
   <title>LUMI ai | 일본어 AI 선생님</title>
-  <meta name="description" content="LUMI ai는 단어, 문법, 비슷한 말의 차이, 경어까지 일본어를 물어보면 바로 답해 주는 AI 선생님입니다. JLPT N5~N1 단어 카드와 퀴즈, 내 단어장도 함께 쓸 수 있습니다." />
+  <meta name="description" content="LUMI ai는 단어, 문법, 비슷한 말의 차이, 경어까지 일본어를 물어보면 바로 답해 주는 AI 선생님입니다. JLPT N5~N1 단어 8,500개의 카드와 퀴즈, 내 단어장도 함께 쓸 수 있습니다." />
   <link rel="canonical" href="https://lumipomi.com/ai/" />
   <link rel="icon" type="image/png" href="./lumi-logo.png" />
   <meta property="og:title" content="LUMI ai | 일본어 AI 선생님" />
-  <meta property="og:description" content="LUMI ai는 단어, 문법, 비슷한 말의 차이, 경어까지 일본어를 물어보면 바로 답해 주는 AI 선생님입니다. JLPT N5~N1 단어 카드와 퀴즈, 내 단어장도 함께 쓸 수 있습니다." />
+  <meta property="og:description" content="LUMI ai는 단어, 문법, 비슷한 말의 차이, 경어까지 일본어를 물어보면 바로 답해 주는 AI 선생님입니다. JLPT N5~N1 단어 8,500개의 카드와 퀴즈, 내 단어장도 함께 쓸 수 있습니다." />
   <meta property="og:url" content="https://lumipomi.com/ai/" />
   <meta property="og:image" content="https://lumipomi.com/ai/lumi-logo.png" />
   <meta name="twitter:image" content="https://lumipomi.com/ai/lumi-logo.png" />
@@ -16,7 +16,7 @@
   <meta name="twitter:card" content="summary_large_image" />
   <meta property="og:site_name" content="LUMI ai" />
   <meta property="og:locale" content="ko_KR" />
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "name": "LUMI ai", "url": "https://lumipomi.com/ai/", "applicationCategory": "EducationalApplication", "operatingSystem": "Web", "inLanguage": "ko", "description": "LUMI ai는 단어, 문법, 비슷한 말의 차이, 경어까지 일본어를 물어보면 바로 답해 주는 AI 선생님입니다. JLPT N5~N1 단어 카드와 퀴즈, 내 단어장도 함께 쓸 수 있습니다.", "publisher": {"@type": "Organization", "name": "LUMI company", "url": "https://lumipomi.com/"}}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "name": "LUMI ai", "url": "https://lumipomi.com/ai/", "applicationCategory": "EducationalApplication", "operatingSystem": "Web", "inLanguage": "ko", "description": "LUMI ai는 단어, 문법, 비슷한 말의 차이, 경어까지 일본어를 물어보면 바로 답해 주는 AI 선생님입니다. JLPT N5~N1 단어 8,500개의 카드와 퀴즈, 내 단어장도 함께 쓸 수 있습니다.", "publisher": {"@type": "Organization", "name": "LUMI company", "url": "https://lumipomi.com/"}}</script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@700&family=Noto+Sans+JP:wght@400;700&family=Noto+Sans+KR:wght@400;500;700;800;900&display=swap" rel="stylesheet">
@@ -51,16 +51,19 @@
     .msg.login { width: 100%; max-width: 420px; }
 
     /* 단어 카드: 단어 한 장과 같은 남색 무대, 흰 카드, 하늘색 말풍선 */
-    .stage { align-self: stretch; flex: none; display: grid; gap: 16px; padding: 30px 20px 18px; border-radius: 22px; background: var(--stage); color: #fff; }
+    .stage { align-self: stretch; flex: none; display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; padding: 30px 20px 18px; border-radius: 22px; background: var(--stage); color: #fff; }
     .stage :focus-visible { outline-color: #fff; }
     .face { position: relative; justify-self: center; min-width: 124px; max-width: 80%; padding: 24px 24px 20px; border: 3px solid var(--edge); border-radius: 18px; background: var(--face); color: #14284a; text-align: center; }
     .face b { display: block; font: 700 38px/1.2 var(--round); }
+    .face b.long { font-size: 26px; overflow-wrap: anywhere; }
     .face small { display: block; margin-top: 4px; font: 700 15px/1.4 var(--round); color: #50607a; }
-    .face span { position: absolute; top: -20px; left: calc(100% - 34px); width: max-content; max-width: 130px; padding: 4px 13px; border: 3px solid var(--edge); border-radius: 18px; background: var(--pop); font-size: 15px; font-weight: 700; line-height: 1.35; }
+    .pop { padding: 4px 13px; border: 3px solid var(--edge); border-radius: 18px; background: var(--pop); color: #14284a; font-size: 15px; font-weight: 700; line-height: 1.35; text-align: center; }
+    .face .pop { position: absolute; top: -20px; left: calc(100% - 34px); width: max-content; max-width: 130px; }
+    .stage > .pop { justify-self: center; max-width: 100%; margin: -14px 0 -30px; z-index: 1; }   /* 긴 뜻이나 긴 단어: 카드 위 가운데에 */
     .stage .ex { margin: 0; text-align: center; font: 500 17px/1.6 var(--jp); }
     .stage .ex small { display: block; font: 400 14px/1.5 var(--sans); color: #c6d5e9; }
-    .stage-row { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
-    .stage-row button { display: flex; align-items: center; justify-content: center; gap: 6px; min-height: 46px; padding: 6px; border: 0; border-radius: 12px; background: #2b4a73; color: #fff; font-size: 14.5px; font-weight: 700; }
+    .stage-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+    .stage-row button { display: flex; align-items: center; justify-content: center; gap: 6px; min-height: 46px; padding: 6px; border: 0; border-radius: 12px; background: #2b4a73; color: #fff; font-size: 14.5px; font-weight: 700; white-space: nowrap; }
     .stage-row button:hover { background: #3a5f90; }
     .stage-row svg { width: 17px; height: 17px; flex: none; }
     .stage-row [aria-pressed="true"] { background: var(--yellow); color: #14284a; }
@@ -180,62 +183,34 @@
   </dialog>
 
   <script>
-    // 급수마다 보여 주는 단어
-    const VOCAB_DATA = {
-      N5: [
-        { id: 'n5-1', level: 'N5', kanji: '食べる', reading: 'たべる', romaji: 'taberu', pos: '동사', meaning: '먹다', exampleJp: '朝ごはんを食べます。', exampleKo: '아침밥을 먹습니다.' },
-        { id: 'n5-2', level: 'N5', kanji: '飲む', reading: 'のむ', romaji: 'nomu', pos: '동사', meaning: '마시다', exampleJp: '毎日水を飲みます。', exampleKo: '매일 물을 마십니다.' },
-        { id: 'n5-3', level: 'N5', kanji: '電車', reading: 'でんしゃ', romaji: 'densha', pos: '명사', meaning: '전철', exampleJp: '電車で会社に行きます。', exampleKo: '전철로 회사에 갑니다.' },
-        { id: 'n5-4', level: 'N5', kanji: '静か', reading: 'しずか', romaji: 'shizuka', pos: 'な형용사', meaning: '조용하다', exampleJp: 'この図書館は静かです。', exampleKo: '이 도서관은 조용합니다.' },
-        { id: 'n5-5', level: 'N5', kanji: '約束', reading: 'やくそく', romaji: 'yakusoku', pos: '명사', meaning: '약속', exampleJp: '友達と約束があります。', exampleKo: '친구와 약속이 있습니다.' },
-        { id: 'n5-6', level: 'N5', kanji: '勉強する', reading: 'べんきょうする', romaji: 'benkyousuru', pos: '동사', meaning: '공부하다', exampleJp: '日本語を勉強しています。', exampleKo: '일본어를 공부하고 있습니다.' }
-      ],
-      N4: [
-        { id: 'n4-1', level: 'N4', kanji: '準備', reading: 'じゅんび', romaji: 'junbi', pos: '명사', meaning: '준비', exampleJp: '旅行の準備をしました。', exampleKo: '여행 준비를 했습니다.' },
-        { id: 'n4-2', level: 'N4', kanji: '経験', reading: 'けいけん', romaji: 'keiken', pos: '명사', meaning: '경험', exampleJp: 'いい経験になりました。', exampleKo: '좋은 경험이 되었습니다.' },
-        { id: 'n4-3', level: 'N4', kanji: '習慣', reading: 'しゅうかん', romaji: 'shuukan', pos: '명사', meaning: '습관', exampleJp: '早起きの習慣をつけたい。', exampleKo: '일찍 일어나는 습관을 들이고 싶다.' },
-        { id: 'n4-4', level: 'N4', kanji: '続ける', reading: 'つづける', romaji: 'tsuzukeru', pos: '동사', meaning: '계속하다', exampleJp: '毎日少しずつ続けます。', exampleKo: '매일 조금씩 계속합니다.' },
-        { id: 'n4-5', level: 'N4', kanji: '安心', reading: 'あんしん', romaji: 'anshin', pos: '명사', meaning: '안심', exampleJp: 'それを聞いて安心しました。', exampleKo: '그 말을 듣고 안심했습니다.' },
-        { id: 'n4-6', level: 'N4', kanji: '説明', reading: 'せつめい', romaji: 'setsumei', pos: '명사', meaning: '설명', exampleJp: 'わかりやすく説明してください。', exampleKo: '알기 쉽게 설명해 주세요.' }
-      ],
-      N3: [
-        { id: 'n3-1', level: 'N3', kanji: '確認', reading: 'かくにん', romaji: 'kakunin', pos: '명사', meaning: '확인', exampleJp: 'メールの内容を確認します。', exampleKo: '메일의 내용을 확인합니다.' },
-        { id: 'n3-2', level: 'N3', kanji: '解決', reading: 'かいけつ', romaji: 'kaiketsu', pos: '명사', meaning: '해결', exampleJp: '問題が無事に解決した。', exampleKo: '문제가 무사히 해결되었다.' },
-        { id: 'n3-3', level: 'N3', kanji: '表情', reading: 'ひょうじょう', romaji: 'hyoujou', pos: '명사', meaning: '표정', exampleJp: '彼女の表情が明るくなった。', exampleKo: '그녀의 표정이 밝아졌다.' },
-        { id: 'n3-4', level: 'N3', kanji: '影響', reading: 'えいきょう', romaji: 'eikyou', pos: '명사', meaning: '영향', exampleJp: '天気が予定に影響する。', exampleKo: '날씨가 일정에 영향을 미친다.' },
-        { id: 'n3-5', level: 'N3', kanji: '努力', reading: 'どりょく', romaji: 'doryoku', pos: '명사', meaning: '노력', exampleJp: '努力はきっと報われる。', exampleKo: '노력은 반드시 보답받는다.' },
-        { id: 'n3-6', level: 'N3', kanji: '感覚', reading: 'かんかく', romaji: 'kankaku', pos: '명사', meaning: '감각', exampleJp: '時間の感覚がなくなる。', exampleKo: '시간 감각이 없어진다.' }
-      ],
-      N2: [
-        { id: 'n2-1', level: 'N2', kanji: '把握', reading: 'はあく', romaji: 'haaku', pos: '명사', meaning: '파악', exampleJp: '全体の状況を把握する。', exampleKo: '전체의 상황을 파악하다.' },
-        { id: 'n2-2', level: 'N2', kanji: '検討', reading: 'けんとう', romaji: 'kentou', pos: '명사', meaning: '검토', exampleJp: '新しい案を検討しています。', exampleKo: '새로운 안건을 검토하고 있습니다.' },
-        { id: 'n2-3', level: 'N2', kanji: '矛盾', reading: 'むじゅん', romaji: 'mujun', pos: '명사', meaning: '모순', exampleJp: '言っていることに矛盾がある。', exampleKo: '말하는 내용에 모순이 있다.' },
-        { id: 'n2-4', level: 'N2', kanji: '傾向', reading: 'けいこう', romaji: 'keikou', pos: '명사', meaning: '경향', exampleJp: '最近はリモートワークの傾向がある。', exampleKo: '최근에는 재택근무 경향이 있다.' },
-        { id: 'n2-5', level: 'N2', kanji: '改善', reading: 'かいぜん', romaji: 'kaizen', pos: '명사', meaning: '개선', exampleJp: 'サービスの質を改善する。', exampleKo: '서비스의 질을 개선하다.' },
-        { id: 'n2-6', level: 'N2', kanji: '印象', reading: 'いんしょう', romaji: 'inshou', pos: '명사', meaning: '인상', exampleJp: '第一印象がとても良かった。', exampleKo: '첫인상이 매우 좋았다.' }
-      ],
-      N1: [
-        { id: 'n1-1', level: 'N1', kanji: '妥協', reading: 'だきょう', romaji: 'dakyou', pos: '명사', meaning: '타협', exampleJp: '品質については一切妥協しない。', exampleKo: '품질에 대해서는 일절 타협하지 않는다.' },
-        { id: 'n1-2', level: 'N1', kanji: '曖昧', reading: 'あいまい', romaji: 'aimai', pos: 'な형용사', meaning: '애매하다', exampleJp: '曖昧な表現は避けてください。', exampleKo: '애매한 표현은 피해 주세요.' },
-        { id: 'n1-3', level: 'N1', kanji: '懸念', reading: 'けねん', romaji: 'kenen', pos: '명사', meaning: '우려, 염려', exampleJp: '今後の影響が懸念される。', exampleKo: '향후의 영향이 우려된다.' },
-        { id: 'n1-4', level: 'N1', kanji: '遂行', reading: 'すいこう', romaji: 'suikou', pos: '명사', meaning: '수행', exampleJp: '任務を最後まで遂行する。', exampleKo: '임무를 끝까지 수행하다.' },
-        { id: 'n1-5', level: 'N1', kanji: '顕著', reading: 'けんちょ', romaji: 'kencho', pos: 'な형용사', meaning: '현저하다, 뚜렷하다', exampleJp: '顕著な成果が見られた。', exampleKo: '뚜렷한 성과가 나타났다.' },
-        { id: 'n1-6', level: 'N1', kanji: '網羅', reading: 'もうら', romaji: 'moura', pos: '명사', meaning: '망라, 빠짐없이 포함', exampleJp: '重要な単語を網羅している。', exampleKo: '중요한 단어를 모두 망라하고 있다.' }
-      ]
-    };
-
-    const ALL = Object.values(VOCAB_DATA).flat();
     const $ = id => document.getElementById(id);
     const chat = $('chat');
     const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
     const SPEAK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9zM16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg>';
+    const CHAT = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H11l-4 4v-4H4z"/></svg>';
     const STAR = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 2.7 5.8 6.3.8-4.6 4.4 1.2 6.3L12 17.2l-5.6 3.1 1.2-6.3L3 9.6l6.3-.8z"/></svg>';
     const TRASH = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg>';
 
     let level = 'N5', word = null, busy = false;
-    const pointer = { N5: 0, N4: 0, N3: 0, N2: 0, N1: 0 };
     let saved = [];
     try { const a = JSON.parse(localStorage.getItem('onewordcard_chat_saved') || '[]'); if (Array.isArray(a)) saved = a; } catch (e) {}
+    // 단어가 30개뿐이던 때(12월 24일까지)의 id(n5-1)를 지금 방식(표기:읽기)으로 바꾼다
+    saved = saved.filter(w => w && w.kanji && w.reading).map(w => ({ ...w, id: `${w.kanji}:${w.reading}` }));
+
+    /* ---------- 단어: 단어 한 장의 단어장 전체 (lumipomi/build.py 가 public/japanese 에서 급수별로 만든다) ---------- */
+    const lists = {};        // 급수 → 단어 목록 Promise
+    const SEEN_KEY = 'lumi_ai_seen';
+    let seen = {};           // 급수 → 이미 본 단어 id. 다 볼 때까지 같은 단어를 다시 내지 않는다
+    try { seen = JSON.parse(localStorage.getItem(SEEN_KEY) || '{}') || {}; } catch (e) {}
+    function loadWords(l) {
+      return lists[l] ||= fetch(`/ai/words/${l}.json`)
+        .then(r => { if (!r.ok) throw new Error(`words ${r.status}`); return r.json(); })
+        .then(rows => rows.map(([kanji, reading, meaning, exampleJp, exampleKo]) => ({ id: `${kanji}:${reading}`, level: l, kanji, reading, meaning, exampleJp, exampleKo })))
+        .catch(e => { delete lists[l]; throw e; });
+    }
+    // 소리 내어 읽거나 질문에 넣을 때: "～くらい; ぐらい" → "くらい", "スーパー (マーケット)" → "スーパー"
+    const plain = t => t.replace(/^～?[(（][^)）]*[)）]\s*/, '').split(/[;(（]/)[0].replace(/～/g, '').trim() || t;
+    const nameOf = w => { const k = plain(w.kanji), r = plain(w.reading); return k === r ? k : `${k}(${r})`; };
 
     // AI 답은 단어 한 장의 질문 창과 같은 서버(nihongodic.com/api/ask, 저장소 worker/index.js)가 준다.
     // 로그인한 사람만, 하루 횟수도 질문 창과 함께 센다. AI 키는 서버에만 있다(이 페이지에 넣지 말 것)
@@ -256,38 +231,69 @@
 
     const isSaved = w => saved.some(s => s.id === w.id);
     function wordCard(w) {
-      const s = el('section', 'stage'); s.setAttribute('aria-label', `${w.level} ${w.pos}`);
+      const s = el('section', 'stage'); s.setAttribute('aria-label', `${w.level} 단어`);
       const f = el('div', 'face');
-      const b = el('b', null, w.kanji), r = el('small', null, w.reading); b.lang = r.lang = 'ja';
-      f.append(b, r, el('span', null, w.meaning));
-      const ex = el('p', 'ex', w.exampleJp); ex.lang = 'ja';
-      const ko = el('small', null, w.exampleKo); ko.lang = 'ko'; ex.append(ko);
+      const b = el('b', w.kanji.length > 5 ? 'long' : null, w.kanji); b.lang = 'ja';
+      f.append(b);
+      if (w.reading !== w.kanji) { const r = el('small', null, w.reading); r.lang = 'ja'; f.append(r); }
+      const pop = el('span', 'pop', w.meaning);
+      if (w.kanji.length > 3 || w.reading.length > 6 || w.meaning.length > 7) s.append(pop, f);
+      else { f.append(pop); s.append(f); }
+      if (w.exampleJp) {
+        const ex = el('p', 'ex', w.exampleJp); ex.lang = 'ja';
+        const ko = el('small', null, w.exampleKo); ko.lang = 'ko'; ex.append(ko);
+        s.append(ex);
+      }
       const row = el('div', 'stage-row');
       const btn = (icon, text, fn) => { const x = el('button'); x.type = 'button'; x.innerHTML = icon; x.append(text); x.onclick = fn; row.append(x); return x; };
-      btn(SPEAK, '단어', () => speak(w.reading));
-      btn(SPEAK, '예문', () => speak(w.exampleJp));
+      btn(SPEAK, '단어', () => speak(plain(w.reading)));
+      if (w.exampleJp) btn(SPEAK, '예문', () => speak(w.exampleJp));
+      else btn(CHAT, '예문 묻기', () => { if (busy) return; word = w; ask(`${nameOf(w)}가 들어간 쉬운 예문 2개와 한국어 뜻을 알려 줘.`); });
       const st = btn(STAR, '저장', () => toggleSave(w));
       st.dataset.save = w.id; st.setAttribute('aria-pressed', isSaved(w));
-      s.append(f, ex, row);
+      s.append(row);
       put(s);
     }
 
-    function nextWord() {
-      const list = VOCAB_DATA[level];
-      word = list[pointer[level]++ % list.length];
-      return word;
+    // 지금 급수에서 아직 안 본 단어 하나를 무작위로 보여 준다. withExample: 예문 있는 단어부터 (처음 보이는 카드)
+    let turn = 0;
+    async function newWord(withExample) {
+      const l = level, t = ++turn;
+      let list;
+      try { list = await loadWords(l); }
+      catch (e) { if (t === turn) ai("단어를 불러오지 못했어요. 잠시 뒤에 '새 단어'를 눌러 주세요."); return; }
+      if (t !== turn) return;   // 받는 사이에 급수를 바꾸거나 다시 눌렀다
+      const done = new Set(Array.isArray(seen[l]) ? seen[l] : []);
+      let left = list.filter(w => !done.has(w.id));
+      if (!left.length) { done.clear(); left = list; ai(`${l} 단어 ${list.length.toLocaleString()}개를 모두 봤어요. 처음부터 다시 볼게요.`); }
+      const pool = withExample ? left.filter(w => w.exampleJp) : [];
+      word = pick(pool.length ? pool : left);
+      seen[l] = [...done.add(word.id)];
+      try { localStorage.setItem(SEEN_KEY, JSON.stringify(seen)); } catch (e) {}
+      wordCard(word);
     }
+    const pick = a => a[Math.floor(Math.random() * a.length)];
 
     function setLevel(l) {
       if (level === l) return;
       level = l;
       document.querySelectorAll('.levels button').forEach(b => b.setAttribute('aria-pressed', b.dataset.level === l));
-      ai(`${l} 단어로 바꿨어요.`);
-      wordCard(nextWord());
+      const m = ai(`${l} 단어로 바꿨어요.`);
+      loadWords(l).then(list => { m.textContent = `${l} 단어로 바꿨어요. 모두 ${list.length.toLocaleString()}개예요.`; }, () => {});
+      newWord(true);
     }
 
-    function quiz(w) {
-      const others = ALL.filter(x => x.meaning !== w.meaning).sort(() => Math.random() - 0.5).slice(0, 3);
+    // 보기는 같은 급수에서, 뜻이 겹치지 않고 모양(~다로 끝나는지)이 같은 단어로 고른다
+    async function quiz(w) {
+      let list;
+      try { list = await loadWords(w.level); } catch (e) { ai('퀴즈를 만들지 못했어요. 잠시 뒤에 다시 눌러 주세요.'); return; }
+      const parts = x => x.meaning.replace(/[(（][^)）]*[)）]/g, '').split(/[,;]/).map(p => p.trim()).filter(Boolean);
+      const verb = x => /다$/.test(parts(x)[0] || ''), used = new Set(parts(w)), others = [];
+      for (let i = 0; i < 2000 && others.length < 3; i++) {
+        const x = pick(list), p = parts(x);
+        if (!p.length || p.some(y => used.has(y)) || x.kanji === w.kanji || (i < 1000 && verb(x) !== verb(w))) continue;
+        p.forEach(y => used.add(y)); others.push(x);
+      }
       const m = ai(`${w.kanji}의 뜻은 무엇일까요?`), box = el('div', 'quiz'), out = el('p');
       out.hidden = true;
       const opts = [w, ...others].sort(() => Math.random() - 0.5).map(x => {
@@ -306,9 +312,10 @@
     /* ---------- 질문 ---------- */
     function act(what) {
       if (busy) return;
-      const w = word, name = `${w.kanji}(${w.reading})`;
-      if (what === 'new') wordCard(nextWord());
-      else if (what === 'quiz') quiz(w);
+      if (what === 'new') { newWord(); return; }
+      if (!word) return;   // 아직 첫 단어를 받는 중
+      const w = word, name = nameOf(w);
+      if (what === 'quiz') quiz(w);
       else if (what === 'dialogue') ask(`${name}를 넣어서 일본인 친구와 나누는 짧은 대화(2~3턴)와 한국어 뜻을 만들어 줘.`);
       else if (what === 'nuance') ask(`${name}의 뉘앙스와 비슷한 말과의 차이를 쉽게 알려 줘.`);
       else if (what === 'keigo') ask(`${name}를 경어나 격식 있는 자리에서는 어떻게 말하는지 알려 줘.`);
@@ -337,7 +344,7 @@
 
     // 지금 보는 단어를 질문 앞에 붙인다 ("이 단어 예문 더 줘"처럼 물어도 알아듣게)
     function withWord(text) {
-      return word ? `(지금 보는 단어: ${word.kanji}, ${word.reading}, ${word.meaning})\n${text}` : text;
+      return word ? `(지금 보는 단어: ${word.kanji}, ${word.reading}, ${word.meaning.slice(0, 40)})\n${text}` : text;
     }
 
     async function callAsk(body) {
@@ -408,7 +415,7 @@
       $('words-empty').hidden = saved.length > 0;
       $('word-list').hidden = $('words-clear').hidden = !saved.length;
       $('word-list').replaceChildren(...saved.map(w => {
-        const li = el('li'), d = el('div'), b = el('b', null, w.kanji), r = el('small', null, w.reading); b.lang = r.lang = 'ja';
+        const li = el('li'), d = el('div'), b = el('b', null, w.kanji), r = el('small', null, w.reading === w.kanji ? '' : w.reading); b.lang = r.lang = 'ja';
         d.append(b, r, el('p', null, w.meaning));
         const again = el('button', 'again', '다시 보기'); again.type = 'button';
         again.onclick = () => { $('words').close(); word = w; wordCard(w); };
@@ -434,8 +441,7 @@
 
     paintWords();
     ai('안녕하세요, 일본어 AI 선생님 LUMI ai예요. 이 단어부터 볼까요? 궁금한 건 무엇이든 물어보세요.');
-    wordCard(nextWord());
-    chat.scrollTop = 0;   // 처음에는 인사부터 보이게
+    newWord(true).then(() => { chat.scrollTop = 0; });   // 처음에는 인사부터 보이게
   </script>
   <script type="module">
     import * as account from '/shared/account.js';

@@ -14,6 +14,7 @@ nav.js 가 크게 바뀌어 바꿀 자리를 못 찾으면 빌드를 멈춘다(�
 
 사용: python3 lumipomi/build.py   (Cloudflare Workers Builds 의 빌드 명령도 이것)
 """
+import json
 import os
 import re
 import shutil
@@ -143,6 +144,34 @@ def make_ai_nav():
     return '/* 생성물: lumipomi/build.py 가 public/shared/nav.js 의 주소를 바꾼 사본. 직접 고치지 말 것 */\n' + s
 
 
+def make_ai_words(dst):
+    """LUMI ai 의 단어 카드 자료: 단어 한 장의 단어장(public/japanese)을 급수별 파일로 나눈다. 한 줄 = [표기, 읽기, 뜻, 예문, 예문 뜻] (예문이 없으면 앞 셋만).
+    단어를 고칠 때는 vocabulary.js 를 고치고 node tools/vocab/build.js 를 돌리면 다음 배포 때 여기도 바뀐다."""
+    def src(name):
+        with open(os.path.join(PUBLIC, 'japanese', name), encoding='utf-8') as fh:
+            return fh.read()
+    core = re.search(r'JLPT_VOCABULARY = ("(?:[^"\\]|\\.)*")\.split.*JLPT_VOCABULARY\.id = "(\w+)"', src('vocab-core.js'), re.S)
+    detail = re.search(r'\}\)\("(\w+)", (\{.*\})\);\s*$', src('vocab-detail.js'), re.S)
+    if not core or not detail:
+        fail('LUMI ai 단어: vocab-core.js·vocab-detail.js 의 모양이 바뀌어 읽지 못함')
+    if core.group(2) != detail.group(1):
+        fail('LUMI ai 단어: vocab-core.js 와 vocab-detail.js 의 판이 다름 (node tools/vocab/build.js)')
+    cols = json.loads(detail.group(2))
+    lines = json.loads(core.group(1)).split('\n')
+    if not len(lines) == len(cols['example']) == len(cols['exampleKorean']):
+        fail('LUMI ai 단어: 단어와 예문의 수가 다름')
+    levels = {f'N{n}': [] for n in range(5, 0, -1)}
+    for line, ex, ko in zip(lines, cols['example'], cols['exampleKorean']):
+        word, korean, *reading = line[1:].split('\t')
+        levels['N' + line[0]].append([word, reading[0] if reading else word, korean] + ([ex, ko] if ex and ko else []))
+    os.makedirs(dst)
+    for level, rows in levels.items():
+        if not rows:
+            fail(f'LUMI ai 단어: {level} 단어가 없음')
+        with open(os.path.join(dst, level + '.json'), 'w', encoding='utf-8') as fh:
+            json.dump(rows, fh, ensure_ascii=False, separators=(',', ':'))
+
+
 def copy_shared(dist, base):
     sh = os.path.join(dist, 'shared')
     os.makedirs(sh, exist_ok=True)
@@ -161,6 +190,7 @@ def build_lumi():
     # LUMI ai: nihongodic.com 과 같은 메뉴와 색
     with open(os.path.join(DIST, 'ai', 'nav.js'), 'w', encoding='utf-8') as fh:
         fh.write(make_ai_nav())
+    make_ai_words(os.path.join(DIST, 'ai', 'words'))
     shutil.copy2(os.path.join(PUBLIC, 'shared', 'site.css'), os.path.join(DIST, 'shared', 'site.css'))
     og = os.path.join(DIST, 'shared', 'og')
     os.makedirs(og, exist_ok=True)

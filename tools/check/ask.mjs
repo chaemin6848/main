@@ -52,10 +52,10 @@ const login = async () => {
   const t = Math.floor(Date.now() / 1000), s = `${b64(JSON.stringify({ alg: "RS256", kid: "k" }))}.${b64(JSON.stringify({ aud: "nihongodic", iss: "https://securetoken.google.com/nihongodic", sub: "userone1", email: "one@x.kr", exp: t + 3000, iat: t }))}`;
   return `${s}.${b64(await webcrypto.subtle.sign("RSASSA-PKCS1-v1_5", rsa.privateKey, Buffer.from(s)))}`;
 };
-async function ask(q, { all = 0, level, extra = {}, r = () => ({ text: OK }) } = {}) {
+async function ask(q, { history = [], all = 0, level, extra = {}, r = () => ({ text: OK }) } = {}) {
   const day = `askDays/${new Date(Date.now() + 9 * 3600000).toISOString().slice(0, 10)}`;
   count = { [day]: all }; calls = []; reply = r;
-  const res = await worker.fetch(new Request("https://nihongodic.com/api/ask", { method: "POST", headers: { Authorization: `Bearer ${await login()}` }, body: JSON.stringify({ messages: [{ role: "user", content: q }], level }) }), { ...env, ...extra }, {});
+  const res = await worker.fetch(new Request("https://nihongodic.com/api/ask", { method: "POST", headers: { Authorization: `Bearer ${await login()}` }, body: JSON.stringify({ messages: [...history, { role: "user", content: q }], level }) }), { ...env, ...extra }, {});
   return { status: res.status, ...(await res.json()), models: calls.map((c) => c.model.replace(/^claude-|-\d.*$/g, "")).join(","), left: count[day] - all };
 }
 const EASY = "「約束」는 어떻게 읽어?", HARD = "「つもり」와 「予定」 차이 알려줘.";
@@ -95,6 +95,15 @@ await test("쉬운 질문은 Gemma 가 먼저 답하고, 멈추거나 답이 이
   a = await ask("읽는 법과 사역형 활용이 맞는지 알려줘", { extra: { AI: AI(say(OK)) } });
   assert.equal(a.models, "sonnet"); assert.ok(calls[0].system.includes("사역수동"));
   a = await ask(HARD, { extra: { AI: AI(say(OK)), ASK_FIRST: "gemma" } }); assert.equal(a.models, ""); assert.equal(runs, 1);
+});
+await test("이어 묻기에는 직전 질문의 문법만 참고한다", async () => {
+  const history = [{ role: "user", content: "사역형 활용을 설명해 줘" }, { role: "assistant", content: "응답 속 비밀 문구" }];
+  const a = await ask("예문 하나 더", { history });
+  assert.equal(a.models, "sonnet");
+  assert.ok(calls[0].system.includes("사역수동"));
+  assert.ok(!calls[0].system.includes(history[1].content));
+  await ask(EASY, { history });
+  assert.ok(!calls[0].system.includes("# 관련 문법"));
 });
 await test("Cloudflare 한도가 끝나면 RunPod, 쉬고 있거나 멈추면 Claude", async () => {
   const extra = { RUNPOD_API_KEY: "r", RUNPOD_ENDPOINT_ID: "ep", AI: { run: async () => { throw new Error("4006 daily free allocation"); } } };

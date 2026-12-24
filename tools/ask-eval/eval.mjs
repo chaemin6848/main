@@ -2,7 +2,7 @@
 // 실행: ANTHROPIC_API_KEY=… node tools/ask-eval/eval.mjs "variants=base,now sets=dev,test reps=2"
 //   GitHub 에서는 run.txt 첫 줄이 그 인자다(.github/workflows/ask-eval.yml). 질문 하나에 Haiku 약 ₩0.7, Sonnet 약 ₩8.6
 import { readFileSync, writeFileSync, mkdirSync } from "node:fs";
-import { VARIANTS, dict, tidy, bad } from "./variants.mjs";
+import { VARIANTS, dict, tidy, bad, difficult, messagesFor } from "./variants.mjs";
 import { grade } from "./grade.mjs";
 import { runpodEndpoint } from "./runpod-endpoint.mjs";
 
@@ -10,6 +10,10 @@ import { runpodEndpoint } from "./runpod-endpoint.mjs";
 const arg = Object.fromEntries((process.argv[2] || "").trim().split(/\s+/).filter(Boolean).map((s) => s.split("=")));
 // host=runpod: 서비스와 같은 RunPod 서버리스의 Gemma 에게 묻는다 (키 RUNPOD_API_KEY. RUNPOD_ENDPOINT_ID 가 없으면 만들어 쓴다)
 const POD = arg.host === "runpod";
+const hybrid = POD && arg.route === "yes";
+const KEY = ((process.env.ANTHROPIC_API_KEY || "").match(/sk-ant-[A-Za-z0-9_-]{20,}/) || [])[0];
+if (hybrid && !KEY) throw new Error("Claude 키가 없어 혼합 평가를 시작하지 않음");
+let remaining = 0.50;
 const stopPod = (e) => { console.log("RunPod:", e.message); mkdirSync(new URL("./results/", import.meta.url), { recursive: true }); writeFileSync(new URL("./results/runpod-error.md", import.meta.url), `${new Date().toISOString()} ${e.message}\n`); process.exit(0); };
 if (POD && !process.env.RUNPOD_API_KEY) stopPod(new Error("저장소 비밀 값 RUNPOD_API_KEY 가 없음"));
 const OPEN = POD ? `https://api.runpod.ai/v2/${await runpodEndpoint().catch(stopPod)}` : process.env.OPEN_URL, NAME = POD ? "gemma-runpod" : process.env.OPEN_NAME || "open";
@@ -40,10 +44,10 @@ if (POD) {   // 먼저 깨운다. 처음에는 모델을 내려받느라 오래 
   catch (e) { stopPod(new Error(`서버가 안 켜짐: ${e.message}`)); }
 }
 
-const names = OPEN ? [NAME] : (arg.variants || "now").split(","), sets = (arg.sets || "dev").split(","), reps = Number(arg.reps || 1);
+if (hybrid) VARIANTS.hybrid = { pick: (item) => difficult(item) ? "sonnet" : NAME };
+const names = hybrid ? ["hybrid"] : OPEN ? [NAME] : (arg.variants || "now").split(","), sets = (arg.sets || "dev").split(","), reps = Number(arg.reps || 1);
 const items = JSON.parse(readFileSync(new URL("./questions.json", import.meta.url), "utf8")).filter((q) => sets.includes(q.set));
-const KEY = ((process.env.ANTHROPIC_API_KEY || "").match(/sk-ant-[A-Za-z0-9_-]{20,}/) || [])[0];
-if (!KEY && !OPEN) { console.log("ANTHROPIC_API_KEY 가 없음"); process.exit(1); }
+if (!KEY && (!OPEN || hybrid)) { console.log("ANTHROPIC_API_KEY 가 없음"); process.exit(1); }
 const MODEL = "claude-haiku-5-5", PRICE = { in: 0.10, out: 0.50 }, KRW = 1450;
 
 // 서버(claude())와 같이: 비었거나 혼잣말이 섞이면 한 번 더 묻고, 답을 다듬는다. base 는 예전 서버처럼 그대로
@@ -59,15 +63,21 @@ async function answer(v, item) {
 }
 async function askOnce(v, item) {
   const big = /(opus|sonnet)-5-[56]/.test(v.model || MODEL);   // 서버처럼 거절되면 다른 모델로 한 번 더
-  const messages = [...(item.history || []).flatMap(([q, a]) => [{ role: "user", content: q }, { role: "assistant", content: a }]), { role: "user", content: item.q }];
+  const messages = messagesFor(item);
   if (v.open) return askOpen(v, item, messages);
   for (let i = 0; ; i++) {
     const t = Date.now();
+    // 동시에 진행하는 요청과 재시도까지 포함해 호출 전에 비용을 예약한다.
+    const system = v.system(messages, item.level);
+    const reserve = hybrid ? ((Buffer.byteLength(JSON.stringify({system,messages})) + 512) * v.price.in + 6000 * v.price.out) / 1e6 : 0;
+    if (hybrid && remaining < reserve) return { error: "Claude 평가 예산 한도" };
+    remaining -= reserve;
     const r = await fetch("https://api.anthropic.com/v1/messages", {
       method: "POST", headers: { "x-api-key": KEY, "anthropic-version": "2026-10-21", "content-type": "application/json", ...(big ? { "anthropic-beta": "server-side-fallback-2026-07-01" } : {}) },
-      body: JSON.stringify({ model: v.model || MODEL, max_tokens: v.max || 6000, system: v.system(messages, item.level), messages, output_config: { effort: v.effort }, ...(big ? { fallbacks: "default" } : {}) }),
+      body: JSON.stringify({ model: v.model || MODEL, max_tokens: v.max || 6000, system, messages, output_config: { effort: v.effort }, ...(big ? { fallbacks: "default" } : {}) }),
     });
     const b = await r.json().catch(() => ({}));
+    if (r.ok && hybrid) remaining += reserve - (b.usage.input_tokens * v.price.in + b.usage.output_tokens * v.price.out) / 1e6;
     if (r.ok) return { ms: Date.now() - t, model: b.model, stop: b.stop_reason, text: b.content.filter((x) => x.type === "text").map((x) => x.text).join("").trim(), inTok: b.usage.input_tokens, outTok: b.usage.output_tokens };
     if (i === 3 || ![429, 500, 502, 503, 529].includes(r.status)) return { error: `${r.status} ${JSON.stringify(b).slice(0, 200)}` };
     await new Promise((s) => setTimeout(s, 2000 * 2 ** i + Math.random() * 1000));
@@ -92,7 +102,7 @@ const rows = new Array(jobs.length);
 let next = 0;
 await Promise.all(Array.from({ length: POD ? 4 : OPEN ? 1 : 12 }, async () => {
   while (next < jobs.length) {
-    const i = next++, { name, item, rep } = jobs[i], v = VARIANTS[name], used = v.pick ? v.pick(item.q) : name, a = await answer(VARIANTS[used], item);
+    const i = next++, { name, item, rep } = jobs[i], v = VARIANTS[name], used = v.pick ? v.pick(item) : name, a = await answer(VARIANTS[used], item);
     const g = a.error ? { fails: [`오류 ${a.error}`], chars: 0, badReadings: [] } : grade(item, a.text, dict);
     rows[i] = { variant: name, used, id: item.id, set: item.set, kind: item.kind, q: item.q, rep, ...a, ...g };
   }
@@ -108,8 +118,9 @@ const stamp = new Date().toISOString().replace(/[:.]/g, "-").slice(0, 19), dir =
 mkdirSync(dir, { recursive: true });
 let md = `# 질문 AI 시험 ${stamp} (${OPEN ? NAME : MODEL}, ${reps}번씩)\n\n| 방식 | 문항 | 통과 | 평균 글자 | 평균 ms | 질문당 원 | 단어장과 다른 읽기 |\n|---|---|---|---|---|---|---|\n`;
 for (const t of table) md += `| ${t.variant} | ${t.set} | ${t.pass} | ${t.chars} | ${t.ms} | ${t.krw} | ${t.badReadings} |\n`;
+if (POD) md += "\nRunPod 시간 요금 별도. 질문당 원에는 Claude 추정 비용만 포함.\n";
 for (const item of items) {
   md += `\n## ${item.id} [${item.kind}] ${item.q.replace(/\n/g, " / ")}\n`;
-  for (const r of rows.filter((x) => x.id === item.id)) md += `\n**${r.variant}#${r.rep + 1}** ${r.fails.length ? "✗ " + r.fails.join(" · ") : "✓"} (${r.chars}자${r.stop && r.stop !== "end_turn" ? " " + r.stop : ""}${r.again ? " 다시 물음" : ""})${r.badReadings.length ? " 읽기? " + r.badReadings.join(", ") : ""}\n\n${r.text || r.error}\n`;
+  for (const r of rows.filter((x) => x.id === item.id)) md += `\n**${r.variant}#${r.rep + 1}**${hybrid ? " (" + r.used + ")" : ""} ${r.fails.length ? "✗ " + r.fails.join(" · ") : "✓"} (${r.chars}자${r.stop && r.stop !== "end_turn" ? " " + r.stop : ""}${r.again ? " 다시 물음" : ""})${r.badReadings.length ? " 읽기? " + r.badReadings.join(", ") : ""}\n\n${r.text || r.error}\n`;
 }
-writeFileSync(new URL(`${stamp}${OPEN ? "-" + NAME : ""}.md`, dir), md);
+writeFileSync(new URL(`${stamp}${hybrid ? "-hybrid" : OPEN ? "-" + NAME : ""}.md`, dir), md);

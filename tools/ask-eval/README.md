@@ -58,3 +58,7 @@ Cloudflare 하루 한도가 끝났을 때 쓴다. RunPod Hub 의 vLLM(worker-vll
 - 그래픽카드 24GB, Active workers 0, Max workers 1, Idle timeout 120초. 7일 동안 질문이 없으면 RunPod 이 Max workers 를 0 으로 내린다
 - `runpod-endpoint.mjs` 가 이 설정으로 `ask-gemma` 를 찾거나 만든다. 키에 serverless 쓰기 권한이 있어야 한다. `RUNPOD_ENDPOINT_ID` 를 넣으면 그 서버를 쓴다
 - 시험: 저장소 비밀 값 `RUNPOD_API_KEY` 를 넣고 `run.txt` 첫 줄을 `host=runpod sets=dev,test reps=1` 로. 안 되면 까닭이 `results/runpod-error.md` 에 남는다
+
+### RunPod과 Claude 분기 평가
+`host=runpod route=yes sets=dev reps=1`은 쉬운 질문은 RunPod, 어려운 질문은 Sonnet에 보낸다. 둘 다 유료다. 첫 질문을 보내기 전에 RunPod을 깨운다. 서버와 같은 문법 규칙 및 직전 질문 문맥으로 분류한다. Cloudflare, 하루 한도, 장애 시 대체 호출은 모의 서버 점검에서 별도로 확인한다.
+혼합 평가의 Claude 비용은 실행마다 0.50달러 내에서 관리한다. 호출 직전에 입력 UTF-8 바이트와 최대 출력 토큰으로 예상 비용을 예약하고 응답 뒤 실제 토큰 수로 정산한다. 요금표가 달라지면 코드의 단가도 갱신한다. 잔여 예산 부족으로 건너뛴 경우 결과에 오류가 남으므로 점수 비교에서 주의한다. RunPod 시간 요금은 별도다.

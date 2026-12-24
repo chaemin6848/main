@@ -216,7 +216,10 @@ const out = [], minutes = () => Math.round((Date.now() - start) / 60000);
 let failed = false;
 try {
   let id = (await mine())[0];
-  if (!id) id = (await api("POST", SPEC).catch((e) => { if (!/ 409 /.test(e.message)) throw e; return api("POST", { ...SPEC, flashboot: "OFF" }); })).id;
+  if (!id) {   // 지운 서버의 이름은 한동안 다시 못 쓰므로 뒤에 시각을 붙인다
+    const spec = { ...SPEC, name: `${SPEC.name}-${Date.now().toString(36)}` };
+    id = (await api("POST", spec).catch((e) => { if (!/ 409 /.test(e.message)) throw e; return api("POST", { ...spec, flashboot: "OFF" }); })).id;
+  }
   BASE = `${RUN}/${id}`;
   await ask([{ role: "user", content: "hi" }], 200, "low", 1, MAX);
   console.log("켜지는 데", Math.round((Date.now() - start) / 1000), "초");

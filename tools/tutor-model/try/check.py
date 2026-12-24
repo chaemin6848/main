@@ -32,3 +32,4 @@ for name, lora in [("원래", None), ("학습본", "/tmp/lora.gguf")]:
         print(f"--- {name} {round(time.time() - t)}초 {q}\n{out[name, q]!r}", flush=True)
     m.close(); del m
 print("답이 달라짐", [out["원래", q] != out["학습본", q] for q in asks])
+

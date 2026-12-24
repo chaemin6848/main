@@ -7,11 +7,36 @@ import { grade } from "./grade.mjs";
 
 // 공개 모델: OPEN_URL 에 llama-server 같은 OpenAI 방식 서버 주소를 주면 거기에 묻는다. OPEN_NAME 은 결과에 적을 이름
 const arg = Object.fromEntries((process.argv[2] || "").trim().split(/\s+/).filter(Boolean).map((s) => s.split("=")));
-// host=deepinfra: 서비스와 같은 DeepInfra 의 Gemma 에게 묻는다 (키 DEEPINFRA_API_KEY)
-const DEEP = arg.host === "deepinfra";
-const OPEN = DEEP ? "https://api.deepinfra.com/v1/openai" : process.env.OPEN_URL, NAME = DEEP ? "gemma-deepinfra" : process.env.OPEN_NAME || "open";
-if (OPEN) VARIANTS[NAME] = { open: true, system: VARIANTS.now.system, price: DEEP ? { in: 0.07, out: 0.34 } : { in: 0, out: 0 } };
-if (DEEP && !process.env.DEEPINFRA_API_KEY) { console.log("DEEPINFRA_API_KEY 가 없음"); process.exit(1); }
+// host=runpod: 서비스와 같은 RunPod 서버리스의 Gemma 에게 묻는다 (키 RUNPOD_API_KEY, 엔드포인트 RUNPOD_ENDPOINT_ID)
+const POD = arg.host === "runpod";
+const OPEN = POD ? `https://api.runpod.ai/v2/${(process.env.RUNPOD_ENDPOINT_ID || "").trim()}` : process.env.OPEN_URL, NAME = POD ? "gemma-runpod" : process.env.OPEN_NAME || "open";
+// RunPod 은 켜진 시간만큼 낸다. 질문당 원은 0 으로 두고 콘솔의 사용액을 본다
+if (OPEN) VARIANTS[NAME] = { open: true, system: VARIANTS.now.system, price: { in: 0, out: 0 } };
+if (POD && !(process.env.RUNPOD_API_KEY && process.env.RUNPOD_ENDPOINT_ID)) { console.log("RUNPOD_API_KEY 나 RUNPOD_ENDPOINT_ID 가 없음"); process.exit(1); }
+async function runpod(body, wait) {
+  const head = { Authorization: `Bearer ${process.env.RUNPOD_API_KEY.trim()}`, "content-type": "application/json" };
+  const until = Date.now() + wait;
+  let r = await fetch(`${OPEN}/run`, { method: "POST", headers: head, body: JSON.stringify({ input: { openai_route: "/v1/chat/completions", openai_input: body } }) });
+  if (!r.ok) throw new Error(`runpod ${r.status} ${(await r.text()).slice(0, 200)}`);
+  let b = await r.json();
+  while (["IN_QUEUE", "IN_PROGRESS"].includes(b.status) && Date.now() < until) {
+    await new Promise((s) => setTimeout(s, 500));
+    r = await fetch(`${OPEN}/status/${b.id}`, { headers: head });
+    if (!r.ok) throw new Error(`runpod ${r.status}`);
+    b = await r.json();
+  }
+  const out = Array.isArray(b.output) ? b.output[0] : b.output;
+  if (b.status !== "COMPLETED" || !out || !out.choices) {
+    if (b.id) await fetch(`${OPEN}/cancel/${b.id}`, { method: "POST", headers: head }).catch(() => {});
+    throw new Error(`runpod ${b.status} ${JSON.stringify((out && out.error) || b.error || "").slice(0, 400)}`);
+  }
+  return out;
+}
+if (POD) {   // 먼저 깨운다. 처음에는 모델을 내려받느라 오래 걸린다. 안 켜지면 문제를 묻지 않는다
+  const t = Date.now();
+  try { await runpod({ messages: [{ role: "user", content: "안녕" }], max_tokens: 5, chat_template_kwargs: { enable_thinking: false } }, 12 * 60000); console.log("켜지는 데", Math.round((Date.now() - t) / 1000), "초"); }
+  catch (e) { console.log("서버가 안 켜짐:", e.message); mkdirSync(new URL("./results/", import.meta.url), { recursive: true }); writeFileSync(new URL("./results/runpod-error.md", import.meta.url), `${new Date().toISOString()} ${e.message}\n`); process.exit(0); }
+}
 
 const names = OPEN ? [NAME] : (arg.variants || "now").split(","), sets = (arg.sets || "dev").split(","), reps = Number(arg.reps || 1);
 const items = JSON.parse(readFileSync(new URL("./questions.json", import.meta.url), "utf8")).filter((q) => sets.includes(q.set));
@@ -51,13 +76,10 @@ async function askOpen(v, item, messages) {
   const t = Date.now();
   try {
     const ask = [{ role: "system", content: v.system(messages, item.level) }, ...messages];
-    const r = await fetch(DEEP ? `${OPEN}/chat/completions` : `${OPEN}/v1/chat/completions`, {
-      method: "POST", headers: { "content-type": "application/json", ...(DEEP ? { Authorization: `Bearer ${process.env.DEEPINFRA_API_KEY.trim()}` } : {}) }, signal: AbortSignal.timeout(DEEP ? 25000 : 290000),
-      // DeepInfra 에는 서버(gemmaDeepinfra)와 똑같이 보낸다
-      body: JSON.stringify(DEEP ? { model: "google/gemma-4-26B-A4B-it", max_tokens: 900, reasoning_effort: "none", messages: ask } : { messages: ask, max_tokens: 700, temperature: 0.3, seed: 1, chat_template_kwargs: { enable_thinking: false } }),
-    });
-    const b = await r.json(), c = b.choices && b.choices[0];
-    if (!c) return { error: `${r.status} ${JSON.stringify(b).slice(0, 200)}` };
+    const body = { messages: ask, max_tokens: POD ? 900 : 700, chat_template_kwargs: { enable_thinking: false }, ...(POD ? {} : { temperature: 0.3, seed: 1 }) };   // RunPod 에는 서버(gemmaRunpod)와 똑같이 보낸다
+    const r = POD ? null : await fetch(`${OPEN}/v1/chat/completions`, { method: "POST", headers: { "content-type": "application/json" }, signal: AbortSignal.timeout(290000), body: JSON.stringify(body) });
+    const b = POD ? await runpod(body, 60000) : await r.json(), c = b.choices && b.choices[0];
+    if (!c) return { error: `${r ? r.status : ""} ${JSON.stringify(b).slice(0, 200)}` };
     console.log(item.id, Date.now() - t, "ms");
     return { ms: Date.now() - t, stop: c.finish_reason === "stop" ? "end_turn" : c.finish_reason, text: (c.message.content || "").replace(/<think>[\s\S]*?<\/think>/, "").trim(), inTok: b.usage.prompt_tokens, outTok: b.usage.completion_tokens };
   } catch (e) { return { error: String(e).slice(0, 200) }; }
@@ -66,7 +88,7 @@ async function askOpen(v, item, messages) {
 const jobs = names.flatMap((name) => items.flatMap((item) => Array.from({ length: reps }, (_, rep) => ({ name, item, rep }))));
 const rows = new Array(jobs.length);
 let next = 0;
-await Promise.all(Array.from({ length: DEEP ? 4 : OPEN ? 1 : 12 }, async () => {
+await Promise.all(Array.from({ length: POD ? 4 : OPEN ? 1 : 12 }, async () => {
   while (next < jobs.length) {
     const i = next++, { name, item, rep } = jobs[i], v = VARIANTS[name], used = v.pick ? v.pick(item.q) : name, a = await answer(VARIANTS[used], item);
     const g = a.error ? { fails: [`오류 ${a.error}`], chars: 0, badReadings: [] } : grade(item, a.text, dict);

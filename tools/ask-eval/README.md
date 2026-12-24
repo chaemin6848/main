@@ -50,3 +50,9 @@
 - 채점은 틀린 말을 다 잡지 못한다. 설명이 맞는지는 `results/` 의 답을 사람이 읽어야 한다.
 - 시험 질문은 어려운 것이 절반이라 `route` 의 값도 그 비율이다. 쉬운 질문이 많으면 더 싸다.
 - Haiku 는 effort 를 `low` 로 두면 답에 "Wait, …" 같은 혼잣말이 섞인다.
+
+## RunPod 서버 설정 (질문 AI 의 예비 Gemma)
+Cloudflare 하루 한도가 끝났을 때 쓴다. RunPod Hub 의 vLLM(worker-vllm)을 서버리스로 띄운다.
+- `MODEL_NAME=cyankiwi/gemma-4-26B-A4B-it-AWQ-4bit`(17GB, Apache 2.0), `MAX_MODEL_LEN=8192`, `ENFORCE_EAGER=true`, `LIMIT_MM_PER_PROMPT={"image":0,"audio":0,"video":0}`
+- 그래픽카드 24GB, Active workers 0, Max workers 1, Idle timeout 120초. 7일 동안 질문이 없으면 RunPod 이 Max workers 를 0 으로 내린다
+- 시험: 저장소 비밀 값 `RUNPOD_API_KEY`, `RUNPOD_ENDPOINT_ID` 를 넣고 `run.txt` 첫 줄을 `host=runpod sets=dev,test reps=1` 로. 안 켜지면 까닭이 `results/runpod-error.md` 에 남는다

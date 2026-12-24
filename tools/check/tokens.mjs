@@ -104,16 +104,21 @@ await test("두 기기가 같은 잔액: 하루 지급은 계정에 한 번, 연
   const c = phone("app"); await c.sync(U); assert.equal(c.P.tokens(), 4);   // 앱은 하루 6개: 웹에서 받은 4개와의 차이만
   now += DAYMS; assert.equal(a.P.tokens(), 6); await a.sync(U); await b.sync(U); await b.sync(U); await c.sync(U); assert.equal(acct().b, 10);
 });
-await test("로그인 전에 모은 토큰은 잃지 않고 합침. 오늘 받은 몫은 겹치지 않고, 다시 로그인해도 늘지 않음", async () => {
+await test("로그인 전에 모은 토큰은 계정과 견줘 큰 쪽을 남김. 오늘 받은 몫은 겹치지 않고, 다시 로그인해도 늘지 않음", async () => {
   const a = phone(), b = phone();
   a.store.nd_tokens = JSON.stringify({ g: Math.floor(now / DAYMS), b: 12, sd: 0, s: 0, open: { "N4:2": now + 5000000 } });
   b.store.nd_tokens = JSON.stringify({ g: Math.floor(now / DAYMS) - 1, b: 7, sd: Math.floor(now / DAYMS) - 1, s: 3, open: {} });
-  await a.sync(U); assert.equal(a.P.tokens(), 12); await b.sync(U); assert.equal(b.P.tokens(), 19);   // 8 + 7 + 오늘 4
+  await a.sync(U); assert.equal(a.P.tokens(), 12); await b.sync(U); assert.equal(b.P.tokens(), 12);   // 계정 12 와 기기 7 중 큰 쪽
   assert.ok(b.P.unitOpen("N4:2")); assert.equal(b.P.streak(), 3);
   for (let i = 0; i < 3; i++) { a.P.tokenLogout(); assert.equal(a.P.tokens(), 0); await a.sync(U); }
-  assert.equal(a.P.tokens(), 19);
-  a.P.tokenLogout(); now += DAYMS; assert.equal(a.P.tokens(), 4); await a.sync(U); assert.equal(a.P.tokens(), 20);   // 19 → 하루 지급은 20개까지
-  for (let i = 0; i < 5; i++) await phone().sync(U); assert.equal(acct().b, 20);   // 새 기기를 계속 붙여도 그대로
+  assert.equal(a.P.tokens(), 12);
+  a.P.tokenLogout(); now += DAYMS; assert.equal(a.P.tokens(), 4); await a.sync(U); assert.equal(a.P.tokens(), 16);   // 12 + 하루 지급 4
+  for (let i = 0; i < 5; i++) await phone().sync(U); assert.equal(acct().b, 16);   // 새 기기를 계속 붙여도 그대로
+});
+await test("기기에 더 많이 모았으면 그 값으로 (더하지 않음)", async () => {
+  const a = phone(); await a.sync(U); assert.equal(acct().b, 4);
+  const b = phone(); b.store.nd_tokens = JSON.stringify({ g: Math.floor(now / DAYMS) - 1, b: 15, sd: 0, s: 0, open: {} });
+  await b.sync(U); assert.equal(b.P.tokens(), 15); assert.equal(acct().b, 15);   // 4 + 15 = 19 가 아니라 큰 쪽 15
 });
 await test("한 기기를 두 사람이 번갈아 써도 섞이지 않음", async () => {
   const a = phone(); await a.sync(U); a.P.spend(1); a.P.tokenLogout(); await a.sync("usertwo2");

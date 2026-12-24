@@ -1,7 +1,7 @@
 /* 퀴즈 공통 (단어 한 장 /japanese, 単語一枚 /korean, Wordcard /en/japanese·/en/korean).
-   1) 단원 학습:  ?level=N5&lesson=3&quiz=mix   (외우기: quiz=study → 플래시카드 #flash-card, 알아요·아직이에요)
+   1) 단원 학습:  ?level=N5&lesson=3&quiz=easy|hard   (외우기: quiz=study → 플래시카드 #flash-card, 알아요·아직이에요)
       단원(짝 단어장과 같은 정의 /japanese/lessons.js)의 단어를 그 방식으로 한 번에 다 낸다(못 맞힌 단어가 남으면 그 단어만 다시). 결과에 따라 남은 단어·다음 단원으로 이끌고,
-      단원 테스트는 유형을 섞은 테스트(mix, 12/24) 하나이고, 다 맞히면 단원이 완벽(済)해진다. 기록은 /shared/unitsteps.js (cfg.steps). quiz 가 없거나 예전 방식(pick·meaning·type)인 주소도 이 테스트.
+      단원 테스트는 쉬운 풀기(easy, 고르기를 섞어서)와 어려운 풀기(hard, 직접 쓰기) 두 단계이고(12/24), 둘 다 다 맞히면 단원이 완벽(済)해진다. 기록은 /shared/unitsteps.js (cfg.steps). 예전 주소는 type 이면 hard, 나머지(없음·pick·meaning·mix)는 easy.
    2) 따로 테스트: 급수·방식·문제 수(10·20·50·계속)를 골라 푼다. 단원 진도에는 넣지 않는다. "계속"이면 끝없이 랜덤(페이지가 낸다).
    3) 모아서 풀기: ?mode=wrong (모르는 단어: 틀리면 넣고 맞히면 뺀다), ?mode=saved (내 단어장). 고른 방식으로 푼다.
       모르는 단어는 한 번에 BATCH(20)개까지, 결과에서 "남은 N개 이어서"로 계속한다.
@@ -22,7 +22,7 @@
      show(word),                                    // 문제 하나를 화면에 (뱃지·진행 글자는 여기서 쓴다). 방식은 S.mode
      onMode(),                                      // 방식을 바꿨을 때: 지금 문제를 새 방식으로 다시 보인다
      onTab(tab),                                    // (선택) 탭 화면으로 옮기거나 돌아온 뒤
-     mixModes(word) → ["pick", …],                  // (선택) 단원 테스트(mix, 유형 섞기)에서 그 단어로 낼 방식들. 없으면 사지선다·뜻 맞추기·입력
+     mixModes(word, step) → ["pick", …],            // (선택) 단원 테스트의 단계(easy·hard)에서 그 단어로 낼 방식들. 없으면 easy 는 사지선다·뜻 맞추기, hard 는 입력
      tour: "키",                                    // (선택) 처음 온 사람에게 따라 하기 튜토리얼(/shared/tour.js)을 보인다. 끝나면 이 키에 표시
      random(level)                                  // 따로 테스트로 (문제 수가 정해져 있으면 새 테스트, 계속이면 랜덤)
    });
@@ -265,11 +265,12 @@
       next();
       return true;
     }
-    // 단원 학습은 단원 단어를 한 번에 다 낸다 (/shared/unitsteps.js). left 면 그 방식으로 아직 못 맞힌 단어만. 주소에 방식이 없으면 첫 테스트(사지선다)
+    // 단원 학습은 단원 단어를 한 번에 다 낸다 (/shared/unitsteps.js). left 면 그 방식으로 아직 못 맞힌 단어만. 주소에 방식이 없으면 첫 테스트(쉬운 풀기)
     function startLesson(level, i, m, left) {
       const L = lessonOf(level, i);
       if (!L || unitLocked(level, i, () => { go(lessonHref(level, i, m)); startLesson(level, i, m, left); window.scrollTo({ top: 0 }); })) return false;
-      const unit = !!cfg.steps, md = (unit ? NDSteps.MODES : MODES).includes(m) ? m : unit ? NDSteps.MODES[0] : "type";
+      const unit = !!cfg.steps; if (unit && m === "type") m = "hard";
+      const md = (unit ? NDSteps.MODES : MODES).includes(m) ? m : unit ? NDSteps.MODES[0] : "type";
       if (!unit) return start({ kind: "lesson", unit, mode: md, level, lesson: i, title: lessonTitle(level, i), words: L.words });
       cfg.steps.setLast(level, i);
       const words = left ? cfg.steps.words(md, L.words, true) : [];
@@ -408,7 +409,7 @@
         }
       }
       const word = session.queue[session.index];
-      if (session.mode === "mix") { const ms = cfg.mixModes ? cfg.mixModes(word) : MODES; mode = ms[(session.index + session.turn) % ms.length]; }   // 유형 섞기: 문제마다 방식을 돌아가며
+      if (session.unit) { const ms = cfg.mixModes ? cfg.mixModes(word, session.mode) : session.mode === "hard" ? ["type"] : ["pick", "meaning"]; mode = ms[(session.index + session.turn) % ms.length]; }   // 유형 섞기: 문제마다 방식을 돌아가며
       $("level-badge").textContent = session.title;
       $("word-count").textContent = `${session.index + 1} / ${session.queue.length}`;
       nextLabel(session.index + 1 === session.queue.length ? T.result : T.next);
@@ -505,7 +506,7 @@
     });
 
     /* ---------- 화면 틀: 단원 학습 중이면 단계 줄, 아니면 단원 학습 안내 + 따로 테스트 설정 ---------- */
-    // 외우기 → 풀기 단계 칩. 외우기는 플래시카드로, 테스트는 그 방식으로 바로 시작
+    // 외우기 → 쉬운 풀기 → 어려운 풀기 단계 칩. 외우기는 플래시카드로, 테스트는 그 방식으로 바로 시작
     function stepChips(level, i, current) {
       const m = cfg.steps.summary(unitWords(level, i));
       const ol = el("ol", { className: "unit-chips" });
@@ -667,7 +668,7 @@
       tb.replaceChildren(top, el("strong", { className: "unit-bar-title" }, what));
     }
     // 급수별 진도: 단원 몇 개를 완벽하게 했는지 + 단계까지 센 막대. 급수를 누르면 그 자리에서 단원 목록이 펼쳐지고,
-    // 단원마다 외우기·풀기 칸을 눌러 바로 푼다 (외우기는 플래시카드)
+    // 단원마다 외우기·쉬운 풀기·어려운 풀기 칸을 눌러 바로 푼다 (외우기는 플래시카드)
     let openLevel = "";
     function paintProgress() {
       const box = $("level-progress");

@@ -15,7 +15,7 @@
      search(word) → { exact: [], contains: [], extra: [] },   // 검색 대상 (순위: 표제어 일치 > 일치 > 앞부분 > 포함 > 기타). exact[0]은 행에 보이는 표제어
      row(word) → { head, headLang, sub, subLang, meaning, meaningLang, small, examples: [{ text, lang }] },
      score() → number,                     // 위쪽 점수 (없으면 생략)
-     steps?: NDSteps.create(...),          // 단원 학습 단계(/shared/unitsteps.js). 있으면 단원 창에 외우기→풀기 순서가 나오고,
+     steps?: NDSteps.create(...),          // 단원 학습 단계(/shared/unitsteps.js). 있으면 단원 창에 외우기→쉬운 풀기→어려운 풀기 순서가 나오고,
                                            //   테스트를 통과한 단원만 済(완벽)로 칠한다. 없으면 예전처럼 "외웠어요" 체크 기준.
                                            //   테스트는 학습 진도 탭에서 푼다: 단어장에는 단원별 문제 풀기 링크를 두지 않는다
      root?: Element                        // 이 안의 #search·#list-count·#vocabulary-list·.level-btn 만 쓴다 (퀴즈 첫 화면의 단어장 탭처럼 다른 급수 버튼이 있는 페이지)
@@ -298,7 +298,7 @@
       const h = el("h2", { id: "lesson-heading", tabIndex: -1 }, cur.title || T.lesson(i));
       head.append(el("p", { className: "lesson-no" }, `${cfg.levelLabel(state.level)} · ${cur.title ? T.lesson(i) : range(i).join(T.dash)}`), h);
       if (S) {
-        // 단원 학습 단계: 1 외우기(아래 단어 체크) → 2·3·4 테스트. 체크할 때마다 단계판을 다시 그린다
+        // 단원 학습 단계: 1 외우기(아래 단어 체크) → 2·3 테스트. 체크할 때마다 단계판을 다시 그린다
         S.setLast(state.level, i);
         let panel = null;
         let after = null;
@@ -343,7 +343,7 @@
       }
       return box;
     }
-    /* 단원 창의 단계판: ① 외우기 ② 풀기 를 가로 한 줄로, 그 아래 지금 할 일 하나.
+    /* 단원 창의 단계판: ① 외우기 ② 쉬운 풀기 ③ 어려운 풀기 를 가로 한 줄로, 그 아래 지금 할 일 하나.
        테스트 단계는 눌러서 바로 풀고(다 한 단계도 다시 풀 수 있다), 테스트를 통과하면 済 */
     function stepsPanel(cur, i, n) {
       const S = cfg.steps, t = S.text, m = S.summary(cur.words);

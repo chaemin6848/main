@@ -68,6 +68,14 @@ dd{margin:0;overflow-wrap:anywhere;white-space:pre-wrap}
 .tt-why{margin:0;padding:10px 12px;border-radius:12px;background:var(--paper);font-size:14px;overflow-wrap:anywhere}
 .tt-only{display:flex;align-items:center;gap:8px;min-height:44px;font-size:15px}
 .tt-only input{width:20px;height:20px;margin:0}
+/* 학습 자료: gpt-oss 검사 결과 (tutor-review.js). 휴대폰에서는 위아래로, 넓은 화면에서는 나란히 */
+.tt-file{display:grid;gap:6px;font-size:15px;font-weight:700}
+.tt-q{margin:0;font-size:17px;font-weight:700;overflow-wrap:anywhere}
+.tt-two{display:grid;gap:12px}
+.tt-col{display:grid;gap:4px;align-content:start}
+.tt-ans{padding:12px;border:1.5px solid var(--line);border-radius:12px;font-size:15px;line-height:1.65;white-space:pre-wrap;overflow-wrap:anywhere}
+.tt-ans.old{background:var(--paper);color:var(--muted)}
+@media (min-width:760px){.tt-two{grid-template-columns:1fr 1fr}}
 </style>
 </head>
 <body>

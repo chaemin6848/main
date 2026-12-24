@@ -69,6 +69,7 @@
 
 // 선생님 모델의 학습 자료 확인 (/admin/ 의 학습 자료 탭, GOOGLE_SA. 초안은 public/admin/tutor-drafts.json)
 //   GET  /api/admin/tutor         확인한 것과 검사 결과   POST /api/admin/tutor/save { id, q, a, status: ok|drop, edited }
+//   (id 가 d000 은 1차 초안, m0000 은 gpt-oss 가 검사한 2차 초안. 2차는 관리 화면에서 승인·거절만 save 로 남긴다)
 //   POST /api/admin/tutor/check   { id, q, a } → 다른 공개 모델이 틀린 곳을 찾음(wrangler.jsonc 의 ai 연결, Cloudflare Workers AI)
 //   POST /api/admin/tutor/auto    { id, q, a, level, why } → 의심한 답(why)을 Gemma 가 고치고 다시 검사, 통과나 버림까지 저장(auto: true). why 가 없으면 그대로 통과
 //   Claude·GPT·Gemini 의 답은 학습에 못 써서 이 검사에도 쓰지 않는다. tutorRows/{id}: 위 칸들, by, at, chk(JSON)
@@ -674,7 +675,7 @@ const TUTOR_CHECK = `너는 일본어 교육 자료를 검수한다. 한국어�
 출력은 JSON 하나뿐이다. 잘못이 없으면 {"ok":true}, 있으면 {"ok":false,"why":"무엇이 틀렸고 무엇이 맞는지 한국어로 한두 문장"}. why 는 반드시 한국어로 쓴다.`;
 function tutorRow(body) {
   const q = cut(body.q, 500), a = cut(body.a, 1500);
-  if (typeof body.id !== "string" || !/^d\d{3}$/.test(body.id) || !q || !a) throw new HttpError(400, "질문과 답을 다시 확인해 주세요.", "bad-input");
+  if (typeof body.id !== "string" || !/^(d\d{3}|m\d{4})$/.test(body.id) || !q || !a) throw new HttpError(400, "질문과 답을 다시 확인해 주세요.", "bad-input");
   return { id: body.id, q, a };
 }
 async function tutorSave(user, body, env) {

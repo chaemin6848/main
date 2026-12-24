@@ -504,7 +504,7 @@
     });
 
     /* ---------- 화면 틀: 단원 학습 중이면 단계 줄, 아니면 단원 학습 안내 + 따로 테스트 설정 ---------- */
-    // 외우기 → 섞어서 풀기 단계 칩. 외우기는 플래시카드로, 테스트는 그 방식으로 바로 시작
+    // 외우기 → 풀기 단계 칩. 외우기는 플래시카드로, 테스트는 그 방식으로 바로 시작
     function stepChips(level, i, current) {
       const m = cfg.steps.summary(unitWords(level, i));
       const ol = el("ol", { className: "unit-chips" });
@@ -666,7 +666,7 @@
       tb.replaceChildren(top, el("strong", { className: "unit-bar-title" }, what));
     }
     // 급수별 진도: 단원 몇 개를 완벽하게 했는지 + 단계까지 센 막대. 급수를 누르면 그 자리에서 단원 목록이 펼쳐지고,
-    // 단원마다 외우기·섞어서 풀기 칸을 눌러 바로 푼다 (외우기는 플래시카드)
+    // 단원마다 외우기·풀기 칸을 눌러 바로 푼다 (외우기는 플래시카드)
     let openLevel = "";
     function paintProgress() {
       const box = $("level-progress");

@@ -5,6 +5,7 @@
 const http = require("http"), fs = require("fs"), path = require("path");
 require("child_process").execFileSync(process.execPath, [path.join(__dirname, "../vocab/build.js"), "--check"], { stdio: "inherit" });   // 나눈 단어 자료가 원본과 같은지
 require("./early.js");   // 자료보다 먼저 그리는 첫 화면의 글이 실제와 같은지
+require("./grammar.js");   // 문법 단원 자료: 빈칸·오답·겹치는 표현
 const { chromium } = require("playwright");
 const ROOT = path.join(__dirname, "../../public");
 const TYPES = { ".html": "text/html; charset=utf-8", ".js": "text/javascript", ".css": "text/css", ".json": "application/json", ".png": "image/png", ".jpg": "image/jpeg", ".svg": "image/svg+xml", ".webp": "image/webp" };

@@ -65,9 +65,13 @@ function pool() { return [...state.words, ...EXTRA_WORDS].filter((word) => word.
 const KANA = window.NDKana || null;
 // 여행 일본어 단원 (travel.js). 단어 모양은 JLPT 단어와 같고 급수 자리만 "TRIP"
 const TRAVEL = window.NDTravel || null;
-const EXTRAS = [KANA, TRAVEL].filter(Boolean), EXTRA_WORDS = EXTRAS.flatMap((x) => x.words());
+// 문법 단원 (grammar.js). 급수 자리는 "G5"(N5 문법). 단어 모양에 붙는 형태(form)와 예문 빈칸(before·blank·after·wrong·alt)이 더 있다 ({ grammar: true })
+const GRAMMAR = window.NDGrammar || null;
+const EXTRAS = [KANA, TRAVEL, GRAMMAR].filter(Boolean), EXTRA_WORDS = EXTRAS.flatMap((x) => x.words());
 const extraOf = (level) => EXTRAS.find((x) => x.is(level));
 const levelName = (level) => (extraOf(level) ? extraOf(level).name(level) : level);
+// 문법의 뜻은 "~와/과, ~하고"처럼 자르면 안 되므로 다 보여 준다
+const meaningOf = (word) => (word.grammar ? word.korean : displayMeaning(word.korean));
 const levelBadge = (level) => (extraOf(level) ? levelName(level) : `JLPT ${level}`);
 // 가나 사지선다 보기는 같은 단원 글자부터 (요음 문제에 한 글자짜리 보기만 나오지 않게)
 const kanaLessonOf = new Map();
@@ -178,8 +182,9 @@ function displayAnswer() {
   const answer = document.createElement("div");
   answer.innerHTML = '<span class="reveal-label">정답</span>';
   const japanese = document.createElement("strong"); japanese.lang = "ja"; japanese.id = "japanese-word"; japanese.textContent = word.word;
-  const reading = document.createElement("span"); reading.textContent = word.kana ? `소리 · ${KANA.label(word)}` : word.reading ? `읽기 · ${word.reading}` : "";
+  const reading = document.createElement("span"); reading.textContent = word.kana ? `소리 · ${KANA.label(word)}` : word.grammar ? word.korean : word.reading ? `읽기 · ${word.reading}` : "";
   answer.append(japanese, reading);
+  if (word.grammar) { const form = document.createElement("span"); form.className = "grammar-form"; form.textContent = `붙는 형태 · ${word.form}`; answer.append(form); }
   els.reveal.append(answer);
   if (word.example) {
     const example = document.createElement("div"); example.className = "example";
@@ -220,12 +225,13 @@ const session = NDQuizSession.create({
   lang: "ko",
   words: [...state.words.filter(hasKoreanMeaning), ...EXTRA_WORDS],
   levelName,
-  unitLevels: [...EXTRAS.flatMap((x) => x.LEVELS), "N5", "N4", "N3", "N2", "N1"],
+  unitLevels: [...[KANA, TRAVEL].filter(Boolean).flatMap((x) => x.LEVELS), "N5", ...(GRAMMAR ? GRAMMAR.LEVELS : []), "N4", "N3", "N2", "N1"],
   // 단원 테스트에 섞는 유형: 뜻 → 일본어 고르기, 일본어 → 뜻 고르기, 한자가 있는 단어는 읽기 고르기, 뜻 → 직접 쓰기. 여행 문장은 읽기를 빼고, 짧은 것(8글자까지)만 쓰게 한다
-  mixModes: (word) => ["pick", "meaning",
+  // 문법은 뜻 고르기 → 예문 빈칸 고르기 → 표현 고르기 → 예문 빈칸 쓰기(짧은 것만)
+  mixModes: (word) => word.grammar ? ["meaning", "fill", "pick", ...(word.blank.length > 8 ? [] : ["type"])] : ["pick", "meaning",
     ...(!word.kana && !word.phrase && /[一-龯]/.test(word.word) && word.reading ? ["reading"] : []),
     ...(word.phrase && word.reading.length > 8 ? [] : ["type"])],
-  similar: (word) => (word.kana ? kanaLessonOf.get(word) : TRAVEL && TRAVEL.is(word.level) ? TRAVEL.similar(word) : null),
+  similar: (word) => (word.kana ? kanaLessonOf.get(word) : TRAVEL && TRAVEL.is(word.level) ? TRAVEL.similar(word) : word.grammar ? GRAMMAR.similar(word) : null),
   // 단원은 단어장 탭과 같은 정의·같은 단어 목록으로 만들어야 같은 단원이 된다
   lessons: (level) => (extraOf(level) ? extraOf(level).lessons(level) : NDLessons.build(level, state.words.filter((word) => word.level === level)).map((L) => ({ ...L, all: L.words, words: L.words.filter(hasKoreanMeaning) }))),
   wordKey,
@@ -237,7 +243,7 @@ const session = NDQuizSession.create({
   wordList: () => ({
     lang: "ko",
     words: [...state.words, ...EXTRA_WORDS],
-    levels: ["N5", "N4", "N3", "N2", "N1", ...(TRAVEL ? TRAVEL.LEVELS : []), ...(KANA ? KANA.LEVELS : [])],
+    levels: ["N5", "N4", "N3", "N2", "N1", ...(GRAMMAR ? GRAMMAR.LEVELS : []), ...(TRAVEL ? TRAVEL.LEVELS : []), ...(KANA ? KANA.LEVELS : [])],
     levelLabel: levelName,
     keys: { saved: SAVED_WORDS_KEY, checked: CHECKED_WORDS_KEY, wrong: WRONG_WORDS_KEY },
     defaultLevel: "N5",
@@ -253,12 +259,12 @@ const session = NDQuizSession.create({
     row: (w) => (w.kana ? { head: w.word, headLang: "ja", sub: "", meaning: KANA.label(w), small: "", examples: [], kana: true } : {
       head: w.word, headLang: "ja",
       sub: w.reading, subLang: "ja",
-      meaning: displayMeaning(w.korean),
-      small: w.english || "",
+      meaning: meaningOf(w),
+      small: w.grammar ? w.form : w.english || "", cardExample: !!w.grammar,
       examples: w.example ? [{ text: w.example, lang: "ja" }, { text: w.exampleKorean || "" }] : []
     })
   }),
-  missed: (word) => ({ head: word.word, headLang: "ja", sub: word.kana ? KANA.label(word) : `${word.reading && word.reading !== word.word ? `${word.reading} · ` : ""}${displayMeaning(word.korean)}` }),
+  missed: (word) => ({ head: word.word, headLang: "ja", sub: word.kana ? KANA.label(word) : `${word.reading && word.reading !== word.word ? `${word.reading} · ` : ""}${meaningOf(word)}` }),
   tour: TUTORIAL_KEY,
   onStart: (s) => { if (s.level) state.level = s.level; els.buttons.forEach((button) => button.classList.toggle("active", button.dataset.level === s.level)); },
   show: (word) => { state.current = word; state.revealed = false; showQuestion(); },
@@ -286,31 +292,37 @@ const typeIn = window.NDKanjiWrite ? NDKanjiWrite.typeSwitch({ lang: "ko", form:
 const PROMPTS = { type: "이 뜻의 일본어는 무엇일까요?", pick: "이 뜻의 일본어를 골라요", meaning: "이 일본어의 뜻을 골라요", reading: "이 단어의 읽기를 골라요" };
 // 가나 단원: 소리(아 · a) → 글자 쓰기·고르기, 글자 → 소리 고르기
 const KANA_PROMPTS = { type: "이 소리의 글자를 써 보세요", pick: "이 소리의 글자를 골라요", meaning: "이 글자의 소리를 골라요" };
+// 문법 단원: 빈칸 문제(fill 고르기, type 쓰기)는 카드에서 본 예문에 뜻을 붙여 보여 준다
+const GRAMMAR_PROMPTS = { type: "빈칸에 들어갈 말을 써 보세요", fill: "빈칸에 들어갈 말을 골라요", pick: "이 뜻의 문법을 골라요", meaning: "이 문법의 뜻을 골라요" };
 function showQuestion() {
-  const word = state.current, mode = session.mode, typing = mode === "type";
-  els.prompt.textContent = (word.kana ? KANA_PROMPTS : PROMPTS)[mode];
+  const word = state.current, mode = session.mode, typing = mode === "type", blank = !!word.grammar && (typing || mode === "fill");
+  els.prompt.textContent = (word.kana ? KANA_PROMPTS : word.grammar ? GRAMMAR_PROMPTS : PROMPTS)[mode];
+  els.meaning.classList.toggle("is-sentence", blank);
   if (word.kana) {
     const glyph = mode === "meaning";
     els.meaning.textContent = glyph ? word.word : KANA.label(word);
     if (glyph) els.meaning.lang = "ja"; else els.meaning.removeAttribute("lang");
     els.gloss.textContent = glyph ? "" : levelBadge(word.level);
+  } else if (blank) {
+    els.meaning.textContent = `${word.before}＿＿${word.after}`; els.meaning.lang = "ja"; els.gloss.textContent = word.exampleKorean;
   } else if (mode === "reading") {
     els.meaning.textContent = word.word; els.meaning.lang = "ja"; els.gloss.textContent = displayMeaning(word.korean);
   } else if (mode === "meaning") {
     els.meaning.textContent = word.word; els.meaning.lang = "ja";
     els.gloss.textContent = word.reading && word.reading !== word.word ? word.reading : "";
   } else {
-    els.meaning.textContent = displayMeaning(word.korean); els.meaning.removeAttribute("lang");
+    els.meaning.textContent = meaningOf(word); els.meaning.removeAttribute("lang");
     els.gloss.textContent = word.english ? `EN · ${word.english}` : "";
   }
   els.reading.textContent = ""; els.answer.value = ""; els.answer.placeholder = word.kana ? `${KANA.name(word.level)}로 입력하세요` : "히라가나·한자 또는 로마자로 입력하세요"; els.feedback.textContent = ""; els.feedback.className = "feedback"; els.reveal.hidden = true; els.save.hidden = true; setEnabled(true);
   els.form.hidden = !typing; els.hint.hidden = !typing || !!word.kana; if (els.show) els.show.hidden = !typing;
-  if (!typing && typeIn) typeIn.hide();
-  if (typing) { els.choices.hidden = true; els.choices.replaceChildren(); if (typeIn) typeIn.show(word); else els.answer.focus(); }
+  if (typeIn && (!typing || word.grammar)) typeIn.hide();
+  if (typing) { els.choices.hidden = true; els.choices.replaceChildren(); if (typeIn && !word.grammar) typeIn.show(word); else els.answer.focus(); }
+  else if (mode === "fill") session.choices(word, (w) => w.blank, "ja", (correct) => finish(word, correct), word.wrong.map((blank) => ({ blank })));
   else if (mode === "pick") session.choices(word, (w) => w.word, "ja", (correct) => finish(word, correct));
   // 읽기 보기는 한자가 있는 단어의 읽기만 (가타카나 단어는 보기만 봐도 아닌 줄 안다)
   else if (mode === "reading") session.choices(word, (w) => (/[一-龯]/.test(w.word) ? w.reading : ""), "ja", (correct) => finish(word, correct));
-  else session.choices(word, (w) => (w.kana ? KANA.label(w) : displayMeaning(w.korean)), "ko", (correct) => finish(word, correct));
+  else session.choices(word, (w) => (w.kana ? KANA.label(w) : meaningOf(w)), "ko", (correct) => finish(word, correct));
 }
 // 답을 확인한 뒤: 정답 보이기, 기록(모르는 단어·단원 단계), 맞힌 개수, 안내
 function finish(word, correct, note) {
@@ -348,6 +360,13 @@ els.form.addEventListener("submit", async (event) => {
   if (hasLatin(els.answer.value)) els.answer.value = romajiToKana(normalise(els.answer.value));
   const answer = normalise(els.answer.value);
   if (!answer) return;
+  // 문법 빈칸 쓰기: 빈칸에 들어갈 말과 그대로 비교한다 (사전·번역 확인 없음). ～ 를 붙여 써도 된다
+  if (word.grammar) {
+    const typed = foldKana(answer.replace(/[~。.]/g, "")), exact = foldKana(word.blank) === typed;
+    const other = !exact && word.alt.some((x) => foldKana(x) === typed);
+    finish(word, exact || other, other && !foldKana(word.reading).endsWith(typed) ? `정답으로 칠게요. 이 단원에서는 ${word.blank}로 외워요.` : "");
+    return;
+  }
   const folded = foldKana(answer), same = (value) => answerCandidates(value).some((c) => foldKana(c) === folded);
   let correct = same(word.word) || same(word.reading), note = "";
   const known = correct ? null : dictionaryMatch(answer, word.korean);
@@ -381,7 +400,7 @@ els.answer.addEventListener("input", () => {
   if (hasLatin(v)) { els.feedback.textContent = `→ ${romajiToKana(normalise(v))}`; els.feedback.className = "feedback"; }
   else if (/^→ /.test(els.feedback.textContent)) els.feedback.textContent = "";
 });
-els.hint.addEventListener("click", () => { if (!state.current) return; if (typeIn && typeIn.hint(state.current.reading || state.current.word)) return; const chars = [...state.current.word]; els.answer.placeholder = `힌트: ${chars[0]}${"○".repeat(Math.max(0, chars.length - 1))}`; });
+els.hint.addEventListener("click", () => { if (!state.current) return; if (state.current.grammar) { const b = [...state.current.blank]; els.answer.placeholder = b.length > 1 ? `힌트: ${b[0]}${"○".repeat(b.length - 1)}` : `뜻: ${state.current.korean}`; return; } if (typeIn && typeIn.hint(state.current.reading || state.current.word)) return; const chars = [...state.current.word]; els.answer.placeholder = `힌트: ${chars[0]}${"○".repeat(Math.max(0, chars.length - 1))}`; });
 els.next.addEventListener("click", () => {
   // 정해진 문제를 푸는 중 답하지 않고 넘기면 이번 결과의 "다시 볼 단어"에 넣는다 (모르는 단어 목록에는 답을 틀렸을 때만 넣는다)
   if (session.active && !state.revealed) session.skip(state.current);

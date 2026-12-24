@@ -33,7 +33,7 @@
      NDPlus.locked(급수) 단원 학습(외우기·단원 테스트)   NDPlus.kanjiLocked(급수) 한자 쓰기   NDPlus.testLocked(급수) 따로 테스트
    - 단어 단원 학습은 토큰으로 연다 (12월 18일부터. 그전에는 급수 잠금 + 하루 새 단원 1개였다). nd_tokens(JSON)
        하루 지급: 그날 처음 쓸 때 TIERS[단계].tokens 개(웹 4·앱 6), 쓰지 않은 토큰은 TOKEN_CAP(20)개까지 모인다
-       단원 하나 여는 값(급수마다 다름): TOKEN_COST 가나 1, 여행·N5·N4 2, N3·N2·N1 3. 연 단원은 OPEN_MS(24시간) 동안 몇 번이든
+       단원 하나 여는 값(급수마다 다름): TOKEN_COST 가나 1, 여행·N5 문법·N5·N4 2, N3·N2·N1 3. 연 단원은 OPEN_MS(24시간) 동안 몇 번이든
        완벽(済)한 단원은 토큰 없이 다시 볼 수 있다. 플러스·none 은 토큰 없이 모두 열림
        광고 보상: 토큰 +REWARD.units(2), 하루 REWARD_MAX(3)번 (복습 +10 광고와 같은 횟수)
        연속 학습: 단원 테스트 한 단계를 통과한 날을 센다(NDPlus.studied). STREAK.every(7)일째마다 +STREAK.gain(3)
@@ -58,12 +58,12 @@
   };
   // 토큰: 급수마다 단원 하나 여는 값, 연 단원이 열려 있는 시간, 모이는 최대 수, 연속 학습 보상
   // (12월 18일 채민 님 안: 하루 웹·앱 5개, 가나·N5·N4 2개, N3·N2·N1 3개 → 채민 님이 "적정 수준으로" 맡김: 웹 4·앱 6, 가나 1, 최대 20)
-  const TOKEN_COST = { HIRA: 1, KATA: 1, TRIP: 2, N5: 2, N4: 2, N3: 3, N2: 3, N1: 3 };
+  const TOKEN_COST = { HIRA: 1, KATA: 1, TRIP: 2, G5: 2, N5: 2, N4: 2, N3: 3, N2: 3, N1: 3 };
   const OPEN_MS = 24 * 3600 * 1000, TOKEN_CAP = 20, STREAK = { every: 7, gain: 3 };
   // 히라가나·가타카나 단원(/japanese/kana.js)도 토큰으로 연다
   const KANA = ["HIRA", "KATA"];
-  // 급수가 아닌 묶음의 이름 (여행 일본어 단원은 /japanese/travel.js)
-  const UNIT_NAME = { HIRA: "히라가나", KATA: "가타카나", TRIP: "여행 일본어" };
+  // 급수가 아닌 묶음의 이름 (여행 일본어 단원은 /japanese/travel.js, 문법 단원은 /japanese/grammar.js)
+  const UNIT_NAME = { HIRA: "히라가나", KATA: "가타카나", TRIP: "여행 일본어", G5: "N5 문법" };
   const isKana = (id) => KANA.includes(String(id).split(":")[0]);
   const COUNT_KEY = "nd_review_free", PREFS_KEY = "nd_review_prefs", WEB_KEY = "nd_plus_web", BONUS_KEY = "nd_bonus", TOKEN_KEY = "nd_tokens";
   const PACES = { normal: [1, 3, 7, 14, 30, 60], short: [1, 2, 4, 7, 14, 30], long: [2, 5, 10, 21, 45, 90] };
@@ -81,7 +81,7 @@
   const rule = () => TIERS[tier()];
   const on = () => tier() === "plus";
   const free = () => !!rule();
-  const shut = (part) => (level) => { const r = rule(); return !!r && level !== "TRIP" && !r[part].includes(level); };   // 여행 일본어는 급수가 아니라 잠그지 않는다
+  const shut = (part) => (level) => { const r = rule(); return !!r && level !== "TRIP" && level !== "G5" && !r[part].includes(level); };   // 여행 일본어와 N5 문법은 잠그지 않는다
   function used() {
     try { const m = /^(\d+)\|(\d+)$/.exec(localStorage.getItem(COUNT_KEY) || ""); return m && Number(m[1]) === day() ? Number(m[2]) : 0; } catch (e) { return 0; }
   }
@@ -359,7 +359,7 @@ ${pay && pay.ready() ? `<a class="b" href="/japanese/plus/">웹 멤버십 ${pay.
     const [lvId, no] = id ? String(id).split(":") : ["", ""], lv = UNIT_NAME[lvId] || lvId;
     const box = document.createElement("div"); box.id = "nd-token-sheet";
     box.setAttribute("role", "dialog"); box.setAttribute("aria-modal", "true"); box.setAttribute("aria-labelledby", "nd-token-h");
-    const costs = `가나 ${TOKEN_COST.HIRA}개 · 여행·N5·N4 ${TOKEN_COST.N5}개 · N3·N2·N1 ${TOKEN_COST.N3}개`;
+    const costs = `가나 ${TOKEN_COST.HIRA}개 · 여행·N5 문법·N5·N4 ${TOKEN_COST.N5}개 · N3·N2·N1 ${TOKEN_COST.N3}개`;
     const lead = !id ? "단원은 토큰으로 24시간 동안 열어요. 완벽하게 익힌 단원은 토큰 없이 다시 볼 수 있어요."
       : enough ? `${lv} ${no}단원을 토큰 ${c}개로 24시간 동안 열까요? 열어 둔 동안은 몇 번이든 공부할 수 있어요.`
       : `${lv} ${no}단원을 열려면 토큰 ${c}개가 필요해요. ${c - w.b}개가 모자라요.`;
@@ -549,7 +549,7 @@ ${id && enough ? `<button type="button" class="b p" data-open>토큰 ${c}개로 
     function last() {
       try {
         const v = localStorage.getItem(cfg.keys.last) || "";
-        const m = /^(N[1-5]|HIRA|KATA|TRIP):(\d{1,4})$/.exec(v);   // HIRA·KATA = 히라가나·가타카나 단원, TRIP = 여행 일본어 단원
+        const m = /^(N[1-5]|G5|HIRA|KATA|TRIP):(\d{1,4})$/.exec(v);   // HIRA·KATA = 히라가나·가타카나 단원, TRIP = 여행 일본어 단원, G5 = N5 문법 단원
         return m ? { level: m[1], lesson: Number(m[2]) } : null;
       } catch (e) { return null; }
     }

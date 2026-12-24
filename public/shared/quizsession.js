@@ -1,7 +1,7 @@
 /* 퀴즈 공통 (단어 한 장 /japanese, 単語一枚 /korean, Wordcard /en/japanese·/en/korean).
    1) 단원 학습:  ?level=N5&lesson=3&quiz=mix   (외우기: quiz=study → 플래시카드 #flash-card, 알아요·아직이에요)
       단원(짝 단어장과 같은 정의 /japanese/lessons.js)의 단어를 그 방식으로 한 번에 다 낸다(못 맞힌 단어가 남으면 그 단어만 다시). 결과에 따라 남은 단어·다음 단원으로 이끌고,
-      단원 테스트는 유형을 섞은 고르기(mix, 12/24) 하나이고, 다 맞히면 단원이 완벽(済)해진다. 기록은 /shared/unitsteps.js (cfg.steps). quiz 가 없거나 예전 방식(pick·meaning·type)인 주소도 이 테스트.
+      단원 테스트는 유형을 섞은 테스트(mix, 12/24) 하나이고, 다 맞히면 단원이 완벽(済)해진다. 기록은 /shared/unitsteps.js (cfg.steps). quiz 가 없거나 예전 방식(pick·meaning·type)인 주소도 이 테스트.
    2) 따로 테스트: 급수·방식·문제 수(10·20·50·계속)를 골라 푼다. 단원 진도에는 넣지 않는다. "계속"이면 끝없이 랜덤(페이지가 낸다).
    3) 모아서 풀기: ?mode=wrong (모르는 단어: 틀리면 넣고 맞히면 뺀다), ?mode=saved (내 단어장). 고른 방식으로 푼다.
       모르는 단어는 한 번에 BATCH(20)개까지, 결과에서 "남은 N개 이어서"로 계속한다.
@@ -22,7 +22,7 @@
      show(word),                                    // 문제 하나를 화면에 (뱃지·진행 글자는 여기서 쓴다). 방식은 S.mode
      onMode(),                                      // 방식을 바꿨을 때: 지금 문제를 새 방식으로 다시 보인다
      onTab(tab),                                    // (선택) 탭 화면으로 옮기거나 돌아온 뒤
-     mixModes(word) → ["pick", …],                  // (선택) 단원 테스트(mix, 유형 섞기)에서 그 단어로 낼 방식들. 없으면 사지선다·뜻 맞추기
+     mixModes(word) → ["pick", …],                  // (선택) 단원 테스트(mix, 유형 섞기)에서 그 단어로 낼 방식들. 없으면 사지선다·뜻 맞추기·입력
      tour: "키",                                    // (선택) 처음 온 사람에게 따라 하기 튜토리얼(/shared/tour.js)을 보인다. 끝나면 이 키에 표시
      random(level)                                  // 따로 테스트로 (문제 수가 정해져 있으면 새 테스트, 계속이면 랜덤)
    });
@@ -408,7 +408,7 @@
         }
       }
       const word = session.queue[session.index];
-      if (session.mode === "mix") { const ms = cfg.mixModes ? cfg.mixModes(word) : ["pick", "meaning"]; mode = ms[(session.index + session.turn) % ms.length]; }   // 유형 섞기: 문제마다 방식을 돌아가며
+      if (session.mode === "mix") { const ms = cfg.mixModes ? cfg.mixModes(word) : MODES; mode = ms[(session.index + session.turn) % ms.length]; }   // 유형 섞기: 문제마다 방식을 돌아가며
       $("level-badge").textContent = session.title;
       $("word-count").textContent = `${session.index + 1} / ${session.queue.length}`;
       nextLabel(session.index + 1 === session.queue.length ? T.result : T.next);

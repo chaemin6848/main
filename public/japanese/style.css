@@ -597,6 +597,7 @@ button.level-row { padding:14px 0; }
 /* 문제 */
 .quiz-card { padding:20px; border:0; border-radius:22px; box-shadow:none; }
 .card-topline { align-items:center; font-size:13px; font-weight:600; }
+#meaning, .choice { overflow-wrap:anywhere; }   /* 여행 일본어의 긴 문장이 휴대폰 폭을 넘지 않게 */
 #word-count { flex:none; margin-left:10px; white-space:nowrap; }
 #level-badge, .list-level { padding:4px 9px; border:0; border-radius:8px; background:var(--hl); color:var(--ink); font-size:12px; font-weight:700; }
 .prompt-area { padding:26px 0 24px; text-align:center; }

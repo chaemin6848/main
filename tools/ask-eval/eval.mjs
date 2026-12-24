@@ -4,15 +4,17 @@
 import { readFileSync, writeFileSync, mkdirSync } from "node:fs";
 import { VARIANTS, dict, tidy, bad } from "./variants.mjs";
 import { grade } from "./grade.mjs";
+import { runpodEndpoint } from "./runpod-endpoint.mjs";
 
 // 공개 모델: OPEN_URL 에 llama-server 같은 OpenAI 방식 서버 주소를 주면 거기에 묻는다. OPEN_NAME 은 결과에 적을 이름
 const arg = Object.fromEntries((process.argv[2] || "").trim().split(/\s+/).filter(Boolean).map((s) => s.split("=")));
-// host=runpod: 서비스와 같은 RunPod 서버리스의 Gemma 에게 묻는다 (키 RUNPOD_API_KEY, 엔드포인트 RUNPOD_ENDPOINT_ID)
+// host=runpod: 서비스와 같은 RunPod 서버리스의 Gemma 에게 묻는다 (키 RUNPOD_API_KEY. RUNPOD_ENDPOINT_ID 가 없으면 만들어 쓴다)
 const POD = arg.host === "runpod";
-const OPEN = POD ? `https://api.runpod.ai/v2/${(process.env.RUNPOD_ENDPOINT_ID || "").trim()}` : process.env.OPEN_URL, NAME = POD ? "gemma-runpod" : process.env.OPEN_NAME || "open";
+const stopPod = (e) => { console.log("RunPod:", e.message); mkdirSync(new URL("./results/", import.meta.url), { recursive: true }); writeFileSync(new URL("./results/runpod-error.md", import.meta.url), `${new Date().toISOString()} ${e.message}\n`); process.exit(0); };
+if (POD && !process.env.RUNPOD_API_KEY) stopPod(new Error("저장소 비밀 값 RUNPOD_API_KEY 가 없음"));
+const OPEN = POD ? `https://api.runpod.ai/v2/${await runpodEndpoint().catch(stopPod)}` : process.env.OPEN_URL, NAME = POD ? "gemma-runpod" : process.env.OPEN_NAME || "open";
 // RunPod 은 켜진 시간만큼 낸다. 질문당 원은 0 으로 두고 콘솔의 사용액을 본다
 if (OPEN) VARIANTS[NAME] = { open: true, system: VARIANTS.now.system, price: { in: 0, out: 0 } };
-if (POD && !(process.env.RUNPOD_API_KEY && process.env.RUNPOD_ENDPOINT_ID)) { console.log("RUNPOD_API_KEY 나 RUNPOD_ENDPOINT_ID 가 없음"); process.exit(1); }
 async function runpod(body, wait) {
   const head = { Authorization: `Bearer ${process.env.RUNPOD_API_KEY.trim()}`, "content-type": "application/json" };
   const until = Date.now() + wait;
@@ -34,8 +36,8 @@ async function runpod(body, wait) {
 }
 if (POD) {   // 먼저 깨운다. 처음에는 모델을 내려받느라 오래 걸린다. 안 켜지면 문제를 묻지 않는다
   const t = Date.now();
-  try { await runpod({ messages: [{ role: "user", content: "안녕" }], max_tokens: 5, chat_template_kwargs: { enable_thinking: false } }, 12 * 60000); console.log("켜지는 데", Math.round((Date.now() - t) / 1000), "초"); }
-  catch (e) { console.log("서버가 안 켜짐:", e.message); mkdirSync(new URL("./results/", import.meta.url), { recursive: true }); writeFileSync(new URL("./results/runpod-error.md", import.meta.url), `${new Date().toISOString()} ${e.message}\n`); process.exit(0); }
+  try { await runpod({ messages: [{ role: "user", content: "안녕" }], max_tokens: 5, chat_template_kwargs: { enable_thinking: false } }, 20 * 60000); console.log("켜지는 데", Math.round((Date.now() - t) / 1000), "초"); }
+  catch (e) { stopPod(new Error(`서버가 안 켜짐: ${e.message}`)); }
 }
 
 const names = OPEN ? [NAME] : (arg.variants || "now").split(","), sets = (arg.sets || "dev").split(","), reps = Number(arg.reps || 1);

@@ -13,7 +13,7 @@ jobs:
     steps:
       - name: Create one time-limited pod
         env:
-          KEY: ${{ secrets.RUNPOD_API_KEY }}
+          KEY: ${{ secrets.TRAIN_POD_KEY }}
         run: |
           python3 - <<'PY'
           import os, json, datetime as dt, urllib.request as http, urllib.error
@@ -29,6 +29,7 @@ jobs:
                       print(e.read().decode()[:250])
                   raise SystemExit(1)
           name = "temp-adapter-1224"
+          if dt.datetime.now(dt.timezone.utc) > dt.datetime.fromisoformat("2026-12-24T09:00:00+00:00"): raise SystemExit("expired")
           stop = (dt.datetime.now(dt.timezone.utc)+dt.timedelta(minutes=90)).isoformat(timespec='seconds')
           pod = api("POST",data={"name":name,"image":"runpod/pytorch:2.8.0-py3.11-cuda12.8.1-cudnn-devel-ubuntu22.04","gpu":{"id":"NVIDIA A100 80GB PCIe","count":1},"disk":110,"cloud":"SECURE","stopAt":stop,"ports":["22/tcp"],"env":{"PUBLIC_KEY":"ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAICh80lNUo1FdtiZeoIlKv4DIMENsEPM+p6VJXwB/srC3 temp-gpu"}})
           pod = pod.get('data',pod)

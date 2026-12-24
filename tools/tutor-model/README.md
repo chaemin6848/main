@@ -11,11 +11,15 @@
 4. 그래픽카드 메모리가 80GB인 서버에서(바탕인 Gemma 4 26B-A4B 는 40GB 넘게 든다) `python3 tools/tutor-model/train.py train.jsonl` 로 가르친다. **아직 그래픽카드에서 돌려 본 적이 없다.** 처음에는 자료 40개로 끝까지 도는지부터 본다.
 5. 학습한 모델은 `tools/ask-eval` 의 `test` 32개로 재고, 바탕 모델보다 나을 때만 다음으로 간다.
 
+## 2차 초안 (사람 대신 gpt-oss 가 검사)
+`more.mjs` 가 첨삭 절반, 급수 고르게 초안을 쓰고 `review.mjs` 가 RunPod 의 gpt-oss-120b 로 검사·고쳐 쓰기·다시 검사를 한다(`.github/workflows/tutor-more.yml`, RunPod 이라 돈이 든다).
+결과는 커밋하지 않고 암호화한 Artifacts 로만 남는다. 푸는 열쇠는 저장소 밖에 있다.
+
 ## 자료 한 줄
 ```json
 {"id":"g001","kind":"문법","q":"질문","a":"답","level":"N4","source":"human","by":"쓴 사람","checked":"확인한 사람"}
 ```
-- `source`: `human`(사람이 씀), `gemma`·`qwen`(공개 모델의 초안을 사람이 고침), `tatoeba`(예문. `ref` 에 문장 번호). 그 밖은 받지 않는다.
+- `source`: `human`(사람이 씀), `gemma`·`qwen`(공개 모델의 초안을 사람이 고침), `gpt-oss`(Gemma 초안을 gpt-oss-120b 가 고쳐 쓰고 다시 검사를 지남), `tatoeba`(예문. `ref` 에 문장 번호). 그 밖은 받지 않는다.
 - `checked` 가 비어 있으면 학습에 넣지 않는다. `관리자` 는 사람이 읽은 것, `자동` 은 gpt-oss 가 의심하지 않았거나 Gemma 가 고친 뒤 다시 검사를 지난 것(관리 페이지의 "자동으로 끝내기").
 - `history`: 이어 묻는 질문이면 `[["앞 질문","앞 답"]]`
 

@@ -5,7 +5,7 @@ import { readFileSync, writeFileSync, readdirSync } from "node:fs";
 import { grade } from "../ask-eval/grade.mjs";
 import { VARIANTS, dict, bad as mostlyJapanese } from "../ask-eval/variants.mjs";
 
-const SOURCES = ["human", "gemma", "qwen", "tatoeba"];
+const SOURCES = ["human", "gemma", "qwen", "tatoeba", "gpt-oss"];
 const read = (p) => readFileSync(new URL(p, import.meta.url), "utf8");
 const dir = process.env.TUTOR_DATA || new URL("./data/", import.meta.url);
 const rows = readdirSync(dir).filter((f) => f.endsWith(".jsonl")).flatMap((f) =>

@@ -1,9 +1,13 @@
 // 관리 페이지의 학습 자료 탭: 공개 모델이 쓴 초안을 하나씩 고쳐 통과시키거나 버린다. 저장과 AI 검사는 worker/index.js 의 /api/admin/tutor
 // 처음 20개는 검사 결과를 감추고 확인한다. 사람이 고친 것과 견줘서 검사 모델을 얼마나 믿을지 정하기 위해서다.
 import { idToken } from "/shared/account.js";
+import * as review from "./tutor-review.js";
 
 const BLIND = 20, GOAL = 200;
-const box = document.getElementById("tutor");
+// 위쪽 두 단추로 1차 초안(사람이 고침)과 gpt-oss 검사 결과(tutor-review.js)를 오간다
+const root = document.getElementById("tutor"), modes = document.createElement("div"), box = document.createElement("div"), box2 = document.createElement("div");
+box.className = box2.className = "part"; modes.className = "bar";
+let mode = "review", savedRows = [];
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
 const button = (text, cls, fn) => { const b = el("button", cls, text); b.type = "button"; b.onclick = fn; return b; };
 let drafts = [], saved = {}, at = "", back = [], skipped = new Set(), turn = 0, running = false, message = "", checkBtn = null, onlyBad = true;
@@ -142,12 +146,27 @@ function download() {
 
 // 관리 페이지(index.html)가 관리자인 것을 확인한 뒤 부른다. null 이면 로그아웃
 export async function show(u) {
-  const t = ++turn; running = false; drafts = []; saved = {}; at = ""; back = []; skipped.clear(); message = ""; box.textContent = "";
+  const t = ++turn; running = false; drafts = []; saved = {}; at = ""; back = []; skipped.clear(); message = ""; box.textContent = ""; box2.textContent = ""; savedRows = []; review.reset();
+  root.textContent = "";
   if (!u) return;
+  modes.textContent = "";
+  for (const [k, name] of [["review", "gpt-oss 검사 결과"], ["first", "1차 초안"]]) {
+    const b = button(name, "", () => { mode = k; pickMode(); }); b.dataset.mode = k; modes.append(b);
+  }
+  root.append(modes, box2, box);
+  pickMode();
   box.append(el("p", "note", "불러오는 중…"));
   try {
-    const [f, s] = await Promise.all([fetch("tutor-drafts.json").then((r) => { if (!r.ok) throw new Error("초안을 불러오지 못했어요."); return r.json(); }), call("")]);
+    const s = await call("");
     if (t !== turn) return;
-    drafts = f; saved = Object.fromEntries(s.rows.map((r) => [r.id, r])); at = next(); render();
-  } catch (e) { if (t === turn) { box.textContent = ""; box.append(el("p", "note bad", e.message)); } }
+    savedRows = s.rows; review.mount(box2, call, savedRows);
+    saved = Object.fromEntries(s.rows.map((r) => [r.id, r]));
+    const f = await fetch("tutor-drafts.json").then((r) => { if (!r.ok) throw new Error("초안을 불러오지 못했어요."); return r.json(); });
+    if (t !== turn) return;
+    drafts = f; at = next(); render();
+  } catch (e) { if (t === turn) { box.textContent = ""; box.append(el("p", "note bad", e.message)); if (!savedRows.length) review.mount(box2, call, []); } }
+}
+function pickMode() {
+  for (const b of modes.children) b.setAttribute("aria-pressed", String(b.dataset.mode === mode));
+  box.hidden = mode !== "first"; box2.hidden = mode !== "review";
 }

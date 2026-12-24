@@ -1,0 +1,34 @@
+# 추가 학습본이 압축된 공개 모델에 붙는지 확인한다(tools/tutor-model/try). 유료 서버는 쓰지 않는다
+name: Tutor adapter check
+on:
+  push:
+    branches: ["claude/**"]
+    paths: ["tools/tutor-model/try/**"]
+permissions:
+  contents: read
+jobs:
+  wheel:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 10
+    steps:
+      - run: |
+          pip install -q "llama-cpp-python==0.3.37" --extra-index-url https://abetlen.github.io/llama-cpp-python/whl/cu124 --only-binary llama-cpp-python nvidia-cuda-runtime-cu12 nvidia-cublas-cu12
+          d=$(python3 -c "import importlib.util,os;print(os.path.dirname(importlib.util.find_spec('llama_cpp').origin))")
+          ls -la $d/lib; n=$(dirname $d)/nvidia
+          export LD_LIBRARY_PATH=$(ls -d $n/*/lib | paste -sd:)
+          for f in $d/lib/*.so*; do ldd $f | grep "not found" || true; done
+  attach:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: |
+          pip install -q "llama-cpp-python==0.3.37" --extra-index-url https://abetlen.github.io/llama-cpp-python/whl/cpu --only-binary llama-cpp-python huggingface_hub safetensors gguf numpy
+          node --input-type=module -e 'import {VARIANTS} from "./tools/ask-eval/variants.mjs"; const s=VARIANTS.now.system; process.stdout.write(typeof s==="function"?s([{role:"user",content:"x"}],"N4"):s)' > /tmp/system.txt
+          wc /tmp/system.txt; free -g; df -h /
+      - env:
+          HF_HUB_DISABLE_PROGRESS_BARS: 1
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+        run: python3 tools/tutor-model/try/check.py

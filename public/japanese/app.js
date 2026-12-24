@@ -7,8 +7,7 @@ const SAVED_WORDS_KEY = "nihongodic_my_words";
 const SAVED_WORDS_MAX_AGE = 60 * 60 * 24 * 365;
 // 모르는 단어: 틀리면 넣고 맞히면 뺀다. 단어장 탭의 "모르는 단어"과 계정 동기화(sync.js)가 같은 키를 쓴다
 const WRONG_WORDS_KEY = "nihongodic_wrong_words";
-const TUTORIAL_COOKIE = "nihongodic_tutorial_hidden";
-const TUTORIAL_COOKIE_MAX_AGE = 60 * 60 * 24 * 365;
+const TUTORIAL_KEY = "nihongodic_tutorial_hidden";
 
 function readScoreCookie() {
   const cookie = document.cookie.split("; ").find((item) => item.startsWith(`${SCORE_COOKIE}=`));
@@ -50,19 +49,7 @@ function saveSavedWords(words) {
 }
 function readList(key) { try { return new Set(parseStoredList(localStorage.getItem(key))); } catch (error) { return new Set(); } }
 function writeList(key, set) { try { localStorage.setItem(key, JSON.stringify([...set])); } catch (error) {} }
-// 튜토리얼은 첫 카드·첫 문제를 본 뒤 탭 화면으로 돌아왔을 때 보인다(12월 22일부터. 그전에는 들어오자마자 떠서 첫 화면을 가렸다).
-// 처음 한 번만 보인다: 어떻게 닫든(시작 버튼·×·Esc) 닫히면 다시 띄우지 않는다 (12월 13일 전에는 '다시 보지 않기'를 체크해야만 저장됐다)
-function openTutorial() {
-  const dialog = $("tutorial-dialog");
-  if (!dialog || readCookie(TUTORIAL_COOKIE) || localStorage.getItem(TUTORIAL_COOKIE)) return;
-  dialog.addEventListener("close", saveTutorialPreference, { once: true });
-  dialog.showModal();
-  $("tutorial-start").focus();
-}
-function saveTutorialPreference() {
-  document.cookie = `${TUTORIAL_COOKIE}=1; Max-Age=${TUTORIAL_COOKIE_MAX_AGE}; Path=/; SameSite=Lax`;
-  localStorage.setItem(TUTORIAL_COOKIE, "1");
-}
+// 튜토리얼은 진짜 화면 위의 말풍선(/shared/tour.js)이 맡는다. 사용법 창은 설정의 "사용법 다시 보기"에서만 열린다
 function closeTutorial() {
   const dialog = $("tutorial-dialog");
   if (!dialog) return;
@@ -226,8 +213,6 @@ const meaningParts = (value = "") => value.split(/[,，、/;；]/).map((m) => m.
 const englishParts = (value = "") => meaningParts(value.toLowerCase().replace(/\([^)]*\)/g, "")).map((m) => m.replace(/^(to|a|an|the)\s+/, ""));
 const steps = NDSteps.create({ lang: "ko", target: "ja", keys: { steps: STEPS_KEY, checked: CHECKED_WORDS_KEY, last: LAST_LESSON_KEY },
   store: { read: readList, save: writeList }, wordKey, quizzable: hasKoreanMeaning });
-let studiedHere = false;   // 이번에 들어와서 카드나 문제를 시작했는지
-window.addEventListener("nd:session-start", () => { studiedHere = true; });
 const session = NDQuizSession.create({
   lang: "ko",
   words: [...state.words.filter(hasKoreanMeaning), ...KANA_WORDS],
@@ -267,12 +252,7 @@ const session = NDQuizSession.create({
     })
   }),
   missed: (word) => ({ head: word.word, headLang: "ja", sub: word.kana ? KANA.label(word) : `${word.reading && word.reading !== word.word ? `${word.reading} · ` : ""}${displayMeaning(word.korean)}` }),
-  // 처음 온 사람의 첫 화면: 단어 카드 한 장. 무료 안내는 실제 규칙(/shared/unitsteps.js 의 TIERS)과 같아야 한다: 웹 무료에서 제한 없는 것은 N5·N4 따로 테스트뿐이고 단원은 토큰제라 "N5·N4 무료"라고만 쓰지 않는다
-  today: {
-    title: "오늘의 한 장", flip: "뜻 보기", go: "외우기 시작 →",
-    free: (tier) => (tier === "web" ? "로그인 없이 무료" : tier === "app" ? "로그인 없이 무료" : "")
-  },
-  onTab: () => { if (studiedHere) openTutorial(); },
+  tour: TUTORIAL_KEY,
   onStart: (s) => { if (s.level) state.level = s.level; els.buttons.forEach((button) => button.classList.toggle("active", button.dataset.level === s.level)); },
   show: (word) => { state.current = word; state.revealed = false; showQuestion(); },
   onMode: () => { if (state.current && !state.revealed) showQuestion(); },
@@ -401,7 +381,8 @@ if (els.score) els.score.textContent = state.score;
 session.updateLink();
 // 주소가 없으면 학습 홈(이어서 하기·진도·따로 테스트 설정). ?level=N3 이면 그 급수 따로 테스트
 if (!session.fromUrl() && session.urlLevel()) selectLevel(session.urlLevel(), true);
-$("tutorial-start")?.addEventListener("click", closeTutorial);
+// 따라 하기: 말풍선을 처음부터 다시
+$("tutorial-start")?.addEventListener("click", () => { closeTutorial(); NDTour.restart(); session.showTab("home"); });
 $("tutorial-close")?.addEventListener("click", closeTutorial);
 // 로그인한 계정에서 더 새 기록을 받으면(/shared/sync.js) 맞힌 개수·저장 버튼·모르는 단어 수를 다시 그린다
 window.addEventListener("nd:synced", () => { state.score = Math.max(state.score, readScoreCookie()); if (els.score) els.score.textContent = state.score; if (state.current && state.revealed) updateSaveButton(); session.updateLink(); session.paintChrome(); });

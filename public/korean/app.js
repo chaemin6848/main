@@ -58,8 +58,6 @@ function feedback(text, kind = "") { els.feedback.textContent = text; els.feedba
 const steps = NDSteps.create({ lang: "ja", target: "ko", keys: { steps: "nihongodic_ko_unit_steps", checked: KO.CHECKED_KEY, last: "nihongodic_ko_unit_last" },
   store: { read: KO.readSet, save: KO.saveSet }, wordKey: KO.wordKey });
 // 案内は、最初のカードや問題を見てからタブの画面に戻ったときに一度だけ出す(12月23日。以前は開いてすぐ出て最初の画面を隠していた)
-let studiedHere = false;
-window.addEventListener("nd:session-start", () => { studiedHere = true; });
 const session = NDQuizSession.create({
   lang: "ja",
   words: state.words,
@@ -95,12 +93,7 @@ const session = NDQuizSession.create({
       small: w.english || ""
     })
   }),
-  // 初めての人の最初の画面: 単語カード一枚 (/shared/quizsession.js paintToday)
-  today: {
-    title: "今日の一枚", flip: "意味を見る", go: "今日の一枚を始める →",
-    free: () => "ログインなしで無料で始められます"
-  },
-  onTab: () => { if (studiedHere) openTutorial(); },
+  tour: KO.TUTORIAL_KEY,
   missed: (word) => ({ head: KO.firstMeaning(word.korean), headLang: "ko", sub: jaLabel(word) }),
   onStart: (s) => { if (s.level) state.level = s.level; els.buttons.forEach((button) => button.classList.toggle("active", button.dataset.level === s.level)); },
   show: (word) => { state.current = word; state.revealed = false; showQuestion(); },
@@ -194,11 +187,9 @@ els.next.addEventListener("click", () => {
 
 /* ---------- 튜토리얼 ---------- */
 const dialog = $("tutorial-dialog");
-// 튜토리얼은 처음 한 번만: 어떻게 닫든(버튼·×·Esc) 닫히면 다시 띄우지 않는다
-function openTutorial() { const dialog = $("tutorial-dialog"); if (dialog && !dialog.open && !KO.get(KO.TUTORIAL_KEY)) { dialog.showModal(); $("tutorial-start").focus(); } }
+// 튜토리얼은 진짜 화면 위의 말풍선(/shared/tour.js)이 맡는다. 사용법 창은 설정에서만 열린다
 function closeTutorial() { dialog.close(); }
-dialog?.addEventListener("close", () => KO.set(KO.TUTORIAL_KEY, "1"));
-$("tutorial-start").addEventListener("click", closeTutorial);
+$("tutorial-start").addEventListener("click", () => { closeTutorial(); NDTour.restart(); session.showTab("home"); });
 $("tutorial-close").addEventListener("click", closeTutorial);
 
 state.score = KO.readScore();

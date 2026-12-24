@@ -119,8 +119,8 @@
     } else if (o.k === "ad") {   // 광고 보상: 하루 3번
       if (o.d < w.ad || (o.d === w.ad && w.an >= 3)) return;
       w.an = o.d === w.ad ? w.an + 1 : 1; w.ad = o.d; tokenEarn(w, 2);
-    } else if (o.k === "join") {   // 로그인 전에 이 기기에 모은 것을 계정에 합친다. x: 이 기기가 처음 합칠 때는 더하고, 그 뒤로는 큰 쪽
-      w.b = o.x ? w.b + o.n : Math.max(w.b, o.n);
+    } else if (o.k === "join") {   // 로그인 전에 이 기기에 모은 것을 계정에 합친다. 토큰은 계정과 기기 중 큰 쪽(2026-12-24 채민). x 는 예전 기기가 보내도 보지 않는다
+      w.b = Math.max(w.b, o.n);
       for (const u in o.o) w.open[u] = Math.max(o.o[u], w.open[u] || 0);
       if (o.sd > w.sd || (o.sd === w.sd && o.s > w.s)) { w.sd = o.sd; w.s = o.s; }
       if (o.f) w.f = 1;
@@ -199,7 +199,7 @@
     },
     refund() { if (!rule()) return; const w = wallet(); act(w, { k: "back" }); saveWallet(w); changed(); },
     // 계정 연동 (/shared/tokensync.js)
-    // 로그인: 계정 지갑으로 바꾼다. 이 기기에 로그인 전에 모은 토큰은 계정으로 옮기고 기기 지갑은 비운다(오늘 받은 몫은 계정이 따로 받으니 빼고. 한도를 넘게 갖고 있으면 계정이 더 주지 않으니 그대로)
+    // 로그인: 계정 지갑으로 바꾼다. 이 기기에 로그인 전에 모은 토큰은 계정과 견줘 큰 쪽을 남기고 기기 지갑은 비운다(오늘 받은 몫은 계정이 따로 받으니 빼고. 한도를 넘게 갖고 있으면 계정이 더 주지 않으니 그대로)
     tokenLogin(uid) {
       if (uidNow() === uid && readKey(keyOf(uid))) return true;
       try { localStorage.removeItem(UID_KEY); } catch (e) { return false; }

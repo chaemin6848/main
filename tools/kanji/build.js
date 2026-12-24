@@ -3,7 +3,7 @@
    node tools/kanji/build.js <KanjiVG kanji 폴더>
    - KanjiVG(https://kanjivg.tagaini.net, CC BY-SA 3.0, Ulrich Apel) 릴리스 zip 의 kanji/ 폴더(05xxx.svg 등)를 받는다
    - npm @madcat/kanjivg 의 dist/main 도 된다(묶음 이름 없이 획만 있음)
-   - public/japanese/vocabulary.js·travel.js 표제어에 나오는 한자만 골라, 획(path d)을 순서대로 담아
+   - public/japanese/vocabulary.js·travel.js·grammar.js 표제어에 나오는 한자만 골라, 획(path d)을 순서대로 담아
      public/japanese/kanji/kNN.json (NN = 코드포인트 % 32) 32개 파일로 나눠 쓴다: { "日": ["M31.5,24.5c…", …], … }
    - 단어가 바뀌면(새 한자) 다시 돌린다. 화면 쪽은 /shared/kanjiwrite.js */
 const fs = require("fs"), path = require("path");
@@ -16,7 +16,8 @@ const isKanji = (ch) => /[\u3005\u4e00-\u9fff\u3400-\u4dbf\uf900-\ufaff]/.test(c
 const want = new Set();
 const win = {}; win.window = win;
 require("vm").runInNewContext(fs.readFileSync(path.join(root, "public/japanese/travel.js"), "utf8"), win);   // 여행 일본어 단원의 단어도
-[...vocab, ...win.NDTravel.words()].forEach((w) => [...(w.word || "")].forEach((ch) => { if (isKanji(ch)) want.add(ch); }));
+require("vm").runInNewContext(fs.readFileSync(path.join(root, "public/japanese/grammar.js"), "utf8"), win);   // 문법 단원의 표현도
+[...vocab, ...win.NDTravel.words(), ...win.NDGrammar.words()].forEach((w) => [...(w.word || "")].forEach((ch) => { if (isKanji(ch)) want.add(ch); }));
 const CHUNKS = 32, out = Array.from({ length: CHUNKS }, () => ({})), missing = [];
 const short = (d) => d.replace(/(\d+\.\d{2})\d+/g, "$1").replace(/\s+/g, " ").trim();
 [...want].sort().forEach((ch) => {

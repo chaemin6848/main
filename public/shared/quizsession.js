@@ -454,12 +454,13 @@
     // 그 급수에서 셋이 안 채워질 때만 전체에서. 보기 글자가 서로 겹치지 않게
     const levelWords = new Map();
     const wordsOf = (lv) => { if (!levelWords.has(lv)) levelWords.set(lv, cfg.words.filter((w) => w.level === lv)); return levelWords.get(lv); };
-    function choices(word, label, lang, onPick) {
+    // only: 보기 후보를 직접 정할 때 (문법 빈칸 채우기의 오답 셋)
+    function choices(word, label, lang, onPick, only) {
       const box = $("choices"), right = label(word), used = new Set([right]), wrong = [];
       const take = (w) => { const t = w && w !== word ? label(w) : ""; if (t && !used.has(t)) { used.add(t); wrong.push(w); } };
       // 급수 안에서 무작위로 몇 번 뽑아 보고, 모자라면 섞어서 끝까지 훑는다 (급수 → 전체)
       // cfg.similar(word): 먼저 볼 보기 후보 (가나는 같은 단원 글자)
-      for (const pool of [...(cfg.similar ? [cfg.similar(word) || []] : []), wordsOf(word.level), cfg.words]) {
+      for (const pool of only ? [only] : [...(cfg.similar ? [cfg.similar(word) || []] : []), wordsOf(word.level), cfg.words]) {
         for (let k = 0; k < 60 && wrong.length < 3 && pool.length; k++) take(pool[Math.floor(Math.random() * pool.length)]);
         if (wrong.length < 3) for (const w of shuffle(pool)) { if (wrong.length >= 3) break; take(w); }
         if (wrong.length >= 3) break;
@@ -917,6 +918,8 @@
       if (r.sub && r.sub !== r.head) backBox.append(el("span", { className: "flash-sub", lang: r.subLang || "" }, r.sub));
       if (r.meaning) backBox.append(el("span", { className: "flash-meaning" }, r.meaning));
       if (r.small) backBox.append(el("span", { className: "flash-small" }, r.small));
+      // 문법 카드는 뒷면에 예문까지 (r.cardExample). 단어 카드는 예문을 단어장 탭에서 본다
+      if (r.cardExample) (r.examples || []).forEach((x) => backBox.append(el("span", { className: "flash-example", lang: x.lang || "" }, x.text)));
       back.append(backBox);
       front.setAttribute("aria-hidden", String(f.flipped)); back.setAttribute("aria-hidden", String(!f.flipped));
       inner.append(front, back); face.append(inner);

@@ -604,6 +604,12 @@ button.level-row { padding:14px 0; }
 .prompt-label { font-size:14px; }
 .prompt-area h2 { font-size:clamp(34px, 9vw, 46px); }
 .english-gloss { font-size:13px; }
+/* 문법 단원: 예문 빈칸 문제와 외우기 카드 뒷면의 예문 */
+.prompt-area h2.is-sentence { font-size:clamp(22px, 6.4vw, 30px); line-height:1.5; }
+.is-sentence + .english-gloss { font-size:16px; }
+.grammar-form { display:block; margin-top:4px; }
+.flash-example { font-size:15px; line-height:1.5; word-break:keep-all; overflow-wrap:anywhere; }
+.flash-example[lang="ja"] { margin-top:8px; word-break:normal; overflow-wrap:normal; line-break:strict; text-wrap:balance; font-family:var(--jp); font-size:19px; font-weight:700; }
 .part-of-speech:empty { display:none; }
 .choice { min-height:58px; padding:10px 14px; border:1.5px solid var(--field); border-radius:14px; font-size:17px; }
 .choice[lang="ja"] { font-size:21px; }

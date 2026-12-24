@@ -15,11 +15,15 @@
 `more.mjs` 가 첨삭 절반, 급수 고르게 초안을 쓰고 `review.mjs` 가 RunPod 의 gpt-oss-120b 로 검사·고쳐 쓰기·다시 검사를 한다(`.github/workflows/tutor-more.yml`, RunPod 이라 돈이 든다).
 결과는 커밋하지 않고 암호화한 Artifacts 로만 남는다. 푸는 열쇠는 저장소 밖에 있다.
 
+## 3차: 경어·작문 (gpt-oss 가 처음부터 씀)
+`write.mjs` 가 RunPod 의 gpt-oss-120b 로 질문과 답을 쓰고, 서로 다른 두 검사를 모두 지난 것만 통과시킨다. 시험의 경어·작문 정답에 든 말이 나오면 버린다.
+`write-run.txt` 를 `claude/*` 가지에 올릴 때만 `.github/workflows/tutor-write.yml` 이 돈다(돈이 든다). 결과는 2차와 같은 방식으로 잠근 Artifacts 다. id 는 m2001 부터.
+
 ## 자료 한 줄
 ```json
 {"id":"g001","kind":"문법","q":"질문","a":"답","level":"N4","source":"human","by":"쓴 사람","checked":"확인한 사람"}
 ```
-- `source`: `human`(사람이 씀), `gemma`·`qwen`(공개 모델의 초안을 사람이 고침), `gpt-oss`(Gemma 초안을 gpt-oss-120b 가 고쳐 쓰고 다시 검사를 지남), `tatoeba`(예문. `ref` 에 문장 번호). 그 밖은 받지 않는다.
+- `source`: `human`(사람이 씀), `gemma`·`qwen`(공개 모델의 초안을 사람이 고침), `gpt-oss`(gpt-oss-120b 가 Gemma 초안을 고쳐 썼거나 처음부터 썼고, 다시 검사를 지남), `tatoeba`(예문. `ref` 에 문장 번호). 그 밖은 받지 않는다.
 - `checked` 가 비어 있으면 학습에 넣지 않는다. `관리자` 는 사람이 읽은 것, `자동` 은 gpt-oss 가 의심하지 않았거나 Gemma 가 고친 뒤 다시 검사를 지난 것(관리 페이지의 "자동으로 끝내기").
 - `history`: 이어 묻는 질문이면 `[["앞 질문","앞 답"]]`
 

@@ -1,0 +1,51 @@
+# 경어·작문 학습 자료: RunPod 에 gpt-oss-120b 서버를 잠깐 만들어 질문과 답을 처음부터 쓰게 한다(tools/tutor-model/write.mjs). 돈이 든다.
+# tools/tutor-model/write-run.txt 를 claude/* 가지에 올렸을 때만 돈다(프로그램만 고쳐 올리면 돌지 않는다).
+# 저장소가 공개라 질문·답은 커밋하지도 기록에 찍지도 않는다. 결과는 data-key.pub.pem 으로 잠근 파일만 Artifacts 로 남기고, 푸는 열쇠는 저장소 밖에 있다.
+name: Tutor write
+on:
+  push:
+    branches: ["claude/**"]
+    paths: ["tools/tutor-model/write-run.txt"]
+permissions:
+  contents: read
+concurrency:
+  group: tutor-write
+jobs:
+  write:
+    runs-on: ubuntu-latest
+    timeout-minutes: 70
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Write with gpt-oss
+        env:
+          RUNPOD_API_KEY: ${{ secrets.RUNPOD_API_KEY }}
+          OUT: /tmp/written.jsonl
+          MAX_MINUTES: "45"
+        run: node tools/tutor-model/write.mjs
+      # 앞 단계가 멈추거나 취소돼도 서버를 남기지 않는다
+      - name: Remove server
+        if: ${{ always() }}
+        env:
+          RUNPOD_API_KEY: ${{ secrets.RUNPOD_API_KEY }}
+        run: node tools/tutor-model/write.mjs --clean
+      - name: Lock results
+        if: ${{ always() }}
+        run: |
+          mkdir -p /tmp/out
+          test -s /tmp/written.jsonl || { echo "결과 없음"; exit 0; }
+          openssl rand -out /tmp/k 32
+          openssl enc -aes-256-cbc -pbkdf2 -salt -in /tmp/written.jsonl -out /tmp/out/written.jsonl.enc -pass file:/tmp/k
+          openssl pkeyutl -encrypt -pubin -inkey tools/tutor-model/data-key.pub.pem -pkeyopt rsa_padding_mode:oaep -in /tmp/k -out /tmp/out/written.key.enc
+          rm -f /tmp/k /tmp/written.jsonl
+      - uses: actions/upload-artifact@v4
+        if: ${{ always() }}
+        with:
+          name: written
+          path: /tmp/out/
+          retention-days: 14
+          if-no-files-found: ignore

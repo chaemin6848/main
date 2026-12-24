@@ -12,6 +12,7 @@ Cloudflare Workers(정적 자산)로 배포되는 사이트. `main`에 올라가
 - `public/jeildang/`: 제1당 웹 체험판. `public/jeildang/play/`는 안드로이드 앱이 여는 전체판으로 **생성물**(`tools/jeildang/app/build_play.py`). `jeildang/index.html`을 고치면 다시 돌린다
 - `public/shared/nav.js`: 모든 페이지 위쪽 공통 메뉴 + 한/일/영 번역 엔진 + 로그인 버튼
 - `public/shared/join.js`: 단어 한 장의 가입 안내(퀴즈 결과·외우기 완료·단어장·토큰 창)와 사전가입 혜택. **앱을 출시할 때** `shared/payconfig.js`의 `launchAt`과 `worker/index.js`의 `LAUNCH_AT`에 같은 출시 시각을 넣으면, 그전에 가입한 계정에 플러스 30일이 켜지고 혜택 문구가 사라진다
+- LUMI ai(일본어 AI 선생님, 12월 24일까지 이름은 "단어 한 장 AI"): 화면은 `lumipomi/site/ai/`(lumipomi.com/ai)와 단어 한 장의 질문 창 `public/shared/ask.js`, 서버는 `worker/index.js`의 `/api/ask`. 이름은 언제나 "LUMI ai"로 쓰고, 메뉴와 메인에서 다른 서비스와 같은 급으로 둔다(광고로 표시하지 않는다). 색과 메뉴는 nihongodic 것 그대로다(`lumipomi/build.py`가 `shared/site.css`와 `nav.js`를 복사)
 - `public/shared/tour.js`: 처음 온 사람의 따라 하기 튜토리얼(네 단어장). 첫 화면은 처음이든 다시 왔든 같은 구성이고, 말풍선만 더 붙는다. 첫 말풍선 글과 1단원 이름은 `japanese/index.html`이 자료보다 먼저 그리므로 함께 고친다(`tools/check/early.js`가 확인)
 - `public/shared/site.css`: 메인·유학·과외·마이페이지·안내 문서가 함께 쓰는 색과 목록 모양(단어 한 장 계열은 `public/japanese/style.css`에 같은 색이 있다. 색을 바꾸면 둘 다 고친다)
 - `public/shared/i18n-home.js`: 메인과 묶음 페이지 번역(키는 한국어 원문)

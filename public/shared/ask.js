@@ -1,4 +1,4 @@
-// 일본어 질문 챗봇 (단어 한 장 /japanese/, 12월 18일). 화면 오른쪽 아래에 고정된 "💬 질문" 버튼(12월 23일 채민 요청으로 머리줄에서 되돌림. 휴대폰에서는 작은 동그라미) → 대화 창.
+// LUMI ai 질문 창 (12월 24일 이름을 LUMI ai 로. 큰 화면은 lumipomi.com/ai) (단어 한 장 /japanese/, 12월 18일). 화면 오른쪽 아래에 고정된 "💬 질문" 버튼(12월 23일 채민 요청으로 머리줄에서 되돌림. 휴대폰에서는 작은 동그라미) → 대화 창.
 //   서버 /api/ask (worker/index.js) 가 Claude 에게 묻는다. 로그인한 사람만.
 //   무료 단계(웹·무료 앱)는 질문 한 번에 토큰 NDPlus.ASK_COST(1)개. 답을 못 받았거나 일본어 질문이 아니면 토큰을 돌려준다.
 //   토큰은 기기에만 있어서 서버는 따로 uid 마다 하루 몇 번(무료·플러스 따로)으로 센다. 한도는 GET /api/ask 로 받아 보여 준다.
@@ -46,7 +46,7 @@ function meta() {
   if (!box) return;
   const m = box.querySelector(".nd-ask-meta");
   if (!status) { m.textContent = user ? "AI 답이라 틀릴 수 있어요." : "로그인하면 물어볼 수 있어요."; return; }
-  if (!status.ready) { m.textContent = "질문 기능은 준비 중이에요."; return; }
+  if (!status.ready) { m.textContent = "LUMI ai를 잠시 쓸 수 없어요. 조금 뒤에 다시 와 주세요."; return; }
   if (!user || status.login === false) { m.textContent = "로그인하면 물어볼 수 있어요."; return; }
   const left = `오늘 ${status.used || 0}/${status.limit}번`;
   m.textContent = paysToken() ? `질문 한 번에 토큰 ${P().ASK_COST}개 · ${left} · 남은 토큰 ${P().tokens()}개` : `플러스 · ${left}`;
@@ -66,7 +66,7 @@ function paint() {
   const hist = load();
   if (!hist.length) {
     const hi = el("div", "nd-ask-msg assistant nd-ask-hint");
-    hi.innerHTML = rich("일본어 공부하다 막힌 걸 물어보세요.\n- **食べる** 와 **召し上がる** 는 어떻게 달라요?\n- 「〜てしまう」는 언제 써요?\n- \"늦어서 죄송해요\"를 일본어로?");
+    hi.innerHTML = rich("일본어 AI 선생님 **LUMI ai**예요. 공부하다 막힌 걸 물어보세요.\n- **食べる** 와 **召し上がる** 는 어떻게 달라요?\n- 「〜てしまう」는 언제 써요?\n- \"늦어서 죄송해요\"를 일본어로?");
     list.append(hi);
   }
   hist.forEach((m) => bubble(m.role, m.content));
@@ -92,7 +92,7 @@ async function send() {
   const input = box.querySelector("textarea"), q = input.value.trim();
   if (!q) return;
   if (!user) { paint(); return; }
-  if (status && status.ready === false) { notice("질문 기능은 준비 중이에요."); return; }
+  if (status && status.ready === false) { notice("LUMI ai를 잠시 쓸 수 없어요. 조금 뒤에 다시 와 주세요."); return; }
   const charge = paysToken();
   if (charge && !P().spend(P().ASK_COST)) {
     notice(`토큰이 모자라요. 질문 한 번에 토큰 ${P().ASK_COST}개가 들어요.`, [["토큰 보기", () => { close(); P().wallet(); }], ["플러스 알아보기", () => { close(); P().ask("plus"); }]]);
@@ -141,8 +141,8 @@ function open(prefill) {
   if (box) { if (prefill) box.querySelector("textarea").value = prefill; return; }
   css();
   box = el("div", "nd-ask-wrap");
-  box.innerHTML = `<div class="nd-ask" role="dialog" aria-modal="true" aria-label="일본어 질문">
-<div class="nd-ask-head"><b>일본어 질문</b><button type="button" class="nd-ask-new">새 대화</button><button type="button" class="nd-ask-x" aria-label="닫기">×</button></div>
+  box.innerHTML = `<div class="nd-ask" role="dialog" aria-modal="true" aria-label="LUMI ai 일본어 질문">
+<div class="nd-ask-head"><b>LUMI ai</b><button type="button" class="nd-ask-new">새 대화</button><button type="button" class="nd-ask-x" aria-label="닫기">×</button></div>
 <p class="nd-ask-meta"></p><div class="nd-ask-list" aria-live="polite"></div>
 <form class="nd-ask-form"><textarea rows="2" maxlength="${MAXLEN}" placeholder="일본어 단어·문법·표현을 물어보세요"></textarea><button type="submit" class="nd-ask-send">보내기</button></form>
 <p class="nd-ask-foot">AI가 쓴 답이라 틀릴 수 있어요. 질문은 답을 만들기 위해 Anthropic(안 될 때는 업스테이지)으로 보내져요.</p></div>`;
@@ -194,7 +194,7 @@ async function fab() {
   try { const r = await fetch(API, { method: "GET" }); const j = await r.json(); if (!j || !j.ready) return; } catch (e) { return; }
   if (document.querySelector(".nd-ask-fab")) return;
   css();
-  const b = el("button", "nd-ask-fab"); b.innerHTML = "<span aria-hidden=\"true\">💬</span>질문"; b.type = "button"; b.setAttribute("aria-label", "일본어 질문하기");
+  const b = el("button", "nd-ask-fab"); b.innerHTML = "<span aria-hidden=\"true\">💬</span>질문"; b.type = "button"; b.setAttribute("aria-label", "LUMI ai에게 일본어 질문하기");
   b.onclick = () => open();
   document.body.append(b);
 }

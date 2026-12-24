@@ -30,7 +30,7 @@
 //   PAY_TESTERS        선택. 결제를 열기 전에 가입을 시험할 계정의 이메일(인증된 것) 또는 uid, 쉼표로 구분
 //   GOOGLE_SA          Firebase 서비스 계정 JSON 전체 (Firestore 쓰기, Play 구독 확인에도 같은 계정. Play Console 에 초대 필요)
 //
-// 일본어 질문 챗봇 (/shared/ask.js 와 lumipomi.com/ai/, 결제 키와 따로 켜진다: ANTHROPIC_API_KEY 와 GOOGLE_SA 만 있으면 됨)
+// LUMI ai: 일본어 질문 챗봇 (/shared/ask.js 와 lumipomi.com/ai/, 결제 키와 따로 켜진다: ANTHROPIC_API_KEY 와 GOOGLE_SA 만 있으면 됨)
 //   GET  /api/ask   { ready, plus, used, limit }  오늘 몇 번 물었는지 (로그인 안 했으면 { ready, login:false })
 //   POST /api/ask   { messages:[{role,content}], level?:"N5"~"N1" }  → { answer, offTopic, used, limit }
 //   로그인한 사용자만. 무료는 페이지에서 토큰 1개를 쓰지만 토큰은 기기에만 있어 믿을 수 없으니, 진짜 한도는 서버가 uid 마다 하루 몇 번으로 센다.
@@ -82,7 +82,7 @@ const PLANS = {
   yearly: { amount: 16900, months: 12, name: "단어 한 장 플러스 (연간)" },
 };
 const ORIGINS = ["https://nihongodic.com", "https://www.nihongodic.com", "https://appassets.androidplatform.net",
-  "https://lumipomi.com", "https://www.lumipomi.com", "https://jeildang.lumipomi.com"];   // lumipomi 는 계정 삭제(/api/pay/close)와 단어 한 장 AI(/api/ask) 때문에
+  "https://lumipomi.com", "https://www.lumipomi.com", "https://jeildang.lumipomi.com"];   // lumipomi 는 계정 삭제(/api/pay/close)와 LUMI ai(/api/ask) 때문에
 // 웹 멤버십 새 가입을 받을지. 비밀 값을 넣어 두어도 false 면 가입할 수 없다(이미 가입한 사람의 갱신·해지·환불은 그대로).
 // 열 때는 /shared/payconfig.js 의 open 과 함께 true 로 바꾼다. 그전에 실제 카드로 시험할 사람은 PAY_TESTERS 에 넣는다
 const PAY_OPEN = true;

@@ -125,7 +125,7 @@ code{font-family:inherit;font-size:.86em;background:var(--cream);padding:0 4px;b
 <tr><td>(주)유디아이디 (페이앱)</td><td>단어 한 장 플러스 웹 멤버십의 결제·정기결제·환불(판매 시작 후)</td><td>이름, 휴대전화 번호, 주문 번호, 상품과 금액 (카드 정보는 이용자가 페이앱 화면에 직접 입력)</td></tr>
 <tr><td>Cloudflare, Inc. (Workers AI, 공개 모델 Gemma)</td><td>단어 한 장 '일본어 질문'과 단어 한 장 AI(lumipomi.com/ai)(로그인한 사람만)의 답 만들기</td><td>입력한 질문과 최근 대화 내용(계정 정보는 보내지 않음). 하루 질문 횟수는 계정별로 Firebase에 세어 둠</td></tr>
 <tr><td>Runpod Inc. (RunPod, 공개 모델 Gemma)</td><td>단어 한 장 '일본어 질문'과 단어 한 장 AI(lumipomi.com/ai)(로그인한 사람만)의 답 만들기(Cloudflare가 답하지 못할 때만)</td><td>입력한 질문과 최근 대화 내용(계정 정보는 보내지 않음)</td></tr>
-<tr><td>Anthropic, PBC (Claude)</td><td>단어 한 장 '일본어 질문'과 단어 한 장 AI(lumipomi.com/ai)(로그인한 사람만)의 답 만들기(Gemma가 답하지 못할 때만)</td><td>입력한 질문과 최근 대화 내용(계정 정보는 보내지 않음)</td></tr>
+<tr><td>Anthropic, PBC (Claude)</td><td>단어 한 장 '일본어 질문'과 단어 한 장 AI(lumipomi.com/ai)(로그인한 사람만)의 답 만들기(문법·첨삭·경어처럼 어려운 질문이거나 Gemma가 답하지 못할 때)</td><td>입력한 질문과 최근 대화 내용(계정 정보는 보내지 않음)</td></tr>
 <tr><td>주식회사 업스테이지 (Solar)</td><td>단어 한 장 '일본어 질문'과 단어 한 장 AI(lumipomi.com/ai)(로그인한 사람만)의 답 만들기(Gemma와 Claude가 모두 답하지 못할 때만)</td><td>입력한 질문과 최근 대화 내용(계정 정보는 보내지 않음)</td></tr>
 <tr><td>MyMemory (Translated srl)</td><td>단어 한 장·単語一枚·Wordcard에서 사전과 다른 답의 뜻 확인</td><td>입력한 답</td></tr>
 <tr><td>Google Fonts, cdnjs (Cloudflare)</td><td>글꼴과 그래프 라이브러리 불러오기</td><td>IP 주소, 브라우저 정보</td></tr>
@@ -228,7 +228,7 @@ code{font-family:inherit;font-size:.86em;background:var(--cream);padding:0 4px;b
 <tr><td>株式会社ユーディーアイディー（(주)유디아이디、PayApp）</td><td>단어 한 장 플러스（プラス）Webメンバーシップの決済・定期決済・返金（販売開始後）</td><td>氏名、携帯電話番号、注文番号、商品と金額（カード情報は利用者がPayAppの画面に直接入力）</td></tr>
 <tr><td>Cloudflare, Inc.（Workers AI、公開モデルGemma）</td><td>단어 한 장「日本語の質問」と단어 한 장 AI（lumipomi.com/ai）（ログインした人のみ）の回答作成</td><td>入力した質問と直近の会話内容（アカウント情報は送りません）。1日の質問回数はアカウントごとにFirebaseで数えます</td></tr>
 <tr><td>Runpod Inc.（RunPod、公開モデルGemma）</td><td>단어 한 장「日本語の質問」と단어 한 장 AI（lumipomi.com/ai）（ログインした人のみ）の回答作成（Cloudflareが回答できないときのみ）</td><td>入力した質問と直近の会話内容（アカウント情報は送りません）</td></tr>
-<tr><td>Anthropic, PBC（Claude）</td><td>단어 한 장「日本語の質問」と단어 한 장 AI（lumipomi.com/ai）（ログインした人のみ）の回答作成（Gemmaが回答できないときのみ）</td><td>入力した質問と直近の会話内容（アカウント情報は送りません）</td></tr>
+<tr><td>Anthropic, PBC（Claude）</td><td>단어 한 장「日本語の質問」と단어 한 장 AI（lumipomi.com/ai）（ログインした人のみ）の回答作成（文法・添削・敬語など難しい質問のとき、またはGemmaが回答できないとき）</td><td>入力した質問と直近の会話内容（アカウント情報は送りません）</td></tr>
 <tr><td>Upstage Co., Ltd.（Solar）</td><td>단어 한 장「日本語の質問」と단어 한 장 AI（lumipomi.com/ai）（ログインした人のみ）の回答作成（GemmaとClaudeのどちらも回答できないときのみ）</td><td>入力した質問と直近の会話内容（アカウント情報は送りません）</td></tr>
 <tr><td>MyMemory（Translated srl）</td><td>단어 한 장・単語一枚・Wordcardで、辞書と異なる答えの意味確認</td><td>入力した答え</td></tr>
 <tr><td>Google Fonts、cdnjs（Cloudflare）</td><td>フォントとグラフライブラリの読み込み</td><td>IPアドレス、ブラウザ情報</td></tr>
@@ -331,7 +331,7 @@ code{font-family:inherit;font-size:.86em;background:var(--cream);padding:0 4px;b
 <tr><td>UDID Co., Ltd. ((주)유디아이디, PayApp)</td><td>Payments, recurring payments and refunds for the 단어 한 장 플러스 (Plus) web membership (once sales open)</td><td>Name, mobile number, order number, product and amount (you enter card details directly on PayApp's page)</td></tr>
 <tr><td>Cloudflare, Inc. (Workers AI, open model Gemma)</td><td>Writing answers for the 단어 한 장 "Japanese questions" feature and 단어 한 장 AI (lumipomi.com/ai) (signed-in users only)</td><td>The question you type and the recent conversation (no account details are sent). The number of questions per day is counted per account in Firebase</td></tr>
 <tr><td>Runpod Inc. (RunPod, open model Gemma)</td><td>Writing answers for the 단어 한 장 "Japanese questions" feature and 단어 한 장 AI (lumipomi.com/ai) (signed-in users only; only when Cloudflare cannot answer)</td><td>The question you type and the recent conversation (no account details are sent)</td></tr>
-<tr><td>Anthropic, PBC (Claude)</td><td>Writing answers for the 단어 한 장 "Japanese questions" feature and 단어 한 장 AI (lumipomi.com/ai) (signed-in users only; only when Gemma cannot answer)</td><td>The question you type and the recent conversation (no account details are sent)</td></tr>
+<tr><td>Anthropic, PBC (Claude)</td><td>Writing answers for the 단어 한 장 "Japanese questions" feature and 단어 한 장 AI (lumipomi.com/ai) (signed-in users only; for harder questions such as grammar, corrections and honorifics, or when Gemma cannot answer)</td><td>The question you type and the recent conversation (no account details are sent)</td></tr>
 <tr><td>Upstage Co., Ltd. (Solar)</td><td>Writing answers for the 단어 한 장 "Japanese questions" feature and 단어 한 장 AI (lumipomi.com/ai) (signed-in users only; only when neither Gemma nor Claude can answer)</td><td>The question you type and the recent conversation (no account details are sent)</td></tr>
 <tr><td>MyMemory (Translated srl)</td><td>Checking answers that differ from the dictionary in 단어 한 장, 単語一枚 and Wordcard</td><td>The answer you typed</td></tr>
 <tr><td>Google Fonts, cdnjs (Cloudflare)</td><td>Loading fonts and the chart library</td><td>IP address, browser information</td></tr>

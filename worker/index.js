@@ -38,7 +38,7 @@
 //   Firestore askDays/{KST 날짜} n(전체), askDays/{날짜}/users/{uid} n(사람마다). 지난 날짜 문서는 TTL 로 지워도 된다
 //   ANTHROPIC_API_KEY  Anthropic Console 의 API 키 (비밀 값)
 //   RUNPOD_API_KEY · RUNPOD_ENDPOINT_ID  선택(비밀 값). Cloudflare 의 Gemma 가 하루 무료 한도를 다 쓰면 넘어갈 RunPod 서버리스(vLLM)의 키와 엔드포인트 아이디. 하나라도 없으면 바로 Claude
-//   ASK_FIRST          선택. claude 로 두면 Gemma 를 쓰지 않는다
+//   ASK_FIRST          선택. claude 로 두면 Gemma 를 쓰지 않고, gemma 로 두면 어려운 질문도 Gemma 에게 먼저 묻는다
 //   ASK_MODEL          선택. 보통 질문에 쓰는 모델. 기본 claude-haiku-5-5. claude-sonnet-5-6 · claude-opus-5-6 으로 바꾸면 한도도 그 모델 기본값으로
 //   ASK_BIG_MODEL · ASK_BIG_MAX  선택. 문법·첨삭·경어처럼 어려운 질문에 쓰는 큰 모델(기본 claude-sonnet-5-6)과, 하루 전체 몇 번째 질문까지 쓸지(기본 300, 0 이면 끔)
 //   ASK_FREE_MAX · ASK_PLUS_MAX · ASK_DAILY_MAX  선택. 무료 1인·플러스 1인·전체 하루 한도를 숫자로 덮어씀
@@ -1099,8 +1099,9 @@ const askReady = (env) => !!(env.ANTHROPIC_API_KEY && env.GOOGLE_SA);
 const ASK_WAIT = 25000;   // AI 한 곳을 기다리는 시간(ms)
 const RUNPOD_WAIT = 12000;   // RunPod 은 서버가 쉬고 있을 수 있어 짧게
 const solarModel = (env) => env.SOLAR_MODEL || "solar-mini-4-5";
-// 먼저 Gemma(공개 모델, Cloudflare Workers AI. 하루 1만 뉴런 무료라 400번쯤. 다 쓰면 RunPod 에 띄운 같은 모델, RUNPOD_API_KEY 와 RUNPOD_ENDPOINT_ID 가 있을 때)에게 묻고, 안 되면 Claude, 그다음 Solar. ASK_FIRST=claude 로 두면 Gemma 를 건너뛴다
-const askGemma = (env) => env.ASK_FIRST !== "claude";
+// 쉬운 질문은 먼저 Gemma(공개 모델, Cloudflare Workers AI. 하루 1만 뉴런 무료라 400번쯤. 다 쓰면 RunPod 에 띄운 같은 모델, RUNPOD_API_KEY 와 RUNPOD_ENDPOINT_ID 가 있을 때)에게 묻고, 안 되면 Claude, 그다음 Solar. ASK_FIRST=claude 로 두면 Gemma 를 건너뛴다
+// 어려운 질문(문법·첨삭·경어)은 Gemma 가 틀린 말을 맞다고 한 적이 있어 Claude 에게 바로 묻는다 (12월 24일 시험, tools/ask-eval)
+const askGemma = (env, hard) => env.ASK_FIRST === "gemma" || (env.ASK_FIRST !== "claude" && !hard);
 // Claude 로 넘어왔을 때만: 어려운 질문(tutorHard)만 큰 모델이 답한다. 하루에 전체 ASK_BIG_MAX 번째 질문까지만(기본 300, 0 이면 끔), 그 뒤는 모두 작은 모델
 const askBigModel = (env) => env.ASK_BIG_MODEL || "claude-sonnet-5-6";
 const askBigMax = (env) => (/^\d+$/.test(env.ASK_BIG_MAX || "") ? Number(env.ASK_BIG_MAX) : 300);
@@ -1141,8 +1142,9 @@ async function ask(request, env) {
   }
   let out;
   try {
-    if (askGemma(env)) out = await gemma(env, system, messages);
-    const big = !out && allN <= askBigMax(env) && tutorHard(messages[messages.length - 1].content);
+    const hard = allN <= askBigMax(env) && tutorHard(messages[messages.length - 1].content);
+    if (askGemma(env, hard)) out = await gemma(env, system, messages);
+    const big = !out && hard;
     try {
       // 큰 모델이 멈추면 작은 모델에게 묻는다
       if (big) out = await claude(env, askBigModel(env), system, messages, false).catch((e) => { if (e && e.code === "refusal") throw e; console.error("ask: 작은 모델로 대신", e && e.message); });

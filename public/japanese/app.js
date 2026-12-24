@@ -221,10 +221,9 @@ const session = NDQuizSession.create({
   words: [...state.words.filter(hasKoreanMeaning), ...EXTRA_WORDS],
   levelName,
   unitLevels: [...EXTRAS.flatMap((x) => x.LEVELS), "N5", "N4", "N3", "N2", "N1"],
-  // 단원 테스트에 섞는 유형: 뜻 → 일본어 고르기, 일본어 → 뜻 고르기, 한자가 있는 단어는 읽기 고르기, 뜻 → 직접 쓰기. 여행 문장은 읽기를 빼고, 짧은 것(8글자까지)만 쓰게 한다
-  mixModes: (word) => ["pick", "meaning",
-    ...(!word.kana && !word.phrase && /[一-龯]/.test(word.word) && word.reading ? ["reading"] : []),
-    ...(word.phrase && word.reading.length > 8 ? [] : ["type"])],
+  // 단원 테스트의 유형. 쉬운 풀기: 뜻 → 일본어 고르기, 일본어 → 뜻 고르기, 한자가 있는 단어는 읽기 고르기(여행 문장은 빼고)를 섞는다. 어려운 풀기: 뜻 → 직접 쓰기(8글자가 넘는 여행 문장만 고르기)
+  mixModes: (word, step) => (step === "hard" ? [word.phrase && word.reading.length > 8 ? "pick" : "type"]
+    : ["pick", "meaning", ...(!word.kana && !word.phrase && /[一-龯]/.test(word.word) && word.reading ? ["reading"] : [])]),
   similar: (word) => (word.kana ? kanaLessonOf.get(word) : TRAVEL && TRAVEL.is(word.level) ? TRAVEL.similar(word) : null),
   // 단원은 단어장 탭과 같은 정의·같은 단어 목록으로 만들어야 같은 단원이 된다
   lessons: (level) => (extraOf(level) ? extraOf(level).lessons(level) : NDLessons.build(level, state.words.filter((word) => word.level === level)).map((L) => ({ ...L, all: L.words, words: L.words.filter(hasKoreanMeaning) }))),

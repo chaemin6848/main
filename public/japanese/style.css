@@ -342,7 +342,7 @@ button.level-row { width:100%; margin:0; border:0; border-bottom:1px solid var(-
 .current-tag { display:inline-block; margin-left:8px; padding:1px 6px; border-radius:3px; background:var(--hl); color:var(--on-accent); font-family:inherit; font-size:11px; font-weight:700; letter-spacing:0; vertical-align:2px; }
 @media (prefers-color-scheme:dark) { .current-tag { color:var(--ink); } }
 /* 단원 창: ① 외우기 ② 입력 ③ 사지선다 ④ 뜻 맞추기 가로 단계표 + 지금 할 일 */
-.unit-track { list-style:none; margin:10px 0 0; padding:0; display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); gap:6px; }
+.unit-track { list-style:none; margin:10px 0 0; padding:0; display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); gap:6px; }
 .unit-track-step > a, .unit-track-step > span { display:flex; flex-direction:column; align-items:center; gap:3px; height:100%; box-sizing:border-box; padding:10px 4px 8px; border:1px solid var(--line); border-radius:6px; background:var(--card); color:var(--muted); text-align:center; text-decoration:none; }
 .unit-track-step > a:hover { border-color:var(--ink); color:var(--ink); }
 .unit-track-no { display:grid; place-items:center; width:24px; height:24px; border:1px solid currentColor; border-radius:50%; font-size:12px; font-weight:700; }
@@ -550,7 +550,7 @@ html { scroll-padding-top:84px; }
 .result-button { min-height:46px; border-color:var(--field); }
 
 /* 단계(외우기 → 사지선다 → 뜻 맞추기 → 입력): 같은 폭 네 칸 */
-.unit-chips { display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); gap:5px; }
+.unit-chips { display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); gap:5px; }
 .unit-chips > li { display:grid; }
 .unit-chip { justify-content:center; min-height:40px; padding:4px 3px; border:0; border-radius:10px; background:var(--cream); color:var(--muted); font-size:12.5px; line-height:1.25; text-align:center; word-break:keep-all; }
 .unit-chip.is-done { background:var(--hl); color:var(--ok); }

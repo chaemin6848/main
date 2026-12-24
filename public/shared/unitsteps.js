@@ -1,16 +1,16 @@
 /* 단원 학습 단계 (단어 한 장·単語一枚·Wordcard 공통). 단어장(/shared/wordlist.js)과 퀴즈(/shared/quizsession.js)가 함께 쓴다.
-   한 단원은 네 단계로 익힌다 (이 순서대로):
+   한 단원은 두 단계로 익힌다 (이 순서대로. 12월 24일 전에는 외우기 → 사지선다 → 뜻 맞추기 → 입력 네 단계였다):
      study   외우기      플래시카드로 넘기며 "알아요"면 외웠어요로 저장 (checked 저장 키, 단어장 탭의 체크와 같다)
-     pick    사지선다    뜻을 보고 배우는 말 4개 중 고르기
-     meaning 뜻 맞추기   배우는 말을 보고 뜻 4개 중 고르기
-     type    입력        뜻을 보고 배우는 말로 직접 쓰기
+     mix     섞어서 풀기  카드에서 본 것만, 문제마다 유형을 바꿔 고르기로 (뜻 → 단어, 단어 → 뜻, 한자 → 읽기)
+   방식 이름 pick·meaning·type 은 따로 테스트·모아서 풀기에서 쓴다
    테스트는 단원 단어를 한 번에 다 낸다 (12월 17일부터. 그전에는 10문제씩 라운드로 냈다).
    단원의 모든 단어를 그 방식으로 맞혀야 그 단계 통과다 (12월 13일부터, 그대로). 단어마다 "마지막에 맞혔는지"를 남기므로
    한 번 풀고 못 맞힌 단어가 남으면 그 단어만 다시 풀어(S.words(mode, words, true)) 다 맞히면 통과한다.
    기록 (steps 저장 키, 동기화된다):
-     단어마다 "그 방식으로 마지막에 맞혔는지"   "t:"·"p:"·"m:" + 단어 키
+     단어마다 "그 방식으로 마지막에 맞혔는지"   "x:"(mix) + 단어 키
+     (예전 기록) "t:"·"p:"·"m:" + 단어 키. p 와 m 이 다 있으면 mix 도 맞힌 것으로 친다
      (예전 기록) 단원마다 "그 방식 라운드를 통과했는지"  "r:" + "t:"·"p:"·"m:" + 단원 키. 12월 13일 전에 남은 것은 그대로 통과로 친다
-   세 테스트를 다 통과하면 그 단원은 완벽(済). 세 방식을 다 맞힌 단어는 "외웠어요"도 자동으로 체크한다.
+   테스트를 통과하면 그 단원은 완벽(済). 맞힌 단어는 "외웠어요"도 자동으로 체크한다.
    테스트 기록은 단원 학습에서 푼 것만 쌓는다(따로 푸는 테스트는 단원 진도를 바꾸지 않는다).
    오늘 복습 (간격 반복, review 저장 키 = steps 키의 unit_steps 를 review 로 바꾼 것, 동기화된다):
      "외웠어요"인 단어마다 "단계|다음 복습 날|단어 키". 맞히면 다음 간격(1·3·7·14·30·60일)으로, 틀리면 1단계로 내일 다시.
@@ -20,7 +20,7 @@
    const S = NDSteps.create({ lang, target, keys: { steps, checked, last }, store: { read(key) → Set, save(key, Set) }, wordKey, quizzable?(word) });
    S.record(mode, word, correct)      S.learn(word, known) → 외우기 카드의 알아요(켬)·아직이에요(끔)   S.isLearned(word)
    S.words(mode, words, left?) → 단원 테스트에 낼 단어(섞어서). left 면 그 방식으로 아직 못 맞힌 단어만
-   S.summary(words) → { total, learned, passed: {pick,meaning,type}, done: {study,pick,meaning,type}, count, perfect, next, ratio }
+   S.summary(words) → { total, learned, passed: {mix}, done: {study,mix}, count, perfect, next, ratio }
    S.reviewDue(words) → 오늘 복습할 단어(오래 밀린 것부터)   S.reviewCount(words) → { due, total }   S.reviewAnswer(word, correct)
    S.reviewDays(words) → { 날 번호: 단어 수 } (앱 알림용)   NDSteps.today() → 오늘 날 번호
    S.last() → { level, lesson } | null    S.setLast(level, lesson)
@@ -33,7 +33,7 @@
      NDPlus.locked(급수) 단원 학습(외우기·단원 테스트)   NDPlus.kanjiLocked(급수) 한자 쓰기   NDPlus.testLocked(급수) 따로 테스트
    - 단어 단원 학습은 토큰으로 연다 (12월 18일부터. 그전에는 급수 잠금 + 하루 새 단원 1개였다). nd_tokens(JSON)
        하루 지급: 그날 처음 쓸 때 TIERS[단계].tokens 개(웹 4·앱 6), 쓰지 않은 토큰은 TOKEN_CAP(20)개까지 모인다
-       단원 하나 여는 값(급수마다 다름): TOKEN_COST 가나 1, N5·N4 2, N3·N2·N1 3. 연 단원은 OPEN_MS(24시간) 동안 몇 번이든
+       단원 하나 여는 값(급수마다 다름): TOKEN_COST 가나 1, 여행·N5·N4 2, N3·N2·N1 3. 연 단원은 OPEN_MS(24시간) 동안 몇 번이든
        완벽(済)한 단원은 토큰 없이 다시 볼 수 있다. 플러스·none 은 토큰 없이 모두 열림
        광고 보상: 토큰 +REWARD.units(2), 하루 REWARD_MAX(3)번 (복습 +10 광고와 같은 횟수)
        연속 학습: 단원 테스트 한 단계를 통과한 날을 센다(NDPlus.studied). STREAK.every(7)일째마다 +STREAK.gain(3)
@@ -58,10 +58,12 @@
   };
   // 토큰: 급수마다 단원 하나 여는 값, 연 단원이 열려 있는 시간, 모이는 최대 수, 연속 학습 보상
   // (12월 18일 채민 님 안: 하루 웹·앱 5개, 가나·N5·N4 2개, N3·N2·N1 3개 → 채민 님이 "적정 수준으로" 맡김: 웹 4·앱 6, 가나 1, 최대 20)
-  const TOKEN_COST = { HIRA: 1, KATA: 1, N5: 2, N4: 2, N3: 3, N2: 3, N1: 3 };
+  const TOKEN_COST = { HIRA: 1, KATA: 1, TRIP: 2, N5: 2, N4: 2, N3: 3, N2: 3, N1: 3 };
   const OPEN_MS = 24 * 3600 * 1000, TOKEN_CAP = 20, STREAK = { every: 7, gain: 3 };
   // 히라가나·가타카나 단원(/japanese/kana.js)도 토큰으로 연다
   const KANA = ["HIRA", "KATA"];
+  // 급수가 아닌 묶음의 이름 (여행 일본어 단원은 /japanese/travel.js)
+  const UNIT_NAME = { HIRA: "히라가나", KATA: "가타카나", TRIP: "여행 일본어" };
   const isKana = (id) => KANA.includes(String(id).split(":")[0]);
   const COUNT_KEY = "nd_review_free", PREFS_KEY = "nd_review_prefs", WEB_KEY = "nd_plus_web", BONUS_KEY = "nd_bonus", TOKEN_KEY = "nd_tokens";
   const PACES = { normal: [1, 3, 7, 14, 30, 60], short: [1, 2, 4, 7, 14, 30], long: [2, 5, 10, 21, 45, 90] };
@@ -79,7 +81,7 @@
   const rule = () => TIERS[tier()];
   const on = () => tier() === "plus";
   const free = () => !!rule();
-  const shut = (part) => (level) => { const r = rule(); return !!r && !r[part].includes(level); };
+  const shut = (part) => (level) => { const r = rule(); return !!r && level !== "TRIP" && !r[part].includes(level); };   // 여행 일본어는 급수가 아니라 잠그지 않는다
   function used() {
     try { const m = /^(\d+)\|(\d+)$/.exec(localStorage.getItem(COUNT_KEY) || ""); return m && Number(m[1]) === day() ? Number(m[2]) : 0; } catch (e) { return 0; }
   }
@@ -354,10 +356,10 @@ ${pay && pay.ready() ? `<a class="b" href="/japanese/plus/">웹 멤버십 ${pay.
       document.head.append(st);
     }
     const w = wallet(), r = rule(), c = id ? unitCost(id) : 0, enough = w.b >= c, st = streakNow();
-    const [lv, no] = id ? String(id).split(":") : ["", ""];
+    const [lvId, no] = id ? String(id).split(":") : ["", ""], lv = UNIT_NAME[lvId] || lvId;
     const box = document.createElement("div"); box.id = "nd-token-sheet";
     box.setAttribute("role", "dialog"); box.setAttribute("aria-modal", "true"); box.setAttribute("aria-labelledby", "nd-token-h");
-    const costs = `가나 ${TOKEN_COST.HIRA}개 · N5·N4 ${TOKEN_COST.N5}개 · N3·N2·N1 ${TOKEN_COST.N3}개`;
+    const costs = `가나 ${TOKEN_COST.HIRA}개 · 여행·N5·N4 ${TOKEN_COST.N5}개 · N3·N2·N1 ${TOKEN_COST.N3}개`;
     const lead = !id ? "단원은 토큰으로 24시간 동안 열어요. 완벽하게 익힌 단원은 토큰 없이 다시 볼 수 있어요."
       : enough ? `${lv} ${no}단원을 토큰 ${c}개로 24시간 동안 열까요? 열어 둔 동안은 몇 번이든 공부할 수 있어요.`
       : `${lv} ${no}단원을 열려면 토큰 ${c}개가 필요해요. ${c - w.b}개가 모자라요.`;
@@ -388,9 +390,12 @@ ${id && enough ? `<button type="button" class="b p" data-open>토큰 ${c}개로 
   window.NDPlus.wallet = () => tokenSheet("", null);
 })();
 (function () {
-  const MODES = ["pick", "meaning", "type"];
+  // 12/24 채민 "문제는 유형을 섞어서 내고 암기 수준만 … 전체 단원을 그렇게": 단원은 외우기 → 섞어서 풀기(mix) 두 단계.
+  // 카드에서 본 것만 고르기로 묻는다. 어떤 유형을 섞는지는 quizsession.js 의 cfg.mixModes. 직접 쓰기는 따로 테스트에만 있다
+  const MODES = ["mix"], OLD = ["pick", "meaning"];
   const STEPS = ["study", ...MODES];
-  const PREFIX = { type: "t:", pick: "p:", meaning: "m:" };
+  // p·m·t 는 예전 세 단계(사지선다·뜻 맞추기·입력)의 기록. 사지선다와 뜻 맞추기를 다 맞힌 단어는 mix 도 맞힌 것으로 본다
+  const PREFIX = { type: "t:", pick: "p:", meaning: "m:", mix: "x:" };
   const INTERVALS = [1, 3, 7, 14, 30, 60];   // 오늘 복습 간격(일). 단계 0부터 (앱 플러스의 복습 설정이면 NDPlus.intervals 가 바꾼다)
   const gap = (stage) => window.NDPlus.intervals(INTERVALS)[stage];
   const SPREAD = 14;                         // 예전에 외운 단어를 처음 복습에 넣을 때 나누는 날 수
@@ -398,17 +403,17 @@ ${id && enough ? `<button type="button" class="b p" data-open>토큰 ${c}개로 
 
   const TEXT = {
     ko: {
-      ja: { study: "외우기", type: "일본어 입력", pick: "사지선다", meaning: "뜻 맞추기",
+      ja: { study: "외우기", type: "일본어 입력", pick: "사지선다", meaning: "뜻 맞추기", mix: "섞어서 풀기", mixDesc: "카드에서 본 뜻·단어·읽기를 섞어서 고르기",
         studyDesc: "카드를 넘기며 알아요·아직이에요로 나누기", typeDesc: "뜻을 보고 일본어로 쓰기", pickDesc: "뜻을 보고 일본어 고르기", meaningDesc: "일본어를 보고 뜻 고르기" }
     },
     ja: {
-      ko: { study: "覚える", type: "韓国語入力", pick: "四択", meaning: "意味当て",
+      ko: { study: "覚える", type: "韓国語入力", pick: "四択", meaning: "意味当て", mix: "ミックス問題", mixDesc: "カードで見た単語と意味を混ぜて選ぶ",
         studyDesc: "カードをめくって覚えた・まだに分ける", typeDesc: "日本語を見てハングルで書く", pickDesc: "日本語を見て韓国語を選ぶ", meaningDesc: "韓国語を見て意味を選ぶ" }
     },
     en: {
-      ja: { study: "Study", type: "Type Japanese", pick: "Multiple choice", meaning: "Match the meaning",
+      ja: { study: "Study", type: "Type Japanese", pick: "Multiple choice", meaning: "Match the meaning", mix: "Mixed quiz", mixDesc: "Pick the words and meanings you saw on the cards, mixed together",
         studyDesc: "Flip through cards: know it or still learning", typeDesc: "See the meaning, type the Japanese", pickDesc: "See the meaning, pick the Japanese", meaningDesc: "See the Japanese, pick the meaning" },
-      ko: { study: "Study", type: "Type Korean", pick: "Multiple choice", meaning: "Match the meaning",
+      ko: { study: "Study", type: "Type Korean", pick: "Multiple choice", meaning: "Match the meaning", mix: "Mixed quiz", mixDesc: "Pick the words and meanings you saw on the cards, mixed together",
         studyDesc: "Flip through cards: know it or still learning", typeDesc: "See the meaning, type the Korean", pickDesc: "See the meaning, pick the Korean", meaningDesc: "See the Korean, pick the meaning" }
     }
   };
@@ -436,13 +441,14 @@ ${id && enough ? `<button type="button" class="b p" data-open>토큰 ${c}개로 
     const read = (k) => store.read(cfg.keys[k]);
     const unitKey = (quiz) => hash(quiz.map(cfg.wordKey).sort().join("\n"));
     const roundMark = (mode, quiz) => "r:" + PREFIX[mode] + unitKey(quiz);
+    const passedWord = (s, mode, key) => s.has(PREFIX[mode] + key) || (mode === "mix" && OLD.every((m) => s.has(PREFIX[m] + key)));
     function record(mode, word, correct) {
       if (!PREFIX[mode] || !quizzable(word)) return;
       const key = cfg.wordKey(word), s = read("steps"), item = PREFIX[mode] + key;
-      if (correct === s.has(item)) return;
-      if (correct) s.add(item); else s.delete(item);
+      if (correct ? s.has(item) : !passedWord(s, mode, key)) return;
+      if (correct) s.add(item); else { s.delete(item); if (mode === "mix") OLD.forEach((m) => s.delete(PREFIX[m] + key)); }
       store.save(cfg.keys.steps, s);
-      // 세 방식을 모두 맞힌 단어는 단어장의 "외웠어요"도 켠다 (끄는 것은 사람이 직접)
+      // 단원 테스트에서 맞힌 단어는 단어장의 "외웠어요"도 켠다 (끄는 것은 사람이 직접)
       if (correct && MODES.every((m) => s.has(PREFIX[m] + key))) {
         const c = read("checked");
         if (!c.has(key)) { c.add(key); store.save(cfg.keys.checked, c); schedule(key); }
@@ -518,7 +524,7 @@ ${id && enough ? `<button type="button" class="b p" data-open>토큰 ${c}개로 
     // 단원 테스트에 낼 단어: 단원 단어 전부(섞어서). left 면 그 방식으로 아직 못 맞힌 단어만
     function words(mode, list, left) {
       const s = read("steps"), quiz = list.filter(quizzable);
-      const has = (w) => s.has(PREFIX[mode] + cfg.wordKey(w));
+      const has = (w) => passedWord(s, mode, cfg.wordKey(w));
       return shuffle(left ? quiz.filter((w) => !has(w)) : quiz);
     }
     function summary(words) {
@@ -526,11 +532,11 @@ ${id && enough ? `<button type="button" class="b p" data-open>토큰 ${c}개로 
       const quiz = words.filter(quizzable), total = quiz.length;
       const learned = words.filter((w) => c.has(cfg.wordKey(w))).length;
       const passed = {};
-      MODES.forEach((m) => { passed[m] = quiz.filter((w) => s.has(PREFIX[m] + cfg.wordKey(w))).length; });
+      MODES.forEach((m) => { passed[m] = quiz.filter((w) => passedWord(s, m, cfg.wordKey(w))).length; });
       const done = { study: learned >= words.length && words.length > 0 };
-      MODES.forEach((m) => { done[m] = total > 0 && (passed[m] >= total || s.has(roundMark(m, quiz))); });
+      MODES.forEach((m) => { done[m] = total > 0 && (passed[m] >= total || OLD.every((o) => s.has(roundMark(o, quiz)) || quiz.every((w) => s.has(PREFIX[o] + cfg.wordKey(w))))); });
       const perfect = MODES.every((m) => done[m]);
-      if (perfect) done.study = true;   // 세 테스트를 다 통과했으면 외우기도 끝난 것으로 본다
+      if (perfect) done.study = true;   // 테스트를 통과했으면 외우기도 끝난 것으로 본다
       const count = STEPS.filter((k) => done[k]).length;
       // 다음에 할 단계: 아직 아무 테스트도 안 했고 다 외우지 않았으면 외우기, 아니면 통과하지 못한 첫 테스트
       const started = MODES.some((m) => passed[m] > 0);
@@ -543,7 +549,7 @@ ${id && enough ? `<button type="button" class="b p" data-open>토큰 ${c}개로 
     function last() {
       try {
         const v = localStorage.getItem(cfg.keys.last) || "";
-        const m = /^(N[1-5]|HIRA|KATA):(\d{1,4})$/.exec(v);   // HIRA·KATA = 히라가나·가타카나 단원
+        const m = /^(N[1-5]|HIRA|KATA|TRIP):(\d{1,4})$/.exec(v);   // HIRA·KATA = 히라가나·가타카나 단원, TRIP = 여행 일본어 단원
         return m ? { level: m[1], lesson: Number(m[2]) } : null;
       } catch (e) { return null; }
     }

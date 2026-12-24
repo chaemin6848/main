@@ -15,8 +15,8 @@
      search(word) → { exact: [], contains: [], extra: [] },   // 검색 대상 (순위: 표제어 일치 > 일치 > 앞부분 > 포함 > 기타). exact[0]은 행에 보이는 표제어
      row(word) → { head, headLang, sub, subLang, meaning, meaningLang, small, examples: [{ text, lang }] },
      score() → number,                     // 위쪽 점수 (없으면 생략)
-     steps?: NDSteps.create(...),          // 단원 학습 단계(/shared/unitsteps.js). 있으면 단원 창에 외우기→사지선다→뜻 맞추기→입력 순서가 나오고,
-                                           //   세 테스트를 다 통과한 단원만 済(완벽)로 칠한다. 없으면 예전처럼 "외웠어요" 체크 기준.
+     steps?: NDSteps.create(...),          // 단원 학습 단계(/shared/unitsteps.js). 있으면 단원 창에 외우기→섞어서 풀기 순서가 나오고,
+                                           //   테스트를 통과한 단원만 済(완벽)로 칠한다. 없으면 예전처럼 "외웠어요" 체크 기준.
                                            //   테스트는 학습 진도 탭에서 푼다: 단어장에는 단원별 문제 풀기 링크를 두지 않는다
      root?: Element                        // 이 안의 #search·#list-count·#vocabulary-list·.level-btn 만 쓴다 (퀴즈 첫 화면의 단어장 탭처럼 다른 급수 버튼이 있는 페이지)
    }
@@ -30,7 +30,7 @@
       back: "단원 목록", prev: "이전 단원", next: "다음 단원", learnedOf: (a, b) => `외운 단어 ${a} / ${b}`, done: "다 외웠어요", cardMeta: (n, a) => `${n}단어${a ? ` · ${a}개 외움` : ""}`,
       learned: "외웠어요", lessons: "단어 단원", topicMeta: (k, n, a) => `${k}개 단원 · ${n}단어${a ? ` · ${a}개 외움` : ""}`, range: (a, b) => ` (${a}-${b})`, dash: "-", passedOf: (a, b) => `통과 ${a}/${b}`, perfect: "이 단원을 완벽하게 익혔어요", stepsTitle: "학습 순서",
       ctaStudy: "아래 단어를 보고, 외운 단어는 ‘외웠어요’를 체크해요. 테스트는 학습 탭에서 풀어요.",
-      ctaNext: (k, s) => `다음은 ${k}단계 · ${s}예요. 학습 탭에서 풀어요.`, perfectLead: "세 가지 테스트를 모두 통과했어요.", nextUnit: "다음 단원 →" },
+      ctaNext: (k, s) => `다음은 ${k}단계 · ${s}예요. 학습 탭에서 풀어요.`, perfectLead: "테스트를 통과했어요.", nextUnit: "다음 단원 →" },
     ja: { words: (n) => `${n}語`, lesson: (i) => `第${i}課`, pick: "課を選んでください", none: "検索結果がありません。",
       emptySaved: "マイ単語帳に保存された単語はありません。単語の横の☆ボタンか、クイズの保存ボタンで追加できます。",
       results: (n) => `検索結果 ${n}件`, more: (n) => `もっと見る（+${n}）`, save: (w) => `${w}をマイ単語帳に保存`,
@@ -38,7 +38,7 @@
       back: "課の一覧", prev: "前の課", next: "次の課", learnedOf: (a, b) => `覚えた単語 ${a} / ${b}`, done: "全部覚えた", cardMeta: (n, a) => `${n}語${a ? ` · ${a}語覚えた` : ""}`,
       learned: "覚えた", lessons: "単語の課", topicMeta: (k, n, a) => `${k}課 · ${n}語${a ? ` · ${a}語覚えた` : ""}`, range: (a, b) => `（${a}-${b}）`, dash: "-", passedOf: (a, b) => `合格 ${a}/${b}`, perfect: "この課は完璧です", stepsTitle: "学習の順番",
       ctaStudy: "下の単語を見て、覚えた単語は「覚えた」をチェックしましょう。テストは「進み具合」タブで解きます。",
-      ctaNext: (k, s) => `次は${k}段階目・${s}です。「進み具合」タブで解きます。`, perfectLead: "3つのテストすべてに合格しました。", nextUnit: "次の課 →" },
+      ctaNext: (k, s) => `次は${k}段階目・${s}です。「進み具合」タブで解きます。`, perfectLead: "テストに合格しました。", nextUnit: "次の課 →" },
     en: { words: (n) => `${n} ${n === "1" ? "word" : "words"}`, lesson: (i) => `Lesson ${i}`, pick: "pick a lesson", none: "No matches.",
       emptySaved: "No saved words yet. Tap ☆ next to a word, or save words you miss in the quiz.",
       results: (n) => `${n} ${n === "1" ? "result" : "results"}`, more: (n) => `Show more (+${n})`, save: (w) => `Save ${w} to My words`,
@@ -46,7 +46,7 @@
       back: "All lessons", prev: "Previous", next: "Next", learnedOf: (a, b) => `Learned ${a} / ${b}`, done: "All learned", cardMeta: (n, a) => `${n} words${a ? ` · ${a} learned` : ""}`,
       learned: "Learned", lessons: "Lessons", topicMeta: (k, n, a) => `${k} ${k === "1" ? "lesson" : "lessons"} · ${n} words${a ? ` · ${a} learned` : ""}`, range: (a, b) => ` (${a}–${b})`, dash: "–", passedOf: (a, b) => `Passed ${a}/${b}`, perfect: "You've mastered this lesson", stepsTitle: "Steps",
       ctaStudy: "Go through the words below and tick the ones you know. Take the tests in the Progress tab.",
-      ctaNext: (k, s) => `Next is step ${k}: ${s}. Take it in the Progress tab.`, perfectLead: "You passed all three tests.", nextUnit: "Next lesson →" }
+      ctaNext: (k, s) => `Next is step ${k}: ${s}. Take it in the Progress tab.`, perfectLead: "You passed the test.", nextUnit: "Next lesson →" }
   };
   const PAGE = 20, MORE = 50;
   // 검색용 정규화: 전각·반각 통일(NFKC), 소문자, 가타카나 → 히라가나
@@ -210,7 +210,7 @@
       if (state.lesson > n) state.lesson = 0;
       const range = (i) => { const start = lessons.slice(0, i - 1).reduce((sum, x) => sum + x.words.length, 0); return [start + 1, start + lessons[i - 1].words.length]; };
       const learnedIn = (L) => L.words.filter((w) => sets.checked.has(wordKey(w))).length;
-      // 단원 학습 단계가 있으면 済 = 세 테스트 모두 통과 (sumOf), 없으면 외운 단어 기준
+      // 단원 학습 단계가 있으면 済 = 테스트 통과 (sumOf), 없으면 외운 단어 기준
       const S = cfg.steps;
       const sumOf = (L) => S.summary(L.words);
       const cur = state.lesson > 0 ? lessons[state.lesson - 1] : null;
@@ -343,8 +343,8 @@
       }
       return box;
     }
-    /* 단원 창의 단계판: ① 외우기 ② 사지선다 ③ 뜻 맞추기 ④ 입력 을 가로 한 줄로, 그 아래 지금 할 일 하나.
-       테스트 단계는 눌러서 바로 풀고(다 한 단계도 다시 풀 수 있다), 세 테스트를 다 통과하면 済 */
+    /* 단원 창의 단계판: ① 외우기 ② 섞어서 풀기 를 가로 한 줄로, 그 아래 지금 할 일 하나.
+       테스트 단계는 눌러서 바로 풀고(다 한 단계도 다시 풀 수 있다), 테스트를 통과하면 済 */
     function stepsPanel(cur, i, n) {
       const S = cfg.steps, t = S.text, m = S.summary(cur.words);
       const box = el("div", { className: "unit-panel" + (m.perfect ? " is-perfect" : "") });

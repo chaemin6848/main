@@ -28,10 +28,10 @@ jobs:
                   if e.code in [400,422,404,403]:
                       print(e.read().decode()[:250])
                   raise SystemExit(1)
-          name = "temp-adapter-1224b"
-          if dt.datetime.now(dt.timezone.utc) > dt.datetime.fromisoformat("2026-12-24T09:20:00+00:00"): raise SystemExit("expired")
+          name = "temp-adapter-1224c"
+          if dt.datetime.now(dt.timezone.utc) > dt.datetime.fromisoformat("2026-12-24T14:45:00+00:00"): raise SystemExit("expired")
           stop = (dt.datetime.now(dt.timezone.utc)+dt.timedelta(minutes=85)).isoformat(timespec='seconds')
-          pod = api("POST",data={"name":name,"image":"runpod/pytorch:2.8.0-py3.11-cuda12.8.1-cudnn-devel-ubuntu22.04","gpu":{"id":"NVIDIA A100 80GB PCIe","count":1},"disk":110,"cloud":"SECURE","stopAt":stop,"ports":["22/tcp"],"env":{"PUBLIC_KEY":"ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAICoDbIZX9vlBfqP5qYcjaz4tj5Oyopiab9iD0TyVcDka temp-gpu2"}})
+          pod = api("POST",data={"name":name,"image":"runpod/pytorch:2.8.0-py3.11-cuda12.8.1-cudnn-devel-ubuntu22.04","gpu":{"id":"NVIDIA A100 80GB PCIe","count":1},"disk":110,"cloud":"SECURE","stopAt":stop,"ports":["22/tcp"],"env":{"PUBLIC_KEY":"ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIB4TNrMr3QMvUVD1+x8yyg1GN6H/UUgFE2z2e33R3f/0 temp-gpu3"}})
           pod = pod.get('data',pod)
           print("rate",pod.get("cost"),"stop",pod.get("stopAt"))
           if not pod.get('stopAt') or float(pod.get('cost',999)) > 2.1:

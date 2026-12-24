@@ -1002,6 +1002,8 @@ const ASK_SYSTEM = `너는 "단어 한 장"의 일본어 선생님이다. 한국
 - 꾸밈은 **굵게** 와 "- " 만 쓴다. 제목, 표, 코드 블록은 화면에 깨져 보인다.
 
 # 정확하게
+- 답을 보내기 전에 원문과 대조한다. 시도·허가·추측·부정·높임과 말끝의 의도를 빠뜨리지 않는다. 첨삭에서는 뜻이 달라지는 의역과 필수 수정을 구분한다.
+- 활용은 기본형과 동사 종류를 확인한 뒤 일반 규칙과 예외를 구별한다. 직역이 어색하면 일본어에서 함께 쓰는 명사와 동사 조합을 확인한다. 검토 과정은 출력하지 않는다.
 - 질문에 잘못된 전제가 있으면 먼저 바로잡는다. 한국 한자어와 모양이 같아도 뜻이 다른 말을 조심한다.
 - 첨삭은 틀린 곳만 고친다. 맞는 문장이면 맞다고 하고, 억지로 고칠 곳을 찾지 않는다.
 - 예문은 일본 사람이 실제로 쓰는 쉬운 문장으로 쓰고, 한국어 뜻이 예문과 꼭 맞는지 본다.
@@ -1072,12 +1074,31 @@ const tutorBad = (text) => {
   const ko = (text.match(/[가-힣]/g) || []).length, jp = (text.match(/[ぁ-んァ-ヶ一-龯々]/g) || []).length;
   return !text || tutorMutter(text) >= 0 || ko * 4 < jp;
 };
-// 큰 모델에게 물을 질문인가: 문법·비슷한 말의 차이·첨삭·경어. 작은 모델이 자주 틀리는 것들이다. 읽기·뜻·옮기기는 작은 모델로 충분하다
-const tutorHard = (q) => !/읽(어|는|기|나|으)/.test(q) && /차이|다르|달라|다른가|구별|구분|왜|문법|맞아|맞나|맞는|맞지|틀린|틀렸|어색|자연스|고쳐|첨삭|경어|존댓말|존경어|겸양|공손|정중|뉘앙스|활용|[てた]형|과거형|해도 돼|써도 돼|違い|違う|正しい|なぜ|どうして|文法|使い分け/.test(q);
+// 읽기만 묻는 경우와 읽기에 문법·첨삭이 섞인 경우를 구분한다.
+const tutorHard = (q) => /차이|다르|달라|다른가|구별|구분|왜|문법|맞아|맞나|맞는|맞지|맞을까|틀린|틀렸|어색|자연스|고쳐|첨삭|교정|경어|존댓말|존경어|겸양|공손|정중|뉘앙스|활용|[てた]형|과거형|해도 돼|써도 돼|관용|직역|[아어해] ?봐도|[아어해] ?보고 싶|違い|違う|正しい|なぜ|どうして|文法|使い分け|添削|自然です|敬語/.test(q.normalize("NFKC"));
+const tutorContext = (messages) => {
+  const q = messages.at(-1).content.normalize("NFKC");
+  if (messages.length < 3 || q.length > 45 || !/^(그럼|그러면|그건|이건|다시|좀 더|예문|하나 더|다른 예|더 쉽게|もう一|例えば)/.test(q.trim())) return q;
+  return messages.at(-3).content.normalize("NFKC") + "\n" + q;
+};
+// 시스템에는 고정된 규칙만 추가한다. 질문 원문은 대화에 남긴다.
+const tutorNotes = [
+  [/て형|た형|て形|た形|활용|음편|音便/, "오단 동사의 て형은 う·つ·る→って, む·ぶ·ぬ→んで, く→いて, ぐ→いで, す→して. 行く는 예외. た형은 て·で를 た·だ로 바꾼다. 일단 동사는 る를 뗀다."],
+  [/존경어|경어|겸양|존댓말|敬語|謙譲|尊敬/, "행위자가 상대인지 자기 쪽인지 먼저 구별한다. 존경어는 행위자를 높이고 겸양어는 자기 쪽 행동을 낮춘다. 정중체는 듣는 이에게 예의를 나타낸다."],
+  [/たい|ほしい|고 싶/, "동사 ます형 어간에 붙는 희망의 たい는 い형용사처럼 활용한다. 보통형 인용에서는 명사·な형용사와 い형용사의 접속이 다르다."],
+  [/てみ|でみ|[아어해] ?[보봐봤볼본]|시도/, "시험 삼아 하는 행동과 단순 행동을 구별한다. 시도는 동사 て형에 みる를 붙이고 시제나 허가는 그 바깥에 표시한다."],
+  [/수동|사역|피동|受身|使役/, "사역은 시키거나 허락하는 사람, 수동은 영향을 받는 사람을 중심으로 본다. 사역수동은 행동을 강요받는 쪽이 주어다."],
+  [/자동사|타동사|自動詞|他動詞/, "무엇이 변했는지와 누가 무엇을 바꾸었는지 구분한다. 이동 경로나 출발점도 を를 쓰므로 を만으로 타동사라고 판단하지 않는다."],
+  [/조건형|가정형|なら|たら|れば/, "조건 표현은 반복되는 결과, 사건의 선후, 상대가 제시한 전제를 구분한다. 조건의 と 뒤에는 보통 명령이나 권유를 쓰지 않는다."],
+  [/慣用|관용|직역|비유/, "관용 표현은 상황과 화자의 태도를 먼저 설명하고 문자 그대로의 뜻과 구분한다."],
+];
 // 지시문 뒤에 배우는 급수와, 질문에 나온 단어의 단어장 내용을 붙인다
 function tutorSystem(messages, level, dict) {
-  const found = dictFind(dict, messages[messages.length - 1].content);
+  const context = tutorContext(messages);
+  const found = dictFind(dict, context);
+  const notes = tutorNotes.filter(([pattern]) => pattern.test(context)).slice(0, 2);
   let s = ASK_SYSTEM;
+  if (notes.length) s += "\n\n# 관련 문법 (질문에 해당하는 내용만 사용)\n" + notes.map(([, note]) => note).join("\n");
   if (/^N[1-5]$/.test(level || "")) s += `\n\n# 배우는 사람\n지금 ${level}를 공부한다. 예문에는 ${level}이거나 더 쉬운 단어를 쓴다.`;
   if (found.length) s += `\n\n# 단어장\n질문에 나온 단어를 우리 단어장에서 찾은 것이다. 읽기와 뜻은 여기에 맞춘다. 다른 읽기나 뜻이 더 있는 단어도 있고, 질문과 상관없으면 무시한다. 단어장을 봤다는 말은 하지 않는다.\n${found.map((v) => `${v.word} | ${v.reading} | ${v.korean} | ${v.level}`).join("\n")}`;
   return s;
@@ -1142,9 +1163,9 @@ async function ask(request, env) {
   }
   let out;
   try {
-    const hard = allN <= askBigMax(env) && tutorHard(messages[messages.length - 1].content);
+    const hard = tutorHard(tutorContext(messages));
     if (askGemma(env, hard)) out = await gemma(env, system, messages);
-    const big = !out && hard;
+    const big = !out && hard && allN <= askBigMax(env);
     try {
       // 큰 모델이 멈추면 작은 모델에게 묻는다
       if (big) out = await claude(env, askBigModel(env), system, messages, false).catch((e) => { if (e && e.code === "refusal") throw e; console.error("ask: 작은 모델로 대신", e && e.message); });

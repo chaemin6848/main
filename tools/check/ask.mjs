@@ -91,6 +91,9 @@ await test("쉬운 질문은 Gemma 가 먼저 답하고, 멈추거나 답이 이
   runs = 0; a = await ask(EASY, { extra: { AI: AI(say("")) } }); assert.equal(a.models, "haiku"); assert.equal(runs, 2);
   runs = 0; a = await ask(EASY, { extra: { AI: AI(say(OK)), ASK_FIRST: "claude" } }); assert.equal(a.models, "haiku"); assert.equal(runs, 0);
   a = await ask(HARD, { extra: { AI: AI(say(OK)) } }); assert.equal(a.models, "sonnet"); assert.equal(runs, 0);   // 어려운 질문은 바로 Claude
+  a = await ask(HARD, { all: 300, extra: { AI: AI(say(OK)) } }); assert.equal(a.models, "haiku"); assert.equal(runs, 0);
+  a = await ask("읽는 법과 사역형 활용이 맞는지 알려줘", { extra: { AI: AI(say(OK)) } });
+  assert.equal(a.models, "sonnet"); assert.ok(calls[0].system.includes("사역수동"));
   a = await ask(HARD, { extra: { AI: AI(say(OK)), ASK_FIRST: "gemma" } }); assert.equal(a.models, ""); assert.equal(runs, 1);
 });
 await test("Cloudflare 한도가 끝나면 RunPod, 쉬고 있거나 멈추면 Claude", async () => {

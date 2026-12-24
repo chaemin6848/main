@@ -26,21 +26,24 @@ export async function loraSpec() {
     if ((await hf(`models/${m.id}`)).siblings.some((f) => f.rfilename === "adapter_config.json")) found.push(m.id);
   if (!found.length) throw new Error("학습 파일이 든 저장소를 못 찾음");
   const loras = found.sort().map((path, i) => ({ name: `lora${i + 1}`, path }));
-  return { names: loras.map((l) => l.name), secret: [me, ...found], spec: { ...SPEC, name: "ask-lora", env: { ...SPEC.env, HF_TOKEN: process.env.HF_TOKEN.trim(), ENABLE_LORA: "true", MAX_LORAS: String(loras.length), LORA_MODULES: JSON.stringify(loras) } } };
+  return { names: loras.map((l) => l.name), secret: [me, ...found], spec: { ...SPEC, name: "ask-lora", env: { ...SPEC.env, HF_TOKEN: process.env.HF_TOKEN.trim(), ENABLE_LORA: "true", MAX_LORAS: String(loras.length), VLLM_EXTRA_ARGS: `--lora-modules ${loras.map((l) => `${l.name}=${l.path}`).join(" ")}` } } };
 }
 
 export async function runpodEndpoint(spec = SPEC) {
   if (spec === SPEC && (process.env.RUNPOD_ENDPOINT_ID || "").trim()) return process.env.RUNPOD_ENDPOINT_ID.trim();
-  const call = async (method, body) => {
-    const r = await fetch("https://api.runpod.io/v2/serverless", { method, headers: { Authorization: `Bearer ${process.env.RUNPOD_API_KEY.trim()}`, "content-type": "application/json" }, body: body && JSON.stringify(body) });
+  const call = async (method, body, id = "") => {
+    const r = await fetch(`https://api.runpod.io/v2/serverless${id}`, { method, headers: { Authorization: `Bearer ${process.env.RUNPOD_API_KEY.trim()}`, "content-type": "application/json" }, body: body && JSON.stringify(body) });
     const t = await r.text();
     if (!r.ok) throw new Error(`서버리스 ${method} ${r.status} ${t.slice(0, 600)}`);
-    return JSON.parse(t);
+    return t ? JSON.parse(t) : {};
   };
   const list = await call("GET"), all = Array.isArray(list) ? list : list.data || list.items || list.endpoints || list.serverless;
   if (!Array.isArray(all)) throw new Error(`서버 목록 모양이 다름: ${Object.keys(list)}`);   // 목록을 못 읽으면 또 만들지 않는다
   const old = all.find((e) => String(e.name).startsWith(spec.name));   // RunPod 이 이름 뒤에 " -fb" 를 붙이기도 한다
-  if (old) return old.id;
+  // 시험용 서버는 설정이 바뀌었으면 지우고 새로 만든다. 서비스용 서버는 지우지 않는다
+  const stale = old && spec !== SPEC && Object.keys({ ...old.env, ...spec.env }).some((k) => (old.env || {})[k] !== spec.env[k]);
+  if (stale) await call("DELETE", undefined, `/${old.id}`);
+  else if (old) return old.id;
   // 계정 등급에 따라 FlashBoot 를 못 쓰면 끄고 만든다
   const made = await call("POST", spec).catch((e) => { if (!/ 409 /.test(e.message)) throw e; return call("POST", { ...spec, flashboot: "OFF" }); });
   console.log("서버를 만듦");

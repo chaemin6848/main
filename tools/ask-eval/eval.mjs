@@ -6,10 +6,13 @@ import { VARIANTS, dict, tidy, bad } from "./variants.mjs";
 import { grade } from "./grade.mjs";
 
 // 공개 모델: OPEN_URL 에 llama-server 같은 OpenAI 방식 서버 주소를 주면 거기에 묻는다. OPEN_NAME 은 결과에 적을 이름
-const OPEN = process.env.OPEN_URL, NAME = process.env.OPEN_NAME || "open";
-if (OPEN) VARIANTS[NAME] = { open: true, system: VARIANTS.now.system, price: { in: 0, out: 0 } };
-
 const arg = Object.fromEntries((process.argv[2] || "").trim().split(/\s+/).filter(Boolean).map((s) => s.split("=")));
+// host=deepinfra: 서비스와 같은 DeepInfra 의 Gemma 에게 묻는다 (키 DEEPINFRA_API_KEY)
+const DEEP = arg.host === "deepinfra";
+const OPEN = DEEP ? "https://api.deepinfra.com/v1/openai" : process.env.OPEN_URL, NAME = DEEP ? "gemma-deepinfra" : process.env.OPEN_NAME || "open";
+if (OPEN) VARIANTS[NAME] = { open: true, system: VARIANTS.now.system, price: DEEP ? { in: 0.07, out: 0.34 } : { in: 0, out: 0 } };
+if (DEEP && !process.env.DEEPINFRA_API_KEY) { console.log("DEEPINFRA_API_KEY 가 없음"); process.exit(1); }
+
 const names = OPEN ? [NAME] : (arg.variants || "now").split(","), sets = (arg.sets || "dev").split(","), reps = Number(arg.reps || 1);
 const items = JSON.parse(readFileSync(new URL("./questions.json", import.meta.url), "utf8")).filter((q) => sets.includes(q.set));
 const KEY = ((process.env.ANTHROPIC_API_KEY || "").match(/sk-ant-[A-Za-z0-9_-]{20,}/) || [])[0];
@@ -47,9 +50,11 @@ async function askOnce(v, item) {
 async function askOpen(v, item, messages) {
   const t = Date.now();
   try {
-    const r = await fetch(`${OPEN}/v1/chat/completions`, {
-      method: "POST", headers: { "content-type": "application/json" }, signal: AbortSignal.timeout(290000),
-      body: JSON.stringify({ messages: [{ role: "system", content: v.system(messages, item.level) }, ...messages], max_tokens: 700, temperature: 0.3, seed: 1, chat_template_kwargs: { enable_thinking: false } }),
+    const ask = [{ role: "system", content: v.system(messages, item.level) }, ...messages];
+    const r = await fetch(DEEP ? `${OPEN}/chat/completions` : `${OPEN}/v1/chat/completions`, {
+      method: "POST", headers: { "content-type": "application/json", ...(DEEP ? { Authorization: `Bearer ${process.env.DEEPINFRA_API_KEY.trim()}` } : {}) }, signal: AbortSignal.timeout(DEEP ? 25000 : 290000),
+      // DeepInfra 에는 서버(gemmaDeepinfra)와 똑같이 보낸다
+      body: JSON.stringify(DEEP ? { model: "google/gemma-4-26B-A4B-it", max_tokens: 900, reasoning_effort: "none", messages: ask } : { messages: ask, max_tokens: 700, temperature: 0.3, seed: 1, chat_template_kwargs: { enable_thinking: false } }),
     });
     const b = await r.json(), c = b.choices && b.choices[0];
     if (!c) return { error: `${r.status} ${JSON.stringify(b).slice(0, 200)}` };
@@ -61,7 +66,7 @@ async function askOpen(v, item, messages) {
 const jobs = names.flatMap((name) => items.flatMap((item) => Array.from({ length: reps }, (_, rep) => ({ name, item, rep }))));
 const rows = new Array(jobs.length);
 let next = 0;
-await Promise.all(Array.from({ length: OPEN ? 1 : 12 }, async () => {
+await Promise.all(Array.from({ length: DEEP ? 4 : OPEN ? 1 : 12 }, async () => {
   while (next < jobs.length) {
     const i = next++, { name, item, rep } = jobs[i], v = VARIANTS[name], used = v.pick ? v.pick(item.q) : name, a = await answer(VARIANTS[used], item);
     const g = a.error ? { fails: [`오류 ${a.error}`], chars: 0, badReadings: [] } : grade(item, a.text, dict);

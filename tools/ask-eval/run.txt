@@ -1,1 +1,1 @@
-host=deepinfra sets=dev,test reps=1
+host=runpod sets=dev,test reps=1

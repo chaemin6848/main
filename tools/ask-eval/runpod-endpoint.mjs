@@ -44,6 +44,7 @@ export async function runpodEndpoint(spec = SPEC) {
   const stale = old && spec !== SPEC && Object.keys({ ...old.env, ...spec.env }).some((k) => (old.env || {})[k] !== spec.env[k]);
   if (stale) await call("DELETE", undefined, `/${old.id}`);
   else if (old) return old.id;
+  if (spec !== SPEC) spec = { ...spec, name: `${spec.name}-${Date.now().toString(36)}` };   // 지운 서버의 이름은 바로 다시 못 쓴다
   // 계정 등급에 따라 FlashBoot 를 못 쓰면 끄고 만든다
   const made = await call("POST", spec).catch((e) => { if (!/ 409 /.test(e.message)) throw e; return call("POST", { ...spec, flashboot: "OFF" }); });
   console.log("서버를 만듦");

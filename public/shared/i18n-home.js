@@ -21,10 +21,8 @@ ND.add({
   "까지": ["まで", ""],
   "직접 만들어 쓰던 도구를 한곳에 모았습니다. 필요한 곳으로 바로 이동하세요.": ["自分で作って使っていたツールを一か所に集めました。必要なページへすぐ移動できます。", "Tools I built for my own use, gathered in one place. Jump straight to the one you need."],
   "단어 한 장": ["단어 한 장（韓国語のみ）", "단어 한 장 (Korean only)"],
-  "광고": ["広告", "Ad"],
-  "단어 한 장 AI · 챗으로 배우는 일본어 단어": ["단어 한 장 AI · チャットで学ぶ日本語単語（韓国語）", "단어 한 장 AI · Learn Japanese words by chat (Korean)"],
-  "AI 튜터와 예문 대화, 뉘앙스·유의어 비교, 경어 표현까지 바로 물어보며 외워요.": ["AIチューターと例文会話、ニュアンス・類義語比較、敬語表現まで気軽に質問しながら覚えられます。", "Chat with an AI tutor about example dialogues, nuance, synonyms, and keigo."],
-  "무료로 체험하기": ["無料で試す", "Try it free"],
+  "AI 선생님": ["AI先生（韓国語）", "AI tutor (Korean)"],
+  "일본어를 물어보면 바로 답해 주는 AI 선생님이에요. 단어와 문법, 비슷한 말의 차이, 경어까지 대화하며 배워요.": ["日本語の質問にすぐ答えるAI先生です。単語や文法、類義語の違い、敬語まで会話しながら学べます。", "An AI tutor that answers your Japanese questions right away: words, grammar, similar expressions and keigo."],
   "JLPT N5부터 N1까지, 뜻을 보고 일본어로 답하는 단어 퀴즈와 단어 사전. 예문은 N5–N2 단어에 있어요.": ["JLPT N5〜N1の単語を、韓国語の意味を見て日本語で答えるクイズと単語辞書。例文はN5〜N2の単語にあります。韓国語話者向けのため、画面は韓国語のみです。", "A JLPT N5–N1 vocabulary quiz and dictionary where you see the Korean meaning and answer in Japanese. Example sentences for N5–N2. Built for Korean speakers, so it is in Korean only."],
   "단어 한 장을 뒤집은 일본어 화자용 한국어 퀴즈. 일본어 단어를 보고 한글로 답하고, 한국어 단어 사전과 내 단어장으로 복습해요.": ["日本語話者のための韓国語単語クイズ。日本語の単語を見てハングルで答え、韓国語単語辞書とマイ単語帳で復習できます。画面は日本語です。", "A Korean vocabulary quiz for Japanese speakers: see a Japanese word and answer in Hangul, then review with the dictionary and your word list. Japanese UI."],
   "영어 화자용 일본어 단어 퀴즈. 영어 뜻을 보고 가나·한자나 로마자로 답하고, 읽기·로마자·예문이 있는 단어 사전으로 복습해요.": ["英語話者のための日本語単語クイズ。英語の意味を見てかな・漢字またはローマ字で答え、読み・ローマ字・例文付きの単語辞書で復習できます。画面は英語です。", "A Japanese vocabulary quiz for English speakers: see the English meaning, answer in kana, kanji or romaji, and review with a dictionary that has readings, romaji and example sentences."],
@@ -116,7 +114,7 @@ ND.add({
   "문의": ["お問い合わせ", "Contact"],
   "회사 사이트로": ["会社サイトへ", "Visit the company site"],
   "회화 과외 신청하기": ["会話の個別指導を申し込む", "Request conversation tutoring"],
-  "일본어 단어 퀴즈 단어 한 장을 중심으로 EJU 종합과목 개념·플래시 카드, 일본 대학 유학생전형 일정표 일유알리미, EJU·일본어 과외 신청을 모은 일본어·일본 유학 사이트입니다.":
+  "일본어 단어 퀴즈 단어 한 장과 일본어 AI 선생님 LUMI ai를 중심으로 EJU 종합과목 개념·플래시 카드, 일본 대학 유학생전형 일정표 일유알리미, EJU·일본어 과외 신청을 모은 일본어·일본 유학 사이트입니다.":
     ["単語クイズを中心に、EJU総合科目の要点・フラッシュカード、日本の大学の留学生入試日程表「日留アラーム」、EJU・日本語の個別指導の申し込みを集めた日本語・日本留学サイトです。",
      "A site for learning Japanese and studying in Japan: vocabulary quizzes, EJU General Subjects notes and flashcards, a Japan university admissions tracker, and EJU and Japanese tutoring."],
   // 과외 카드는 하나로 합쳤다(주황 카드)
@@ -155,9 +153,6 @@ document.addEventListener("DOMContentLoaded", function () {
   if (ND.lang !== "ko" && lg && !lg.hidden) {
     var first = document.querySelector("section.group:not([hidden])");
     if (first && first !== lg) first.parentNode.insertBefore(lg, first);
-    // 광고는 맨 위 단어 묶음 바로 아래에 둔다
-    var ad = document.querySelector(".promo");
-    if (ad) lg.parentNode.insertBefore(ad, lg.nextSibling);
     var jl = document.querySelector('.jump a[href="#g-lang"]');
     if (jl && jl.parentNode.firstElementChild !== jl) jl.parentNode.insertBefore(jl, jl.parentNode.firstElementChild);
   }

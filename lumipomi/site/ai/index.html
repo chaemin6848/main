@@ -3,19 +3,20 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>단어 한 장 AI | lumipomi co.</title>
-  <meta name="description" content="lumipomi co.가 만든 AI 튜터와 챗으로 대화하며 JLPT N5부터 N1까지 일본어 단어를 배우는 학습 서비스입니다. 예문 대화, 뉘앙스·유의어 비교, 경어 표현, 단어 퀴즈와 내 단어장을 지원합니다." />
+  <title>LUMI ai | 일본어 AI 선생님</title>
+  <meta name="description" content="LUMI ai는 단어, 문법, 비슷한 말의 차이, 경어까지 일본어를 물어보면 바로 답해 주는 AI 선생님입니다. JLPT N5~N1 단어 카드와 퀴즈, 내 단어장도 함께 쓸 수 있습니다." />
   <link rel="canonical" href="https://lumipomi.com/ai/" />
   <link rel="icon" type="image/png" href="./lumi-logo.png" />
-  <meta property="og:title" content="단어 한 장 AI | lumipomi co." />
-  <meta property="og:description" content="lumipomi co.가 만든 AI 튜터와 챗으로 대화하며 JLPT N5부터 N1까지 일본어 단어를 배우는 학습 서비스입니다. 예문 대화, 뉘앙스·유의어 비교, 경어 표현, 단어 퀴즈와 내 단어장을 지원합니다." />
+  <meta property="og:title" content="LUMI ai | 일본어 AI 선생님" />
+  <meta property="og:description" content="LUMI ai는 단어, 문법, 비슷한 말의 차이, 경어까지 일본어를 물어보면 바로 답해 주는 AI 선생님입니다. JLPT N5~N1 단어 카드와 퀴즈, 내 단어장도 함께 쓸 수 있습니다." />
   <meta property="og:url" content="https://lumipomi.com/ai/" />
   <meta property="og:image" content="https://lumipomi.com/ai/lumi-logo.png" />
   <meta name="twitter:image" content="https://lumipomi.com/ai/lumi-logo.png" />
   <meta property="og:type" content="website" />
   <meta name="twitter:card" content="summary_large_image" />
-  <meta property="og:site_name" content="LUMI company" />
+  <meta property="og:site_name" content="LUMI ai" />
   <meta property="og:locale" content="ko_KR" />
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "name": "LUMI ai", "url": "https://lumipomi.com/ai/", "applicationCategory": "EducationalApplication", "operatingSystem": "Web", "inLanguage": "ko", "description": "LUMI ai는 단어, 문법, 비슷한 말의 차이, 경어까지 일본어를 물어보면 바로 답해 주는 AI 선생님입니다. JLPT N5~N1 단어 카드와 퀴즈, 내 단어장도 함께 쓸 수 있습니다.", "publisher": {"@type": "Organization", "name": "LUMI company", "url": "https://lumipomi.com/"}}</script>
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
   <!-- Google Fonts: Inter, Noto Sans KR, Noto Sans JP -->
@@ -159,14 +160,14 @@
           </a>
           <div class="min-w-0">
             <div class="flex items-center gap-1.5">
-              <h1 class="text-sm sm:text-base font-bold text-slate-900 tracking-tight truncate">단어 한 장 AI</h1>
+              <h1 class="text-sm sm:text-base font-bold text-slate-900 tracking-tight truncate">LUMI ai</h1>
               <span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 text-[10px] font-semibold border border-emerald-100">
                 <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
                 온라인
               </span>
             </div>
             <p class="text-[11px] text-slate-500 font-medium truncate">
-              <a href="/" class="hover:text-indigo-600 transition-colors">lumipomi co.</a> · 챗으로 배우는 일본어 단어
+              <a href="/" class="hover:text-indigo-600 transition-colors">lumipomi co.</a> · 일본어 AI 선생님
             </p>
           </div>
         </div>
@@ -231,7 +232,7 @@
           <input
             id="chat-input"
             type="text"
-            placeholder="AI 튜터에게 뭐든 물어보세요 (예: 이 문장 맞나요?)"
+            placeholder="LUMI ai에게 뭐든 물어보세요 (예: 이 문장 맞나요?)"
             class="w-full bg-transparent text-sm text-slate-800 placeholder:text-slate-400 outline-none"
             autocomplete="off"
             maxlength="500"
@@ -249,6 +250,11 @@
       <p class="text-[11px] text-slate-500 text-center">
         <span id="ask-usage" class="font-semibold">로그인하면 물어볼 수 있어요.</span>
         AI가 쓴 답이라 틀릴 수 있어요. 질문은 Anthropic(안 될 때는 업스테이지)으로 보내져요.
+      </p>
+      <p class="text-[11px] text-slate-500 text-center space-x-2">
+        <a href="https://nihongodic.com/japanese/" class="underline">단어 한 장</a>
+        <a href="https://nihongodic.com/privacy" class="underline">개인정보처리방침</a>
+        <a href="/contact/" class="underline">문의</a>
       </p>
     </footer>
 
@@ -374,7 +380,7 @@
     function showWelcomeMessage() {
       const firstWord = pickNextWordForLevel('N5');
       appendAiMessage(
-        `안녕하세요! <strong>단어 한 장 AI</strong> 튜터예요 😊<br>
+        `안녕하세요! 일본어 AI 선생님 <strong>LUMI ai</strong>예요 😊<br>
         딱딱한 암기장 대신, 저와 편하게 대화하면서 일본어 단어를 익혀봐요.<br><br>
         먼저 <strong>N5</strong> 급수에서 오늘의 첫 단어를 꺼내볼게요! 궁금한 문법이나 경어, 유의어 차이가 있으면 아래에 편하게 물어보세요.`,
         firstWord
@@ -505,7 +511,7 @@
           <i data-lucide="sparkles" class="w-4 h-4"></i>
         </div>
         <div class="max-w-[85%] sm:max-w-[78%]">
-          <div class="text-[11px] font-semibold text-slate-500 mb-1 ml-1">단어 한 장 AI</div>
+          <div class="text-[11px] font-semibold text-slate-500 mb-1 ml-1">LUMI ai</div>
           <div class="bg-white text-slate-800 rounded-2xl rounded-tl-sm px-3.5 py-2.5 text-[13.5px] leading-relaxed border border-slate-200/80 shadow-sm">
             <div>${htmlText}</div>
             ${wordCard ? buildWordCardHtml(wordCard) : ''}
@@ -694,7 +700,7 @@
       document.querySelectorAll('.login-msg').forEach(el => el.remove());
       if (question) document.getElementById('chat-input').value = question.slice(0, 500);
       if (!account) { appendAiMessage('로그인 준비 중이에요. 잠시 후 다시 보내 주세요.'); return; }
-      const msg = appendAiMessage('AI에게 물어보려면 로그인해 주세요. <strong>단어 한 장</strong>과 같은 계정이에요.<div class="login-slot mt-2.5"></div>');
+      const msg = appendAiMessage('LUMI ai에게 물어보려면 로그인해 주세요. <strong>nihongodic</strong> 계정을 그대로 써요.<div class="login-slot mt-2.5"></div>');
       msg.classList.add('login-msg');
       msg.querySelector('.login-slot').append(account.loginForm('ko').el);
       scrollToBottom();

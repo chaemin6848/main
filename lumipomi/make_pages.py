@@ -259,12 +259,10 @@ def home(L):
     # 그 언어 쓰는 사람에게 맞는 카드를 앞에
     order = {"ko": [0, 1, 2, 3], "en": [2, 3, 0, 1], "ja": [1, 0, 2, 3]}[L]
     words_list = [words[i] for i in order]
-    words_list.append(
-        card("/ai/", "sky", t("AI 챗 · 한국어", "AI chat · Korean", "AIチャット・韓国語"), "단어 한 장 AI",
-             t("AI 튜터와 챗으로 대화하며 JLPT N5~N1 일본어 단어를 익히는 서비스입니다. 예문 대화, 뉘앙스·유의어 비교, 경어 표현을 연습해요.",
-               "Chat with an AI tutor to learn JLPT N5–N1 Japanese vocabulary: example dialogues, nuance, synonyms and keigo (Korean UI).",
-               "AIチューターとチャットで会話しながらJLPT N5〜N1の日本語単語を学ぶサービスです（韓国語UI）。"), "lumipomi.com/ai")
-    )
+    lumi_ai = card("/ai/", "sky", t("일본어 AI 선생님", "Japanese AI tutor · Korean", "日本語AI先生・韓国語"), "LUMI ai",
+                   t("일본어를 물어보면 바로 답해 주는 AI 선생님입니다. 단어와 문법, 비슷한 말의 차이, 경어까지 대화하며 배웁니다.",
+                     "An AI tutor that answers questions about Japanese right away: words, grammar, similar expressions and keigo (Korean UI).",
+                     "日本語の質問にすぐ答えるAI先生です。単語や文法、類義語の違い、敬語まで会話しながら学べます（韓国語UI）。"), "lumipomi.com/ai")
     words = "\n      ".join(words_list)
     study = "\n      ".join([
         card(q(L, "https://nihongodic.com/alarm/"), "lilac", t("일본 유학", "Study in Japan", "日本留学"), "일유알리미",
@@ -323,7 +321,7 @@ def home(L):
                       "Just as snow changes a landscape one flake at a time, we make small services people use for a few minutes every day. The founder does everything from planning and development to design and operations.",
                       "雪がひとひらずつ積もって景色を変えるように、毎日数分ずつ使える小さなサービスをつくります。企画から開発、デザイン、運営まで代表が自ら手がけます。")}</p>
     <ul class="pillars">
-      <li style="--accent:var(--sky)"><b>{t("배우기", "Learn", "学ぶ")}</b><span>{t("일본어 학습 사이트 nihongodic.com과 단어 앱 단어 한 장", "nihongodic.com for learning Japanese, and the vocabulary app Wordcard", "日本語学習サイトnihongodic.comと単語アプリ単語一枚")}</span></li>
+      <li style="--accent:var(--sky)"><b>{t("배우기", "Learn", "学ぶ")}</b><span>{t("일본어 학습 사이트 nihongodic.com과 단어 앱 단어 한 장, 일본어 AI 선생님 LUMI ai", "nihongodic.com for learning Japanese, the vocabulary app Wordcard, and the Japanese AI tutor LUMI ai", "日本語学習サイトnihongodic.com、単語アプリ単語一枚、日本語AI先生LUMI ai")}</span></li>
       <li style="--accent:var(--rose)"><b>{t("놀기", "Play", "遊ぶ")}</b><span>{t("정치 전략 게임 제1당과 브라우저 게임들", "First Party, a political strategy game, and browser games", "政治戦略ゲーム第一党とブラウザゲーム")}</span></li>
       <li style="--accent:var(--mint)"><b>{t("가르치기", "Teach", "教える")}</b><span>{t("일본어·EJU·일본 유학과 검정고시 1:1 과외", "1:1 tutoring in Japanese, EJU, study in Japan and the Korean equivalency exam", "日本語・EJU・日本留学と韓国の検定考試の1対1個別指導")}</span></li>
     </ul>
@@ -341,6 +339,10 @@ def home(L):
     <p class="eyebrow">03 · {t("서비스", "Services", "サービス")}</p>
     <h2 id="h-services">{t("서비스", "Services", "サービス")}</h2>
     <a class="site-btn" href="{q(L, "https://nihongodic.com/")}"><i aria-hidden="true">日</i><span class="t"><b>nihongodic.com</b><small>{t("일본어 학습 사이트 바로 가기", "Go to our Japanese-learning site", "日本語学習サイトへ")}</small></span><span class="arr" aria-hidden="true">→</span></a>
+    <h3 class="sub">LUMI ai</h3>
+    <ul class="cards">
+      {lumi_ai}
+    </ul>
     <h3 class="sub">{t("단어 한 장: 언어별 단어 퀴즈 · 사전", "Wordcard: vocabulary quizzes and dictionaries by language", "単語一枚：言語別の単語クイズ・辞書")}</h3>
     <ul class="cards">
       {words}
@@ -412,9 +414,9 @@ for L in LANGS:
     t = tr(L)
     P = PRE[L]
     page(L, "/", "LUMI company", t(
-        "LUMI company는 일본어 학습 서비스 nihongodic.com과 단어 한 장, 정치 게임 제1당을 만드는 1인 회사입니다.",
-        "LUMI company (lumipomi) is a one-person company named after lumi, Finnish for snow. We make the Japanese-learning site nihongodic.com, the vocabulary app Wordcard, the political strategy game First Party, web games and tutoring.",
-        "LUMI company（lumipomi）は、フィンランド語で雪を意味するlumiから名づけた一人会社です。日本語学習サイトnihongodic.com、単語アプリ単語一枚、政治戦略ゲーム第一党、ウェブゲームと個別指導を手がけます。"),
+        "LUMI company는 일본어 학습 서비스 nihongodic.com과 단어 한 장, 일본어 AI 선생님 LUMI ai, 정치 게임 제1당을 만드는 1인 회사입니다.",
+        "LUMI company (lumipomi) is a one-person company named after lumi, Finnish for snow. We make the Japanese-learning site nihongodic.com, the vocabulary app Wordcard, the Japanese AI tutor LUMI ai, the political strategy game First Party, web games and tutoring.",
+        "LUMI company（lumipomi）は、フィンランド語で雪を意味するlumiから名づけた一人会社です。日本語学習サイトnihongodic.com、単語アプリ単語一枚、日本語AI先生LUMI ai、政治戦略ゲーム第一党、ウェブゲームと個別指導を手がけます。"),
         home(L), "Organization", home=True)
 
     page(L, "/about/", t("회사 소개", "About", "会社紹介"), t(
@@ -430,9 +432,9 @@ for L in LANGS:
 </section>
 <section>
   <h2>{t("하는 일", "What we do", "事業")}</h2>
-  <p>{t("일본어를 공부하는 사람을 위한 nihongodic.com, 정치 전략 게임 제1당과 작은 웹 게임들을 만들고 운영합니다. 일본어와 검정고시 1:1 과외도 합니다.",
-        "We build and run nihongodic.com for people learning Japanese, the political strategy game First Party, and small web games. We also teach Japanese and the Korean equivalency exam one-on-one.",
-        "日本語を学ぶ人のためのnihongodic.com、政治戦略ゲーム第一党と小さなウェブゲームをつくり運営しています。日本語と韓国の検定考試の1対1個別指導も行っています。")}</p>
+  <p>{t("일본어를 공부하는 사람을 위한 nihongodic.com과 LUMI ai, 정치 전략 게임 제1당과 작은 웹 게임들을 만들고 운영합니다. 일본어와 검정고시 1:1 과외도 합니다.",
+        "We build and run nihongodic.com and LUMI ai for people learning Japanese, the political strategy game First Party, and small web games. We also teach Japanese and the Korean equivalency exam one-on-one.",
+        "日本語を学ぶ人のためのnihongodic.comとLUMI ai、政治戦略ゲーム第一党と小さなウェブゲームをつくり運営しています。日本語と韓国の検定考試の1対1個別指導も行っています。")}</p>
   <p>{t("기획, 개발, 디자인, 운영을 대표 한 사람이 직접 맡고 있어서, 문의를 주시면 만든 사람이 바로 답합니다.",
         "One person, the founder, handles planning, development, design and operations, so when you write to us, the person who built it replies directly.",
         "企画、開発、デザイン、運営を代表一人が担当しているため、お問い合わせにはつくった本人がすぐにお答えします。")}</p>

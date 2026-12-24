@@ -226,6 +226,8 @@ const session = NDQuizSession.create({
   words: [...state.words.filter(hasKoreanMeaning), ...EXTRA_WORDS],
   levelName,
   unitLevels: [...[KANA, TRAVEL].filter(Boolean).flatMap((x) => x.LEVELS), "N5", ...(GRAMMAR ? GRAMMAR.LEVELS : []), "N4", "N3", "N2", "N1"],
+  // 급수별 진도는 단어와 문법을 나눠 보인다 (12/24 채민)
+  unitGroups: GRAMMAR ? [{ name: "단어", levels: [...[KANA, TRAVEL].filter(Boolean).flatMap((x) => x.LEVELS), "N5", "N4", "N3", "N2", "N1"] }, { name: "문법", levels: GRAMMAR.LEVELS }] : null,
   // 단원 테스트의 유형. 쉬운 풀기: 뜻 → 일본어 고르기, 일본어 → 뜻 고르기, 한자가 있는 단어는 읽기 고르기(여행 문장은 빼고)를 섞는다. 어려운 풀기: 뜻 → 직접 쓰기(8글자가 넘는 여행 문장만 고르기)
   // 문법은 쉬운 풀기에서 뜻·표현·예문 빈칸을 고르고, 어려운 풀기에서 예문 빈칸을 직접 쓴다(8글자가 넘으면 고르기)
   mixModes: (word, step) => word.grammar ? (step === "hard" ? [word.blank.length > 8 ? "fill" : "type"] : ["meaning", "fill", "pick"])

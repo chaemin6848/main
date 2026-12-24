@@ -13,6 +13,7 @@
    const S = NDQuizSession.create({
      lang: "ko" | "ja" | "en", words, levelName(level),
      lessons(level) → [{ title, words, all? }],      // words: 문제로 낼 단어, all: 단어장 단원의 전체 단어(진도 계산)
+     unitGroups: [{ name, levels }],              // (선택) 급수별 진도를 묶음으로 나눠 보인다 (단어 / 문법)
      wordKey(word), keys: { saved, wrong, prefs }, store: { read(key) → Set, save(key, Set) },
      wordbook: "/japanese/?tab=words",            // 이 페이지의 단어장 탭 주소: 결과의 "단어장에서 보기" (+ #level=…&lesson=…)
      wordList() → NDWordList 설정,                  // 단어장 탭에 그릴 목록 (/shared/wordlist.js mount 설정 + placeholder·searchLabel)
@@ -670,11 +671,15 @@
     // 급수별 진도: 단원 몇 개를 완벽하게 했는지 + 단계까지 센 막대. 급수를 누르면 그 자리에서 단원 목록이 펼쳐지고,
     // 단원마다 외우기·쉬운 풀기·어려운 풀기 칸을 눌러 바로 푼다 (외우기는 플래시카드)
     let openLevel = "";
+    // 진도 묶음 (cfg.unitGroups: [{ name, levels }], 일본어 단어장의 단어·문법). 고른 묶음의 급수만 보인다. 처음에는 마지막으로 연 단원의 묶음
+    let groupNo = -1;
+    const groupOf = (level) => Math.max(0, (cfg.unitGroups || []).findIndex((g) => g.levels.includes(level)));
     function paintProgress() {
       const box = $("level-progress");
       const list = el("div", { className: "level-rows" });
-      const last = cfg.steps.last();
-      UNIT_LEVELS.forEach((level) => {
+      const last = cfg.steps.last(), groups = cfg.unitGroups && cfg.unitGroups.length > 1 ? cfg.unitGroups : null;
+      if (groups && groupNo < 0) groupNo = groupOf(last && last.level);
+      (groups ? groups[groupNo].levels : UNIT_LEVELS).forEach((level) => {
         const ls = cfg.lessons(level) || [];
         if (!ls.length) return;
         let perfect = 0, part = 0, nextNo = 0;
@@ -733,7 +738,19 @@
       // 웹 무료 → /japanese/plus/ (결제 키가 없으면 그 페이지가 "준비 중"), 무료 앱 → Play 구독 창(앱엔 웹 가격·링크 없음), 플러스면 없음
       const plusBtn = plusButton();
       if (plusBtn) head.append(plusBtn);
-      box.replaceChildren(head, list);
+      const parts = [head];
+      if (groups) {
+        const seg = el("div", { className: "progress-groups" });
+        seg.setAttribute("role", "group"); seg.setAttribute("aria-label", T.progressTitle);
+        groups.forEach((g, i) => {
+          const b = el("button", { type: "button", className: "mode-btn" }, g.name);
+          b.setAttribute("aria-pressed", String(i === groupNo));
+          b.addEventListener("click", () => { if (i === groupNo) return; groupNo = i; openLevel = ""; paintProgress(); const again = box.querySelectorAll(".progress-groups button")[i]; if (again) again.focus({ preventScroll: true }); });
+          seg.append(b);
+        });
+        parts.push(seg);
+      }
+      box.replaceChildren(...parts, list);
     }
     function plusButton() {
       const P = PLUS(), t = P && P.tier ? P.tier() : "none";
@@ -750,7 +767,7 @@
     }
     // 단원 목록 (이어서 하기의 "단원 목록", 단원 학습의 "단원 목록으로"): 학습 진도 탭에서 그 급수를 펼치고 그 단원으로 내려간다
     function openUnits(level, lesson) {
-      openLevel = UNIT_LEVELS.includes(level) ? level : "";
+      openLevel = UNIT_LEVELS.includes(level) ? level : ""; if (openLevel) groupNo = groupOf(openLevel);
       const reveal = () => {
         const row = lesson && document.querySelector(`#level-progress #level-units-${openLevel} [data-unit="${lesson}"]`);
         const target = row || document.querySelector(`#level-progress .level-row[data-level="${openLevel}"]`);

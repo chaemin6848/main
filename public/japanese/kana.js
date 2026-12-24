@@ -1,7 +1,7 @@
 /* 히라가나·가타카나 단원 자료 (window.NDKana)
    - 급수처럼 "HIRA"(히라가나)·"KATA"(가타카나) 두 묶음, 단원은 행(줄) 순서: 기본 50음 → 탁음·반탁음 → 요음
    - 글자 하나가 단어 하나: { level, word:"あ", reading:"a"(로마자), korean:"아"(한글 소리), kana:true }
-   - 단원 학습(외우기 → 풀기)은 일본어 단어 단원과 같은 흐름 (/shared/unitsteps.js, quizsession.js) */
+   - 단원 학습(외우기 → 쉬운 풀기 → 어려운 풀기)은 일본어 단어 단원과 같은 흐름 (/shared/unitsteps.js, quizsession.js) */
 (function () {
   // [히라가나, 로마자, 한글 소리] — 같은 소리가 둘인 글자(じ/ぢ, ず/づ, お/を)는 로마자로 구별한다
   const ROWS = {

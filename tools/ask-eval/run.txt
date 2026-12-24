@@ -1,1 +1,1 @@
-variants=route sets=dev,test reps=2
+host=deepinfra sets=dev,test reps=1

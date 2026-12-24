@@ -1,1 +1,2 @@
 host=runpod lora=1 sets=dev,test reps=2
+(첫 줄만 읽는다. 다시 돌린 까닭: RunPod 키 교체)

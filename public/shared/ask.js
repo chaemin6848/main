@@ -1,5 +1,5 @@
 // 일본어 질문 챗봇 (단어 한 장 /japanese/, 12월 18일). 화면 오른쪽 아래에 고정된 "💬 질문" 버튼(12월 23일 채민 요청으로 머리줄에서 되돌림. 휴대폰에서는 작은 동그라미) → 대화 창.
-//   서버 /api/ask (worker/index.js) 가 Claude 에게 묻는다. 로그인한 사람만.
+//   서버 /api/ask (worker/index.js) 가 Gemma 에게, 안 되면 Claude 에게 묻는다. 로그인한 사람만.
 //   무료 단계(웹·무료 앱)는 질문 한 번에 토큰 NDPlus.ASK_COST(1)개. 답을 못 받았거나 일본어 질문이 아니면 토큰을 돌려준다.
 //   토큰은 기기에만 있어서 서버는 따로 uid 마다 하루 몇 번(무료·플러스 따로)으로 센다. 한도는 GET /api/ask 로 받아 보여 준다.
 //   대화는 이 기기 localStorage nd_chat 에 최근 20개만 두고, 서버에는 최근 8개(질문·답)만 보낸다.
@@ -145,7 +145,7 @@ function open(prefill) {
 <div class="nd-ask-head"><b>일본어 질문</b><button type="button" class="nd-ask-new">새 대화</button><button type="button" class="nd-ask-x" aria-label="닫기">×</button></div>
 <p class="nd-ask-meta"></p><div class="nd-ask-list" aria-live="polite"></div>
 <form class="nd-ask-form"><textarea rows="2" maxlength="${MAXLEN}" placeholder="일본어 단어·문법·표현을 물어보세요"></textarea><button type="submit" class="nd-ask-send">보내기</button></form>
-<p class="nd-ask-foot">AI가 쓴 답이라 틀릴 수 있어요. 질문은 답을 만들기 위해 Anthropic(안 될 때는 업스테이지)으로 보내져요.</p></div>`;
+<p class="nd-ask-foot">AI가 쓴 답이라 틀릴 수 있어요. 질문은 답을 만들기 위해 Cloudflare, Anthropic(안 될 때는 RunPod, 업스테이지)로 보내져요.</p></div>`;
   document.body.append(box);
   document.documentElement.classList.add("nd-ask-on");
   box.addEventListener("click", (e) => { if (e.target === box || e.target.closest(".nd-ask-x")) close(); });

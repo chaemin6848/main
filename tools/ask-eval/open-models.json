@@ -1,4 +1,4 @@
 [
-  { "name": "kanana-2-30b-a3b-q4", "hf": "Xylolabs/kanana-2-30b-a3b-instruct-2601-GGUF:Q4_K_M" },
-  { "name": "gemma-4-26b-a4b-q4", "hf": "unsloth/gemma-4-26B-A4B-it-GGUF:UD-Q4_K_M" }
+  { "name": "gemma-4-26b-a4b-dev", "hf": "unsloth/gemma-4-26B-A4B-it-GGUF:UD-Q4_K_M", "sets": "dev" },
+  { "name": "gemma-4-26b-a4b-test", "hf": "unsloth/gemma-4-26B-A4B-it-GGUF:UD-Q4_K_M", "sets": "test" }
 ]

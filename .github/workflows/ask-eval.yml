@@ -1,5 +1,6 @@
 # 질문 AI(worker/index.js 의 /api/ask) 시험. tools/ask-eval/run.txt 를 고쳐 claude/* 가지에 올리면
 # 그 첫 줄의 인자로 Claude 에게 묻고, 결과를 tools/ask-eval/results/ 에 커밋한다. 키는 저장소 비밀 값 ANTHROPIC_API_KEY.
+# 첫 줄에 host=runpod 을 적으면 RunPod 서버리스의 Gemma 에게 묻는다. 비밀 값 RUNPOD_API_KEY (서버는 runpod-endpoint.mjs 가 만든다).
 name: Ask model eval
 on:
   push:
@@ -13,7 +14,7 @@ concurrency:
 jobs:
   eval:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -22,6 +23,9 @@ jobs:
       - name: Ask and grade
         env:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          RUNPOD_API_KEY: ${{ secrets.RUNPOD_API_KEY }}
+          RUNPOD_ENDPOINT_ID: ${{ secrets.RUNPOD_ENDPOINT_ID }}
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
         run: node tools/ask-eval/eval.mjs "$(head -n 1 tools/ask-eval/run.txt)"
       - name: Commit results
         run: |

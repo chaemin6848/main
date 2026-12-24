@@ -35,10 +35,16 @@ globalThis.fetch = async (u, o = {}) => {
       return { transformResults: [{ integerValue: String(count[p]) }] };
     }) });
   }
+  if (url.host === "api.runpod.ai") {
+    assert.equal(url.pathname, "/v2/ep/runsync"); assert.equal(o.headers.Authorization, "Bearer r");
+    const q = body.input.openai_input; calls.push({ ...q, model: "runpod" });
+    const r = reply("runpod", calls.length);
+    return r.status ? J({}, r.status) : J(r.cold ? { id: "x", status: "IN_QUEUE" } : { status: "COMPLETED", output: [r.fail ? { error: { message: "GPU memory" } } : { choices: [{ message: { content: r.text } }] }] });
+  }
   const solar = url.host === "api.upstage.ai";
   assert.ok(solar || url.host === "api.anthropic.com", url.host);
   calls.push({ ...body, beta: o.headers["anthropic-beta"] });
-  const r = reply(solar ? "solar" : body.model, calls.length);
+  const r = reply(url.host === "api.upstage.ai" ? "solar" : body.model, calls.length);
   if (r.status) return J({}, r.status);
   return J(solar ? { choices: [{ message: { content: r.text } }] } : { stop_reason: r.stop || "end_turn", content: [{ type: "text", text: r.text }] });
 };
@@ -77,6 +83,23 @@ await test("큰 모델이 멈추면 작은 모델, 그것도 멈추면 Solar", a
 });
 await test("모두 멈추면 센 횟수를 되돌린다", async () => { const a = await ask(HARD, { r: () => ({ status: 500 }) }); assert.ok(a.status >= 500); assert.equal(a.left, 0); });
 await test("거절은 다른 모델에 다시 묻지 않는다", async () => { const a = await ask(HARD, { r: () => ({ text: "", stop: "refusal" }) }); assert.equal(a.status, 422); assert.equal(a.models, "sonnet"); assert.equal(a.left, 0); });
+await test("쉬운 질문은 Gemma 가 먼저 답하고, 멈추거나 답이 이상하면 Claude", async () => {
+  let runs = 0; const AI = (f) => ({ run: async (m, o) => { runs++; assert.ok(m.includes("gemma")); assert.equal(o.messages[0].role, "system"); return f(); } }), say = (content) => () => ({ choices: [{ message: { content } }] });
+  let a = await ask(EASY, { extra: { AI: AI(say(OK)) } }); assert.equal(a.answer, OK); assert.equal(a.models, ""); assert.equal(a.left, 1);
+  a = await ask(EASY, { extra: { AI: AI(say("[OFF]\n일본어 질문만 받아요.")) } }); assert.equal(a.offTopic, true);
+  runs = 0; a = await ask(EASY, { extra: { AI: AI(() => { throw new Error("한도"); }) } }); assert.equal(a.models, "haiku"); assert.equal(runs, 1);
+  runs = 0; a = await ask(EASY, { extra: { AI: AI(say("")) } }); assert.equal(a.models, "haiku"); assert.equal(runs, 2);
+  runs = 0; a = await ask(EASY, { extra: { AI: AI(say(OK)), ASK_FIRST: "claude" } }); assert.equal(a.models, "haiku"); assert.equal(runs, 0);
+  a = await ask(HARD, { extra: { AI: AI(say(OK)) } }); assert.equal(a.models, "sonnet"); assert.equal(runs, 0);   // 어려운 질문은 바로 Claude
+  a = await ask(HARD, { extra: { AI: AI(say(OK)), ASK_FIRST: "gemma" } }); assert.equal(a.models, ""); assert.equal(runs, 1);
+});
+await test("Cloudflare 한도가 끝나면 RunPod, 쉬고 있거나 멈추면 Claude", async () => {
+  const extra = { RUNPOD_API_KEY: "r", RUNPOD_ENDPOINT_ID: "ep", AI: { run: async () => { throw new Error("4006 daily free allocation"); } } };
+  let a = await ask(EASY, { extra }); assert.equal(a.models, "runpod"); assert.equal(a.answer, OK); assert.equal(calls[0].messages[0].role, "system"); assert.equal(a.left, 1);
+  for (const no of [{ status: 402 }, { cold: true }, { fail: true }]) { a = await ask(EASY, { extra, r: (m) => (m === "runpod" ? no : { text: OK }) }); assert.equal(a.models, "runpod,haiku"); assert.equal(a.left, 1); }
+  a = await ask(EASY, { extra: { ...extra, RUNPOD_ENDPOINT_ID: "" } }); assert.equal(a.models, "haiku");
+  a = await ask(EASY, { extra: { ...extra, AI: { run: async () => ({ choices: [{ message: { content: OK } }] }) } } }); assert.equal(a.models, "");
+});
 await test("혼잣말이 섞인 답은 한 번만 다시 묻는다", async () => {
   const a = await ask(EASY, { r: (m, i) => ({ text: i === 1 ? "Wait, let me check. 다시 볼게요." : OK }) });
   assert.equal(a.models, "haiku,haiku"); assert.equal(a.answer, OK);

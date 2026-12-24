@@ -66,16 +66,26 @@ const SHAPE = ["그 자리에서 쓸 일본어 문장이나 표현 하나를 「
 const VOICE = ["친구에게 말하는 반말", "처음 만난 사람에게 쓰는 정중한 말", "가게나 식당에서 하는 정중한 말", "메신저로 친한 사람에게 보내는 말", "선생님이나 선배에게 하는 정중한 말", "일기나 짧은 글에 쓰는 문체"];
 
 const seeds = [];   // [종류, 급수, 씨앗, 질문을 어떻게 만들지]
+// ROUND=2: 1차에서 모자란 만큼만, 1차와 겹치지 않는 씨앗으로 더 쓴다. id 는 m2501 부터
+const ROUND = Number(process.env.ROUND || 1), used = new Set(), left = (list, key = String) => list.filter((x) => !used.has(key(x)));
 let turn = 0;
-for (const [lv, n] of [["N5", 12], ["N4", 38], ["N3", 53], ["N2", 53], ["N1", 54]]) {
+function plan(honor, half1, half2) {
+seeds.length = 0;
+for (const [lv, n] of honor) {
   const scenes = lv === "N5" || lv === "N4" ? EASY : lv === "N3" ? [...WORK, ...EASY.slice(3, 9)] : WORK;
-  const pairs = pick(scenes.flatMap((a) => POINT.map((b) => [a, b])), n);
+  const pairs = pick(left(scenes.flatMap((a) => POINT.map((b) => [a, b])), (x) => lv + x.join("/")), n);
+  for (const x of pairs) used.add(lv + x.join("/"));
   for (const [scene, point] of pairs) seeds.push(["경어", lv, `${scene} / ${point}`, `자리: ${scene}. 헷갈리는 점: ${point}. ${lv} 수준에서 배울 만한 일본어 경어에 관한 질문. ${SHAPE[turn++ % 3]}`]);
 }
 for (const lv of LEVELS) {
-  const from = [...pick(GRAMMAR[lv], 19).map((g) => [g, `일본어로 옮기면 문법 「${g}」이 필요한`]), ...pick(VOCAB[lv], 18).map((v) => [v, `일본어로 옮기면 「${v}」를 쓸 만한`])];
+  const from = [...pick(left(GRAMMAR[lv]), half1).map((g) => [g, `일본어로 옮기면 문법 「${g}」이 필요한`]), ...pick(left(VOCAB[lv]), half2).map((v) => [v, `일본어로 옮기면 「${v}」를 쓸 만한`])];
+  for (const [x] of from) used.add(x);
   from.forEach(([seed, what], i) => seeds.push(["작문", lv, seed, `${what} 자연스러운 일상의 한국어 문장 하나를 큰따옴표 안에 넣고, 일본어(${VOICE[i % VOICE.length]})로 어떻게 말하는지 묻는 질문. 한국어를 낱말대로 옮기면 어색해지기 쉬운 문장이 좋다. 한국어 문장의 말투(반말·존댓말)도 거기에 맞춘다. 일본어, 문법 이름, 힌트는 쓰지 않는다`]));
 }
+}
+plan([["N5", 12], ["N4", 38], ["N3", 53], ["N2", 53], ["N1", 54]], 19, 18);
+if (ROUND === 2) plan([["N5", 7], ["N4", 22], ["N3", 30], ["N2", 30], ["N1", 31]], 6, 6);
+const FIRST = ROUND === 2 ? 2501 : 2001;
 const tally = (list, f) => Object.entries(list.reduce((o, x) => ((o[f(x)] = (o[f(x)] || 0) + 1), o), {})).sort().map(([a, b]) => `${a} ${b}`).join(", ");
 console.log(`씨앗 ${seeds.length}개: ${tally(seeds, (x) => `${x[0]} ${x[1]}`)}`);
 
@@ -157,7 +167,7 @@ const CHECK2 = {   // 둘째 검사: 종류마다 틀리기 쉬운 곳만 하나
 - 답에 덧붙인 설명과 예문, 예문의 한국어 뜻도 맞는지 본다.
 말투나 길이, 덜 다룬 내용은 문제로 보지 않는다. ${JSON_ONLY}`,
 };
-const effort = (kind) => (kind === "경어" ? "high" : "medium");
+const effort = () => "medium";   // 1차에서 경어를 high 로 썼더니 생각이 길어 164개 중 79개가 답을 못 끝냈다
 async function verdict(system, q, a) {
   for (let t = 0; t < 2; t++) {
     const text = await ask([{ role: "system", content: system }, { role: "user", content: `[질문]\n${q}\n\n[답]\n${a}` }], 4000, "medium");
@@ -216,8 +226,8 @@ try {
   await each(seeds.map((x, i) => [i, ...x]), async ([i, kind, level, seed, how]) => {
     try {
       const q = (await ask([{ role: "user", content: ASK(how, level) }], 2500, "low", 1)).replace(/^선생님[,\s]*/, "").trim();
-      rows.push({ id: `m${2001 + i}`, kind, level, seed, q });
-    } catch (e) { out.push({ id: `m${2001 + i}`, kind, level, seed, q: "", a: "", status: "wait", reason: e.message.slice(0, 80) }); }
+      rows.push({ id: `m${FIRST + i}`, kind, level, seed, q });
+    } catch (e) { out.push({ id: `m${FIRST + i}`, kind, level, seed, q: "", a: "", status: "wait", reason: e.message.slice(0, 80) }); }
   });
   const exam = EXAM.filter((q) => !q.history).map((q) => [grams(q.q), core(q.q)]), before = JSON.parse(read("public/admin/tutor-drafts.json")).map((r) => core(r.q)), kept = [], todo = [];
   for (const r of rows.sort((a, b) => a.id.localeCompare(b.id))) {

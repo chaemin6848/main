@@ -25,7 +25,8 @@ jobs:
         env:
           RUNPOD_API_KEY: ${{ secrets.RUNPOD_API_KEY }}
           OUT: /tmp/written.jsonl
-          MAX_MINUTES: "45"
+          ROUND: "2"
+          MAX_MINUTES: "20"
         run: node tools/tutor-model/write.mjs
       # 앞 단계가 멈추거나 취소돼도 서버를 남기지 않는다
       - name: Remove server

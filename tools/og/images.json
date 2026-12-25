@@ -1,130 +1,21 @@
 {
- "home": {
-  "glyph": "日",
-  "accent": "#dfff70",
-  "title": "일본어 공부부터\n일본 유학까지",
-  "sub": "단어 퀴즈 · EJU 종합과목 · 출원 일정 · 일본 정치",
-  "url": "nihongodic.com"
- },
- "words": {
-  "glyph": "語",
-  "accent": "#dfff70",
-  "title": "단어 퀴즈 모음",
-  "sub": "JLPT 일본어 · 한국어 단어 퀴즈와 단어 사전",
-  "url": "nihongodic.com/words"
- },
- "eju": {
-  "glyph": "留",
-  "accent": "#ffb3c6",
-  "title": "EJU · 유학",
-  "sub": "종합과목 플래시 카드 · 출원 일정 · 일본 정치 정리",
-  "url": "nihongodic.com/eju"
- },
- "games": {
-  "glyph": "遊",
-  "accent": "#cdb9ff",
-  "title": "게임",
-  "sub": "정당 전략 게임 제1당 · 포켓몬 도감 채우기 도우미",
-  "url": "nihongodic.com/games"
- },
- "japanese": {
-  "glyph": "あ",
-  "icon": "japanese/icon/icon-512.png",
-  "accent": "#dfff70",
-  "title": "단어 한 장",
-  "sub": "JLPT N5–N1 일본어 단어 퀴즈",
-  "url": "nihongodic.com/japanese"
- },
- "wordbook": {
-  "glyph": "帳",
-  "accent": "#dfff70",
-  "title": "단어장",
-  "sub": "JLPT N5–N1 일본어 단어 사전과 내 단어장",
-  "url": "nihongodic.com/wordbook"
- },
- "korean": {
-  "glyph": "가",
-  "accent": "#dfff70",
-  "title": "単語一枚",
-  "sub": "日本語話者のための韓国語単語クイズと単語辞書",
-  "url": "nihongodic.com/korean"
- },
- "tangocho": {
-  "glyph": "帳",
-  "accent": "#dfff70",
-  "title": "韓国語単語帳",
-  "sub": "日本語話者のための韓国語単語辞書とマイ単語帳",
-  "url": "nihongodic.com/tangocho"
- },
- "en-japanese": {
-  "glyph": "あ",
-  "icon": "japanese/icon/icon-512.png",
-  "accent": "#dfff70",
-  "title": "Wordcard Japanese",
-  "sub": "JLPT N5–N1 Japanese vocabulary quiz & dictionary",
-  "url": "nihongodic.com/en/japanese"
- },
- "en-korean": {
-  "glyph": "가",
-  "accent": "#ffe77b",
-  "title": "Wordcard Korean",
-  "sub": "Korean vocabulary quiz & dictionary for English speakers",
-  "url": "nihongodic.com/en/korean"
- },
- "en-wordbook-japanese": {
-  "glyph": "帳",
-  "accent": "#dfff70",
-  "title": "Japanese Word List",
-  "sub": "JLPT N5–N1 Japanese dictionary & my words",
-  "url": "nihongodic.com/en/wordbook/japanese"
- },
- "en-wordbook-korean": {
-  "glyph": "帳",
-  "accent": "#ffe77b",
-  "title": "Korean Word List",
-  "sub": "Korean dictionary & my words for English speakers",
-  "url": "nihongodic.com/en/wordbook/korean"
- },
- "japanworld": {
-  "glyph": "総",
-  "accent": "#ffb3c6",
-  "title": "종합과목 플래시 카드",
-  "sub": "EJU 総合科目 고난도 개념과 기출 변형 문제",
-  "url": "nihongodic.com/japanworld"
- },
- "alarm": {
-  "glyph": "留",
-  "accent": "#9fd8ff",
-  "title": "일유알리미",
-  "sub": "일본 대학 사비유학생전형 출원 · 면접 · 합격발표 일정",
-  "url": "nihongodic.com/alarm"
- },
- "politics": {
-  "glyph": "政",
-  "accent": "#ffb4a2",
-  "title": "나가타초 노트",
-  "sub": "내각 지지율 · 중의원 · 참의원 의석 · 일본 정치 정리",
-  "url": "nihongodic.com/politics"
- },
- "geumbaeji": {
-  "glyph": "金",
-  "accent": "#f2d27a",
-  "title": "금배지",
-  "sub": "초선 의원에서 대통령까지, 정치인 한 사람의 경력",
-  "url": "nihongodic.com/geumbaeji"
- },
- "guild": {
-  "glyph": "団",
-  "accent": "#ffb4a2",
-  "title": "길드 프로젝트",
-  "sub": "용사를 고용·파견해 길드를 키우는 판타지 RPG",
-  "url": "nihongodic.com/guild"
- },
- "tutoring": {
-  "glyph": "教",
-  "accent": "#ffb3c6",
-  "title": "일본어 · 일본 유학\n과외 신청",
-  "sub": "EJU · JLPT · 출원 서류와 면접 · 취미 회화",
-  "url": "nihongodic.com/tutoring"
- }
+ "home": {"title": "일본어 공부부터\n일본 유학까지", "sub": "단어 퀴즈 · AI 선생님 · EJU", "card": "あ", "bubble": "", "back": ["#ffd9c7", "#a9d9ff"]},
+ "words": {"title": "단어 퀴즈 모음", "sub": "JLPT 일본어 · 한국어 단어", "card": "語", "accent": "#a9d9ff"},
+ "eju": {"title": "EJU · 일본 유학", "sub": "종합과목 카드와 출원 일정", "card": "留", "accent": "#ffd9c7", "back": ["#a9d9ff"]},
+ "games": {"title": "게임", "sub": "제1당 · 금배지 · 길드 · 포켓몬 도감", "card": "遊", "accent": "#dcd8fa", "mark": "LUMI company"},
+ "japanese": {"title": "단어 한 장", "sub": "JLPT N5–N1 일본어 단어 퀴즈", "card": "雨", "ruby": "あめ", "bubble": "비", "icon": true},
+ "wordbook": {"title": "단어장", "sub": "JLPT N5–N1 일본어 단어 사전", "card": "帳", "accent": "#a9d9ff"},
+ "korean": {"title": "単語一枚", "sub": "韓国語の単語クイズと辞書", "card": "사랑", "ruby": "サラン", "bubble": "愛", "lang": "ja"},
+ "tangocho": {"title": "韓国語単語帳", "sub": "韓国語の単語辞書とマイ単語帳", "card": "帳", "accent": "#dcd8fa", "lang": "ja"},
+ "en-japanese": {"title": "Wordcard\nJapanese", "sub": "JLPT N5–N1 vocabulary quiz", "card": "雨", "ruby": "あめ", "bubble": "rain", "icon": true, "lang": "en"},
+ "en-korean": {"title": "Wordcard\nKorean", "sub": "Korean vocabulary quiz", "card": "사랑", "ruby": "sarang", "bubble": "love", "lang": "en"},
+ "en-wordbook-japanese": {"title": "Japanese\nWord List", "sub": "JLPT N5–N1 dictionary", "card": "帳", "accent": "#a9d9ff", "lang": "en"},
+ "en-wordbook-korean": {"title": "Korean\nWord List", "sub": "Korean dictionary", "card": "帳", "accent": "#c4ead6", "lang": "en"},
+ "japanworld": {"title": "EJU 종합과목\n플래시 카드", "sub": "개념 읽고 바로 문제 풀기", "card": "総", "accent": "#ffd9c7", "back": ["#fff"]},
+ "alarm": {"title": "일유알리미", "sub": "일본 대학 유학생전형 일정", "card": "留", "accent": "#a9d9ff", "bubble": "출원 언제?"},
+ "politics": {"title": "나가타초 노트", "sub": "내각 지지율과 국회 의석", "card": "政", "accent": "#ffd9c7", "mark": "LUMI company"},
+ "geumbaeji": {"title": "금배지", "sub": "초선 의원에서 대통령까지", "card": "金", "accent": "#ffe38a", "mark": "LUMI company"},
+ "guild": {"title": "길드 프로젝트", "sub": "용사를 모아 길드를 키우는 RPG", "card": "団", "accent": "#ffd9c7", "mark": "LUMI company"},
+ "tutoring": {"title": "일본어 · 유학\n과외 신청", "sub": "EJU · JLPT · 면접 · 취미 회화", "card": "教", "accent": "#ffe38a"},
+ "lumi-ai": {"title": "LUMI ai", "sub": "일본어 AI 선생님", "card": "", "img": "shared/lumi-logo.png", "bubble": "は? が?", "mark": "", "out": "../lumipomi/site/shared/og"}
 }

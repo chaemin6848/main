@@ -1,9 +1,13 @@
-// 공유 미리보기 이미지(og:image, 1200×630)를 만든다.
+// 공유 미리보기 이미지(og:image, 1200×630)를 만든다. 카카오톡에 링크를 붙이면 뜨는 그림이다.
 // 사용: node tools/og/build.js <글꼴 폴더>
-//   글꼴 폴더: npm의 @fontsource/noto-sans-kr, @fontsource/noto-sans-jp 패키지를 풀어 둔 곳 (kr/package, jp/package)
+//   글꼴 폴더: npm의 @fontsource/noto-sans-kr, noto-sans-jp, zen-maru-gothic 패키지를 풀어 둔 곳 (kr/package, jp/package, zen/package)
 // 결과: public/shared/og/<이름>.png  — 페이지의 <meta property="og:image">가 이 파일을 가리킨다.
 // 일부만 다시 만들 때: node tools/og/build.js <글꼴 폴더> japanese en-japanese
-// images.json 항목에 "icon"(public 아래 경로)이 있으면 오른쪽 위 글자 대신 그 로고 그림을 넣는다.
+// 모양은 로고와 같다: 남색 무대 위에 기울인 카드 한 장과 하늘색 말풍선.
+//   카톡은 이 그림을 폭 250px쯤으로 줄이고 위아래를 조금(2:1) 자른다. 글은 크고 짧게, 가장자리에는 아무것도 두지 않는다.
+// images.json 항목: title(줄바꿈 \n), sub, card(카드 글자), ruby(카드 위 읽기), bubble(말풍선 글. ""이면 빈 말풍선, 없으면 말풍선도 없음),
+//   accent(카드 색, 없으면 흰색), back(뒤에 겹친 카드 색들), icon(단어 한 장 로고를 이름 옆에), img(카드에 글자 대신 넣을 그림, public 아래 경로),
+//   mark(왼쪽 위 사이트 이름, 없으면 nihongodic), lang, out(다른 저장 폴더, public 기준)
 const fs = require("fs"), path = require("path");
 const { chromium } = require("playwright");
 const fontDir = path.resolve(process.argv[2] || "");
@@ -14,7 +18,7 @@ const PUB = path.join(__dirname, "../../public");
 
 function fontCss() {
   let css = "";
-  for (const [fam, dir] of [["Noto Sans KR", "kr"], ["Noto Sans JP", "jp"]])
+  for (const [fam, dir] of [["Noto Sans KR", "kr"], ["Noto Sans JP", "jp"], ["Zen Maru Gothic", "zen"]])
     for (const w of [700, 900]) {
       const p = path.join(fontDir, dir, "package");
       css += fs.readFileSync(path.join(p, w + ".css"), "utf8")
@@ -26,25 +30,40 @@ function fontCss() {
 
 function html(img, css) {
   const esc = s => s.replace(/&/g, "&amp;").replace(/</g, "&lt;");
-  return `<!doctype html><meta charset="utf-8"><style>${css}
+  const mark = img.mark ?? "nihongodic";
+  const len = [...img.card].length;
+  return `<!doctype html><html lang="${img.lang || "ko"}"><meta charset="utf-8"><style>${css}
   *{box-sizing:border-box;margin:0}
-  body{width:1200px;height:630px;background:#f8f7f2;color:#1c211d;font-family:'Noto Sans KR','Noto Sans JP',sans-serif;
-    display:flex;flex-direction:column;justify-content:space-between;padding:72px 80px;position:relative;overflow:hidden}
-  .glyph{position:absolute;right:80px;top:72px;width:220px;height:220px;border-radius:32px;background:${img.accent};
-    display:grid;place-items:center;font-family:'Noto Sans JP','Noto Sans KR',sans-serif;font-weight:900;font-size:136px;line-height:1;
-    border:4px solid #1c211d;box-shadow:14px 14px 0 #1c211d}
-  .glyph.logo{overflow:hidden;background:#1f395c}.glyph.logo img{width:100%;height:100%;display:block}
-  .mark{display:flex;align-items:center;gap:16px;font-weight:900;font-size:34px;letter-spacing:-.03em}
-  .mark i{font-style:normal;width:56px;height:56px;border:4px solid #1c211d;border-radius:50%;display:grid;place-items:center;font-family:'Noto Sans JP';font-size:28px}
-  h1{font-size:${Math.max(...img.title.split('\n').map(l => l.length)) > 9 ? 72 : 92}px;word-break:keep-all;font-weight:900;letter-spacing:-.04em;line-height:1.1;max-width:760px}
-  h1 em{font-style:normal;background:linear-gradient(transparent 60%,${img.accent} 60%)}
-  p{margin-top:22px;font-size:34px;font-weight:700;color:#4a5149;max-width:900px;line-height:1.35}
-  .url{font-size:26px;font-weight:700;color:#6c736b;letter-spacing:.02em}
+  body{width:1200px;height:630px;background:#1f395c;color:#fff;font-family:${img.lang === "ja" ? "'Noto Sans JP','Noto Sans KR'" : "'Noto Sans KR','Noto Sans JP'"},sans-serif;position:relative;overflow:hidden}
+  .text{position:absolute;left:72px;top:0;height:630px;display:flex;flex-direction:column;justify-content:center;white-space:nowrap}
+  .mark{display:flex;align-items:center;gap:14px;font-weight:700;font-size:34px;color:#a9d9ff;margin-bottom:26px}
+  .mark img{width:64px;height:64px;border-radius:15px;border:3px solid #7cc6ff}
+  h1{font-weight:900;letter-spacing:-.04em;line-height:1.18}
+  p{margin-top:26px;font-size:41px;font-weight:700;color:#d3e9ff;letter-spacing:-.02em}
+  .deck{position:absolute;right:96px;top:122px;width:310px;height:400px}
+  .card{position:absolute;inset:0;border-radius:44px;border:10px solid #0f2340;background:#fff;color:#1f395c;transform:rotate(-7deg);
+    display:flex;flex-direction:column;align-items:center;justify-content:center;font-family:'Zen Maru Gothic','Noto Sans KR',sans-serif;font-weight:900;line-height:1.1;overflow:hidden}
+  .card b{font-weight:900;font-size:${len > 1 ? 124 : 200}px}
+  .card small{font-size:46px;font-weight:700;margin-bottom:6px}
+  .card img{width:290px}
+  .say{position:absolute;right:-62px;top:-58px}
+  .say svg{position:absolute;left:36px;top:84px;overflow:visible}
+  .bubble{position:relative;min-width:176px;height:124px;padding:0 34px;border-radius:62px;background:#7cc6ff;border:10px solid #0f2340;color:#0f2340;
+    display:grid;place-items:center;font-size:54px;font-weight:900;letter-spacing:-.03em;white-space:nowrap;line-height:1}
   </style><body>
-  <div class="mark"><i>日</i>nihongodic</div>
-  ${img.icon ? `<div class="glyph logo"><img src="file://${path.join(PUB, img.icon)}"></div>` : `<div class="glyph">${esc(img.glyph)}</div>`}
-  <div><h1>${img.title.split('\n').map(l => '<em>' + esc(l) + '</em>').join('<br>')}</h1><p>${esc(img.sub)}</p></div>
-  <div class="url">${esc(img.url)}</div></body>`;
+  <div class="text">${mark ? `<div class="mark">${img.icon ? `<img src="file://${path.join(PUB, "japanese/icon/icon-192.png")}">` : ""}${esc(mark)}</div>` : ""}
+  <h1>${img.title.split("\n").map(esc).join("<br>")}</h1><p>${esc(img.sub)}</p></div>
+  <div class="deck">${(img.back || []).map((c, i, a) => `<div class="card" style="background:${c};transform:translate(${-12 * (a.length - i)}px,${8 * (a.length - i)}px) rotate(${-7 - 6 * (a.length - i)}deg)"></div>`).join("")}
+  <div class="card" style="background:${img.accent || "#fff"}">${img.img ? `<img src="file://${path.join(PUB, img.img)}">` : `${img.ruby ? `<small>${esc(img.ruby)}</small>` : ""}<b>${esc(img.card)}</b>`}</div>
+  ${img.bubble === undefined ? "" : `<div class="say"><svg width="70" height="70"><path d="M12 0 L4 62 L64 20 V0z" fill="#7cc6ff" stroke="#0f2340" stroke-width="10" stroke-linejoin="round"/></svg>
+    <div class="bubble">${esc(img.bubble)}</div><svg width="70" height="70"><path d="M16.5 10 L10 51 L52 22 V10z" fill="#7cc6ff"/></svg></div>`}</div>`;
+}
+
+// 제목은 카드에 닿지 않는 한 가장 크게(가장 큰 것 148px)
+function fit(max) {
+  const h = document.querySelector("h1"), text = document.querySelector(".text"), lines = h.innerHTML.split("<br>").length;
+  let size = lines > 1 ? 112 : 148;
+  for (;; size -= 2) { h.style.fontSize = size + "px"; if (text.offsetWidth <= max || size <= 60) return [size, text.offsetWidth]; }
 }
 
 (async () => {
@@ -59,9 +78,12 @@ function html(img, css) {
     await page.goto("file://" + tmp);
     await page.evaluate(() => Promise.all([document.fonts.ready, ...[...document.images].map(i => i.decode())]));
     await page.waitForTimeout(150);
-    await page.screenshot({ path: path.join(out, name + ".png") });
+    const max = 660 - 45 * (img.back || []).length;   // 뒤에 겹친 카드만큼 왼쪽으로 나온다
+    const [size, width] = await page.evaluate(fit, max);
+    if (width > max) console.warn("글이 카드에 닿는다:", name, width);
+    await page.screenshot({ path: path.join(img.out ? path.join(PUB, img.out) : out, name + ".png") });
     fs.unlinkSync(tmp);
-    console.log("og", name);
+    console.log("og", name, size + "px");
   }
   await b.close();
 })();

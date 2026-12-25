@@ -40,7 +40,7 @@
 //   ASK_MODEL          선택. 보통 질문에 쓰는 모델. 기본 claude-haiku-5-5. claude-sonnet-5-6 · claude-opus-5-6 으로 바꾸면 한도도 그 모델 기본값으로
 //   ASK_BIG_MODEL · ASK_BIG_MAX  선택. 문법·첨삭·경어처럼 어려운 질문에 쓰는 큰 모델(기본 claude-sonnet-5-6)과, 하루 전체 몇 번째 질문까지 쓸지(기본 300, 0 이면 끔)
 //   ASK_FREE_MAX · ASK_PLUS_MAX · ASK_DAILY_MAX  선택. 무료 1인·플러스 1인·전체 하루 한도를 숫자로 덮어씀
-//   질문 모으기: 질문 창의 "내 질문을 AI 개선에 쓰기"(/shared/askshare.js, 처음에는 꺼짐)를 켠 사람의 질문만 남긴다. 켜지 않았으면 질문은 어디에도 저장하지 않는다
+//   질문 모으기: 질문 창의 "내 질문을 AI 개선에 쓰기"(/shared/askshare.js, 처음 열 때 묻고 답하기 전에는 꺼짐)에 동의한 사람의 질문만 남긴다. 동의하지 않았으면 질문은 어디에도 저장하지 않는다
 //     POST /api/ask 에 share(동의한 글의 판, SHARE_VERSIONS)가 오면 답을 준 뒤 질문 글만 저장하고 kept(지울 때 쓰는 번호)를 함께 돌려준다. 저장이 안 돼도 답은 나간다
 //     저장하지 않는 것: 계정, AI 의 답, 이전 대화, 앞 대화를 봐야 아는 후속 질문, 연락처처럼 보이는 것이 든 질문, 주제 밖 질문 (shareText)
 //     POST /api/ask/forget { ids }  그 번호의 질문을 지움. 계정과 잇지 않아서 번호는 이용자 기기에만 있다

@@ -1,4 +1,4 @@
-// 학습 자료 탭의 "이용자 질문": 질문 창에서 "내 질문을 AI 개선에 쓰기"를 켠 사람이 보낸 질문(askShares, 서버는 worker/index.js 의 shareList).
+// 학습 자료 탭의 "이용자 질문": 질문 창에서 "내 질문을 AI 개선에 쓰기"에 동의한 사람이 보낸 질문(askShares, 서버는 worker/index.js 의 shareList).
 // 질문 글·급수·날짜뿐이고 누가 보냈는지는 서버도 모른다. 개인정보가 섞여 들어온 질문은 여기서 지운다.
 // 이용자가 지우거나 1년이 지난 질문은 목록에서 빠지므로, 쓸 때마다 새로 내려받고 예전에 받은 파일은 지운다.
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
@@ -12,7 +12,7 @@ function render() {
   const m = el("p", "note" + (bad ? " bad" : ""), message); m.setAttribute("role", "status"); box.append(m);
   if (!rows) return;
   const list = inView();
-  box.append(el("p", "note", rows.length ? `동의받은 질문 ${rows.length.toLocaleString()}개${info.full ? " (최근 것만)" : ""} · ${info.keep}일이 지나면 저절로 지워져요.` : "아직 모인 질문이 없어요. 질문 창에서 '내 질문을 AI 개선에 쓰기'를 켠 사람의 질문만 여기에 모여요."));
+  box.append(el("p", "note", rows.length ? `동의받은 질문 ${rows.length.toLocaleString()}개${info.full ? " (최근 것만)" : ""} · ${info.keep}일이 지나면 저절로 지워져요.` : "아직 모인 질문이 없어요. 질문 창에서 '내 질문을 AI 개선에 쓰기'에 동의한 사람의 질문만 여기에 모여요."));
   if (!rows.length) return;
   const bar = el("div", "bar");
   for (const [k, name] of [["", "전체"], ["N5", "N5"], ["N4", "N4"], ["N3", "N3"], ["N2", "N2"], ["N1", "N1"], ["-", "급수 없음"]]) {

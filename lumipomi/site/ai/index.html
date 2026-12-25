@@ -396,7 +396,7 @@
         showUsage(null); shareUi.paint();
         if (!user) return;
         dropLogin();
-        callAsk().then(showUsage).catch(() => {});
+        callAsk().then(s => { showUsage(s); if (s.ready) shareUi.ask(); }).catch(() => {});   // 처음 온 사람에게는 질문을 모아도 될지 먼저 묻는다
       });
     }
 

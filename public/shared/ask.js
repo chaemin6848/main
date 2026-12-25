@@ -3,7 +3,7 @@
 //   무료 단계(웹·무료 앱)는 질문 한 번에 토큰 NDPlus.ASK_COST(1)개. 답을 못 받았거나 일본어 질문이 아니면 토큰을 돌려준다.
 //   토큰은 기기에만 있어서 서버는 따로 uid 마다 하루 몇 번(무료·플러스 따로)으로 센다. 한도는 GET /api/ask 로 받아 보여 준다.
 //   대화는 이 기기 localStorage nd_chat 에 최근 20개만 두고, 서버에는 최근 8개(질문·답)만 보낸다.
-//   입력칸 아래 "내 질문을 AI 개선에 쓰기"(/shared/askshare.js)를 켠 사람의 질문만 서버가 계정 없이 모은다. 처음에는 꺼져 있다.
+//   입력칸 아래 "내 질문을 AI 개선에 쓰기"(/shared/askshare.js)에 동의한 사람의 질문만 서버가 계정 없이 모은다. 창을 처음 열 때 한 번 묻는다.
 //   다른 화면에서 열 때: window.NDAsk.open("食べる 와 召し上がる 차이") (첫 질문을 채워 둔다)
 import { onUser, idToken, loginForm } from "/shared/account.js";
 import { shareRow, shareValue, shareKept } from "/shared/askshare.js";
@@ -42,6 +42,7 @@ async function call(method, body, path = "") {
 async function refresh() {
   try { status = await call("GET"); } catch (e) { /* 지난 값 그대로 */ }
   meta();
+  if (box && user && status && status.ready) share.ask();   // 처음 여는 사람에게는 질문을 모아도 될지 먼저 묻는다
 }
 
 function meta() {

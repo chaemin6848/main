@@ -2,18 +2,20 @@
 // 처음 20개는 검사 결과를 감추고 확인한다. 사람이 고친 것과 견줘서 검사 모델을 얼마나 믿을지 정하기 위해서다.
 import { idToken } from "/shared/account.js";
 import * as review from "./tutor-review.js";
+import * as questions from "./tutor-questions.js";
 
 const BLIND = 20, GOAL = 200;
-// 위쪽 두 단추로 1차 초안(사람이 고침)과 gpt-oss 검사 결과(tutor-review.js)를 오간다
-const root = document.getElementById("tutor"), modes = document.createElement("div"), box = document.createElement("div"), box2 = document.createElement("div");
-box.className = box2.className = "part"; modes.className = "bar";
+// 위쪽 단추로 gpt-oss 검사 결과(tutor-review.js), 1차 초안(사람이 고침), 동의받은 이용자 질문(tutor-questions.js)을 오간다
+const root = document.getElementById("tutor"), modes = document.createElement("div"), box = document.createElement("div"), box2 = document.createElement("div"), box3 = document.createElement("div");
+box.className = box2.className = box3.className = "part"; modes.className = "bar";
 let mode = "review", savedRows = [];
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
 const button = (text, cls, fn) => { const b = el("button", cls, text); b.type = "button"; b.onclick = fn; return b; };
 let drafts = [], saved = {}, at = "", back = [], skipped = new Set(), turn = 0, running = false, message = "", checkBtn = null, onlyBad = true;
 
-async function call(path, body) {
-  const r = await fetch("/api/admin/tutor" + path, {
+const call = (path, body) => api("/api/admin/tutor" + path, body);
+async function api(url, body) {
+  const r = await fetch(url, {
     method: body ? "POST" : "GET", headers: { Authorization: `Bearer ${await idToken()}`, ...(body ? { "Content-Type": "application/json" } : {}) },
     body: body ? JSON.stringify(body) : undefined,
   });
@@ -146,14 +148,14 @@ function download() {
 
 // 관리 페이지(index.html)가 관리자인 것을 확인한 뒤 부른다. null 이면 로그아웃
 export async function show(u) {
-  const t = ++turn; running = false; drafts = []; saved = {}; at = ""; back = []; skipped.clear(); message = ""; box.textContent = ""; box2.textContent = ""; savedRows = []; review.reset();
+  const t = ++turn; running = false; drafts = []; saved = {}; at = ""; back = []; skipped.clear(); message = ""; box.textContent = ""; box2.textContent = ""; savedRows = []; review.reset(); questions.reset();
   root.textContent = "";
   if (!u) return;
   modes.textContent = "";
-  for (const [k, name] of [["review", "gpt-oss 검사 결과"], ["first", "1차 초안"]]) {
+  for (const [k, name] of [["review", "gpt-oss 검사 결과"], ["first", "1차 초안"], ["asked", "이용자 질문"]]) {
     const b = button(name, "", () => { mode = k; pickMode(); }); b.dataset.mode = k; modes.append(b);
   }
-  root.append(modes, box2, box);
+  root.append(modes, box2, box, box3); questions.mount(box3, (path, body) => api("/api/admin/questions" + path, body));
   pickMode();
   box.append(el("p", "note", "불러오는 중…"));
   try {
@@ -168,5 +170,6 @@ export async function show(u) {
 }
 function pickMode() {
   for (const b of modes.children) b.setAttribute("aria-pressed", String(b.dataset.mode === mode));
-  box.hidden = mode !== "first"; box2.hidden = mode !== "review";
+  box.hidden = mode !== "first"; box2.hidden = mode !== "review"; box3.hidden = mode !== "asked";
+  if (mode === "asked") questions.open();
 }

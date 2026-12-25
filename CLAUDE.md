@@ -17,7 +17,7 @@ Cloudflare Workers(정적 자산)로 배포되는 사이트. `main`에 올라가
 - `public/shared/tour.js`: 처음 온 사람의 따라 하기 튜토리얼(네 단어장). 첫 화면은 처음이든 다시 왔든 같은 구성이고, 말풍선만 더 붙는다. 첫 말풍선 글과 1단원 이름은 `japanese/index.html`이 자료보다 먼저 그리므로 함께 고친다(`tools/check/early.js`가 확인)
 - `public/shared/site.css`: 메인·유학·과외·마이페이지·안내 문서가 함께 쓰는 색과 목록 모양(단어 한 장 계열은 `public/japanese/style.css`에 같은 색이 있다. 색을 바꾸면 둘 다 고친다)
 - `public/shared/i18n-home.js`: 메인과 묶음 페이지 번역(키는 한국어 원문)
-- `public/shared/og/`: 공유 미리보기 이미지. **생성물**(`tools/og/build.js`)
+- `public/shared/og/`: 공유 미리보기 이미지(카톡 링크 그림). **생성물**(`tools/og/build.js`, LUMI ai 것은 `lumipomi/site/shared/og/lumi-ai.png`)
 - `public/japanese/kanji/`: 한자 써 보기(`shared/kanjiwrite.js`)의 획 자료 k00~k31.json. **생성물**(`tools/kanji/build.js`, KanjiVG CC BY-SA 3.0, `LICENSE.txt` 유지). 단어 자료에 새 한자가 들어오면 다시 돌린다. 가나 단원 글자 쓰기용 `kana.json`도 여기(`tools/kanji/kana.js`)
 - `public/japanese/kana.js`: 히라가나·가타카나 단원(급수 자리 `HIRA`·`KATA`, 행별 9단원씩). 단원 학습 흐름은 단어 단원과 같다(`quizsession.js`의 `cfg.unitLevels`)
 - `public/japanese/travel.js`: 여행 일본어 단원(급수 자리 `TRIP`, 상황별 10단원). 단어·문장은 여기에만 있고 `vocabulary.js`에는 없다
@@ -61,7 +61,7 @@ node tools/check/smoke.js        # 모든 페이지를 360px로 열어 JS 오류
 
 ## 생성기
 ```bash
-node tools/og/build.js <글꼴 폴더>            # 공유 이미지. 글꼴은 npm @fontsource/noto-sans-kr·jp를 풀어 둔 폴더
+node tools/og/build.js <글꼴 폴더>            # 공유 이미지. 글꼴은 npm @fontsource/noto-sans-kr·noto-sans-jp·zen-maru-gothic을 풀어 둔 폴더
 python3 tools/i18n-build.py <번역표.tsv>      # 번역표 → ND.add JS
 python3 tools/jeildang/app/build_play.py      # 제1당 index.html 을 고친 뒤: 앱 화면(jeildang/play/)
 node tools/kanji/build.js <KanjiVG kanji 폴더> # 한자 획 자료. KanjiVG 릴리스 main zip을 풀어 둔 kanji/ 폴더

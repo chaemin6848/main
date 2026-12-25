@@ -177,6 +177,12 @@ export async function deleteAccount(pw) {
       if (!ok && ent.renews) throw Object.assign(new Error("close"), { code: "pay/close" });
     }
     await cur.getIdToken().then(t => fetch("https://nihongodic.com/api/tokens/forget", { method: "POST", headers: { Authorization: `Bearer ${t}` } })).catch(() => {});   // 토큰 기록과 회원 기록
+    // LUMI ai 에 동의하고 보낸 질문: 서버는 누구 것인지 모르므로 이 기기에 적어 둔 번호(/shared/askshare.js)로 지운다
+    try {
+      const all = JSON.parse(localStorage.getItem("nd_ask_share") || "{}"), ids = Object.keys((all[uid] || {}).ids || {}), t = ids.length ? await cur.getIdToken() : "";
+      for (let i = 0; i < ids.length; i += 400) await fetch("https://nihongodic.com/api/ask/forget", { method: "POST", headers: { Authorization: `Bearer ${t}`, "Content-Type": "application/json" }, body: JSON.stringify({ ids: ids.slice(i, i + 400) }) });
+      if (all[uid]) { delete all[uid]; localStorage.setItem("nd_ask_share", JSON.stringify(all)); }
+    } catch (e) {}
     const del = p => fs.deleteDoc(fs.doc(db, p)).catch(() => {});
     await Promise.all([del(`userData/${uid}`), del(`dexSaves/${uid}`), del(`users/${uid}`)]);
     const rooms = await fs.getDocs(fs.query(fs.collection(db, "jeilGames"), fs.orderBy("createdAt", "desc"), fs.limit(50))).catch(() => null);

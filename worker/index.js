@@ -40,6 +40,12 @@
 //   ASK_MODEL          선택. 보통 질문에 쓰는 모델. 기본 claude-haiku-5-5. claude-sonnet-5-6 · claude-opus-5-6 으로 바꾸면 한도도 그 모델 기본값으로
 //   ASK_BIG_MODEL · ASK_BIG_MAX  선택. 문법·첨삭·경어처럼 어려운 질문에 쓰는 큰 모델(기본 claude-sonnet-5-6)과, 하루 전체 몇 번째 질문까지 쓸지(기본 300, 0 이면 끔)
 //   ASK_FREE_MAX · ASK_PLUS_MAX · ASK_DAILY_MAX  선택. 무료 1인·플러스 1인·전체 하루 한도를 숫자로 덮어씀
+//   질문 모으기: 질문 창의 "내 질문을 AI 개선에 쓰기"(/shared/askshare.js, 처음에는 꺼짐)를 켠 사람의 질문만 남긴다. 켜지 않았으면 질문은 어디에도 저장하지 않는다
+//     POST /api/ask 에 share(동의한 글의 판, SHARE_VERSIONS)가 오면 답을 준 뒤 질문 글만 저장하고 kept(지울 때 쓰는 번호)를 함께 돌려준다. 저장이 안 돼도 답은 나간다
+//     저장하지 않는 것: 계정, AI 의 답, 이전 대화, 앞 대화를 봐야 아는 후속 질문, 연락처처럼 보이는 것이 든 질문, 주제 밖 질문 (shareText)
+//     POST /api/ask/forget { ids }  그 번호의 질문을 지움. 계정과 잇지 않아서 번호는 이용자 기기에만 있다
+//     GET  /api/admin/questions · POST /api/admin/questions/drop { id }   관리 화면의 학습 자료 탭
+//     Firestore askShares/{무작위 번호} (클라이언트 접근 불가): q, level(없을 수 있음), day(한국 날짜), v(동의한 글의 판). SHARE_KEEP 일이 지나면 scheduled 가 지운다
 
 // 사용자 토큰 (관리 화면 /admin/, GOOGLE_SA 만 있으면 됨)
 //   로그인한 사람의 토큰은 계정에 하나(tokenAccounts). 기기는 그동안 한 일(하루 지급, 단원 열기, 질문, 광고…)을 번호를 매겨 보내고,
@@ -142,7 +148,8 @@ export default {
     if (request.method === "OPTIONS") return new Response(null, { status: 204, headers: cors });
     if (request.method === "POST" && url.pathname.startsWith("/api/pay/payapp/")) return notice(url, request, env);
     try {
-      const res = url.pathname === "/api/ask" ? await ask(request, env)
+      const res = url.pathname === "/api/ask" ? await ask(request, env, ctx)
+        : url.pathname === "/api/ask/forget" ? await shareForget(request, env)
         : url.pathname === "/api/member" ? await memberRoute(request, env)
         : /^\/api\/(tokens|admin)\//.test(url.pathname) ? await tokenRoute(url.pathname, request, env) : await route(url.pathname, request, env);
       return json(res.body, res.status || 200, cors);
@@ -155,6 +162,7 @@ export default {
 
   async scheduled(event, env, ctx) {
     if (env.GOOGLE_SA) ctx.waitUntil(forgetOldWallets(env).catch((e) => console.error("wallets", e && e.message)));
+    if (env.GOOGLE_SA) ctx.waitUntil(forgetOldShares(env).catch((e) => console.error("askShares", e && e.message)));
     if (!configured(env)) return;
     ctx.waitUntil(stopMissed(env).finally(() => tidy(env)));
   },
@@ -661,6 +669,8 @@ async function tokenRoute(path, request, env) {
     case "POST /api/admin/tutor/save": return { body: await tutorSave(user, body, env) };
     case "POST /api/admin/tutor/check": return { body: await tutorCheck(body, env) };
     case "POST /api/admin/tutor/auto": return { body: await tutorAuto(user, body, env) };
+    case "GET /api/admin/questions": return { body: await shareList(env) };
+    case "POST /api/admin/questions/drop": return { body: await shareDrop(env, [body.id]) };
     default: throw new HttpError(404, "없는 주소예요.");
   }
 }
@@ -1109,7 +1119,7 @@ function askLimits(env) {
 // 한국 날짜 (자정에 한도가 돌아온다)
 const kstDay = (t = Date.now()) => new Date(t + 9 * 3600000).toISOString().slice(0, 10);
 
-async function ask(request, env) {
+async function ask(request, env, ctx) {
   if (request.method !== "GET" && request.method !== "POST") throw new HttpError(404, "없는 주소예요.");
   if (!askReady(env)) {
     if (request.method === "GET") return { body: { ready: false } };
@@ -1156,7 +1166,72 @@ async function ask(request, env) {
     console.error("ask", e && e.message);   // 시간 초과·연결 끊김
     throw new HttpError(503, "답을 받지 못했어요. 잠시 뒤에 다시 물어봐 주세요.", "ai");
   }
-  return { body: { ...out, used: mineN, limit } };
+  const kept = out.offTopic ? "" : shareKeep(env, ctx, body, messages, day);
+  return { body: { ...out, used: mineN, limit, ...(kept ? { kept } : {}) } };
+}
+
+/* ---------- 동의한 질문 모으기 (askShares) ---------- */
+const SHARE_VERSIONS = [1];   // 받아들이는 동의 글의 판. 모으는 것이나 쓰는 곳을 바꾸면 askshare.js 의 SHARE_V 를 올리고, 옛 동의는 여기서 뺀다
+const SHARE_KEEP = 365;       // 며칠 두나. 바꾸면 askshare.js 의 안내와 개인정보처리방침(세 언어)도 함께
+// 남길 질문 글. 남기면 안 되거나 따로 떼면 뜻을 알 수 없으면 "". 이 함수 말고 다른 곳에서 질문을 저장하지 않는다
+function shareText(messages) {
+  // LUMI ai 페이지가 앞에 붙인 "지금 보는 단어"는 이용자가 쓴 글이 아니라 뗀다
+  const q = messages[messages.length - 1].content.replace(/^\(지금 보는 단어: [^\n]*\)\n/, "").trim();
+  if (q.length < 2 || sharePrivate(q)) return "";
+  // 따로 떼면 뜻이 없는 후속 질문은 남기지 않는다. 따옴표 안의 말("이거 얼마예요?"를 일본어로)은 배우려는 문장이라 보지 않는다
+  const bare = q.replace(/「[^」]*」|『[^』]*』|"[^"]*"|“[^”]*”|'[^']*'|‘[^’]*’/g, "「」"), ja = /[ぁ-んァ-ヶ一-龯]/.test(q);
+  const back = /(^|[\s,.])(그럼|그러면|그건|그게|그거|그걸|저건|방금|아까|위에|위의|앞에서|앞의)|(^|\s)(그|저|첫 ?번째|두 ?번째|세 ?번째|마지막) ?(단어|말|문장|표현|예문|문법|뜻|질문|대화|답)|^(それ|じゃあ|さっき)/;
+  const near = /(^|[\s,.])(이건|이게|이거|이걸|둘 중|둘 다)|(^|\s)이 ?(단어|말|문장|표현|예문|문법|뜻|질문|대화|답)|^(더|또|다시|왜|네|예|아니)([\s?!.]|$)/;
+  if (back.test(bare) || !ja && (messages.length > 1 || near.test(bare))) return "";
+  return q;
+}
+// 연락처나 번호, 이름 소개처럼 누구인지 알 수 있는 것이 보이면 그 질문은 통째로 남기지 않는다. 다 걸러 내지는 못한다(방침과 동의 글에도 그렇게 적음)
+function sharePrivate(text) {
+  const t = text.normalize("NFKC");
+  return /\S@\S|(^|\s)@[\w.]{3,}/.test(t)                                                              // 이메일, @아이디
+    || /https?:|www\.|\b[\w-]+\.(com|net|org|kr|jp|me|io|gg)\b/i.test(t)                               // 주소
+    || (t.match(/\+?\d(?:[\s().-]{0,2}\d)+/g) || []).some((n) => n.replace(/\D/g, "").length >= 9)      // 전화·주민등록·카드·계좌 번호 (날짜 2026-12-25 는 8자리)
+    || /〒|\d{3}-\d{4}(?!\d)/.test(t)                                                                  // 일본 우편번호
+    || /(아이디|비밀번호|비번|パスワード|\bID\b|password)\s*(은|는|이|가|は|:|=)?\s*[A-Za-z0-9._-]{4,}/i.test(t)
+    || /(제|내|저의|나의) ?(이름|주소|집 주소|전화번호)(은|는|이|가)|(私|僕|俺|わたし|ぼく)の(名前|住所|電話番号)は/.test(t);
+}
+// 저장은 답을 보낸 뒤에 한다. 번호는 저장이 끝나기 전에 돌려줘서, 이용자가 지울 수 없는 질문이 생기지 않게 한다
+function shareKeep(env, ctx, body, messages, day) {
+  if (!SHARE_VERSIONS.includes(body.share)) return "";
+  const q = shareText(messages);
+  if (!q) return "";
+  const id = crypto.randomUUID();
+  const saving = patchDoc(env, `askShares/${id}`, { q, level: /^N[1-5]$/.test(body.level || "") ? body.level : undefined, day, v: body.share })
+    .catch((e) => console.error("askShares", String(e && e.message).slice(0, 80)));   // 오류 글에 질문이 섞일 수 있어 앞부분만
+  if (ctx && ctx.waitUntil) ctx.waitUntil(saving);
+  return id;
+}
+const shareId = (v) => typeof v === "string" && /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/.test(v);
+async function shareDrop(env, list) {
+  const ids = Array.isArray(list) ? [...new Set(list)].filter(shareId) : [];
+  if (!ids.length || ids.length > 400) throw new HttpError(400, "지울 질문을 다시 골라 주세요.", "bad-input");
+  await fs(env, "POST", ":commit", { writes: ids.map((id) => ({ delete: `projects/${PROJECT}/databases/(default)/documents/askShares/${id}` })) });
+  return { ok: true, n: ids.length };
+}
+async function shareForget(request, env) {
+  if (request.method !== "POST") throw new HttpError(404, "없는 주소예요.");
+  if (!env.GOOGLE_SA) throw new HttpError(503, "잠시 뒤에 다시 해 주세요.", "not-configured");
+  await verifyUser(request, env);
+  const body = (await request.json().catch(() => null)) || {};
+  return { body: await shareDrop(env, body.ids) };
+}
+const SHARE_LIST = 2000;
+async function shareList(env) {
+  const rows = await query(env, "askShares", { orderBy: [{ field: { fieldPath: "day" }, direction: "DESCENDING" }], limit: SHARE_LIST });
+  return { rows: rows.map(({ id, q, level, day }) => ({ id, q, level: level || "", day })), full: rows.length === SHARE_LIST, keep: SHARE_KEEP };
+}
+async function forgetOldShares(env) {
+  const before = kstDay(Date.now() - SHARE_KEEP * DAY);
+  for (let i = 0; i < 10; i++) {
+    const old = await query(env, "askShares", { where: { fieldFilter: { field: { fieldPath: "day" }, op: "LESS_THAN", value: { stringValue: before } } }, limit: 400 });
+    if (old.length) await shareDrop(env, old.map((r) => r.id));
+    if (old.length < 400) return;
+  }
 }
 
 // 사람마다·전체 하루 횟수를 한 번에 더하고 더한 뒤 값을 받는다

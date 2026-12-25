@@ -3,13 +3,15 @@
 //   무료 단계(웹·무료 앱)는 질문 한 번에 토큰 NDPlus.ASK_COST(1)개. 답을 못 받았거나 일본어 질문이 아니면 토큰을 돌려준다.
 //   토큰은 기기에만 있어서 서버는 따로 uid 마다 하루 몇 번(무료·플러스 따로)으로 센다. 한도는 GET /api/ask 로 받아 보여 준다.
 //   대화는 이 기기 localStorage nd_chat 에 최근 20개만 두고, 서버에는 최근 8개(질문·답)만 보낸다.
+//   입력칸 아래 "내 질문을 AI 개선에 쓰기"(/shared/askshare.js)를 켠 사람의 질문만 서버가 계정 없이 모은다. 처음에는 꺼져 있다.
 //   다른 화면에서 열 때: window.NDAsk.open("食べる 와 召し上がる 차이") (첫 질문을 채워 둔다)
 import { onUser, idToken, loginForm } from "/shared/account.js";
+import { shareRow, shareValue, shareKept } from "/shared/askshare.js";
 
 const API = ((window.NDPay && window.NDPay.api) || "https://nihongodic.com/api/pay").replace(/\/pay$/, "/ask");
 const KEY = "nd_chat", KEEP = 20, SEND = 8, MAXLEN = 600;
 const P = () => window.NDPlus;
-let user = null, status = null, box = null, busy = false;
+let user = null, status = null, box = null, busy = false, share = null;
 // 답을 기다리는 질문. 창을 닫았다 열어도 이어서 보이고, "새 대화"를 누르면 버린다(chat 이 바뀜). draft: 답을 못 받은 질문(다시 열면 칸에 채워 둔다)
 let pending = "", chat = 0, draft = "";
 
@@ -26,9 +28,9 @@ function rich(text) {
   return esc.replace(/\*\*([^*\n]+)\*\*/g, "<b>$1</b>").replace(/\n/g, "<br>");
 }
 
-async function call(method, body) {
+async function call(method, body, path = "") {
   const t = await idToken().catch(() => "");
-  const r = await fetch(API, {
+  const r = await fetch(API + path, {
     method, headers: { ...(t ? { Authorization: `Bearer ${t}` } : {}), ...(body ? { "Content-Type": "application/json" } : {}) },
     body: body ? JSON.stringify(body) : undefined,
   });
@@ -98,13 +100,14 @@ async function send() {
     notice(`토큰이 모자라요. 질문 한 번에 토큰 ${P().ASK_COST}개가 들어요.`, [["토큰 보기", () => { close(); P().wallet(); }], ["플러스 알아보기", () => { close(); P().ask("plus"); }]]);
     return;
   }
-  const mine = chat, hist = load(); hist.push({ role: "user", content: q });
+  const mine = chat, uid = user.uid, hist = load(); hist.push({ role: "user", content: q });
   busy = true; pending = q; draft = ""; input.value = "";
   paint(); lock();
   // 기다리는 동안 창을 닫거나 다시 열 수 있으니, 기록을 먼저 저장하고 화면은 지금 열린 창에 새로 그린다
   let after = null;
   try {
-    const r = await call("POST", { messages: hist.slice(-SEND), level: level() });
+    const r = await call("POST", { messages: hist.slice(-SEND), level: level(), share: shareValue(uid) });
+    shareKept(uid, r.kept);
     if (r.offTopic) {
       if (charge) P().refund(P().ASK_COST);
       after = () => { bubble("user", q); notice(r.answer); };
@@ -123,7 +126,7 @@ async function send() {
   busy = false; pending = "";
   if (mine !== chat) { draft = ""; after = null; }
   if (!box) return;
-  paint(); if (after) after(); lock(); meta(); refill();
+  paint(); if (after) after(); lock(); meta(); refill(); share.paint();
   if (window.matchMedia("(pointer:fine)").matches) box.querySelector("textarea").focus();
 }
 
@@ -151,6 +154,8 @@ function open(prefill) {
   box.addEventListener("click", (e) => { if (e.target === box || e.target.closest(".nd-ask-x")) close(); });
   box.querySelector(".nd-ask-new").onclick = () => { chat++; pending = ""; draft = ""; save([]); paint(); };
   box.querySelector("form").onsubmit = (e) => { e.preventDefault(); send(); };
+  share = shareRow({ uid: () => (user ? user.uid : ""), forget: (ids) => call("POST", { ids }, "/forget"), privacy: "/privacy?lang=ko" });
+  box.querySelector(".nd-ask-form").after(share.el);
   const ta = box.querySelector("textarea");
   ta.addEventListener("keydown", (e) => { if (e.key === "Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); send(); } });
   if (prefill) ta.value = prefill;
@@ -200,6 +205,6 @@ async function fab() {
 }
 
 window.NDAsk = { open, close };
-onUser((u) => { user = u || null; if (box) { paint(); refresh(); } });
+onUser((u) => { user = u || null; if (box) { paint(); refresh(); share.paint(); } });
 window.addEventListener("nd:plus-changed", meta);
 if (document.body) fab(); else document.addEventListener("DOMContentLoaded", fab);

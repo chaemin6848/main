@@ -191,7 +191,8 @@ def build_lumi():
     with open(os.path.join(DIST, 'ai', 'nav.js'), 'w', encoding='utf-8') as fh:
         fh.write(make_ai_nav())
     make_ai_words(os.path.join(DIST, 'ai', 'words'))
-    shutil.copy2(os.path.join(PUBLIC, 'shared', 'site.css'), os.path.join(DIST, 'shared', 'site.css'))
+    for f in ('site.css', 'askshare.js'):   # askshare.js: 질문 모으기 동의
+        shutil.copy2(os.path.join(PUBLIC, 'shared', f), os.path.join(DIST, 'shared', f))
     og = os.path.join(DIST, 'shared', 'og')
     os.makedirs(og, exist_ok=True)
     for name in ('geumbaeji', 'guild', 'politics'):

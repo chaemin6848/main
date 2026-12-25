@@ -13,6 +13,7 @@ Cloudflare Workers(정적 자산)로 배포되는 사이트. `main`에 올라가
 - `public/shared/nav.js`: 모든 페이지 위쪽 공통 메뉴 + 한/일/영 번역 엔진 + 로그인 버튼
 - `public/shared/join.js`: 단어 한 장의 가입 안내(퀴즈 결과·외우기 완료·단어장·토큰 창)와 사전가입 혜택. **앱을 출시할 때** `shared/payconfig.js`의 `launchAt`과 `worker/index.js`의 `LAUNCH_AT`에 같은 출시 시각을 넣으면, 그전에 가입한 계정에 플러스 30일이 켜지고 혜택 문구가 사라진다
 - LUMI ai(일본어 AI 선생님, 12월 24일까지 이름은 "단어 한 장 AI"): 화면은 `lumipomi/site/ai/`(lumipomi.com/ai)와 단어 한 장의 질문 창 `public/shared/ask.js`, 서버는 `worker/index.js`의 `/api/ask`. 이름은 언제나 "LUMI ai"로 쓰고, 메뉴와 메인에서 다른 서비스와 같은 급으로 둔다(광고로 표시하지 않는다). 색과 메뉴는 nihongodic 것 그대로다(`lumipomi/build.py`가 `shared/site.css`와 `nav.js`를 복사). 단어 카드는 단어 한 장의 단어장 전체다(`build.py`가 `japanese/vocab-core.js`·`vocab-detail.js`로 급수별 `/ai/words/N5.json` 등을 만든다)
+- `public/shared/askshare.js`: LUMI ai의 "내 질문을 AI 개선에 쓰기" 동의 스위치(처음에는 꺼짐, 질문 창과 lumipomi.com/ai 공용). 켠 사람의 질문 글·급수·날짜만 서버가 계정 없이 `askShares`에 1년 두고(`worker/index.js`의 `shareText`·`shareKeep`), 관리 페이지의 학습 자료 → 이용자 질문에서 본다. 모으는 것·쓰는 곳·기간을 바꾸면 `SHARE_V`(서버는 `SHARE_VERSIONS`)를 올려 다시 동의를 받고 `privacy.html` 세 언어와 Play 데이터 보안을 함께 고친다. 모은 질문은 저장소에 올리지 않는다
 - `public/shared/tour.js`: 처음 온 사람의 따라 하기 튜토리얼(네 단어장). 첫 화면은 처음이든 다시 왔든 같은 구성이고, 말풍선만 더 붙는다. 첫 말풍선 글과 1단원 이름은 `japanese/index.html`이 자료보다 먼저 그리므로 함께 고친다(`tools/check/early.js`가 확인)
 - `public/shared/site.css`: 메인·유학·과외·마이페이지·안내 문서가 함께 쓰는 색과 목록 모양(단어 한 장 계열은 `public/japanese/style.css`에 같은 색이 있다. 색을 바꾸면 둘 다 고친다)
 - `public/shared/i18n-home.js`: 메인과 묶음 페이지 번역(키는 한국어 원문)
@@ -27,7 +28,7 @@ Cloudflare Workers(정적 자산)로 배포되는 사이트. `main`에 올라가
 - `desktop/`: 제1당 스팀용 데스크톱판(Electron)
 - `android/`: 제1당 Play 스토어용 안드로이드 앱(게임 파일을 앱 안에 넣은 WebView 앱 + AdMob). 빌드·등록 방법은 `android/README.md`. **사이트 배포로는 앱이 안 바뀐다**: 제1당을 고치면 앱도 다시 빌드한다
 - `android/tango/`: 단어 한 장 앱(퀴즈 `japanese/` + 단어장 `wordbook/`을 앱 안에 넣음, 읽어주기·매일 복습 알림은 앱 쪽 `assets/site/app/tango.js`와 자바 코드). 퀴즈·단어장을 고쳐도 앱은 다시 빌드해야 바뀐다
-- `public/admin/`: 관리 페이지(나가타초 노트 관리자만, 권한은 서버와 firestore.rules 가 지킨다). 탭마다 파일 하나: `tokens.js` 사용자 토큰 확인·추가, `plus.js` 플러스 가입자(주기·거두기·자동 결제 멈춤, 서버는 `/api/admin/plus`), `tutoring.js` 과외 신청, `tutor.js` 선생님 모델의 학습 자료 확인(초안은 생성물 `tutor-drafts.json`, `tools/tutor-model/README.md`). 관리자로 로그인하면 마이페이지에 들어가는 버튼이 보인다. 새 관리 기능은 여기에 탭으로 넣는다. 로그인한 사람의 토큰은 계정에 하나(`shared/tokensync.js`, 규칙은 `worker/index.js`와 `shared/unitsteps.js`의 `<토큰 규칙>` 두 곳에 똑같이). 메뉴·사이트맵에 넣지 않는다
+- `public/admin/`: 관리 페이지(나가타초 노트 관리자만, 권한은 서버와 firestore.rules 가 지킨다). 탭마다 파일 하나: `tokens.js` 사용자 토큰 확인·추가, `plus.js` 플러스 가입자(주기·거두기·자동 결제 멈춤, 서버는 `/api/admin/plus`), `tutoring.js` 과외 신청, `tutor.js` 선생님 모델의 학습 자료 확인(초안은 생성물 `tutor-drafts.json`, `tools/tutor-model/README.md`)과 동의받은 이용자 질문(`tutor-questions.js`). 관리자로 로그인하면 마이페이지에 들어가는 버튼이 보인다. 새 관리 기능은 여기에 탭으로 넣는다. 로그인한 사람의 토큰은 계정에 하나(`shared/tokensync.js`, 규칙은 `worker/index.js`와 `shared/unitsteps.js`의 `<토큰 규칙>` 두 곳에 똑같이). 메뉴·사이트맵에 넣지 않는다
 - `public/judge/`: 개인용 페이지(검색 제외). 메뉴·사이트맵에 넣지 않는다
 
 ## 공통 파일은 여러 작업이 함께 고친다
@@ -53,7 +54,7 @@ python3 tools/check/sitemap.py   # sitemap.xml 날짜를 고친 날에 맞춤(�
 node tools/check/pay.mjs         # 웹 멤버십 결제(worker/index.js)와 플러스 가입자 관리(/api/admin/plus)를 가짜 페이앱으로 시험. 그 코드를 고쳤을 때
 node tools/check/tokens.mjs      # 사용자 토큰(worker/index.js 의 /api/tokens·/api/admin/tokens, 토큰 지갑). 그 코드를 고쳤을 때
 node tools/check/member.mjs      # 사전가입 혜택·메일 수신 동의(worker/index.js 의 /api/member). 그 코드를 고쳤거나 출시 시각을 넣었을 때
-node tools/check/ask.mjs         # 질문 AI 서버(worker/index.js 의 /api/ask). 그 코드를 고쳤을 때. 답의 품질은 tools/ask-eval/README.md
+node tools/check/ask.mjs         # 질문 AI 서버(worker/index.js 의 /api/ask)와 동의한 질문 모으기. 그 코드를 고쳤을 때. 답의 품질은 tools/ask-eval/README.md
 node tools/check/grammar.js      # 문법 단원 자료(japanese/grammar.js)의 빈칸·오답·겹치는 뜻. smoke.js 도 함께 돌린다
 node tools/check/smoke.js        # 모든 페이지를 360px로 열어 JS 오류·가로 넘침·메뉴 확인
 ```

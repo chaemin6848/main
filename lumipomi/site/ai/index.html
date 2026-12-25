@@ -131,8 +131,10 @@
     .nd-msg.bad { color: var(--red); }
 
     @media (max-width: 480px) { .app > * { padding-left: 14px; padding-right: 14px; } .chips button { padding: 0 10px; font-size: 14px; } }
+    /* 화면이 짧은 휴대폰에서는 동의 스위치의 설명을 접는다(누르면 동의 창에 모두 나온다) */
+    @media (max-height: 720px) { #share .nd-share-note:not(.said) { display: none; } }
     /* 키보드가 올라오거나 가로로 눕혀 화면이 낮을 때는 대화 자리를 넓힌다 */
-    @media (max-height: 560px) { .top { padding-top: 8px; padding-bottom: 8px; } .levels, .fine { display: none; } }
+    @media (max-height: 560px) { .top { padding-top: 8px; padding-bottom: 8px; } .levels, .fine, #share { display: none; } }
   </style>
 </head>
 <body>
@@ -168,6 +170,7 @@
         <input id="q" type="text" aria-label="일본어 질문" placeholder="단어·문법·표현을 물어보세요" autocomplete="off" enterkeyhint="send" maxlength="500">
         <button type="submit" id="send">보내기</button>
       </form>
+      <div id="share"></div>
       <p class="fine"><span id="usage">로그인하면 물어볼 수 있어요.</span> AI가 쓴 답이라 틀릴 수 있어요. 질문은 Anthropic(안 될 때는 업스테이지)으로 보내져요. <span class="links"><a href="https://nihongodic.com/privacy">개인정보처리방침</a> · <a href="/contact/">문의</a></span></p>
     </footer>
   </div>
@@ -216,6 +219,7 @@
     // 로그인한 사람만, 하루 횟수도 질문 창과 함께 센다. AI 키는 서버에만 있다(이 페이지에 넣지 말 것)
     const ASK_API = 'https://nihongodic.com/api/ask';
     let account = null;      // /shared/account.js (아래 module 스크립트가 넣는다)
+    let share = null, shareUi = null;   // 질문 모으기 동의 /shared/askshare.js (아래 module 스크립트가 넣는다)
     let user = null;
     let turns = [];          // 이 화면에서 나눈 질문·답. 최근 8개만 보낸다
 
@@ -321,14 +325,16 @@
       else if (what === 'keigo') ask(`${name}를 경어나 격식 있는 자리에서는 어떻게 말하는지 알려 줘.`);
     }
 
-    async function ask(q) {
+    // typed: 이용자가 직접 쓴 질문. 버튼이 만든 질문은 동의했어도 모으지 않는다
+    async function ask(q, typed) {
       if (busy) return;
       if (!user) { showLogin(q); return; }
       busy = true; $('send').disabled = true;
       me(q);
       const wait = ai('답을 쓰고 있어요…', 'wait'), content = withWord(q), uid = user.uid;
       try {
-        const r = await callAsk({ messages: [...turns, { role: 'user', content }].slice(-8), level });
+        const r = await callAsk({ messages: [...turns, { role: 'user', content }].slice(-8), level, share: typed && share ? share.shareValue(uid) : undefined });
+        if (share) { share.shareKept(uid, r.kept); shareUi.paint(); }
         wait.remove();
         aiRich(r.answer);
         if (!r.offTopic && user && user.uid === uid) turns.push({ role: 'user', content }, { role: 'assistant', content: r.answer });
@@ -347,11 +353,11 @@
       return word ? `(지금 보는 단어: ${word.kanji}, ${word.reading}, ${word.meaning.slice(0, 40)})\n${text}` : text;
     }
 
-    async function callAsk(body) {
+    async function callAsk(body, path = '') {
       const token = await account.idToken().catch(() => '');
       let res;
       try {
-        res = await fetch(ASK_API, {
+        res = await fetch(ASK_API + path, {
           method: body ? 'POST' : 'GET',
           headers: { ...(token ? { Authorization: `Bearer ${token}` } : {}), ...(body ? { 'Content-Type': 'application/json' } : {}) },
           body: body ? JSON.stringify(body) : undefined
@@ -379,13 +385,15 @@
     }
 
     // /shared/account.js 를 다 읽으면 불린다
-    function startAccount(mod) {
-      account = mod;
+    function startAccount(mod, shareMod) {
+      account = mod; share = shareMod;
+      shareUi = share.shareRow({ uid: () => (user ? user.uid : ''), forget: ids => callAsk({ ids }, '/forget'), privacy: 'https://nihongodic.com/privacy?lang=ko' });
+      $('share').append(shareUi.el);
       mod.onUser(u => {
         const before = user && user.uid;
         user = u || null;
         if (before && before !== (user && user.uid)) turns = [];
-        showUsage(null);
+        showUsage(null); shareUi.paint();
         if (!user) return;
         dropLogin();
         callAsk().then(showUsage).catch(() => {});
@@ -432,7 +440,7 @@
       const q = $('q').value.trim();
       if (!q || busy) return;
       $('q').value = '';
-      ask(q);
+      ask(q, true);
     };
     $('words-open').onclick = () => $('words').showModal();
     $('words-close').onclick = () => $('words').close();
@@ -445,7 +453,8 @@
   </script>
   <script type="module">
     import * as account from '/shared/account.js';
-    startAccount(account);
+    import * as share from '/shared/askshare.js';
+    startAccount(account, share);
   </script>
 </body>
 </html>

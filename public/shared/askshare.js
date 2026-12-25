@@ -1,6 +1,7 @@
 // LUMI ai 질문 모으기 동의 (12월 25일). 단어 한 장의 질문 창(/shared/ask.js)과 lumipomi.com/ai 가 함께 쓴다(lumipomi/build.py 가 복사).
 //   로그인한 사람이 질문 화면을 처음 열면(이미 쓰던 사람도) 동의할지 한 번 먼저 묻는다(ask). 무엇을·왜·언제까지 모으는지 보여 주고 만 14세 이상인지 확인한다.
-//   거절하거나 그냥 닫으면 꺼진 채로 두고 다시 묻지 않는다. 그 뒤에는 "내 질문을 AI 개선에 쓰기" 스위치로 바꾼다. 거절 버튼은 동의 버튼과 같은 크기와 모양으로 둔다.
+//   거절하거나 그냥 닫으면 꺼진 채로 두고 다시 묻지 않는다. 그 뒤에는 설정(단어 한 장은 nav.js 설정 창의 LUMI ai 칸, lumipomi.com/ai 는 그 화면의 설정)의 "내 질문을 AI 개선에 쓰기" 스위치로 바꾼다.
+//   거절 버튼은 동의 버튼과 같은 크기와 모양으로 둔다.
 //   동의하지 않아도 질문 기능과 횟수는 똑같다. 저장은 서버가 한다(worker/index.js 의 shareKeep: 질문 글·급수·날짜만, 계정 없이).
 //   동의는 이 기기의 이 계정에만 적용된다. localStorage nd_ask_share = { [uid]: { v: 동의한 글의 판(0 이면 꺼짐), at: 답한 때, ids: { 번호: 날짜 } } }
 //   서버는 질문이 누구 것인지 모르므로, 지울 수 있게 돌려받은 번호(kept)를 여기에만 적어 둔다. 계정 삭제(/shared/account.js)도 이 번호로 지운다.
@@ -28,7 +29,8 @@ export function shareKept(uid, id) {
   write(uid, { ids: { ...mine(uid).ids, [id]: new Date(Date.now() + 9 * 3600000).toISOString().slice(0, 10) } });
 }
 
-// 스위치 한 줄. o: { uid(): 로그인한 계정 또는 "", forget(ids): 서버에서 지움(Promise), privacy: 방침 주소 } → { el, paint, ask }
+// 설정에 넣는 스위치 한 줄. o: { uid(): 로그인한 계정 또는 "", forget(ids): 서버에서 지움(Promise), privacy: 방침 주소 } → { mount, paint, ask }
+//   mount(상자): 스위치를 상자에 넣는다. 설정 창이 shadow DOM 이어도 모양이 그대로 나온다
 //   ask(): 아직 답한 적이 없으면 동의할지 묻는다. 질문을 쓸 수 있다는 것(ready)을 확인한 뒤 부른다
 export function shareRow(o) {
   css();
@@ -75,7 +77,7 @@ export function shareRow(o) {
     asked.add(uid); askConsent(o, uid, true, say);
   }
   paint();
-  return { el: row, paint, ask };
+  return { mount: (box) => { css(box.getRootNode()); box.append(row); }, paint, ask };
 }
 
 function sheet(title, keep) {
@@ -101,22 +103,29 @@ function askConsent(o, uid, first, done) {
   const pv = el("a", null, "개인정보처리방침 보기"); pv.href = o.privacy; pv.target = "_blank"; pv.rel = "noopener";
   d.append(el("p", "nd-share-lead", "선택이에요. 동의하지 않아도 질문 기능과 횟수는 똑같아요."), list,
     el("p", null, "이메일이나 전화번호가 보이는 질문은 저장하지 않지만 다 걸러 내지는 못해요. 질문에 개인정보를 쓰지 마세요."),
-    el("p", null, "답은 질문 칸 아래 스위치로 언제든 바꿀 수 있어요."), pv);
+    el("p", null, "답은 설정의 스위치로 언제든 바꿀 수 있어요."), pv);
   let yes = false;
-  const agree = button("동의하고 켜기", "", () => { yes = c.checked; d.close(); });
+  const agree = button("동의하고 켜기", "", () => {
+    if (o.uid() === uid) {
+      if (!write(uid, { v: SHARE_V, at: Date.now() })) { msg.textContent = "이 브라우저에는 저장할 수 없어서 켜지 못했어요."; return; }
+      yes = true;
+    }
+    d.close();
+  });
   agree.disabled = true; c.onchange = () => { agree.disabled = !c.checked; };
-  buttons(d, agree, "동의 안 함").prepend(age);   // 짧은 화면에서 글이 넘쳐도 확인 칸과 두 단추는 늘 보인다
+  const msg = el("p", "nd-share-msg"); msg.setAttribute("role", "status");
+  buttons(d, agree, "동의 안 함").prepend(age, msg);   // 짧은 화면에서 글이 넘쳐도 확인 칸과 두 단추는 늘 보인다
   d.addEventListener("close", () => {
     if (o.uid() !== uid) return;   // 그사이 로그아웃하거나 계정이 바뀌면 아무 답도 적지 않는다
-    if (yes) done(write(uid, { v: SHARE_V, at: Date.now() }) ? "켰어요. 지금부터 새로 쓰는 질문만 모아요." : "이 브라우저에는 저장할 수 없어서 켜지 못했어요.");
-    else if (first) { write(uid, { v: 0, at: Date.now() }); done("질문을 모으지 않아요. 마음이 바뀌면 이 스위치를 켜 주세요."); }
+    if (!yes && first) write(uid, { v: 0, at: Date.now() });
+    done(yes ? "켰어요. 지금부터 새로 쓰는 질문만 모아요." : "");
   });
 }
 
-function css() {
-  if (document.getElementById("nd-share-css")) return;
+function css(root = document) {
+  if (root.getElementById("nd-share-css")) return;
   const s = el("style"); s.id = "nd-share-css";
-  s.textContent = ".nd-share{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:0 10px;margin-top:6px;padding:4px 12px 8px;border:1px solid var(--line,#ddd);border-radius:12px;background:var(--card,#fff);color:var(--ink,#222);word-break:keep-all;overflow-wrap:break-word}.nd-share[hidden],.nd-share [hidden]{display:none!important}"
+  s.textContent = ".nd-share{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:0 10px;padding:4px 14px 10px;border:1px solid var(--line,#ddd);border-radius:12px;background:var(--card,#fff);color:var(--ink,#222);word-break:keep-all;overflow-wrap:break-word}.nd-share[hidden],.nd-share [hidden]{display:none!important}"
     + ".nd-share-sw{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:44px;padding:0;border:0;background:none;color:inherit;font:inherit;font-size:14px;font-weight:700;text-align:left;cursor:pointer}"
     + ".nd-share-sw i{flex:none;position:relative;width:44px;height:26px;border-radius:999px;background:var(--field,#7a899f);transition:background-color .15s}.nd-share-sw i::after{content:\"\";position:absolute;left:3px;top:3px;width:20px;height:20px;border-radius:50%;background:var(--card,#fff);transition:transform .15s}"
     + ".nd-share-sw[aria-checked=true] i{background:var(--fill,#2c7cc0)}.nd-share-sw[aria-checked=true] i::after{transform:translateX(18px)}@media (prefers-reduced-motion:reduce){.nd-share-sw i,.nd-share-sw i::after{transition:none}}"
@@ -126,7 +135,7 @@ function css() {
     + ".nd-share-box h2{margin:0 0 12px;font-size:18px;font-weight:800;line-height:1.35;letter-spacing:-.02em}.nd-share-box p{margin:10px 0 0}.nd-share-box a{display:block;margin-top:12px;font-size:13px;color:var(--muted,#666);text-align:center;text-underline-offset:3px}"
     + ".nd-share-box dl{display:grid;gap:2px;margin:0;padding:12px 14px;border-radius:14px;background:var(--card,#fff)}.nd-share-box dt{font-size:12.5px;font-weight:700;color:var(--muted,#666)}.nd-share-box dd{margin:0 0 8px}.nd-share-box dd:last-child{margin-bottom:0}"
     + ".nd-share-age{display:flex;align-items:center;gap:9px;grid-column:1/-1;min-height:44px;font-weight:700;cursor:pointer}.nd-share-age input{width:20px;height:20px;margin:0;accent-color:var(--fill,#2c7cc0)}"
-    + ".nd-share-lead{font-weight:700}.nd-share-box .nd-share-lead{margin:0 0 12px}.nd-share-row{position:sticky;bottom:-20px;display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 -20px -20px;padding:10px 20px 20px;background:var(--paper,#fff)}.nd-share-row button{min-height:46px;padding:8px 12px;border:0;border-radius:12px;background:var(--cream,#e0e9f4);color:var(--ink,#222);font:inherit;font-size:15px;font-weight:700;cursor:pointer}.nd-share-row .nd-share-pri{background:var(--ink,#222);color:var(--on-ink,#fff)}.nd-share-row button:disabled{opacity:.45;cursor:default}.nd-share-msg:empty{display:none}"
+    + ".nd-share-lead{font-weight:700}.nd-share-box .nd-share-lead{margin:0 0 12px}.nd-share-row{position:sticky;bottom:-20px;display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 -20px -20px;padding:10px 20px 20px;background:var(--paper,#fff)}.nd-share-row button{min-height:46px;padding:8px 12px;border:0;border-radius:12px;background:var(--cream,#e0e9f4);color:var(--ink,#222);font:inherit;font-size:15px;font-weight:700;cursor:pointer}.nd-share-row .nd-share-pri{background:var(--ink,#222);color:var(--on-ink,#fff)}.nd-share-row button:disabled{opacity:.45;cursor:default}.nd-share-msg:empty{display:none}.nd-share-box .nd-share-row p{grid-column:1/-1;margin:0;font-size:13px;color:var(--red,#b3382b)}"
     + "dialog.nd-share-box:focus-visible{outline:none}.nd-share :focus-visible,.nd-share-box :focus-visible{outline:3px solid var(--fill,#2c7cc0);outline-offset:2px}";
-  document.head.append(s);
+  (root.head || root).append(s);
 }

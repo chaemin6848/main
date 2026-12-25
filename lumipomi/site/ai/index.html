@@ -96,12 +96,14 @@
     .fine .links { display: inline-block; white-space: nowrap; }
     .fine a { color: inherit; text-underline-offset: 3px; }
 
-    #words { width: min(440px, calc(100vw - 24px)); max-height: min(86dvh, 720px); padding: 18px; border: 0; border-radius: 22px; background: var(--paper); color: var(--ink); }
-    #words::backdrop { background: rgba(12, 24, 44, .55); }
-    @media (max-width: 560px) { #words { width: 100%; max-width: none; margin: auto 0 0; border-radius: 22px 22px 0 0; padding-bottom: max(22px, env(safe-area-inset-bottom, 0px)); } }
+    #words, #settings { width: min(440px, calc(100vw - 24px)); max-height: min(86dvh, 720px); padding: 18px; border: 0; border-radius: 22px; background: var(--paper); color: var(--ink); }
+    #words::backdrop, #settings::backdrop { background: rgba(12, 24, 44, .55); }
+    @media (max-width: 560px) { #words, #settings { width: 100%; max-width: none; margin: auto 0 0; border-radius: 22px 22px 0 0; padding-bottom: max(22px, env(safe-area-inset-bottom, 0px)); } }
     .words-head { display: flex; align-items: center; justify-content: space-between; }
     .words-head h2 { margin: 0; font-size: 19px; font-weight: 800; letter-spacing: -.02em; }
     .round { display: grid; place-items: center; flex: none; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 12px; background: var(--cream); }
+    #settings .empty:not([hidden]) + #share { display: none; }
+    #share { margin-top: 14px; }
     .round:hover { background: var(--line); }
     #word-list { list-style: none; margin: 14px 0 0; padding: 0; border-radius: 18px; background: var(--card); overflow: hidden; }
     #word-list li { display: flex; align-items: center; gap: 8px; padding: 12px 14px; }
@@ -134,11 +136,12 @@
     .nd-msg:empty { display: none; }
     .nd-msg.bad { color: var(--red); }
 
+    /* 좁은 휴대폰: 저장한 단어 수가 붙어도 설정 버튼까지 한 줄에 들어가게 */
+    @media (max-width: 389px) { .top-row { gap: 8px; } .words-btn { padding: 0 11px; } .words-btn svg { display: none; } }
+    @media (max-width: 340px) { .top-row { gap: 6px; } .top-row img { width: 36px; height: 36px; border-radius: 10px; } .words-btn { padding: 0 8px; font-size: 14px; } }
     @media (max-width: 480px) { .app > * { padding-left: 14px; padding-right: 14px; } .chips button { padding: 0 10px; font-size: 14px; } }
-    /* 화면이 짧은 휴대폰에서는 동의 스위치의 설명을 접는다(누르면 동의 창에 모두 나온다) */
-    @media (max-height: 720px) { #share .nd-share-note:not(.said) { display: none; } }
     /* 키보드가 올라오거나 가로로 눕혀 화면이 낮을 때는 대화 자리를 넓힌다 */
-    @media (max-height: 560px) { .top { padding-top: 8px; padding-bottom: 8px; } .levels, .fine, #share { display: none; } }
+    @media (max-height: 560px) { .top { padding-top: 8px; padding-bottom: 8px; } .levels, .fine { display: none; } }
   </style>
 </head>
 <body>
@@ -150,6 +153,7 @@
         <img src="/shared/lumi-ai.png" alt="" width="44" height="44">
         <h1 aria-label="LUMI ai"><svg class="wordmark" viewBox="-1 -110 499 120" aria-hidden="true"><path d="M0,-100 V0 H46" transform="translate(9 0)"/><path d="M0,-100 V-34 A34,34 0 0 0 68,-34 V-100" transform="translate(79 0)"/><path d="M0,0 V-100 L43,-42 L86,-100 V0" transform="translate(181 0)"/><path d="M0,-100 V0" transform="translate(303 0)"/><path d="M33,-66 A33,33 0 1 0 33,0 A33,33 0 1 0 33,-66 M66,-66 V0" transform="translate(377 0)"/><path d="M0,-66 V0" transform="translate(477 0)"/><path class="dot" d="M477-104.16l10.53 6.08v12.16L477-79.84l-10.53-6.08v-12.16z"/></svg></h1>
         <button type="button" class="words-btn" id="words-open"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5a2 2 0 0 1 2-2h5v17H6a2 2 0 0 0-2 2zM20 5a2 2 0 0 0-2-2h-5v17h5a2 2 0 0 1 2 2z"/></svg>내 단어장 <span id="words-count"></span></button>
+        <button type="button" class="round" id="settings-open" aria-label="설정" title="설정"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button>
       </div>
       <div class="levels" role="group" aria-label="급수 고르기">
         <button type="button" data-level="N5" aria-pressed="true">N5</button>
@@ -174,7 +178,6 @@
         <input id="q" type="text" aria-label="일본어 질문" placeholder="단어·문법·표현을 물어보세요" autocomplete="off" enterkeyhint="send" maxlength="500">
         <button type="submit" id="send">보내기</button>
       </form>
-      <div id="share"></div>
       <p class="fine"><span id="usage">로그인하면 물어볼 수 있어요.</span> AI가 쓴 답이라 틀릴 수 있어요. 질문은 Anthropic(안 될 때는 업스테이지)으로 보내져요. <span class="links"><a href="https://nihongodic.com/privacy">개인정보처리방침</a> · <a href="/contact/">문의</a></span></p>
     </footer>
   </div>
@@ -187,6 +190,15 @@
     <p class="empty" id="words-empty">단어 카드의 '저장'을 누르면 여기에 모여요.</p>
     <ul id="word-list"></ul>
     <button type="button" class="clear" id="words-clear">모두 지우기</button>
+  </dialog>
+
+  <dialog id="settings" aria-labelledby="settings-title">
+    <div class="words-head">
+      <h2 id="settings-title">설정</h2>
+      <button type="button" class="round" id="settings-close" aria-label="설정 닫기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+    </div>
+    <p class="empty" id="settings-empty">로그인하면 내 질문을 AI 개선에 쓸지 여기에서 고를 수 있어요.</p>
+    <div id="share"></div>
   </dialog>
 
   <script>
@@ -345,7 +357,7 @@
         showUsage(r);
       } catch (err) {
         wait.remove();
-        if (err.code === 'login') { user = null; showUsage(null); showLogin(q); }
+        if (err.code === 'login') { user = null; showUsage(null); paintSettings(); showLogin(q); }
         else { ai(err.message); if (!$('q').value) $('q').value = q.slice(0, 500); }
       } finally {
         busy = false; $('send').disabled = false;
@@ -392,17 +404,20 @@
     function startAccount(mod, shareMod) {
       account = mod; share = shareMod;
       shareUi = share.shareRow({ uid: () => (user ? user.uid : ''), forget: ids => callAsk({ ids }, '/forget'), privacy: 'https://nihongodic.com/privacy?lang=ko' });
-      $('share').append(shareUi.el);
+      shareUi.mount($('share'));
       mod.onUser(u => {
         const before = user && user.uid;
         user = u || null;
         if (before && before !== (user && user.uid)) turns = [];
-        showUsage(null); shareUi.paint();
+        showUsage(null); paintSettings();
         if (!user) return;
         dropLogin();
         callAsk().then(s => { showUsage(s); if (s.ready) shareUi.ask(); }).catch(() => {});   // 처음 온 사람에게는 질문을 모아도 될지 먼저 묻는다
       });
     }
+
+    // 설정: 질문을 AI 개선에 쓸지(로그인한 사람만)
+    function paintSettings() { $('settings-empty').hidden = !!user; if (shareUi) shareUi.paint(); }
 
     function speak(text) {
       if (!('speechSynthesis' in window)) { ai('이 브라우저는 소리 내어 읽기를 지원하지 않아요.'); return; }
@@ -449,6 +464,9 @@
     $('words-open').onclick = () => $('words').showModal();
     $('words-close').onclick = () => $('words').close();
     $('words').onclick = e => { if (e.target === $('words')) $('words').close(); };
+    $('settings-open').onclick = () => { paintSettings(); $('settings').showModal(); };
+    $('settings-close').onclick = () => $('settings').close();
+    $('settings').onclick = e => { if (e.target === $('settings')) $('settings').close(); };
     $('words-clear').onclick = () => { if (confirm('저장한 단어를 모두 지울까요?')) { saved = []; keep(); } };
 
     paintWords();

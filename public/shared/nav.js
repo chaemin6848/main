@@ -524,7 +524,8 @@
 
   /* ---------- 설정 버튼과 설정 창 (data-settings) ----------
      언어·계정(로그인·로그아웃·계정 삭제)과 페이지·앱이 더하는 항목(사용법, 복습 알림, 광고 개인정보 설정)을 한 창에 모은다.
-     항목 더하기: ND.settings.add({ section: "study" | "app", label, value: () => "켜짐", shown: () => true, onClick }) */
+     항목 더하기: ND.settings.add({ section: "study" | "ai" | "app", label, value: () => "켜짐", shown: () => true, onClick })
+     모양을 스스로 그리는 항목: ND.settings.add({ section, mount: (상자) => {}, paint, shown }) (LUMI ai 의 /shared/askshare.js) */
   var SET = {
     open: { ko: "설정", ja: "設定", en: "Settings" },
     close: { ko: "설정 닫기", ja: "設定を閉じる", en: "Close settings" },
@@ -553,21 +554,22 @@
   function closeSheet() { if (sheet && sheet.open) sheet.close(); }
   function addSetting(o) {
     if (!SETTINGS) return null;
-    var sec = sroot.querySelector('.extra[data-sec="' + (o.section === "app" ? "app" : "study") + '"]');
-    var b = document.createElement("button"), t = document.createElement("span"), v = document.createElement("span");
-    b.type = "button"; b.className = "opt"; v.className = "val";
-    t.textContent = o.label; b.appendChild(t); b.appendChild(v);
+    var sec = sroot.querySelector('.extra[data-sec="' + (o.section === "app" || o.section === "ai" ? o.section : "study") + '"]');
+    var b = document.createElement(o.mount ? "div" : "button"), t = document.createElement("span"), v = document.createElement("span");
+    if (o.mount) b.className = "own";
+    else { b.type = "button"; b.className = "opt"; v.className = "val"; t.textContent = o.label; b.appendChild(t); b.appendChild(v); }
     var row = {
       paint: function () {
         var x = ""; try { x = o.value ? o.value() || "" : ""; } catch (e) {}
         v.textContent = x; v.hidden = !x;
+        if (o.paint) o.paint();
         var on = true; try { on = o.shown ? !!o.shown() : true; } catch (e) {}
         b.hidden = !on;
-        sec.hidden = !sec.querySelector(".opt:not([hidden])");
+        sec.hidden = !sec.querySelector(".opt:not([hidden]),.own:not([hidden])");
       }
     };
-    b.addEventListener("click", function () { if (o.keepOpen) { if (o.onClick) o.onClick(); row.paint(); return; } closeSheet(); if (o.onClick) o.onClick(); });
-    sec.appendChild(b); setRows.push(row); row.paint();
+    if (!o.mount) b.addEventListener("click", function () { if (o.keepOpen) { if (o.onClick) o.onClick(); row.paint(); return; } closeSheet(); if (o.onClick) o.onClick(); });
+    sec.appendChild(b); if (o.mount) o.mount(b); setRows.push(row); row.paint();
     return row;
   }
   ND.settings = { on: SETTINGS, add: addSetting, refresh: function () { setRows.forEach(function (r) { r.paint(); }); }, open: function () { if (SETTINGS) openBox(); }, close: closeSheet };
@@ -585,6 +587,7 @@
       langSection() +
       '<div class="sec"><h3>' + SET.acct[lang] + "</h3>" + ACCT_POP + "</div>" +
       '<div class="sec extra" data-sec="study" hidden><h3>' + SET.study[lang] + "</h3></div>" +
+      '<div class="sec extra" data-sec="ai" hidden><h3>LUMI ai</h3></div>' +
       '<div class="sec extra" data-sec="app" hidden><h3>' + SET.app[lang] + "</h3></div>" +
       "</div></dialog>";
     sheet = sroot.querySelector(".sheet");

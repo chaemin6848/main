@@ -3,7 +3,7 @@
 //   무료 단계(웹·무료 앱)는 질문 한 번에 토큰 NDPlus.ASK_COST(1)개. 답을 못 받았거나 일본어 질문이 아니면 토큰을 돌려준다.
 //   토큰은 기기에만 있어서 서버는 따로 uid 마다 하루 몇 번(무료·플러스 따로)으로 센다. 한도는 GET /api/ask 로 받아 보여 준다.
 //   대화는 이 기기 localStorage nd_chat 에 최근 20개만 두고, 서버에는 최근 8개(질문·답)만 보낸다.
-//   입력칸 아래 "내 질문을 AI 개선에 쓰기"(/shared/askshare.js)에 동의한 사람의 질문만 서버가 계정 없이 모은다. 창을 처음 열 때 한 번 묻는다.
+//   "내 질문을 AI 개선에 쓰기"(/shared/askshare.js)에 동의한 사람의 질문만 서버가 계정 없이 모은다. 창을 처음 열 때 한 번 묻고, 그 뒤에는 설정 창의 LUMI ai 칸에서 바꾼다.
 //   다른 화면에서 열 때: window.NDAsk.open("食べる 와 召し上がる 차이") (첫 질문을 채워 둔다)
 import { onUser, idToken, loginForm } from "/shared/account.js";
 import { shareRow, shareValue, shareKept } from "/shared/askshare.js";
@@ -11,7 +11,7 @@ import { shareRow, shareValue, shareKept } from "/shared/askshare.js";
 const API = ((window.NDPay && window.NDPay.api) || "https://nihongodic.com/api/pay").replace(/\/pay$/, "/ask");
 const KEY = "nd_chat", KEEP = 20, SEND = 8, MAXLEN = 600;
 const P = () => window.NDPlus;
-let user = null, status = null, box = null, busy = false, share = null;
+let user = null, status = null, box = null, busy = false;
 // 답을 기다리는 질문. 창을 닫았다 열어도 이어서 보이고, "새 대화"를 누르면 버린다(chat 이 바뀜). draft: 답을 못 받은 질문(다시 열면 칸에 채워 둔다)
 let pending = "", chat = 0, draft = "";
 
@@ -155,8 +155,6 @@ function open(prefill) {
   box.addEventListener("click", (e) => { if (e.target === box || e.target.closest(".nd-ask-x")) close(); });
   box.querySelector(".nd-ask-new").onclick = () => { chat++; pending = ""; draft = ""; save([]); paint(); };
   box.querySelector("form").onsubmit = (e) => { e.preventDefault(); send(); };
-  share = shareRow({ uid: () => (user ? user.uid : ""), forget: (ids) => call("POST", { ids }, "/forget"), privacy: "/privacy?lang=ko" });
-  box.querySelector(".nd-ask-form").after(share.el);
   const ta = box.querySelector("textarea");
   ta.addEventListener("keydown", (e) => { if (e.key === "Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); send(); } });
   if (prefill) ta.value = prefill;
@@ -205,7 +203,11 @@ async function fab() {
   document.body.append(b);
 }
 
+const share = shareRow({ uid: () => (user ? user.uid : ""), forget: (ids) => call("POST", { ids }, "/forget"), privacy: "/privacy?lang=ko" });
+const settings = window.ND && window.ND.settings;
+if (settings) settings.add({ section: "ai", mount: share.mount, paint: share.paint, shown: () => !!user });
+
 window.NDAsk = { open, close };
-onUser((u) => { user = u || null; if (box) { paint(); refresh(); share.paint(); } });
+onUser((u) => { user = u || null; if (box) { paint(); refresh(); } share.paint(); if (settings) settings.refresh(); });
 window.addEventListener("nd:plus-changed", meta);
 if (document.body) fab(); else document.addEventListener("DOMContentLoaded", fab);

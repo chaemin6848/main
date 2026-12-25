@@ -17,5 +17,5 @@
  "geumbaeji": {"title": "금배지", "sub": "초선 의원에서 대통령까지", "card": "金", "accent": "#ffe38a", "mark": "LUMI company"},
  "guild": {"title": "길드 프로젝트", "sub": "용사를 모아 길드를 키우는 RPG", "card": "団", "accent": "#ffd9c7", "mark": "LUMI company"},
  "tutoring": {"title": "일본어 · 유학\n과외 신청", "sub": "EJU · JLPT · 면접 · 취미 회화", "card": "教", "accent": "#ffe38a"},
- "lumi-ai": {"title": "LUMI ai", "sub": "일본어 AI 선생님", "card": "", "img": "shared/lumi-ai.png", "bubble": "は? が?", "mark": "", "out": "../lumipomi/site/shared/og"}
+ "lumi-ai": {"title": "LUMI ai", "wordmark": true, "sub": "일본어 AI 선생님", "card": "", "img": "shared/lumi-ai.png", "bubble": "は? が?", "mark": "", "out": "../lumipomi/site/shared/og"}
 }

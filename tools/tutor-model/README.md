@@ -19,6 +19,10 @@
 `write.mjs` 가 RunPod 의 gpt-oss-120b 로 질문과 답을 쓰고, 서로 다른 두 검사를 모두 지난 것만 통과시킨다. 시험의 경어·작문 정답에 든 말이 나오면 버린다.
 `write-run.txt` 를 `claude/*` 가지에 올릴 때만 `.github/workflows/tutor-write.yml` 이 돈다(돈이 든다). 결과는 2차와 같은 방식으로 잠근 Artifacts 다. id 는 m2001 부터.
 
+### 다른 모델로 다시 검사
+`recheck.mjs` 가 RunPod 의 Qwen3.8 27B(Apache 2.0)로 통과한 답을 다시 본다. 먼저 일부러 망가뜨린 답 24개와 맞는 답 20개로 검사기를 시험하고, 틀린 답을 60%도 못 잡으면 멈춘다. 답은 고치지 않는다.
+`recheck-run.txt` 를 `claude/*` 가지에 올릴 때만 `.github/workflows/tutor-recheck.yml` 이 돈다(돈이 든다). 기록에는 번호만 남는다. 검사 글은 `checks.mjs`, RunPod 을 켜고 끄는 것은 `runpod.mjs`(둘 다 `write.mjs` 와 함께 쓴다).
+
 ## 자료 한 줄
 ```json
 {"id":"g001","kind":"문법","q":"질문","a":"답","level":"N4","source":"human","by":"쓴 사람","checked":"확인한 사람"}

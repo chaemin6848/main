@@ -1,0 +1,77 @@
+# 경어·작문 학습 자료를 다른 공개 모델(Qwen3.8 27B)로 다시 검사한다(tools/tutor-model/recheck.mjs). RunPod 이라 돈이 든다.
+# tools/tutor-model/recheck-run.txt 를 claude/* 가지에 올렸을 때만 돈다.
+# 검사할 자료는 tutor-write.yml 이 잠가 둔 Artifacts 두 개를 그대로 받아 푼다. 푸는 열쇠는 Repository secret TUTOR_KEYS(두 파일만 여는 값 두 개, 빈칸으로 나눔)
+# 질문·답·지적한 글은 기록에 찍지 않는다. 기록에는 번호와 개수만, 지적한 글은 잠근 Artifacts 로 남긴다.
+name: Tutor recheck
+on:
+  push:
+    branches: ["claude/**"]
+    paths: ["tools/tutor-model/recheck-run.txt"]
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: tutor-recheck
+jobs:
+  recheck:
+    runs-on: ubuntu-latest
+    timeout-minutes: 80
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - uses: actions/download-artifact@v4
+        with:
+          name: written
+          path: /tmp/in/1
+          run-id: "51592323477"
+          github-token: ${{ github.token }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: written
+          path: /tmp/in/2
+          run-id: "51597086565"
+          github-token: ${{ github.token }}
+      # 열쇠가 없거나 틀리면 여기서 멈춘다(RunPod 을 켜기 전)
+      - name: Open data
+        env:
+          TUTOR_KEYS: ${{ secrets.TUTOR_KEYS }}
+        run: |
+          test -n "$TUTOR_KEYS" || { echo "TUTOR_KEYS 가 없음"; exit 1; }
+          i=0
+          for k in $TUTOR_KEYS; do
+            i=$((i + 1))
+            printf %s "$k" | base64 -d > /tmp/k
+            openssl enc -d -aes-256-cbc -pbkdf2 -in /tmp/in/$i/written.jsonl.enc -out /tmp/in/$i.jsonl -pass file:/tmp/k
+          done
+          IN="/tmp/in/1.jsonl /tmp/in/2.jsonl" node tools/tutor-model/recheck.mjs
+      - name: Recheck
+        env:
+          RUNPOD_API_KEY: ${{ secrets.RUNPOD_API_KEY }}
+          IN: /tmp/in/1.jsonl /tmp/in/2.jsonl
+          OUT: /tmp/rechecked.jsonl
+          MAX_MINUTES: "60"
+        run: node tools/tutor-model/recheck.mjs
+      - name: Remove server
+        if: ${{ always() }}
+        env:
+          RUNPOD_API_KEY: ${{ secrets.RUNPOD_API_KEY }}
+        run: node tools/tutor-model/recheck.mjs --clean
+      - name: Lock results
+        if: ${{ always() }}
+        run: |
+          mkdir -p /tmp/out
+          test -s /tmp/rechecked.jsonl || { echo "결과 없음"; exit 0; }
+          openssl rand -out /tmp/k2 32
+          openssl enc -aes-256-cbc -pbkdf2 -salt -in /tmp/rechecked.jsonl -out /tmp/out/rechecked.jsonl.enc -pass file:/tmp/k2
+          openssl pkeyutl -encrypt -pubin -inkey tools/tutor-model/data-key.pub.pem -pkeyopt rsa_padding_mode:oaep -in /tmp/k2 -out /tmp/out/rechecked.key.enc
+      - uses: actions/upload-artifact@v4
+        if: ${{ always() }}
+        with:
+          name: rechecked
+          path: /tmp/out/
+          retention-days: 14
+          if-no-files-found: ignore

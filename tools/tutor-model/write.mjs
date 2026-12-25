@@ -10,10 +10,11 @@ import { readFileSync, writeFileSync } from "node:fs";
 import vm from "node:vm";
 import { grade } from "../ask-eval/grade.mjs";
 import { VARIANTS, tidy, bad, dict } from "../ask-eval/variants.mjs";
+import { CHECK, CHECK2 } from "./checks.mjs";
+import { serverless } from "./runpod.mjs";
 
 const root = new URL("../../", import.meta.url), read = (p) => readFileSync(new URL(p, root), "utf8");
 const KEY = (process.env.RUNPOD_API_KEY || "").trim();
-const REST = process.env.RUNPOD_REST || "https://api.runpod.io/v2/serverless", RUN = process.env.RUNPOD_RUN || "https://api.runpod.ai/v2";   // 시험할 때만 바꾼다
 const MAX = Number(process.env.MAX_MINUTES || 45) * 60000, PAR = Number(process.env.PAR || 32);
 const SPEC = {
   name: "tutor-writer",
@@ -27,7 +28,6 @@ const SPEC = {
   disk: 120,
   env: { MODEL_NAME: "openai/gpt-oss-120b", MAX_MODEL_LEN: "12288", MAX_CONCURRENCY: String(PAR) },
 };
-const sleep = (ms) => new Promise((s) => setTimeout(s, ms));
 
 // ── 씨앗 ──────────────────────────────────────────────
 let s = 20261225;
@@ -91,60 +91,9 @@ console.log(`씨앗 ${seeds.length}개: ${tally(seeds, (x) => `${x[0]} ${x[1]}`)
 
 // ── RunPod ────────────────────────────────────────────
 if (!KEY) { console.log("RUNPOD_API_KEY 가 없어 여기서 멈춤"); process.exit(0); }
-const head = { Authorization: `Bearer ${KEY}`, "content-type": "application/json" };
-async function api(method, body, id = "") {
-  const r = await fetch(`${REST}${id}`, { method, headers: head, body: body && JSON.stringify(body) }), t = await r.text();
-  if (!r.ok) throw new Error(`서버리스 ${method} ${r.status} ${t.slice(0, 300)}`);
-  return t ? JSON.parse(t) : {};
-}
-async function mine() {
-  const list = await api("GET"), all = Array.isArray(list) ? list : list.data || list.items || list.endpoints || list.serverless;
-  if (!Array.isArray(all)) throw new Error("서버 목록 모양이 다름");
-  return all.filter((e) => String(e.name).startsWith(SPEC.name)).map((e) => e.id);
-}
-async function clean() {   // 지우고, 목록에서 사라졌는지까지 본다
-  for (let t = 0; t < 5; t++) {
-    try {
-      const left = await mine();
-      if (!left.length) { console.log(`확인: RunPod 에 ${SPEC.name} 서버가 없음`); return true; }
-      for (const id of left) await api("DELETE", undefined, `/${id}`);
-    } catch (e) { console.log("서버 정리 다시 시도", e.message); }
-    await sleep(t ? 5000 : 1000);
-  }
-  console.log(`서버를 지웠는지 확인하지 못함. RunPod 콘솔에서 ${SPEC.name} 를 지워 주세요`);
-  return false;
-}
+const pod = serverless(SPEC, KEY, MAX), { late, use, clean } = pod;
+const say = (messages, max_tokens, reasoning_effort, temperature, wait) => pod.ask({ messages, max_tokens, reasoning_effort, temperature }, wait);
 if (process.argv.includes("--clean")) process.exit((await clean()) ? 0 : 1);
-
-const start = Date.now(), END = start + MAX, late = () => Date.now() > END;
-let BASE = "";
-const use = { in: 0, out: 0 };
-async function ask(messages, max_tokens, reasoning_effort, temperature, wait = 8 * 60000) {
-  const until = Math.min(Date.now() + wait, END);
-  let r, b;
-  for (let t = 0; ; t++) {   // 보내기: 잠깐 막힌 것은 다시
-    r = await fetch(`${BASE}/run`, { method: "POST", headers: head, body: JSON.stringify({ input: { openai_route: "/v1/chat/completions", openai_input: { model: SPEC.env.MODEL_NAME, messages, max_tokens, reasoning_effort, temperature } } }) }).catch(() => null);
-    if (r && r.ok) break;
-    if (t >= 4 || late() || (r && r.status < 500 && r.status !== 429)) throw new Error(`runpod ${r ? r.status : "연결"}`);
-    await sleep(2000 * (t + 1));
-  }
-  b = await r.json();
-  const id = b.id;
-  while (["IN_QUEUE", "IN_PROGRESS"].includes(b.status) && Date.now() < until) {
-    await sleep(1500);
-    r = await fetch(`${BASE}/status/${id}`, { headers: head }).catch(() => null);
-    if (r && r.ok) b = await r.json();
-    else if (r && r.status < 500 && r.status !== 429) throw new Error(`runpod ${r.status}`);
-  }
-  const o = Array.isArray(b.output) ? b.output[0] : b.output, c = o && o.choices && o.choices[0];
-  if (b.status !== "COMPLETED" || !c) {
-    await fetch(`${BASE}/cancel/${id}`, { method: "POST", headers: head }).catch(() => {});
-    throw new Error(late() ? "시간 한도" : `runpod ${b.status}`);
-  }
-  use.in += (o.usage && o.usage.prompt_tokens) || 0; use.out += (o.usage && o.usage.completion_tokens) || 0;
-  if (c.finish_reason === "length") throw new Error("답이 잘림");
-  return (c.message.content || "").trim();
-}
 
 // ── 쓰기와 검사 ────────────────────────────────────────
 const ASK = (how, level) => `한국어를 쓰는 일본어 학습자(${level})가 휴대폰 채팅창에 선생님에게 보낼 질문을 하나만 쓴다.
@@ -152,25 +101,10 @@ const ASK = (how, level) => `한국어를 쓰는 일본어 학습자(${level})�
 - 실제 사람이 짧게 치듯이 한국어로 한 문장, 많아도 두 문장. 60자 안팎.
 - 한국어로 자연스럽게. 일본어를 쓴다면 「」 안에만 쓴다.
 - 답이나 설명, 인사, 번호는 쓰지 않는다. 질문 전체를 따옴표로 감싸지 않는다. 질문만 쓴다.`;
-const CHECK = /const TUTOR_CHECK = `([\s\S]*?)`;/.exec(read("worker/index.js"))[1];   // 첫째 검사: 관리 페이지와 같은 글
-const JSON_ONLY = `출력은 JSON 하나뿐이다. 잘못이 없으면 {"ok":true}, 있으면 {"ok":false,"why":"무엇이 틀렸고 무엇이 맞는지 한국어로 한두 문장"}. why 는 반드시 한국어로 쓴다.`;
-const CHECK2 = {   // 둘째 검사: 종류마다 틀리기 쉬운 곳만 하나씩 짚는다
-  경어: `너는 일본 회사에서 신입 사원의 경어를 가르치는 까다로운 강사다. 한국어를 쓰는 학습자의 질문과 거기에 쓴 답을 읽고, 답에 나온 일본어 표현을 하나씩 확인한다.
-- 그 말의 동작을 누가 하는지, 듣는 사람이 누구인지, 우리 쪽인지 바깥 쪽인지 먼저 정한다. 존경어와 겸양어를 거꾸로 쓰지 않았는지, 바깥 사람 앞에서 우리 쪽 사람을 높이지 않았는지 본다.
-- 경어의 모양이 맞는지, 실제로 쓰지 않는 말이거나 잘못 겹친 경어를 맞다고 하지 않았는지, 널리 받아들여지는 말을 틀렸다고 하지 않았는지 본다.
-- 존경어·겸양어·정중어라는 이름을 맞게 붙였는지, 예문의 한국어 뜻과 한자 읽기가 맞는지, 질문한 자리에 맞는 답인지 본다.
-말투나 길이, 덜 다룬 내용은 문제로 보지 않는다. ${JSON_ONLY}`,
-  작문: `너는 한국어와 일본어를 모두 모국어처럼 하는 번역가다. 한국어를 쓰는 학습자가 한국어 문장을 일본어로 옮겨 달라고 했고, 선생님이 답했다. 옮긴 일본어를 한국어 원문과 낱말마다 견준다.
-- 빠지거나 더해진 뜻이 없는지, 때(과거·지금·앞으로), 하고 싶은 말의 세기, 주고받는 방향이 원문과 같은지 본다.
-- 질문에서 바란 말투(반말, 정중한 말, 글말)인지 본다.
-- 일본 사람이 그 자리에서 실제로 그렇게 말하는지, 한국어를 낱말대로 옮긴 어색한 말이 아닌지, 조사와 동사 활용, 한자 읽기가 맞는지 본다.
-- 답에 덧붙인 설명과 예문, 예문의 한국어 뜻도 맞는지 본다.
-말투나 길이, 덜 다룬 내용은 문제로 보지 않는다. ${JSON_ONLY}`,
-};
 const effort = () => "medium";   // 1차에서 경어를 high 로 썼더니 생각이 길어 164개 중 79개가 답을 못 끝냈다
 async function verdict(system, q, a) {
   for (let t = 0; t < 2; t++) {
-    const text = await ask([{ role: "system", content: system }, { role: "user", content: `[질문]\n${q}\n\n[답]\n${a}` }], 4000, "medium");
+    const text = await say([{ role: "system", content: system }, { role: "user", content: `[질문]\n${q}\n\n[답]\n${a}` }], 4000, "medium");
     try {
       const j = JSON.parse(/\{[\s\S]*\}/.exec(text)[0]);
       if (typeof j.ok === "boolean") return j.ok ? "" : String(j.why || "틀린 곳이 있음").slice(0, 400);
@@ -189,7 +123,7 @@ const tested = (r, a = "") => TESTED.some((t) => t.test(r.q) || t.test(a)) || QU
 async function writeAnswer(r) {
   const m = [{ role: "user", content: r.q }], sys = { role: "system", content: VARIANTS.now.system(m, r.level) };
   const whys = [];
-  let a = tidy(await ask([sys, ...m], 6000, effort(r.kind), 0.7)), first = a, sh, why;
+  let a = tidy(await say([sys, ...m], 6000, effort(r.kind), 0.7)), first = a, sh, why;
   for (let t = 0; ; t++) {
     sh = shape(a);
     if (sh.fails.length) why = `답의 모양이 지시문과 다르다: ${sh.fails.join(", ")}`;
@@ -199,7 +133,7 @@ async function writeAnswer(r) {
     }
     if (!why || t >= 2) break;
     whys.push(why);
-    a = tidy(await ask([sys, ...m, { role: "assistant", content: a }, { role: "user", content: `검수에서 위의 답에 이런 문제가 있다고 했다: ${why}\n지적이 맞으면 틀린 곳을 바로잡은 답 전체를 다시 쓴다. 지적이 틀렸으면 원래 답을 그대로 쓴다. 지시문의 답하는 법(첫 문장에서 바로 답, 200자 안팎, 예문과 한국어 뜻, 한자 읽기)을 지킨다. 답만 쓰고 고쳤다는 말은 하지 않는다.` }], 6000, effort(r.kind), 0.7));
+    a = tidy(await say([sys, ...m, { role: "assistant", content: a }, { role: "user", content: `검수에서 위의 답에 이런 문제가 있다고 했다: ${why}\n지적이 맞으면 틀린 곳을 바로잡은 답 전체를 다시 쓴다. 지적이 틀렸으면 원래 답을 그대로 쓴다. 지시문의 답하는 법(첫 문장에서 바로 답, 200자 안팎, 예문과 한국어 뜻, 한자 읽기)을 지킨다. 답만 쓰고 고쳤다는 말은 하지 않는다.` }], 6000, effort(r.kind), 0.7));
   }
   if (why) whys.push(why);
   const why0 = why ? "고쳐도 의심받음" : tested(r, a) ? "시험에 나온 말이 들어 있음" : "";
@@ -211,24 +145,19 @@ const grams = (x) => { const t = x.replace(/[\s\p{P}\p{S}]/gu, ""), g = new Set(
 const overlap = (a, b) => { let n = 0; for (const x of a) if (b.has(x)) n++; return n / (a.size + b.size - n || 1); };
 const core = (q) => { const t = [...q.matchAll(/["“]([^"”]+)["”]|「([^」]+)」/g)].map((m) => m[1] || m[2]).join(" "); return grams(t.length >= 4 ? t : q); };   // 따옴표 안의 말만. "일본어로 어떻게 말해요?" 같은 틀은 모두 같아서 뺀다
 const each = (list, fn) => { const q = [...list]; return Promise.all(Array.from({ length: PAR }, async () => { for (let x; (x = q.shift()) !== undefined;) await fn(x); })); };
-const out = [], minutes = () => Math.round((Date.now() - start) / 60000);
+const out = [], minutes = () => Math.round((Date.now() - pod.start) / 60000);
 
 let failed = false;
 try {
-  let id = (await mine())[0];
-  if (!id) {   // 지운 서버의 이름은 한동안 다시 못 쓰므로 뒤에 시각을 붙인다
-    const spec = { ...SPEC, name: `${SPEC.name}-${Date.now().toString(36)}` };
-    id = (await api("POST", spec).catch((e) => { if (!/ 409 /.test(e.message)) throw e; return api("POST", { ...spec, flashboot: "OFF" }); })).id;
-  }
-  BASE = `${RUN}/${id}`;
-  await ask([{ role: "user", content: "hi" }], 200, "low", 1, MAX);
-  console.log("켜지는 데", Math.round((Date.now() - start) / 1000), "초");
+  await pod.open();
+  await say([{ role: "user", content: "hi" }], 200, "low", 1, MAX);
+  console.log("켜지는 데", Math.round((Date.now() - pod.start) / 1000), "초");
 
   // 1. 질문
   const rows = [];
   await each(seeds.map((x, i) => [i, ...x]), async ([i, kind, level, seed, how]) => {
     try {
-      const q = (await ask([{ role: "user", content: ASK(how, level) }], 2500, "low", 1)).replace(/^선생님[,\s]*/, "").trim();
+      const q = (await say([{ role: "user", content: ASK(how, level) }], 2500, "low", 1)).replace(/^선생님[,\s]*/, "").trim();
       rows.push({ id: `m${FIRST + i}`, kind, level, seed, q });
     } catch (e) { out.push({ id: `m${FIRST + i}`, kind, level, seed, q: "", a: "", status: "wait", reason: e.message.slice(0, 80) }); }
   });
@@ -262,7 +191,7 @@ try {
 } catch (e) { failed = true; console.log("멈춤:", e.message); }
 finally {
   writeFileSync(process.env.OUT || "/tmp/written.jsonl", out.sort((a, b) => a.id.localeCompare(b.id)).map((r) => JSON.stringify(r) + "\n").join(""));
-  const min = (Date.now() - start) / 60000;
+  const min = (Date.now() - pod.start) / 60000;
   if (!(await clean())) failed = true;
   const n = (st, k) => out.filter((r) => r.status === st && (!k || r.kind === k));
   for (const k of ["경어", "작문"]) console.log(`${k}: 통과 ${n("ok", k).length} (고쳐 쓴 것 ${n("ok", k).filter((r) => r.rewritten).length}) · 버림 ${n("drop", k).length} · 못 함 ${n("wait", k).length} | 급수 ${tally(n("ok", k), (r) => r.level)}`);

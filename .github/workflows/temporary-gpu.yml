@@ -28,10 +28,10 @@ jobs:
                   if e.code in [400,422,404,403]:
                       print(e.read().decode()[:250])
                   raise SystemExit(1)
-          name = "lumilex-04"
-          if dt.datetime.now(dt.timezone.utc) > dt.datetime.fromisoformat("2026-12-24T15:36:00+00:00"): raise SystemExit("expired")
-          stop = (dt.datetime.now(dt.timezone.utc)+dt.timedelta(minutes=52)).isoformat(timespec='seconds')
-          pod = api("POST",data={"name":name,"image":"runpod/pytorch:2.8.0-py3.11-cuda12.8.1-cudnn-devel-ubuntu22.04","gpu":{"id":"NVIDIA A100 80GB PCIe","count":1},"disk":110,"cloud":"SECURE","stopAt":stop,"ports":["22/tcp"],"env":{"PUBLIC_KEY":"ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIPe/5keaFakToHVe6b6D0Aw/VUtuUthbBCqz9zQu7obA ll04"}})
+          name = "lumilex-pilot05"
+          if dt.datetime.now(dt.timezone.utc) > dt.datetime.fromisoformat("2026-12-25T15:12:00+00:00"): raise SystemExit("expired")
+          stop = (dt.datetime.now(dt.timezone.utc)+dt.timedelta(minutes=38)).isoformat(timespec='seconds')
+          pod = api("POST",data={"name":name,"image":"runpod/pytorch:2.8.0-py3.11-cuda12.8.1-cudnn-devel-ubuntu22.04","gpu":{"id":"NVIDIA A100 80GB PCIe","count":1},"disk":110,"cloud":"SECURE","stopAt":stop,"ports":["22/tcp"],"env":{"PUBLIC_KEY":"ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIHqL/rz0qGSk8CwdjFHn6Jc9hirK/rGsOaH2urW96GRD pilot05"}})
           pod = pod.get('data',pod)
           print("rate",pod.get("cost"),"stop",pod.get("stopAt"))
           if not pod.get('stopAt') or float(pod.get('cost',999)) > 2.1:

@@ -191,7 +191,7 @@ def build_lumi():
     with open(os.path.join(DIST, 'ai', 'nav.js'), 'w', encoding='utf-8') as fh:
         fh.write(make_ai_nav())
     make_ai_words(os.path.join(DIST, 'ai', 'words'))
-    for f in ('site.css', 'askshare.js'):   # askshare.js: 질문 모으기 동의
+    for f in ('site.css', 'askshare.js', 'lumi-ai.png'):   # askshare.js: 질문 모으기 동의, lumi-ai.png: LUMI ai 로고
         shutil.copy2(os.path.join(PUBLIC, 'shared', f), os.path.join(DIST, 'shared', f))
     og = os.path.join(DIST, 'shared', 'og')
     os.makedirs(og, exist_ok=True)

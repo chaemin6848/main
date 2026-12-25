@@ -45,7 +45,7 @@ function html(img, css) {
     display:flex;flex-direction:column;align-items:center;justify-content:center;font-family:'Zen Maru Gothic','Noto Sans KR',sans-serif;font-weight:900;line-height:1.1;overflow:hidden}
   .card b{font-weight:900;font-size:${len > 1 ? 124 : 200}px}
   .card small{font-size:46px;font-weight:700;margin-bottom:6px}
-  .card img{width:290px}
+  .card img{width:260px;margin-top:56px}
   .say{position:absolute;right:-62px;top:-58px}
   .say svg{position:absolute;left:36px;top:84px;overflow:visible}
   .bubble{position:relative;min-width:176px;height:124px;padding:0 34px;border-radius:62px;background:#7cc6ff;border:10px solid #0f2340;color:#0f2340;

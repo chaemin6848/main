@@ -6,7 +6,7 @@
   <title>LUMI ai | 일본어 AI 선생님</title>
   <meta name="description" content="LUMI ai는 단어, 문법, 비슷한 말의 차이, 경어까지 일본어를 물어보면 바로 답해 주는 AI 선생님입니다. JLPT N5~N1 단어 8,500개의 카드와 퀴즈, 내 단어장도 함께 쓸 수 있습니다." />
   <link rel="canonical" href="https://lumipomi.com/ai/" />
-  <link rel="icon" type="image/png" href="./lumi-logo.png" />
+  <link rel="icon" type="image/png" sizes="512x512" href="/shared/lumi-ai.png" />
   <meta property="og:title" content="LUMI ai | 일본어 AI 선생님" />
   <meta property="og:description" content="LUMI ai는 단어, 문법, 비슷한 말의 차이, 경어까지 일본어를 물어보면 바로 답해 주는 AI 선생님입니다. JLPT N5~N1 단어 8,500개의 카드와 퀴즈, 내 단어장도 함께 쓸 수 있습니다." />
   <meta property="og:url" content="https://lumipomi.com/ai/" />
@@ -36,8 +36,10 @@
 
     .top { flex: none; display: grid; gap: 14px; padding-top: 14px; padding-bottom: 12px; }
     .top-row { display: flex; align-items: center; gap: 11px; }
-    .top-row img { width: 44px; height: 44px; padding: 3px; border-radius: 12px; background: #fff; object-fit: contain; }
-    .top-row h1 { flex: 1; margin: 0; font-size: 22px; font-weight: 900; letter-spacing: -.03em; }
+    .top-row img { width: 44px; height: 44px; border-radius: 12px; }
+    .top-row h1 { flex: 1; margin: 0; }
+    .wordmark { width: 87px; height: 21px; stroke-width: 18; }   /* LUMI ai 글자 로고: 글자는 화면의 글자색을 따른다 */
+    .wordmark .dot { fill: #7cc4ff; stroke: #7cc4ff; stroke-width: 5.5; }
     .words-btn { display: inline-flex; align-items: center; gap: 7px; min-height: 44px; padding: 0 14px; border: 0; border-radius: 12px; background: var(--cream); font-size: 15px; font-weight: 700; }
     .words-btn:hover { background: var(--line); }
     .levels { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; padding: 4px; border-radius: 14px; background: var(--cream); }
@@ -145,8 +147,8 @@
   <div class="app">
     <header class="top">
       <div class="top-row">
-        <img src="./lumi-logo.png" alt="" width="44" height="44">
-        <h1>LUMI ai</h1>
+        <img src="/shared/lumi-ai.png" alt="" width="44" height="44">
+        <h1 aria-label="LUMI ai"><svg class="wordmark" viewBox="-1 -110 499 120" aria-hidden="true"><path d="M0,-100 V0 H46" transform="translate(9 0)"/><path d="M0,-100 V-34 A34,34 0 0 0 68,-34 V-100" transform="translate(79 0)"/><path d="M0,0 V-100 L43,-42 L86,-100 V0" transform="translate(181 0)"/><path d="M0,-100 V0" transform="translate(303 0)"/><path d="M33,-66 A33,33 0 1 0 33,0 A33,33 0 1 0 33,-66 M66,-66 V0" transform="translate(377 0)"/><path d="M0,-66 V0" transform="translate(477 0)"/><path class="dot" d="M477-104.16l10.53 6.08v12.16L477-79.84l-10.53-6.08v-12.16z"/></svg></h1>
         <button type="button" class="words-btn" id="words-open"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5a2 2 0 0 1 2-2h5v17H6a2 2 0 0 0-2 2zM20 5a2 2 0 0 0-2-2h-5v17h5a2 2 0 0 1 2 2z"/></svg>내 단어장 <span id="words-count"></span></button>
       </div>
       <div class="levels" role="group" aria-label="급수 고르기">

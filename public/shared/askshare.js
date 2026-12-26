@@ -80,6 +80,32 @@ export function shareRow(o) {
   return { mount: (box) => { css(box.getRootNode()); box.append(row); }, paint, ask };
 }
 
+// 휴대폰 키보드가 열리면 질문 화면(box)을 남은 자리에 맞춘다(단어 한 장의 질문 창과 lumipomi.com/ai 가 함께 쓴다). 돌려주는 함수를 부르면 그만둔다
+//   아이폰은 키보드가 열려도 화면 크기를 줄이지 않고 화면째 밀어 올려서, 그냥 두면 대화가 위로 밀려나 안 보인다.
+//   열린 동안 box 에 class "kb" 와 top·height 를 준다. 대화(list)는 아래쪽 끝에 보이던 말이 그대로 입력칸 위에 남게 스크롤을 맞춘다
+export function fitKeyboard(box, list) {
+  const v = window.visualViewport; let w = 0, full = 0, on = false;
+  if (!v || !window.matchMedia("(pointer:coarse)").matches) return () => {};
+  const set = (now) => {
+    const edge = list.scrollTop + list.clientHeight, end = list.scrollHeight - edge < 4;
+    box.classList.toggle("kb", now);
+    box.style.top = now ? `${v.offsetTop}px` : ""; box.style.height = now ? `${v.height}px` : "";
+    list.scrollTop = end ? list.scrollHeight : edge - list.clientHeight;
+    const a = document.activeElement;
+    if (now && !on && a && list.contains(a)) a.scrollIntoView({ block: "nearest" });   // 대화 안의 로그인 칸에 쓰는 중
+    on = now;
+  };
+  const look = () => {
+    if (v.scale > 1.05) return;   // 손가락으로 키운 화면
+    if (Math.abs(v.width - w) > 1) { w = v.width; full = 0; }   // 돌리면 새로 잰다
+    full = Math.max(full, v.height);
+    const now = full - v.height > 120;   // 주소 줄이 접히고 펴지는 것보다 크게 줄었을 때만
+    if (now || on) set(now);
+  };
+  v.addEventListener("resize", look); v.addEventListener("scroll", look); look();
+  return () => { v.removeEventListener("resize", look); v.removeEventListener("scroll", look); if (on) set(false); };
+}
+
 function sheet(title, keep) {
   const d = el("dialog", "nd-share-box"), h = el("h2", null, title); h.id = "nd-share-title";
   d.setAttribute("aria-labelledby", h.id); d.append(h);

@@ -6,12 +6,12 @@
 //   "내 질문을 AI 개선에 쓰기"(/shared/askshare.js)에 동의한 사람의 질문만 서버가 계정 없이 모은다. 창을 처음 열 때 한 번 묻고, 그 뒤에는 설정 창의 LUMI ai 칸에서 바꾼다.
 //   다른 화면에서 열 때: window.NDAsk.open("食べる 와 召し上がる 차이") (첫 질문을 채워 둔다)
 import { onUser, idToken, loginForm } from "/shared/account.js";
-import { shareRow, shareValue, shareKept } from "/shared/askshare.js";
+import { shareRow, shareValue, shareKept, fitKeyboard } from "/shared/askshare.js";
 
 const API = ((window.NDPay && window.NDPay.api) || "https://nihongodic.com/api/pay").replace(/\/pay$/, "/ask");
 const KEY = "nd_chat", KEEP = 20, SEND = 8, MAXLEN = 600;
 const P = () => window.NDPlus;
-let user = null, status = null, box = null, busy = false;
+let user = null, status = null, box = null, busy = false, unfit = null;
 // 답을 기다리는 질문. 창을 닫았다 열어도 이어서 보이고, "새 대화"를 누르면 버린다(chat 이 바뀜). draft: 답을 못 받은 질문(다시 열면 칸에 채워 둔다)
 let pending = "", chat = 0, draft = "";
 
@@ -143,7 +143,7 @@ function refill() { const t = box.querySelector("textarea"); if (draft && !t.val
 
 function close() {
   if (!box) return;
-  box.remove(); box = null;
+  unfit(); box.remove(); box = null;
   document.documentElement.classList.remove("nd-ask-on");
 }
 
@@ -160,6 +160,7 @@ function open(prefill) {
 <form class="nd-ask-form"><textarea rows="2" maxlength="${MAXLEN}" placeholder="일본어 단어·문법·표현을 물어보세요"></textarea><button type="submit" class="nd-ask-send">보내기</button></form></div>`;
   document.body.append(box);
   document.documentElement.classList.add("nd-ask-on");
+  unfit = fitKeyboard(box, box.querySelector(".nd-ask-list"));
   box.addEventListener("click", (e) => { if (e.target === box || e.target.closest(".nd-ask-x")) close(); });
   box.querySelector(".nd-ask-new").onclick = () => { chat++; pending = ""; draft = ""; save([]); paint(); };
   box.querySelector("form").onsubmit = (e) => { e.preventDefault(); send(); };
@@ -179,6 +180,7 @@ function css() {
     + ".nd-ask-wrap{position:fixed;inset:0;z-index:10001;background:var(--overlay,rgba(0,0,0,.45));display:flex;align-items:flex-end;justify-content:center}"
     + ".nd-ask{width:min(100%,560px);height:min(86vh,720px);display:flex;flex-direction:column;background:var(--paper,#fff);color:var(--ink,#222);border-radius:18px 18px 0 0;box-shadow:0 -6px 30px rgba(0,0,0,.25);padding:12px 14px calc(10px + env(safe-area-inset-bottom));box-sizing:border-box}"
     + "@media (min-width:768px){.nd-ask-wrap{align-items:center}.nd-ask{border-radius:18px}}"
+    + ".nd-ask-wrap.kb{bottom:auto}.nd-ask-wrap.kb .nd-ask{height:100%;padding-bottom:10px}.nd-ask-wrap.kb .nd-ask-foot{display:none}"
     + ".nd-ask-head{display:flex;align-items:center;gap:8px}.nd-ask-head b{flex:1;display:flex;align-items:center;gap:9px}.nd-ask-head img{width:32px;height:32px;border-radius:9px}.nd-ask-word{width:71px;height:17px;fill:none;stroke:currentColor;stroke-width:18;stroke-linecap:round;stroke-linejoin:round}.nd-ask-word .dot{fill:#7cc4ff;stroke:#7cc4ff;stroke-width:5.5}.nd-ask-head button{border:1px solid var(--line,#ddd);background:var(--card,#fff);color:var(--ink,#222);border-radius:999px;padding:6px 11px;font:inherit;font-size:13px;cursor:pointer}.nd-ask-head .nd-ask-x{font-size:18px;line-height:1;padding:4px 10px}"
     + ".nd-ask-meta{margin:6px 0 8px;font-size:12.5px;color:var(--muted,#666)}"
     + ".nd-ask-list{flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:8px;padding:2px 0 8px;overscroll-behavior:contain}"

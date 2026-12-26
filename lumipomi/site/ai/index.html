@@ -140,6 +140,10 @@
     @media (max-width: 389px) { .top-row { gap: 8px; } .words-btn { padding: 0 11px; } .words-btn svg { display: none; } }
     @media (max-width: 340px) { .top-row { gap: 6px; } .top-row img { width: 36px; height: 36px; border-radius: 10px; } .words-btn { padding: 0 8px; font-size: 14px; } }
     @media (max-width: 480px) { .app > * { padding-left: 14px; padding-right: 14px; } .chips button { padding: 0 10px; font-size: 14px; } }
+    /* 휴대폰 키보드가 열린 동안(/shared/askshare.js 의 fitKeyboard): 남은 자리를 대화에 쓰고 안내 글은 잠시 숨긴다 */
+    body.kb { position: fixed; left: 0; right: 0; }
+    .kb #nihongodic-nav, .kb .top, .kb .fine { display: none; }
+    .kb .bottom { padding-bottom: 10px; }
     /* 키보드가 올라오거나 가로로 눕혀 화면이 낮을 때는 대화 자리를 넓힌다 */
     @media (max-height: 560px) { .top { padding-top: 8px; padding-bottom: 8px; } .levels { display: none; } }
   </style>
@@ -405,6 +409,7 @@
       account = mod; share = shareMod;
       shareUi = share.shareRow({ uid: () => (user ? user.uid : ''), forget: ids => callAsk({ ids }, '/forget'), privacy: 'https://nihongodic.com/privacy?lang=ko' });
       shareUi.mount($('share'));
+      share.fitKeyboard(document.body, chat);
       mod.onUser(u => {
         const before = user && user.uid;
         user = u || null;

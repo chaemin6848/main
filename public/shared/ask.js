@@ -141,12 +141,15 @@ function close() {
   document.documentElement.classList.remove("nd-ask-on");
 }
 
+// LUMI ai 글자 로고 (lumipomi/site/ai/index.html 의 .wordmark 와 같은 그림)
+const WORDMARK = `<svg class="nd-ask-word" viewBox="-1 -110 499 120" role="img" aria-label="LUMI ai"><path d="M0,-100 V0 H46" transform="translate(9 0)"/><path d="M0,-100 V-34 A34,34 0 0 0 68,-34 V-100" transform="translate(79 0)"/><path d="M0,0 V-100 L43,-42 L86,-100 V0" transform="translate(181 0)"/><path d="M0,-100 V0" transform="translate(303 0)"/><path d="M33,-66 A33,33 0 1 0 33,0 A33,33 0 1 0 33,-66 M66,-66 V0" transform="translate(377 0)"/><path d="M0,-66 V0" transform="translate(477 0)"/><path class="dot" d="M477-104.16l10.53 6.08v12.16L477-79.84l-10.53-6.08v-12.16z"/></svg>`;
+
 function open(prefill) {
   if (box) { if (prefill) box.querySelector("textarea").value = prefill; return; }
   css();
   box = el("div", "nd-ask-wrap");
   box.innerHTML = `<div class="nd-ask" role="dialog" aria-modal="true" aria-label="LUMI ai 일본어 질문">
-<div class="nd-ask-head"><b>LUMI ai</b><button type="button" class="nd-ask-new">새 대화</button><button type="button" class="nd-ask-x" aria-label="닫기">×</button></div>
+<div class="nd-ask-head"><b><img src="/shared/lumi-ai.png" alt="" width="32" height="32">${WORDMARK}</b><button type="button" class="nd-ask-new">새 대화</button><button type="button" class="nd-ask-x" aria-label="닫기">×</button></div>
 <p class="nd-ask-meta"></p><div class="nd-ask-list" aria-live="polite"></div>
 <form class="nd-ask-form"><textarea rows="2" maxlength="${MAXLEN}" placeholder="일본어 단어·문법·표현을 물어보세요"></textarea><button type="submit" class="nd-ask-send">보내기</button></form>
 <p class="nd-ask-foot">AI가 쓴 답이라 틀릴 수 있어요. 질문은 답을 만들기 위해 Anthropic(안 될 때는 업스테이지)으로 보내져요.</p></div>`;
@@ -171,7 +174,7 @@ function css() {
     + ".nd-ask-wrap{position:fixed;inset:0;z-index:10001;background:var(--overlay,rgba(0,0,0,.45));display:flex;align-items:flex-end;justify-content:center}"
     + ".nd-ask{width:min(100%,560px);height:min(86vh,720px);display:flex;flex-direction:column;background:var(--paper,#fff);color:var(--ink,#222);border-radius:18px 18px 0 0;box-shadow:0 -6px 30px rgba(0,0,0,.25);padding:12px 14px calc(10px + env(safe-area-inset-bottom));box-sizing:border-box}"
     + "@media (min-width:768px){.nd-ask-wrap{align-items:center}.nd-ask{border-radius:18px}}"
-    + ".nd-ask-head{display:flex;align-items:center;gap:8px}.nd-ask-head b{flex:1;font-size:17px}.nd-ask-head button{border:1px solid var(--line,#ddd);background:var(--card,#fff);color:var(--ink,#222);border-radius:999px;padding:6px 11px;font:inherit;font-size:13px;cursor:pointer}.nd-ask-head .nd-ask-x{font-size:18px;line-height:1;padding:4px 10px}"
+    + ".nd-ask-head{display:flex;align-items:center;gap:8px}.nd-ask-head b{flex:1;display:flex;align-items:center;gap:9px}.nd-ask-head img{width:32px;height:32px;border-radius:9px}.nd-ask-word{width:71px;height:17px;fill:none;stroke:currentColor;stroke-width:18;stroke-linecap:round;stroke-linejoin:round}.nd-ask-word .dot{fill:#7cc4ff;stroke:#7cc4ff;stroke-width:5.5}.nd-ask-head button{border:1px solid var(--line,#ddd);background:var(--card,#fff);color:var(--ink,#222);border-radius:999px;padding:6px 11px;font:inherit;font-size:13px;cursor:pointer}.nd-ask-head .nd-ask-x{font-size:18px;line-height:1;padding:4px 10px}"
     + ".nd-ask-meta{margin:6px 0 8px;font-size:12.5px;color:var(--muted,#666)}"
     + ".nd-ask-list{flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:8px;padding:2px 0 8px;overscroll-behavior:contain}"
     + ".nd-ask-msg{max-width:88%;padding:9px 12px;border-radius:14px;font-size:15px;line-height:1.55;word-break:break-word}"

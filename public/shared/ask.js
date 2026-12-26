@@ -60,8 +60,14 @@ function bubble(role, text, cls) {
   const list = box.querySelector(".nd-ask-list");
   const b = el("div", `nd-ask-msg ${role}${cls ? " " + cls : ""}`);
   if (role === "assistant") b.innerHTML = rich(text); else b.textContent = text;
-  list.append(b); list.scrollTop = list.scrollHeight;
+  list.insertBefore(b, foot()); list.scrollTop = list.scrollHeight;
   return b;
+}
+
+// 안내 글은 늘 마지막 말 밑에 있고 대화와 함께 스크롤된다
+function foot() {
+  const list = box.querySelector(".nd-ask-list");
+  return list.querySelector(".nd-ask-foot") || list.appendChild(el("p", "nd-ask-foot", "AI가 쓴 답이라 틀릴 수 있어요. 질문은 답을 만들기 위해 Anthropic(안 될 때는 업스테이지)으로 보내져요."));
 }
 
 function paint() {
@@ -70,14 +76,14 @@ function paint() {
   if (!hist.length) {
     const hi = el("div", "nd-ask-msg assistant nd-ask-hint");
     hi.innerHTML = rich("일본어 AI 선생님 **LUMI ai**예요. 공부하다 막힌 걸 물어보세요.\n- **食べる** 와 **召し上がる** 는 어떻게 달라요?\n- 「〜てしまう」는 언제 써요?\n- \"늦어서 죄송해요\"를 일본어로?");
-    list.append(hi);
+    list.insertBefore(hi, foot());
   }
   hist.forEach((m) => bubble(m.role, m.content));
   if (pending) { bubble("user", pending); bubble("assistant", "답을 쓰고 있어요…", "nd-ask-wait"); }
   if (!user) {
     const w = el("div", "nd-ask-login");
     w.append(el("p", null, "질문은 로그인한 뒤에 할 수 있어요."), loginForm("ko", { onDone: () => {} }).el);
-    list.append(w);
+    list.insertBefore(w, foot());
   }
 }
 
@@ -151,8 +157,7 @@ function open(prefill) {
   box.innerHTML = `<div class="nd-ask" role="dialog" aria-modal="true" aria-label="LUMI ai 일본어 질문">
 <div class="nd-ask-head"><b><img src="/shared/lumi-ai.png" alt="" width="32" height="32">${WORDMARK}</b><button type="button" class="nd-ask-new">새 대화</button><button type="button" class="nd-ask-x" aria-label="닫기">×</button></div>
 <p class="nd-ask-meta"></p><div class="nd-ask-list" aria-live="polite"></div>
-<form class="nd-ask-form"><textarea rows="2" maxlength="${MAXLEN}" placeholder="일본어 단어·문법·표현을 물어보세요"></textarea><button type="submit" class="nd-ask-send">보내기</button></form>
-<p class="nd-ask-foot">AI가 쓴 답이라 틀릴 수 있어요. 질문은 답을 만들기 위해 Anthropic(안 될 때는 업스테이지)으로 보내져요.</p></div>`;
+<form class="nd-ask-form"><textarea rows="2" maxlength="${MAXLEN}" placeholder="일본어 단어·문법·표현을 물어보세요"></textarea><button type="submit" class="nd-ask-send">보내기</button></form></div>`;
   document.body.append(box);
   document.documentElement.classList.add("nd-ask-on");
   box.addEventListener("click", (e) => { if (e.target === box || e.target.closest(".nd-ask-x")) close(); });
@@ -191,7 +196,7 @@ function css() {
     + ".nd-ask .nd-msg{font-size:13px;color:var(--ok,#1b6b48)}.nd-ask .nd-msg:empty{display:none}.nd-ask .nd-msg.bad{color:var(--red,#b3382b)}"
     + ".nd-ask-form{display:flex;gap:8px;align-items:flex-end}.nd-ask-form textarea{flex:1;resize:none;min-height:44px;max-height:120px;padding:10px 12px;border:1px solid var(--field,#999);border-radius:12px;background:var(--card,#fff);color:var(--ink,#222);font:inherit;font-size:16px;box-sizing:border-box}"
     + ".nd-ask-send{border:0;border-radius:12px;padding:0 16px;height:44px;background:var(--ink,#222);color:var(--on-ink,#fff);font:inherit;font-weight:600;cursor:pointer}.nd-ask-send:disabled{opacity:.5}"
-    + ".nd-ask-foot{margin:6px 0 0;font-size:11.5px;color:var(--muted,#777);text-align:center}";
+    + ".nd-ask-foot{flex:none;margin:0;padding:2px 6px 0;font-size:11.5px;color:var(--muted,#777);text-align:center}";
   document.head.append(s);
 }
 

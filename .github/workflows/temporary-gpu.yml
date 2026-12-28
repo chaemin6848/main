@@ -30,7 +30,7 @@ jobs:
                   raise SystemExit(1)
           import time
           now = dt.datetime.now(dt.timezone.utc)
-          if now > dt.datetime.fromisoformat("2026-12-28T12:42:23+00:00"): raise SystemExit("expired")
+          if now > dt.datetime.fromisoformat("2026-12-28T13:31:43+00:00"): raise SystemExit("expired")
           stop = (now+dt.timedelta(minutes=112)).isoformat(timespec='seconds')
           pod = api("POST",data={"name":"temp-check-1028","image":"runpod/pytorch:2.8.0-py3.11-cuda12.8.1-cudnn-devel-ubuntu22.04","gpu":{"id":"NVIDIA A100 80GB PCIe","count":1},"disk":120,"cloud":"SECURE","stopAt":stop,"ports":["22/tcp"],"env":{"PUBLIC_KEY":"ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIJy6yKUIP5Cp3dJozbz4p9VUGTTT4q8imyVPPKgaoLTI temporary"}})
           pod = pod.get("data",pod)

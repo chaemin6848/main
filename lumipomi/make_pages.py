@@ -150,7 +150,7 @@ def products(L):
     steam = t("PC · 스팀", "PC · Steam", "PC・Steam")
     return [
         card("https://hanbit.lumipomi.com/", "mint", t("출시 예정", "Coming soon", "近日公開"),
-             t("한빛공화국 모바일 앱", "Hanbit mobile app", "ハンビッ共和国 モバイルアプリ"),
+             t("한빛 공화국 모바일 앱", "Hanbit Republic mobile app", "ハンビッ共和国 モバイルアプリ"),
              t("정치와 기업 경영을 휴대폰에서도 즐길 수 있도록 앱을 준비하고 있습니다.", "Our AI politics and business simulation is coming to mobile.", "政治と企業経営のAIシミュレーションがスマホに登場します。"),
              t("앱 출시 예고", "App preview", "アプリ予告")),
         card("https://play.google.com/store/apps/details?id=com.nihongodic.jeildang", "rose", android,
@@ -192,10 +192,10 @@ def games(L):
                  "A political strategy game where you found a party and fight for 300 seats in a general election. Play on the web or the Android app.",
                  "政党を立ち上げ、総選挙で300議席を争う政治戦略ゲームです。ウェブとAndroidアプリで遊べます。"),
              go="jeildang.lumipomi.com"),
-        dict(t=t("한빛 플러스", "Hanbit Plus", "ハンビッ・プラス"), u="https://hanbit.lumipomi.com/", c="#90e6c3", accent="mint",
+        dict(t=t("한빛 공화국", "Hanbit Republic", "ハンビッ共和国"), u="https://hanbit.lumipomi.com/", c="#90e6c3", accent="mint",
              d=t("AI 정치·기업 경영 시뮬레이션 출시 예고", "AI politics and business simulation preview", "政治・企業経営AIシミュレーションの予告"),
              tag=t("출시 예정", "Coming soon", "近日公開"),
-             p=t("선거에 도전하거나 회사를 키워 보세요. 한빛공화국의 유료 버전과 모바일 앱을 준비하고 있습니다.", "Run for office or grow a company. A paid edition and a mobile app are coming to Hanbit.", "選挙に挑むか、会社を育てるか。ハンビッ共和国の有料版とアプリを準備中です。"),
+             p=t("선거에 도전하거나 회사를 키워 보세요. 한빛 공화국의 플러스 이용권과 모바일 앱을 준비하고 있습니다.", "Run for office or grow a company. A paid edition and a mobile app are coming to Hanbit.", "選挙に挑むか、会社を育てるか。ハンビッ共和国の有料版とアプリを準備中です。"),
              go=t("출시 예고 보기", "View preview", "予告を見る")),
         dict(t=t("금배지", "Geumbaeji", "金バッジ"), u="/games/geumbaeji/", c="#ffd36e", accent="gold",
              d=t("초선 의원에서 대통령까지, 국회의원 인생 시뮬레이션", "From first-term lawmaker to president: a politician life sim", "新人議員から大統領まで、国会議員人生シミュレーション"),

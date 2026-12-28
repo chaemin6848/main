@@ -9,7 +9,7 @@ jobs:
   gpu:
     if: github.run_attempt == 1
     runs-on: ubuntu-latest
-    timeout-minutes: 3
+    timeout-minutes: 6
     steps:
       - name: Create one time-limited pod
         env:
@@ -28,13 +28,32 @@ jobs:
                   if e.code in [400,422,404,403]:
                       print(e.read().decode()[:250])
                   raise SystemExit(1)
-          name = "lumilex-pilot05"
-          if dt.datetime.now(dt.timezone.utc) > dt.datetime.fromisoformat("2026-12-25T15:12:00+00:00"): raise SystemExit("expired")
-          stop = (dt.datetime.now(dt.timezone.utc)+dt.timedelta(minutes=38)).isoformat(timespec='seconds')
-          pod = api("POST",data={"name":name,"image":"runpod/pytorch:2.8.0-py3.11-cuda12.8.1-cudnn-devel-ubuntu22.04","gpu":{"id":"NVIDIA A100 80GB PCIe","count":1},"disk":110,"cloud":"SECURE","stopAt":stop,"ports":["22/tcp"],"env":{"PUBLIC_KEY":"ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIHqL/rz0qGSk8CwdjFHn6Jc9hirK/rGsOaH2urW96GRD pilot05"}})
-          pod = pod.get('data',pod)
-          print("rate",pod.get("cost"),"stop",pod.get("stopAt"))
-          if not pod.get('stopAt') or float(pod.get('cost',999)) > 2.1:
-              api("DELETE","/"+pod["id"])
-              raise SystemExit("cancelled")
+          import time
+          now = dt.datetime.now(dt.timezone.utc)
+          if now > dt.datetime.fromisoformat("2026-12-28T12:42:23+00:00"): raise SystemExit("expired")
+          stop = (now+dt.timedelta(minutes=112)).isoformat(timespec='seconds')
+          pod = api("POST",data={"name":"temp-check-1028","image":"runpod/pytorch:2.8.0-py3.11-cuda12.8.1-cudnn-devel-ubuntu22.04","gpu":{"id":"NVIDIA A100 80GB PCIe","count":1},"disk":120,"cloud":"SECURE","stopAt":stop,"ports":["22/tcp"],"env":{"PUBLIC_KEY":"ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIJy6yKUIP5Cp3dJozbz4p9VUGTTT4q8imyVPPKgaoLTI temporary"}})
+          pod = pod.get("data",pod)
+          path="/"+pod["id"]
+          print("instance",pod["id"],"rate",pod.get("cost"),"stop",pod.get("stopAt"),flush=True)
+          try:
+              if float(pod.get("cost",999))>2.4 or not pod.get("stopAt"): raise ValueError("rate or timer")
+              for _ in range(38):
+                  r=api("GET",path)
+                  p=r.get("data",r)
+                  ip=p.get("publicIp") or p.get("ip")
+                  port=(p.get("portMappings") or {}).get("22") if isinstance(p.get("portMappings"),dict) else None
+                  for e in p.get("ports") or []:
+                      if isinstance(e,dict) and str(e.get("privatePort"))=="22":
+                          ip=e.get("ip") or ip
+                          port=e.get("publicPort") or port
+                  if ip and port:
+                      print("ready",ip,port,flush=True)
+                      break
+                  if _==8:print("fields",list(p),str(p.get("ports"))[:200],flush=True)
+                  time.sleep(5)
+              else: raise ValueError("no ssh endpoint")
+          except BaseException:
+              api("DELETE",path)
+              raise
           PY

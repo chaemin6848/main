@@ -30,53 +30,10 @@ jobs:
                   raise SystemExit(1)
           import time
           now = dt.datetime.now(dt.timezone.utc)
-          if now > dt.datetime.fromisoformat("2026-12-29T06:36:38+00:00"): raise SystemExit("expired")
-          existing=api("GET")
-          if "vfdjrzwyatee74" in str(existing):raise SystemExit("previous instance still listed")
-          stop = (now+dt.timedelta(minutes=112)).isoformat(timespec='seconds')
-          pod = api("POST",data={"name":"temp-check-1029","image":"runpod/pytorch:2.8.0-py3.11-cuda12.8.1-cudnn-devel-ubuntu22.04","gpu":{"id":"NVIDIA A100-SXM4-80GB","count":1},"disk":120,"cloud":"SECURE","stopAt":stop,"ports":["22/tcp"],"env":{"PUBLIC_KEY":"ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIJy6yKUIP5Cp3dJozbz4p9VUGTTT4q8imyVPPKgaoLTI temporary"}})
-          pod = pod.get("data",pod)
-          path="/"+pod["id"]
-          print("instance",pod["id"],"rate",pod.get("cost"),"stop",pod.get("stopAt"),flush=True)
-          try:
-              if float(pod.get("cost",999))>2.4 or not pod.get("stopAt"): raise ValueError("rate or timer")
-              for _ in range(38):
-                  r=api("GET",path)
-                  p=r.get("data",r)
-                  ip=p.get("publicIp") or p.get("ip")
-                  port=(p.get("portMappings") or {}).get("22") if isinstance(p.get("portMappings"),dict) else None
-                  for e in p.get("ports") or []:
-                      if isinstance(e,dict) and str(e.get("privatePort"))=="22":
-                          ip=e.get("ip") or ip
-                          port=e.get("publicPort") or port
-                  runtime=p.get('runtime') or {}
-                  ssh=p.get('ssh') or {}
-                  if _ in (4,14,35):
-                      print("shape",p.get("status"),list(runtime) if isinstance(runtime,dict) else type(runtime),list(ssh) if isinstance(ssh,dict) else type(ssh),flush=True)
-                  import re
-                  def endpoint(o):
-                      if isinstance(o,dict):
-                          addr=o.get('ip') or o.get('publicIp') or o.get('host')
-                          po=o.get('publicPort') or o.get('port') or o.get('externalPort')
-                          if addr and po and str(o.get('privatePort',22))=='22' and re.fullmatch('[0-9.]+',str(addr)):
-                              return addr,po
-                          o=list(o.values())
-                      if isinstance(o,list):
-                          for z in o:
-                              hit=endpoint(z)
-                              if hit:return hit
-                      if isinstance(o,str):
-                          m=re.search(r'(?:root@)?([0-9]+[.][0-9]+[.][0-9]+[.][0-9]+)(?: -p |:)([0-9]+)',o)
-                          if m:return m.groups()
-                  hit=endpoint(ssh) or endpoint(runtime)
-                  if hit:ip,port=hit
-                  if ip and port:
-                      print("ready",ip,port,flush=True)
-                      break
-                  if _==8:print("fields",list(p),str(p.get("ports"))[:200],flush=True)
-                  time.sleep(5)
-              else: raise ValueError("no ssh endpoint")
-          except BaseException:
-              api("DELETE",path)
-              raise
+          if now > dt.datetime.fromisoformat("2026-12-29T06:55:21+00:00"): raise SystemExit("expired")
+          path="/7al64651ve7h9s"
+          r=api("GET",path)
+          if r.get("data",r).get("name")!="temp-check-1029":raise SystemExit("unexpected pod")
+          api("DELETE",path)
+          print("removed")
           PY

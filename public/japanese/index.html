@@ -13,7 +13,7 @@
 
   <meta
     name="description"
-    content="단어 한 장은 한국어 뜻을 보고 일본어로 답하는 무료 JLPT 단어 퀴즈입니다. N5부터 N1까지 레벨별로 풀고, 읽기·뜻·예문이 있는 일본어 단어 사전과 내 단어장으로 복습할 수 있어요."
+    content="JLPT N5~N1 단어 8,500여 개를 카드와 퀴즈로 익히고 한자 획순을 연습하세요. 안드로이드 앱에서는 인터넷 없이 단어를 학습하고 복습 알림을 받을 수 있어요."
   />
 
   <meta
@@ -28,11 +28,11 @@
   <meta name="twitter:title" content="단어 한 장 | 일본어 사전 · JLPT 단어 · 일본어 퀴즈" />
   <meta
     property="og:description"
-    content="단어 한 장은 한국어 뜻을 보고 일본어로 답하는 무료 JLPT 단어 퀴즈입니다. N5부터 N1까지 레벨별로 풀고, 읽기·뜻·예문이 있는 일본어 단어 사전과 내 단어장으로 복습할 수 있어요."
+    content="JLPT N5~N1 단어 8,500여 개를 카드와 퀴즈로 익히고 한자 획순을 연습하세요. 안드로이드 앱에서는 인터넷 없이 단어를 학습하고 복습 알림을 받을 수 있어요."
   />
   <meta property="og:url" content="https://nihongodic.com/japanese/" /><meta property="og:image" content="https://nihongodic.com/shared/og/japanese.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:image" content="https://nihongodic.com/shared/og/japanese.png">
   <meta property="og:type" content="website" />
-  <meta name="twitter:description" content="단어 한 장은 한국어 뜻을 보고 일본어로 답하는 무료 JLPT 단어 퀴즈입니다. N5부터 N1까지 레벨별로 풀고, 읽기·뜻·예문이 있는 일본어 단어 사전과 내 단어장으로 복습할 수 있어요.">
+  <meta name="twitter:description" content="JLPT N5~N1 단어 8,500여 개를 카드와 퀴즈로 익히고 한자 획순을 연습하세요. 안드로이드 앱에서는 인터넷 없이 단어를 학습하고 복습 알림을 받을 수 있어요.">
   <meta property="og:site_name" content="nihongodic">
   <meta property="og:locale" content="ko_KR">
   <link rel="alternate" hreflang="ko" href="https://nihongodic.com/japanese/">
@@ -51,6 +51,13 @@
       <img class="brand-logo" src="icon/icon-192.png" width="40" height="40" alt="" /><span class="brand-name">단어 한 장</span>
     </a>
     <div class="header-actions"></div></header>
+    <aside class="app-install" id="app-install" aria-label="단어 한 장 안드로이드 앱" hidden>
+      <img src="icon/icon-192.png" width="46" height="46" alt="">
+      <div><b>단어 한 장 안드로이드 앱</b><p>오프라인 학습 · 일본어 발음 · 복습 알림</p>
+      <a id="app-offer" href="./plus/" hidden>1월 가입 시 플러스 30일 무료 →</a></div>
+      <a class="install-link" href="https://play.google.com/store/apps/details?id=com.nihongodic.tango">Google Play에서 받기</a>
+      <button class="app-install-close" id="app-install-close" type="button" aria-label="앱 안내 닫기">×</button>
+    </aside>
     <section class="hero"><h1>단어 한 장 | 일본어 사전</h1>
 <p>단원마다 JLPT 단어를 외우고, 쉬운 문제와 어려운 문제로 바로 확인해요. 테스트만 따로 풀 수도 있어요.</p>
 </section>
@@ -96,10 +103,7 @@
         <div class="prompt-area"><p class="prompt-label" id="prompt-label">이 뜻의 일본어는 무엇일까요?</p>
           <h2 id="meaning">불러오는 중…</h2><p class="english-gloss" id="english-gloss"></p>
           <p class="part-of-speech" id="part-of-speech"></p></div><form id="answer-form" autocomplete="off"><label class="sr-only" for="answer">일본어 정답</label><input id="answer" type="text" placeholder="히라가나·한자 또는 로마자로 입력하세요" lang="ja" disabled /><button type="submit" id="check-button" disabled>정답 확인</button></form><div class="choices" id="choices" hidden></div><p class="feedback" id="feedback" role="status"></p><div class="answer-reveal" id="answer-reveal" hidden></div><button class="save-word-button" id="save-word-button" type="button" aria-pressed="false" hidden><span class="save-star" aria-hidden="true">☆</span> 내 단어장에 저장</button><div class="card-actions"><span class="text-buttons"><button class="text-button" id="hint-button" type="button" disabled>힌트 보기</button><button class="text-button" id="show-answer-button" type="button" disabled>정답 보기</button></span><button class="next-button" id="next-button" type="button" disabled>다음 단어 <span>→</span></button></div><div class="session-result" id="session-result" hidden></div></section>
-    <aside class="app-soon" id="app-soon" aria-label="안드로이드 앱 출시 예정" hidden><span class="app-soon-badge">곧 출시</span>
-    <p class="app-soon-title"><b>안드로이드 앱</b>이 곧 나와요</p>
-    <button class="app-soon-close" id="app-soon-close" type="button" aria-label="앱 출시 안내 닫기">×</button></aside>
-    <p class="site-links kaiwa-link"><a href="/tutoring/?track=hobby">혼자 외우기 지루하다면? 일본어 회화 과외 신청 →</a></p><nav class="site-links" aria-label="사이트 안내"><a href="/privacy?lang=ko">개인정보처리방침</a> · <a class="web-only" href="/japanese/plus/">플러스</a> · <a href="/refund">환불 정책</a> · <a href="/refund#seller">사업자 정보</a> · <a href="/privacy?lang=ko#sources">데이터 출처</a><span class="web-only"> · <a href="https://buymeacoffee.com/attl6848" target="_blank" rel="noopener">후원하기</a></span></nav>
+    <p class="site-links kaiwa-link"><a href="/tutoring/?track=hobby">혼자 외우기 지루하다면? 일본어 회화 과외 신청 →</a></p><nav class="site-links" aria-label="사이트 안내"><a class="install-footer" href="https://play.google.com/store/apps/details?id=com.nihongodic.tango">Android 앱 다운로드</a> <a href="/privacy?lang=ko">개인정보처리방침</a> · <a class="web-only" href="/japanese/plus/">플러스</a> · <a href="/refund">환불 정책</a> · <a href="/refund#seller">사업자 정보</a> · <a href="/privacy?lang=ko#sources">데이터 출처</a><span class="web-only"> · <a href="https://buymeacoffee.com/attl6848" target="_blank" rel="noopener">후원하기</a></span></nav>
   </main>
   <dialog class="tutorial-dialog" id="tutorial-dialog" aria-labelledby="tutorial-title">
     <div class="tutorial-dialog-header"><img class="brand-logo" src="icon/icon-192.png" width="40" height="40" alt="" /><button class="dialog-close" id="tutorial-close" type="button" aria-label="튜토리얼 닫기">×</button></div>

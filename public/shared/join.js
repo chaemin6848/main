@@ -9,14 +9,14 @@
 // 통계: window 이벤트 "nd:join" { act: view·click·dismiss, trigger } → /shared/google-tags.js. 가입은 account.js 의 "nd:sign-up"
 //   (어느 안내에서 왔는지 sessionStorage nd_join_from 에 적어 두면 account.js 가 읽는다)
 // 로그인한 사람은 하루 한 번 /api/member 를 불러 가입 기록(사전가입 혜택)을 남기고, 출시 뒤에는 혜택을 적용받는다. 앱에서도 한다.
-// 앱 출시 뒤(NDPay.launched())에는 혜택 문구 대신 진도 저장 문구가 나온다.
+// 1월 프로모션 종료 후에는 혜택 문구 대신 진도 저장 문구가 나온다.
 import { onUser, signIn, member, errorText } from "/shared/account.js";
 
 const KEY = "nd_join", DAY = 86400000, MIN_WORDS = 5;
 const app = !!window.JDAndroid;
 // 인스타그램·카카오톡 같은 앱 안의 브라우저에서는 Google 이 로그인을 막는다 → 이메일 가입을 앞에 둔다
 const inApp = /Instagram|FBAN|FBAV|FB_IAB|KAKAOTALK|NAVER\(inapp|\bLine\/|DaumApps|; wv\)/i.test(navigator.userAgent);
-const launched = () => !!(window.NDPay && window.NDPay.launched && window.NDPay.launched());
+const promotion = () => window.NDPay?.promotion?.();
 const today = () => { const d = new Date(); return `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`; };
 const tell = (act, trigger) => { try { window.dispatchEvent(new CustomEvent("nd:join", { detail: { act, trigger } })); } catch (e) {} };
 const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; };
@@ -35,10 +35,10 @@ let mailed = false;   // 이메일 가입 칸에서 이미 수신에 동의함
 let user = null, known = false, waiting = null, live = null;   // live: { key, node, trigger } 지금 화면에 붙인 안내
 
 function text(trigger, opt) {
-  const gift = !launched();
+  const gift = promotion();
   if (trigger === "wordbook") return { line: opt.saved >= MIN_WORDS ? `단어장에 ${opt.saved}개 모였어요. 가입하면 기기를 바꿔도 단어장이 남아요.` : `외운 단어가 ${opt.checked}개 모였어요. 가입하면 기기를 바꿔도 기록이 남아요.` };
-  if (opt.tokens) return { title: gift ? "앱 출시 전 가입하면 플러스 1개월 무료" : "토큰을 계정에 보관할까요?", body: "토큰은 로그인해야 서버에 저장돼요. 가입하면 지금까지 모은 토큰이 안전하게 보관돼요." };
-  if (gift) return { title: "앱 출시 전 가입하면 플러스 1개월 무료", body: "지금 가입하면 진도와 단어장이 저장되고, 앱이 출시되면 플러스 1개월을 무료로 시작해요. 카드 등록은 필요 없어요." };
+  if (opt.tokens) return { title: gift ? "1월 31일까지 가입하면 플러스 30일 무료" : "토큰을 계정에 보관할까요?", body: "토큰은 로그인해야 서버에 저장돼요. 가입하면 지금까지 모은 토큰이 안전하게 보관돼요." };
+  if (gift) return { title: "1월 31일까지 가입하면 플러스 30일 무료", body: "가입일부터 30일 동안 광고 없이 모든 단원을 공부하세요. 카드 등록 없이 시작하고 자동으로 종료돼요." };
   return { title: "이 기록, 사라지기 전에 저장할까요?", body: "지금 기록은 이 브라우저에만 있어요. 가입하면 진도와 단어장이 기기가 바뀌어도 그대로 이어져요." };
 }
 
@@ -94,7 +94,7 @@ async function done(node) {
   let m = null; try { m = await record(); } catch (e) {}
   const my = el("a", "", "마이페이지"); my.href = "/mypage/";
   if (!m) { title.textContent = "로그인됐어요"; body.append("혜택 상태는 ", my, "에서 볼 수 있어요."); return; }
-  if (m.prelaunch && !m.launched) { title.textContent = "사전가입 혜택이 예약됐어요"; body.textContent = "앱이 출시되면 이 계정에 플러스 1개월이 자동으로 적용돼요."; }
+  if (m.freeUntil > Date.now()) { title.textContent = "플러스가 적용됐어요"; body.append("무료 이용 기간은 ", my, "에서 확인하세요. 자동 결제되지 않아요."); }
   else { title.textContent = "로그인됐어요"; body.textContent = "이제 진도와 단어장이 계정에 저장돼요."; }
   if (mailed || m.mkt) return;
   const label = el("label", "nd-join-mkt"), box = el("input"), note = el("p", "nd-join-fine", "마이페이지에서 언제든 바꿀 수 있어요.");
@@ -105,7 +105,7 @@ async function done(node) {
     catch (e) { box.checked = !on; note.textContent = "저장하지 못했어요. 잠시 뒤에 다시 해 주세요."; }
     box.disabled = false;
   });
-  label.append(box, el("span", "", "앱 출시 소식과 혜택을 이메일로 받을게요. (선택, 광고성 정보 수신 동의)"));
+  label.append(box, el("span", "", "앱 업데이트 소식과 혜택을 이메일로 받을게요. (선택, 광고성 정보 수신 동의)"));
   note.setAttribute("role", "status");
   node.append(label, note);
 }
@@ -124,7 +124,7 @@ function record() {
   if (!asking) {
     const uid = user && user.uid;
     asking = member().then((m) => {
-      const end = m.launched && (!m.prelaunch || m.freeUntil);
+      const end = m.launched && (!m.eligible || m.freeUntil);
       try { localStorage.setItem("nd_member", `${uid}|${end ? "done" : today()}`); } catch (e) {}
       return m;
     }).finally(() => { asking = null; });

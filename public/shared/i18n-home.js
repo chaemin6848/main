@@ -96,7 +96,8 @@ ND.add({
   "가입 없이 바로 시작해요": ["登録なしですぐに始められます", "Start right away, no sign-up"],
   "환불 정책": ["返金ポリシー", "Refund policy"],
   "사업자 정보": ["事業者情報", "Business info"],
-  "앱 곧 출시": ["アプリ近日公開", "App coming soon"],
+  "앱 다운로드": ["アプリを入手", "Get the app"],
+  "1월 가입 혜택 · 플러스 30일 무료 →": ["1月中の登録でプラスが30日間無料 →", "Join in January for 30 days of Plus free →"],
   "운영: LUMI company": ["運営: LUMI company", "Run by LUMI company"],
   // LUMI company 묶음 (lumipomi.com으로 가는 길)
   "LUMI company 게임": ["LUMI companyのゲーム", "Games by LUMI company"],

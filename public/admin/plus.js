@@ -69,7 +69,7 @@ function sources(u) {
   const now = Date.now(), p = u.plus, out = [];
   if (p.web > now) out.push(`웹 ${PLAN[u.bill && u.bill.plan] || "멤버십"}`);
   if (p.play > now) out.push("앱 구독");
-  if (p.free > now) out.push("사전가입 혜택");
+  if (p.free > now) out.push("출시 기념 혜택");
   if (p.gift > now) out.push("관리자가 줌");
   return out.join(" + ");
 }

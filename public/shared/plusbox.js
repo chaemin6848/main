@@ -3,7 +3,7 @@
 // 한국어 화면에서만 쓴다. /shared/payconfig.js 를 먼저 불러와야 한다. 서버는 worker/index.js 의 /api/pay/*, 설정은 /shared/payconfig.js (window.NDPay).
 // 가입: 요금제·이름·전화번호 → 서버가 준 페이앱 결제 화면(payurl)으로 이동 → 결제되면 페이앱이 서버에 알림
 // 돌아오는 주소(?pay=1)에는 결과가 실려 오지 않아서, 서버의 /me 에 signup 상태를 물어 가며 기다린다.
-import { onUser, idToken } from "/shared/account.js";
+import { onUser, idToken, member } from "/shared/account.js";
 import "/shared/plusweb.js";
 
 const P = window.NDPay;
@@ -76,7 +76,7 @@ export function mountPlus({ box, msg: msgEl, from = "", login = () => { if (wind
     const now = Date.now(), active = me.plusUntil > now, web = me.webUntil > now, play = me.playUntil > now;
     let html = "";
     if (active) {
-      html += `<dl><dt>상태</dt><dd>${play && !web ? "앱(Google Play) 구독으로 플러스 사용 중" : !web ? (me.freeUntil > now ? "사전가입 혜택으로 플러스 사용 중" : "선물받은 플러스 사용 중") : "플러스 사용 중"}</dd>`;
+      html += `<dl><dt>상태</dt><dd>${play && !web ? "앱(Google Play) 구독으로 플러스 사용 중" : !web ? (me.freeUntil > now ? "출시 혜택으로 플러스 사용 중" : "선물받은 플러스 사용 중") : "플러스 사용 중"}</dd>`;
       html += `<dt>${me.renews ? "다음 결제" : "끝나는 날"}</dt><dd>${date(me.renews ? me.nextChargeAt : me.plusUntil)}</dd>`;
       if (web && me.plan && P.plans[me.plan]) html += `<dt>요금제</dt><dd>${P.plans[me.plan].label} ${P.plans[me.plan].price}</dd>`;
       if (web && me.card) html += `<dt>카드</dt><dd>${esc(me.card)}</dd>`;
@@ -144,6 +144,17 @@ export function mountPlus({ box, msg: msgEl, from = "", login = () => { if (wind
     last = u;
     if (!u) { say(""); paintLogin(); return; }
     if (!started) { started = true; await finish(); }
+    // 멤버십으로 바로 온 신규 가입자도 결제 선택 전에 무료 기간을 먼저 확인한다.
+    try { await member(); }
+    catch {
+      // 회원 조회 장애 중에도 기존 구독을 관리할 수 있어야 한다.
+      const me = await api("/me").catch(() => null);
+      if (last !== u) return;
+      if (me && me.plusUntil > Date.now()) paint(me, u);
+      else box.innerHTML = '<p>무료 혜택을 확인하지 못했어요. <a href="">다시 시도하기</a></p>';
+      return;
+    }
+    if (last !== u) return;
     if (!busy) load(u);
   });
   // 결제 화면에서 '뒤로'로 돌아오면 멈춘 화면이 그대로 나오므로 다시 그린다

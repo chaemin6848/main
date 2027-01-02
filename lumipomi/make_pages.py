@@ -149,6 +149,10 @@ def products(L):
     android = t("안드로이드", "Android", "Android")
     steam = t("PC · 스팀", "PC · Steam", "PC・Steam")
     return [
+        card("https://play.google.com/store/apps/details?id=com.nihongodic.tango", "sky", android, t("단어 한 장 앱", "Wordcard app", "単語一枚アプリ"),
+             t("JLPT N5~N1 단어 8,500여 개를 오프라인에서 익혀요. 일본어 발음을 듣고 한자 획순도 연습해 보세요.",
+               "Study 8,500+ JLPT words offline, listen to Japanese pronunciation and practice kanji strokes. Korean interface.",
+               "JLPTの単語8,500語以上をオフラインで学習。発音の確認や漢字の書き順練習もできます。画面は韓国語です。"), out_),
         card("https://hanbit.lumipomi.com/", "mint", t("출시 예정", "Coming soon", "近日公開"),
              t("한빛 공화국 모바일 앱", "Hanbit Republic mobile app", "ハンビッ共和国 モバイルアプリ"),
              t("정치와 기업 경영을 휴대폰에서도 즐길 수 있도록 앱을 준비하고 있습니다.", "Our AI politics and business simulation is coming to mobile.", "政治と企業経営のAIシミュレーションがスマホに登場します。"),
@@ -170,10 +174,6 @@ def products(L):
                   t("같은 판타지 RPG를 PC에서 즐기는 스팀판입니다.",
                     "The same fantasy RPG for PC, on Steam.",
                     "同じファンタジーRPGをPCで遊べるSteam版です。"), soon),
-        soon_card("sky", android, t("단어 한 장 앱", "Wordcard app", "単語一枚アプリ"),
-                  t("JLPT 단어 퀴즈와 단어장을 인터넷 없이 쓰고, 매일 복습 알림을 받는 앱입니다.",
-                    "A JLPT vocabulary quiz and wordbook that work offline, with a daily review reminder.",
-                    "JLPTの単語クイズと単語帳をオフラインで使え、毎日の復習通知が届くアプリです。"), soon),
         soon_card("mint", t("앱", "App", "アプリ"), t("용인ON 앱", "Yongin ON app", "龍仁ONアプリ"),
                   t("준비 중인 앱입니다. 자세한 내용은 출시할 때 알려 드립니다.",
                     "An app in the works. We'll share the details when it launches.",

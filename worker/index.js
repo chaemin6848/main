@@ -69,7 +69,7 @@
 
 // 회원 기록과 사전가입 혜택 (GOOGLE_SA 만 있으면 됨. /shared/join.js 와 마이페이지가 부른다)
 //   POST /api/member  { mkt? } → { prelaunch, at, launched, freeUntil, mkt }   mkt: 광고성 메일 수신 동의를 켜거나 끔(true/false)
-//   앱 출시(LAUNCH_AT) 전에 만든 계정이면 prelaunch. 출시 뒤 처음 열 때 entitlements 에 freeUntil(출시일 + 30일)을 적어 플러스를 켠다.
+//   앱 출시(LAUNCH_AT) 전에 만든 계정이면 prelaunch. 사전가입자는 출시일, 1월 가입자는 가입일부터 30일을 부여한다.
 //   자동 결제 중이거나 앱 구독 중이면 겹쳐서 없어지지 않게 미뤄 두었다가, 그 구독이 끝난 뒤 30일을 준다.
 //   Firestore members/{uid} (클라이언트 접근 불가): uid, at(가입 시각), prelaunch, freeUntil(혜택을 적용했으면), mkt, mktAt(동의하거나 거둔 시각)
 
@@ -94,7 +94,8 @@ const ORIGINS = ["https://nihongodic.com", "https://www.nihongodic.com", "https:
 // 열 때는 /shared/payconfig.js 의 open 과 함께 true 로 바꾼다. 그전에 실제 카드로 시험할 사람은 PAY_TESTERS 에 넣는다
 const PAY_OPEN = true;
 // 앱 정식 출시 시각(ms). 0 이면 아직 출시 전. 출시할 때 /shared/payconfig.js 의 launchAt 과 똑같이 바꾼다. 예: Date.parse("2027-01-15T00:00:00+09:00")
-const LAUNCH_AT = 0;
+const LAUNCH_AT = Date.parse("2027-01-02T00:00:00+09:00");
+const PROMO_END = Date.parse("2027-02-01T00:00:00+09:00");
 const FREE_DAYS = 30;
 const PAYAPP = "https://api.payapp.kr/oapi/v2";
 const SITE = "https://nihongodic.com";
@@ -625,15 +626,17 @@ async function member(user, body, env) {
     const change = { mkt: body.mkt, mktAt: now };
     await patchDoc(env, path, change); Object.assign(m, change);
   }
-  if (launched && m.prelaunch && !m.freeUntil) {
+  // 1월 가입자도 대상이다. 이전 앱은 prelaunch 필드로 재시도 여부를 정한다.
+  const eligible = m.at > 0 && m.at < PROMO_END;
+  if (launched && eligible && !m.freeUntil) {
     const ent = (await getDoc(env, `entitlements/${uid}`)) || {}, web = Number(ent.webUntil) || 0, play = Number(ent.playUntil) || 0;
     if (!(web > now && ent.renews) && !(play > now)) {
-      const freeUntil = Math.max(LAUNCH_AT, web, play, Number(ent.giftUntil) || 0) + FREE_DAYS * DAY;
+      const freeUntil = Math.max(LAUNCH_AT, m.at, web, play, Number(ent.giftUntil) || 0) + FREE_DAYS * DAY;
       await writeEntitlement(env, uid, { freeUntil });
       await patchDoc(env, path, { freeUntil }); m.freeUntil = freeUntil;
     }
   }
-  return { prelaunch: !!m.prelaunch, at: m.at, launched, freeUntil: m.freeUntil || 0, mkt: !!m.mkt };
+  return { prelaunch: !!m.prelaunch, eligible, at: m.at, launched, freeUntil: m.freeUntil || 0, mkt: !!m.mkt };
 }
 
 /* ---------- 사용자 토큰 ---------- */

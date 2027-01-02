@@ -7,8 +7,10 @@
    api: 앱(WebView, 주소가 appassets…)에서도 부를 수 있게 사이트 주소를 적는다. */
 window.NDPay = {
   open: true,
-  // 앱 정식 출시 시각(ms), 0 이면 출시 전. 출시할 때 worker/index.js 의 LAUNCH_AT 과 똑같이 바꾼다. 그때부터 사전가입 혜택 문구(join.js·플러스 화면)가 사라진다
-  launchAt: 0,
+  // 한국 시간 기준. worker/index.js의 LAUNCH_AT, PROMO_END와 일치해야 한다.
+  launchAt: Date.parse("2027-01-02T00:00:00+09:00"),
+  promoEnd: Date.parse("2027-02-01T00:00:00+09:00"),
+  promotion() { return this.launched() && Date.now() < this.promoEnd; },
   launched() { return this.launchAt > 0 && Date.now() >= this.launchAt; },
   api: "https://nihongodic.com/api/pay",
   plans: {

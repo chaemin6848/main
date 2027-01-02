@@ -7,10 +7,12 @@ import { join } from "node:path";
 import assert from "node:assert/strict";
 
 const src = readFileSync(new URL("../../worker/index.js", import.meta.url), "utf8");
-const DAY = 86400000, LAUNCH = Date.UTC(2027, 1, 1), dir = mkdtempSync(join(tmpdir(), "member-"));
+const DAY = 86400000, LAUNCH = Date.parse("2027-01-02T00:00:00+09:00"), dir = mkdtempSync(join(tmpdir(), "member-"));
 const line = /const LAUNCH_AT = (.+);/.exec(src)[1], site = /launchAt: (.+),/.exec(readFileSync(new URL("../../public/shared/payconfig.js", import.meta.url), "utf8"))[1];
 assert.equal(line, site, "worker/index.js 의 LAUNCH_AT 과 payconfig.js 의 launchAt 이 달라요");
 const load = async (at) => { const f = join(dir, `w${at}.mjs`); writeFileSync(f, src.replace(/const LAUNCH_AT = .+;/, `const LAUNCH_AT = ${at};`)); return (await import(f)).default; };
+const config = readFileSync(new URL("../../public/shared/payconfig.js", import.meta.url), "utf8");
+assert.equal(/const PROMO_END = (.+);/.exec(src)[1], /promoEnd: (.+),/.exec(config)[1]);
 const before = await load(0), after = await load(LAUNCH);
 
 const b64 = (x) => Buffer.from(x).toString("base64url");
@@ -64,10 +66,18 @@ await test("출시 뒤 처음 열면 출시일부터 30일, 다시 열어도 늘
   assert.equal(r.freeUntil, LAUNCH + 30 * DAY); assert.equal(ent().plusUntil, LAUNCH + 30 * DAY);
   now += 40 * DAY; assert.equal((await api(after)).freeUntil, LAUNCH + 30 * DAY); assert.equal(ent().plusUntil, LAUNCH + 30 * DAY);
 });
-await test("출시 전에 가입만 하고 기록이 없던 계정도 받고, 출시 뒤 가입한 계정은 못 받음. 언제인지 모르면 미룸", async () => {
+await test("출시 전에 가입만 하고 기록이 없던 계정도 받고, 1월 가입자는 가입일부터 적용. 언제인지 모르면 미룸", async () => {
   now = LAUNCH + DAY; assert.equal((await api(after)).freeUntil, LAUNCH + 30 * DAY);
-  docs.clear(); made = LAUNCH + 1000; const r = await api(after); assert.deepEqual([r.prelaunch, r.freeUntil], [false, 0]); assert.equal(ent(), null);
+  docs.clear(); made = LAUNCH + 1000; const r = await api(after); assert.deepEqual([r.prelaunch, r.freeUntil], [false, made + 30 * DAY]); assert.equal(ent().plusUntil, made + 30 * DAY);
   docs.clear(); made = 0; assert.equal((await api(after)).status, 503); assert.equal(docs.size, 0);
+});
+await test("한국 시간 1월 말 가입자는 2월에도 30일 유지, 2월부터 신규 지급 종료", async () => {
+  const cutoff = Date.parse("2027-02-01T00:00:00+09:00");
+  now = cutoff + DAY; made = cutoff - 1;
+  assert.equal((await api(after)).freeUntil, made + 30 * DAY);
+  now += DAY; assert.equal((await api(after)).freeUntil, made + 30 * DAY);
+  docs.clear(); made = cutoff;
+  assert.equal((await api(after)).freeUntil, 0); assert.equal(ent(), null);
 });
 await test("구독 중이면 미뤄 두었다가 끝난 뒤 30일. 자동 결제가 꺼져 있으면 바로 뒤에 이어 붙임", async () => {
   now = LAUNCH + DAY; const end = LAUNCH + 12 * DAY;
